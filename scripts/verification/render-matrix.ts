@@ -34,12 +34,16 @@ interface Trace {
   summary: Record<string, number>;
 }
 
+// SAFETY: traceability.json is a generated repository artifact matching the Trace interface.
 const trace = JSON.parse(readFileSync(TRACE, "utf8")) as Trace;
 const statusCounts = new Map<string, number>();
+
 for (const rule of trace.officialRules) {
   statusCounts.set(rule.status, (statusCounts.get(rule.status) ?? 0) + 1);
 }
+
 const uiStatusCounts = new Map<string, number>();
+
 for (const contract of trace.uiContracts) {
   uiStatusCounts.set(contract.status, (uiStatusCounts.get(contract.status) ?? 0) + 1);
 }
@@ -102,6 +106,7 @@ export function matrixOutputFailures(input: {
   ui: string;
 }): string[] {
   const failures: string[] = [];
+
   if (!existsSync(input.officialPath)) {
     failures.push(
       `reports/traceability-matrix.md is missing; run node scripts/verification/render-matrix.ts`,
@@ -111,6 +116,7 @@ export function matrixOutputFailures(input: {
       "reports/traceability-matrix.md is stale; run node scripts/verification/render-matrix.ts",
     );
   }
+
   if (!existsSync(input.uiPath)) {
     failures.push(
       `reports/ui-contract-test-matrix.md is missing; run node scripts/verification/render-matrix.ts`,
@@ -120,6 +126,7 @@ export function matrixOutputFailures(input: {
       "reports/ui-contract-test-matrix.md is stale; run node scripts/verification/render-matrix.ts",
     );
   }
+
   return failures;
 }
 
@@ -131,10 +138,12 @@ function main(): void {
       official,
       ui,
     });
+
     if (failures.length) {
       for (const failure of failures) console.error(failure);
       process.exit(1);
     }
+
     console.log(
       `Trace matrices regenerate: ${trace.officialRules.length} official rules, ${trace.uiContracts.length} UI contracts.`,
     );

@@ -13,7 +13,7 @@ import { roleSupport } from "../../core/model/support.ts";
 import { roleTeam } from "../../core/model/rules.ts";
 import type { Role } from "../../core/model/types.ts";
 
-const CATALOGS: Record<string, Record<string, string>> = { az, en, ru };
+const CATALOGS: Record<"az" | "en" | "ru", Record<string, string>> = { az, en, ru };
 
 test("every reveal placard resolves in all three catalogs", () => {
   const missing = PLACARDS.flatMap((id) =>
@@ -21,6 +21,7 @@ test("every reveal placard resolves in all three catalogs", () => {
       .filter(([, dict]) => !dict["reveal.placard." + id])
       .map(([code]) => code + ":" + id),
   );
+
   assert.deepEqual([], missing);
 });
 
@@ -36,6 +37,7 @@ test("translated messages copy player names literally and only expand placeholde
 test("English, Russian and Azerbaijani have matching translation keys and parameters (SYS-I18N-01)", () => {
   assert.deepEqual(translationProblems(), []);
   assert.deepEqual(missingTranslations(), { en: [], ru: [], az: [] });
+
   for (const lang of ["en", "ru", "az"]) {
     setUiLang(lang);
     assert.match(t("voteMinimum", { count: 3, living: 6 }), /3/);
@@ -83,19 +85,25 @@ test("every engine note and error code resolves in all three catalogs", () => {
   const files = readdirSync(ENGINE_DIR)
     .filter((name) => name.endsWith(".ts") && !name.endsWith(".test.ts"))
     .map((name) => join(ENGINE_DIR, name));
+
   const referenced = new Set<string>();
+
   for (const file of files) {
     const source = readFileSync(file, "utf8");
+
     for (const match of source.matchAll(/"(note\.[\w.-]+|error\.[\w.-]+)"/g)) {
       referenced.add(match[1]);
     }
   }
+
   assert.ok(referenced.size > 50, "the engine sources reference catalogued keys");
+
   const missing = [...referenced].sort().flatMap((key) =>
     Object.entries(CATALOGS)
       .filter(([, dict]) => !dict[key])
       .map(([code]) => code + ":" + key),
   );
+
   assert.deepEqual(missing, []);
 });
 
@@ -104,7 +112,9 @@ const CORE_DIR = fileURLToPath(new URL("../../core/", import.meta.url));
 function coreSourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
+
     if (entry.isDirectory()) return coreSourceFiles(path);
+
     return path.endsWith(".ts") && !path.endsWith(".test.ts") ? [path] : [];
   });
 }
@@ -113,20 +123,25 @@ function coreSourceFiles(dir: string): string[] {
 // UI language instead of only the Russian engine message.
 test("every core import and replay refusal code resolves in all three catalogs", () => {
   const referenced = new Set<string>();
+
   for (const file of coreSourceFiles(CORE_DIR)) {
     const source = readFileSync(file, "utf8");
+
     for (const match of source.matchAll(
       /"(CYCLIC_[A-Z_]+|journal-[a-z-]+|invariant-violation)"/g,
     )) {
       referenced.add(match[1]);
     }
   }
+
   assert.ok(referenced.size >= 5, "the core sources reference catalogued refusal codes");
+
   const missing = [...referenced].sort().flatMap((key) =>
     Object.entries(CATALOGS)
       .filter(([, dict]) => !dict[key])
       .map(([code]) => code + ":" + key),
   );
+
   assert.deepEqual(missing, []);
 });
 
@@ -135,19 +150,25 @@ test("every core import and replay refusal code resolves in all three catalogs",
 // the English and Azerbaijani console untranslated.
 test("every engine hint key resolves in all three catalogs", () => {
   const referenced = new Set<string>();
+
   for (const file of coreSourceFiles(CORE_DIR)) {
     const source = readFileSync(file, "utf8");
+
     for (const match of source.matchAll(/"(note\.(?:sv|bmr)\.[\w.]+)"/g)) {
       referenced.add(match[1]);
     }
   }
+
   assert.ok(referenced.size > 20, "the engine hints reference catalogued keys");
+
   const missing = [...referenced].sort().flatMap((key) =>
     Object.entries(CATALOGS)
       .filter(([, dict]) => !dict[key])
       .map(([code]) => code + ":" + key),
   );
+
   assert.deepEqual(missing, []);
+
   for (const [, dict] of Object.entries(CATALOGS)) {
     assert.ok(dict["note.sv.falseSuffix"], "the shared false-information suffix is translated");
   }
@@ -187,6 +208,7 @@ const STEP_KEYS = [
 
 test("storyteller step guidance is semantically translated in ru, en and az", () => {
   const missing = missingTranslations();
+
   for (const lang of ["en", "ru", "az"]) {
     assert.deepEqual(
       missing[lang].filter((key) => STEP_KEYS.includes(key)),
@@ -194,19 +216,24 @@ test("storyteller step guidance is semantically translated in ru, en and az", ()
       `${lang} is missing a storyteller step key`,
     );
   }
+
   const problems = translationProblems().filter((problem) =>
     STEP_KEYS.some((key) => problem.endsWith(":" + key)),
   );
+
   assert.deepEqual(problems, []);
   const vars = { name: "A", names: "A, B", count: 2 };
+
   for (const lang of ["en", "ru", "az"]) {
     setUiLang(lang);
+
     for (const key of STEP_KEYS) {
       const text = t(key, vars);
       assert.ok(text && text !== key, `${lang}:${key} is translated`);
       assert.doesNotMatch(text, /\{\w+\}/, `${lang}:${key} leaves a placeholder`);
     }
   }
+
   setUiLang("ru");
 });
 
@@ -267,6 +294,7 @@ const NOTE_KEYS = [
 
 test("engine notes and the new console copy are translated in ru, en and az", () => {
   const missing = missingTranslations();
+
   for (const lang of ["en", "ru", "az"]) {
     assert.deepEqual(
       missing[lang].filter((key) => NOTE_KEYS.includes(key)),
@@ -274,10 +302,13 @@ test("engine notes and the new console copy are translated in ru, en and az", ()
       `${lang} is missing an engine note key`,
     );
   }
+
   const problems = translationProblems().filter((problem) =>
     NOTE_KEYS.some((key) => problem.endsWith(":" + key)),
   );
+
   assert.deepEqual(problems, []);
+
   const vars = {
     name: "A",
     names: "A, B",
@@ -290,14 +321,17 @@ test("engine notes and the new console copy are translated in ru, en and az", ()
     reason: "R",
     demon: "D",
   };
+
   for (const lang of ["en", "ru", "az"]) {
     setUiLang(lang);
+
     for (const key of NOTE_KEYS) {
       const text = t(key, vars);
       assert.ok(text && text !== key, `${lang}:${key} is translated`);
       assert.doesNotMatch(text, /\{\w+\}/, `${lang}:${key} leaves a placeholder`);
     }
   }
+
   setUiLang("ru");
 });
 
@@ -314,11 +348,13 @@ const TABLE_LABEL_KEYS = [
 test("table action labels are translated in ru, en and az", () => {
   for (const lang of ["en", "ru", "az"]) {
     setUiLang(lang);
+
     for (const key of TABLE_LABEL_KEYS) {
       const text = t(key);
       assert.ok(text && text !== key, `${lang}:${key} is translated`);
     }
   }
+
   setUiLang("ru");
 });
 
@@ -339,26 +375,31 @@ const MADNESS_KEYS = [
 
 test("madness review guidance is translated in ru, en and az", () => {
   const missing = missingTranslations();
+
   for (const lang of ["en", "ru", "az"]) {
     assert.deepEqual(
       missing[lang].filter((key) => MADNESS_KEYS.includes(key)),
       [],
     );
   }
+
   assert.deepEqual(
     translationProblems().filter((problem) =>
       MADNESS_KEYS.some((key) => problem.endsWith(":" + key)),
     ),
     [],
   );
+
   for (const lang of ["en", "ru", "az"]) {
     setUiLang(lang);
+
     for (const key of MADNESS_KEYS) {
       const text = t(key, { name: "A", role: "Clockmaker" });
       assert.ok(text && text !== key, `${lang}:${key} is translated`);
       assert.doesNotMatch(text, /\{\w+\}/, `${lang}:${key} leaves no placeholder`);
     }
   }
+
   setUiLang("ru");
 });
 
@@ -379,6 +420,7 @@ test("the madness copy names the decision window for both sources (Cerenovus r30
       /decision|решени|qərar/i,
       `${lang}: the review says the app records a decision`,
     );
+
     for (const key of WINDOW_KEYS) {
       assert.doesNotMatch(
         t(key, { name: "A", role: "B" }),
@@ -387,6 +429,7 @@ test("the madness copy names the decision window for both sources (Cerenovus r30
       );
     }
   }
+
   setUiLang("ru");
 });
 
@@ -422,6 +465,7 @@ test("the Mutant copy makes madness a prohibition and frees the next day's execu
       `${lang}: a daytime Cerenovus execution uses the day's one execution`,
     );
   }
+
   setUiLang("ru");
 });
 
@@ -435,6 +479,7 @@ const DECISION_KEYS = ["ui.madnessReviewHint", "ui.madnessPending", "ui.madnessN
 test("the madness decision copy names the one-decision and same-day upgrade contract", () => {
   for (const lang of ["en", "ru", "az"]) {
     setUiLang(lang);
+
     for (const key of DECISION_KEYS) {
       const text = t(key);
       assert.match(text, ONE_DECISION, `${lang}:${key} records one decision per day`);
@@ -446,6 +491,7 @@ test("the madness decision copy names the one-decision and same-day upgrade cont
       );
     }
   }
+
   setUiLang("ru");
 });
 
@@ -475,18 +521,21 @@ const GUIDE_KEYS = [
 test("storyteller guidance rows stay semantically equal in ru, en and az", () => {
   const missing = missingTranslations();
   const problems = translationProblems();
+
   for (const lang of ["en", "ru", "az"]) {
     assert.deepEqual(
       missing[lang].filter((key) => GUIDE_KEYS.includes(key)),
       [],
       `${lang} is missing a guidance key`,
     );
+
     for (const key of GUIDE_KEYS) {
       setUiLang(lang);
       const text = t(key);
       assert.ok(text && text !== key, `${lang}:${key} is translated`);
     }
   }
+
   assert.deepEqual(
     problems.filter((problem) => GUIDE_KEYS.some((key) => problem.endsWith(":" + key))),
     [],
@@ -520,6 +569,7 @@ const AUDIT_KEYS = [
 
 test("the audit win reasons and host copy are translated in ru, en and az", () => {
   const missing = missingTranslations();
+
   for (const lang of ["en", "ru", "az"]) {
     assert.deepEqual(
       missing[lang].filter((key) => AUDIT_KEYS.includes(key)),
@@ -527,27 +577,34 @@ test("the audit win reasons and host copy are translated in ru, en and az", () =
       `${lang} is missing an audit key`,
     );
   }
+
   assert.deepEqual(
     translationProblems().filter((problem) =>
       AUDIT_KEYS.some((key) => problem.endsWith(":" + key)),
     ),
     [],
   );
+
   for (const lang of ["en", "ru", "az"]) {
     setUiLang(lang);
+
     for (const key of AUDIT_KEYS) {
       const text = t(key, { count: 2 });
       assert.ok(text && text !== key, `${lang}:${key} is translated`);
       assert.doesNotMatch(text, /\{\w+\}/, `${lang}:${key} leaves a placeholder`);
     }
   }
+
   setUiLang("ru");
 });
 
 // Barber r3341: "The Demon may choose 2 players (not another Demon) to swap
 // characters." and "The Demon may choose themself to swap." The old copy
 // excluded the Demon itself, which the source and the swap test both allow.
-const BARBER_COPY: Record<string, { self: RegExp; anotherDemon: RegExp; wrong: RegExp }> = {
+const BARBER_COPY: Record<
+  "ru" | "en" | "az",
+  { self: RegExp; anotherDemon: RegExp; wrong: RegExp }
+> = {
   ru: { self: /себя/, anotherDemon: /другого Демона/, wrong: /не Демона/ },
   en: { self: /itself|themself/, anotherDemon: /another Demon/, wrong: /not the Demon/ },
   az: { self: /özü/, anotherDemon: /başqa Demon/, wrong: /özü istisna/ },
@@ -562,6 +619,7 @@ test("the Barber hint lets the Demon swap itself and forbids another Demon (SNV-
     assert.match(text, copy.anotherDemon, `${lang}: another Demon is excluded`);
     assert.doesNotMatch(text, copy.wrong, `${lang}: the hint does not exclude the Demon`);
   }
+
   setUiLang("ru");
 });
 
@@ -586,6 +644,7 @@ test("the Artist Vortox warning is translated in ru, en and az", () => {
       `${lang}: the general hint is neutral`,
     );
   }
+
   setUiLang("ru");
 });
 
@@ -613,14 +672,17 @@ function refusalCatalog(id: string, name: string, team: Role["team"] | "loric" =
     team: roleTeam(roleId)!,
     edition: "tb",
   }));
+
   // The catalog only supplies the displayed name; the support classifier, not
   // the entry, decides the status. A Loric character has no playable team, so
   // the entry names its real team.
+  // SAFETY: Test fixtures pass an unplayable Loric team outside Role's playable union; the support classifier decides support.
   catalog.push({ id, name, team: team as Role["team"], edition: "tb" });
+
   return catalog;
 }
 
-const REFUSAL_COPY: Record<string, RegExp> = {
+const REFUSAL_COPY: Record<"ru" | "en" | "az", RegExp> = {
   ru: /не входят в сценарий: /,
   en: /outside the playable teams cannot be in a script: /,
   az: /kənar rollar ssenaridə ola bilməz: /,
@@ -632,11 +694,13 @@ function refusedImport(id: string, name: string) {
     refusalCatalog(id, name),
     "clipboard",
   );
+
   if (result.ok) assert.fail("a script naming " + id + " must be refused");
   assert.equal(result.code, "unsupported");
   assert.deepEqual(result.knownUnsupported, [id]);
   assert.equal(result.errorKey, "scriptUnsupportedRoles");
   assert.ok(result.error.includes(name), "the engine fallback names the character");
+
   return result;
 }
 
@@ -645,6 +709,7 @@ test("a Fabled character imports as script data, not as a refusal (SYS-SANDBOX-0
   assert.equal(roleSupport("djinn").status, "known-unsupported");
   const catalog = refusalCatalog("djinn", "Djinn", "fabled");
   const result = parseScript(JSON.stringify([...REFUSAL_POOL, "djinn"]), catalog, "clipboard");
+
   if (!result.ok) assert.fail(result.error);
   assert.equal(result.script.manualOnly, true);
   assert.equal(result.script.characters?.djinn?.team, "fabled");
@@ -653,12 +718,15 @@ test("a Fabled character imports as script data, not as a refusal (SYS-SANDBOX-0
 
 test("the refusal names every refused Loric character in script order (SYS-SCRIPTS-02)", () => {
   const catalog = refusalCatalog("zenomancer", "Zenomancer");
+  // SAFETY: Test fixtures pass an unplayable Loric team outside Role's playable union; the support classifier decides support.
   catalog.push({ id: "bigwig", name: "Big Wig", team: "loric" as Role["team"], edition: "tb" });
+
   const result = parseScript(
     JSON.stringify([...REFUSAL_POOL, "zenomancer", "bigwig"]),
     catalog,
     "clipboard",
   );
+
   if (result.ok) assert.fail("a script naming a Loric character must be refused");
   assert.equal(result.code, "unsupported");
   assert.deepEqual(result.knownUnsupported, ["zenomancer", "bigwig"]);
@@ -667,6 +735,7 @@ test("the refusal names every refused Loric character in script order (SYS-SCRIP
     result.error.includes("Zenomancer, Big Wig"),
     "the engine fallback joins every refused name",
   );
+
   for (const [lang, copy] of Object.entries(REFUSAL_COPY)) {
     setUiLang(lang);
     const text = t(result.errorKey!, result.errorVars);
@@ -676,6 +745,7 @@ test("the refusal names every refused Loric character in script order (SYS-SCRIP
       `${lang}: both refused characters are named and joined`,
     );
   }
+
   setUiLang("ru");
 });
 
@@ -683,6 +753,7 @@ test("a Loric character is known-unsupported and the import refusal is translate
   assert.equal(roleSupport("zenomancer").level, "unsupported");
   assert.equal(roleSupport("zenomancer").status, "known-unsupported");
   const result = refusedImport("zenomancer", "Zenomancer");
+
   for (const [lang, copy] of Object.entries(REFUSAL_COPY)) {
     setUiLang(lang);
     const text = t(result.errorKey!, result.errorVars);
@@ -690,6 +761,7 @@ test("a Loric character is known-unsupported and the import refusal is translate
     assert.match(text, /Zenomancer/, `${lang}: the refused Loric is named`);
     assert.doesNotMatch(text, /\{\w+\}/, `${lang}: no placeholder is left`);
   }
+
   setUiLang("ru");
 });
 
@@ -698,22 +770,29 @@ const SOURCE_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
+
     if (entry.isDirectory()) return sourceFiles(path);
+
     return /\.(ts|tsx)$/.test(path) && !path.endsWith(".test.ts") ? [path] : [];
   });
 }
 
 test("every literal t() key resolves in all three catalogs (SYS-I18N-01)", () => {
   const keys = new Set<string>();
+
   for (const file of sourceFiles(join(SOURCE_ROOT, "src"))) {
     const source = readFileSync(file, "utf8");
+
     for (const match of source.matchAll(/\bt\(\s*"([^"]+)"\s*(?:,|\))/g)) keys.add(match[1]!);
   }
+
   const missing: string[] = [];
+
   for (const key of keys) {
     for (const [code, dict] of Object.entries(CATALOGS))
       if (!Object.hasOwn(dict, key)) missing.push(code + ":" + key);
   }
+
   assert.deepEqual(missing.sort(), [], "literal t() keys missing from a catalog");
   assert.ok(keys.has("role.sweetheart"), "the Sweetheart panel key is used as a literal t() key");
 });
@@ -740,6 +819,7 @@ test("user-facing surfaces route copy and accessibility labels through the catal
     /entry\.(title|detail|phase)\b/,
     "the demo does not render raw engine log strings",
   );
+
   for (const file of [
     "src/ui/components/language-switch.tsx",
     "src/ui/screens/reference/index.tsx",
@@ -752,10 +832,12 @@ test("user-facing surfaces route copy and accessibility labels through the catal
       `${file} localizes its language aria-label`,
     );
   }
+
   const html = readFileSync(join(SOURCE_ROOT, "index.html"), "utf8");
   assert.doesNotMatch(html, /<noscript>Grimoria needs JavaScript\.<\/noscript>/);
   assert.match(html, /<noscript>[^<]*[\u0400-\u04FF]/, "the default noscript copy is localized");
   const fallback = readFileSync(join(SOURCE_ROOT, "scripts/build-fallback.ts"), "utf8");
+
   for (const code of ["ru", "en", "az"])
     assert.match(fallback, new RegExp("^\\s+" + code + ":", "m"), `fallback copy for ${code}`);
   assert.match(fallback, /document\.documentElement\.lang = lang/, "fallback sets its language");

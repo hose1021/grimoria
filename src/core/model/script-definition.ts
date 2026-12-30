@@ -10,6 +10,7 @@ import {
 } from "./interactions.ts";
 import { roleSupport, scriptSupport, type CharacterStatus } from "./support.ts";
 import type { SupportLevel } from "./role-ids.ts";
+import { isString } from "./external.ts";
 
 // A script is data: a normalized character set plus the evidence that this
 // build can compose those characters. It is never a second engine and never a
@@ -101,20 +102,27 @@ export function scriptCompatibility(script: Script | null | undefined): ScriptCo
       evidenceRevision: JINX_RESOURCES_VERSION,
     };
   }
+
   const roles = [...new Set(script.roles ?? [])];
   const support = scriptSupport(roles);
+
   const roleVerdicts = roles.map((roleId) => {
     const verdict = roleSupport(roleId);
+
     return { roleId, level: verdict.level, status: verdict.status, reason: verdict.reason };
   });
+
   const interactions = interactionsFor(roles).map(interactionVerdict);
   const levels: SupportLevel[] = [support.level, ...interactions.map((entry) => entry.status)];
+
   const level: SupportLevel = levels.includes("unsupported")
     ? "unsupported"
     : levels.includes("requires-storyteller-choice")
       ? "requires-storyteller-choice"
       : "verified";
+
   const manualOnly = isManualScript(script);
+
   return {
     level,
     automatic: !manualOnly && level !== "unsupported" && support.unknown.length === 0,
@@ -138,26 +146,29 @@ export function scriptRunsAutomatically(script: Script | null | undefined): bool
 export function defineScript(script: Script): ScriptDefinition {
   const compatibility = scriptCompatibility(script);
   const editions = [...editionsIn(script.roles ?? [])];
+
   const teams = {
     townsfolk: 0,
     outsider: 0,
     minion: 0,
     demon: 0,
   };
+
   for (const roleId of script.roles ?? []) {
     const team = roleTeam(roleId);
+
     if (team) teams[team] += 1;
   }
+
   const official =
     script.source === "official" &&
     (script.edition === "tb" || script.edition === "bmr" || script.edition === "snv");
+
   return {
     script,
     origin: official ? "official" : "imported",
     rulesetRevision:
-      typeof script.rulesetRevision === "string" && script.rulesetRevision
-        ? script.rulesetRevision
-        : null,
+      isString(script.rulesetRevision) && script.rulesetRevision ? script.rulesetRevision : null,
     roles: [...(script.roles ?? [])],
     mixed: editions.length > 1,
     editions,

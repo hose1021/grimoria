@@ -19,25 +19,32 @@ export function recordCannibalExecution(
   ports: CommandExecutionContext = systemPorts,
 ): void {
   if (isManualScript(state.script)) return;
+
   if (death.cause !== "execution" || !death.roleId) return;
+
   const cannibal = orderedPlayers(state).find(
     (player) => player.roleId === "cannibal" && player.alive && player.id !== death.playerId,
   );
+
   if (!cannibal) return;
   // Cannibal r3578: each execution death replaces the previous ability.
   clearPersistentAbilityEffects(state, cannibal.id, ports.rulesetVersion);
   clearCatfishingHolderSetup(state, cannibal, ports.rulesetVersion);
   clearWidowPoison(state, cannibal.id, ports.rulesetVersion);
+
   for (const effect of state.effects) {
     if (effect.cannibal === true) effect.active = false;
   }
+
   cannibal.used = cannibal.used || {};
   cannibal.used.cannibalLastRole = death.roleId;
   const team = roleTeam(death.roleId);
+
   // The character change does not change the executee’s alignment (Cannibal r3578).
   const good = usesCannibalAlignment(ports.rulesetVersion)
     ? realTeamOf(state.players[death.playerId]) === "good"
     : team === "townsfolk" || team === "outsider";
+
   if (good) {
     cannibal.used.cannibalAbility = death.roleId;
     addLog(
@@ -51,6 +58,7 @@ export function recordCannibalExecution(
       },
       ports,
     );
+
     if (death.roleId === "butler") {
       addLog(
         state,
@@ -64,8 +72,10 @@ export function recordCannibalExecution(
         ports,
       );
     }
+
     return;
   }
+
   delete cannibal.used.cannibalAbility;
   state.effects.push({
     id: "eff-cannibal-" + cannibal.id + "-" + (state.effects.length + 1) + "-" + idSuffix(ports, 4),
@@ -99,6 +109,7 @@ export function clearCannibalState(state: GameState, player: Player): void {
     delete player.used.cannibalAbility;
     delete player.used.cannibalLastRole;
   }
+
   for (const effect of state.effects) {
     if (effect.cannibal === true && effect.sourceId === player.id) effect.active = false;
   }

@@ -30,7 +30,9 @@ export function acquiredWidowStep(state: GameState, actor: Player, order: number
 export function borrowedWidowSteps(state: GameState, version?: string): NightStep[] {
   if (!usesAcquiredWidowWake(state, version)) return [];
   const night = nightAt(state).number;
+
   if (night <= 1 || executionDeathForDay(state, night - 1)?.roleId !== "widow") return [];
+
   return livingPlayers(state)
     .filter((player) => cannibalAbilityOf(player) === "widow")
     .map((player) => acquiredWidowStep(state, player, nightOrderRank("widow", 1)));
@@ -46,6 +48,7 @@ export function widowResolverNight(step: NightStep, actualNight: number, version
  * happens. The actual character-change requeue already cancels it. */
 export function cancelAcquiredWidowWake(state: GameState, actorId: string, version?: string): void {
   if (!usesAcquiredWidowWake(state, version)) return;
+
   for (const step of state.night.queue) {
     if (
       step.actorId !== actorId ||

@@ -18,6 +18,7 @@ test("unreleased entries, a new release, CRLF and the link footer can change ind
   )
     .replace("old-url", "new-url\n[1.1.0]: new-release-url")
     .replaceAll("\n", "\r\n");
+
   assert.equal(compareRelease("1.0.0", TAGGED, working), undefined);
 });
 
@@ -46,9 +47,11 @@ test("the CLI checks local tags and distinguishes drift from missing history", (
   const root = mkdtempSync(join(tmpdir(), "grimoria-release-check-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const git = (...args: string[]) => execFileSync("git", args, { cwd: root, stdio: "pipe" });
+
   const check = (cwd = root) => {
     const script = fileURLToPath(new URL("./check-released-changelog.ts", import.meta.url));
     const run = spawnSync(process.execPath, [script], { cwd, encoding: "utf8" });
+
     return { code: run.status, log: run.stdout + run.stderr };
   };
 

@@ -26,60 +26,75 @@ function game(demon = "po", version?: string, firstNightImpairmentFixture = fals
     7: "professor",
     8: "fool",
   };
+
   const state = createGame(8);
   const runtime = createRuntime();
   let id = 0;
-  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
-    const result = applyCommand(
-      state,
-      {
-        type,
-        payload,
-        id: "lunatic-report-" + ++id,
-        at: "2030-01-01T00:00:00.000Z",
-        ...(version ? { rulesetVersion: version } : {}),
-      } as Command,
-      runtime,
-    );
+
+  const run = (type: Command["type"], payload: ExternalRecord = {}) => {
+    const command: Command = {
+      id: "lunatic-report-" + ++id,
+      type,
+      payload,
+      at: "2030-01-01T00:00:00.000Z",
+    };
+
+    if (version) command.rulesetVersion = version;
+    const result = applyCommand(state, command, runtime);
+
     assert.equal(result.status, "allowed", JSON.stringify({ type, payload, result }));
   };
+
   const step = (roleId: string) => {
     const found = state.night.queue.find((s) => s.roleId === roleId && !s.done && !s.skipped);
     assert.ok(found, roleId);
+
     return found;
   };
+
   const close = (execute?: string) => {
     for (let guard = 0; guard < 30; guard++) {
       const active = state.night.queue.find((s) => !s.done && !s.skipped);
+
       if (!active) break;
       run(active.optional ? "skipStep" : "completeNightStep", { key: active.key });
     }
+
     run("endNight");
+
     if (execute) run("executeByDecision", { playerId: execute });
     run("endDay");
   };
+
   const startTurn = (targetIds: string[], courtier = false) => {
     const court = state.night.queue.find((s) => s.roleId === "courtier" && !s.done);
+
     if (court) {
       if (courtier) run("completeNightStep", { key: court.key, roleId: "lunatic" });
       else run("skipStep", { key: court.key });
     }
+
     run("completeNightStep", { key: step("lunatic").key, targetIds });
   };
+
   const finishTurn = () => {
     while (true) {
       const card = state.night.queue.find((s) => s.system === "lunatic" && !s.done && !s.skipped);
+
       if (!card) break;
       run("completeNightStep", { key: card.key });
     }
+
     run("completeNightStep", { key: step(demon).key, targetIds: ["4"], deathIds: [] });
     close();
   };
+
   const checkReplay = () => {
     const restored = replay(state.journal);
     assert.equal(restored.ok, true, JSON.stringify(restored));
     assert.deepEqual(canonicalState(restored.state), canonicalState(state));
   };
+
   run("bagUpdate", {
     patch: {
       script: badMoonRisingScript(),
@@ -92,12 +107,16 @@ function game(demon = "po", version?: string, firstNightImpairmentFixture = fals
     },
   });
   run("startGame", { options: { assignment } });
+
   let intro:
     | { impaired: boolean; projected: string | null | undefined; recorded: unknown }
     | undefined;
+
   for (let guard = 0; guard < 30; guard++) {
     const active = state.night.queue.find((s) => !s.done && !s.skipped);
+
     if (!active) break;
+
     if (active.roleId === "lunatic") {
       // Ordinary BMR has no natural impairment before first-night Lunatic.
       // Synthetic correction state tests the defensive identity guard.
@@ -114,12 +133,14 @@ function game(demon = "po", version?: string, firstNightImpairmentFixture = fals
       run("completeNightStep", { key: active.key, targetIds: [demon === "pukka" ? "4" : "3"] });
     } else if (active.system === "demoninfo") {
       const impaired = isImpaired(state, "2");
+
       const projected = infoForStep(
         state,
         active,
         {},
         { ...systemPorts, rulesetVersion: version },
       ).lunaticId;
+
       run("completeNightStep", { key: active.key });
       intro = {
         impaired,
@@ -130,7 +151,9 @@ function game(demon = "po", version?: string, firstNightImpairmentFixture = fals
       run("completeNightStep", { key: active.key, targetIds: ["2"] });
     else run(active.optional ? "skipStep" : "completeNightStep", { key: active.key });
   }
+
   close("4");
+
   return { state, run, step, startTurn, finishTurn, checkReplay, intro };
 }
 
@@ -145,6 +168,7 @@ test("a drunk Lunatic keeps the pretend Po turn and charge, without revealing st
   ]);
   assert.equal(g.state.players["2"].used.lunaticTargetNight, 2);
   g.finishTurn();
+
   for (const [night, targets] of [
     [3, ["6"]],
     [4, []],
@@ -170,6 +194,7 @@ test("a drunk Lunatic keeps the pretend Po turn and charge, without revealing st
     assert.equal(g.state.players["2"].used.poNoOne, targets.length === 0);
     g.finishTurn();
   }
+
   assert.equal(isImpaired(g.state, "2"), false);
   g.startTurn(["6"]);
   card = g.state.night.queue.find((s) => s.system === "lunatic")!;
@@ -210,8 +235,10 @@ test("first-night introduction omits an impaired Lunatic in a synthetic correcti
   for (const version of [undefined, BMR_FIRST_DEATH_RULESET_VERSION]) {
     const g = game("po", version, true),
       expected = version ? "2" : null;
+
     assert.deepEqual(g.intro, { impaired: true, projected: expected, recorded: expected });
   }
+
   const healthy = game();
   assert.deepEqual(healthy.intro, { impaired: false, projected: "2", recorded: "2" });
   healthy.checkReplay();
@@ -228,35 +255,46 @@ test("impaired Lunatic report remains host-only across a returned Grandmother's 
     7: "gossip",
     8: "professor",
   };
+
   const state = createGame(8),
     runtime = createRuntime();
+
   let id = 0;
-  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+
+  const run = (type: Command["type"], payload: ExternalRecord = {}) => {
     const r = applyCommand(
       state,
-      { id: "combined-lunatic-" + ++id, type, payload, at: "2030-01-01T00:00:00Z" } as Command,
+      { id: "combined-lunatic-" + ++id, type, payload, at: "2030-01-01T00:00:00Z" },
       runtime,
     );
+
     assert.equal(r.status, "allowed", JSON.stringify(r));
   };
+
   const step = (roleId: string) => {
     const found = state.night.queue.find((s) => s.roleId === roleId && !s.done && !s.skipped);
     assert.ok(found, roleId);
+
     return found;
   };
+
   const finish = () => {
     while (true) {
       const s = state.night.queue.find((s) => !s.done && !s.skipped);
+
       if (!s) break;
+
       if (s.roleId === "grandmother" && state.night.number === 1)
         run("completeNightStep", { key: s.key, targetIds: ["6"] });
       else if (s.roleId === "lunatic" && state.night.number === 1)
         run("completeNightStep", { key: s.key, targetIds: ["3"] });
       else run(s.optional ? "skipStep" : "completeNightStep", { key: s.key });
     }
+
     run("endNight");
     run("endDay");
   };
+
   run("bagUpdate", {
     patch: {
       script: badMoonRisingScript(),

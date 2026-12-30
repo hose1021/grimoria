@@ -8,15 +8,18 @@ import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPT = join(ROOT, "scripts", "rules-for.ts");
 
-function run(...args: string[]): { status: number; stderr: string; stdout: string } {
+function run(...args: string[]) {
   try {
     const stdout = execFileSync(process.execPath, [SCRIPT, ...args], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
     });
+
     return { status: 0, stdout, stderr: "" };
   } catch (error) {
+    // SAFETY: execFileSync throws an Error carrying the child process status, stdout and stderr.
     const failure = error as { status?: number; stderr?: string; stdout?: string };
+
     return {
       status: failure.status ?? 1,
       stdout: failure.stdout ?? "",
@@ -28,6 +31,7 @@ function run(...args: string[]): { status: number; stderr: string; stdout: strin
 test("a supported role prints all four sections", () => {
   const result = run("imp");
   assert.equal(result.status, 0);
+
   for (const heading of [
     "## Official text",
     "## Registry rows",
@@ -36,6 +40,7 @@ test("a supported role prints all four sections", () => {
   ]) {
     assert.ok(result.stdout.includes(heading), `missing ${heading}`);
   }
+
   assert.match(result.stdout, /Each night\*, choose a player: they die/);
   assert.match(result.stdout, /## Registry rows\n\n- TB-IMP-01 verified r\d+: Each night/);
   assert.match(result.stdout, /Rules: \d+ from rules\/roles\/imp\.json/);

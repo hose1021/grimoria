@@ -5,6 +5,7 @@ import { role as sage } from "./sage/role.ts";
 import { role as sweetheart } from "./sweetheart/role.ts";
 import { deathStepOf, nightResolverFor, nightStepFor } from "./night-step.ts";
 import type { RoleModule } from "./types.ts";
+import { isFunction } from "../model/external.ts";
 
 function assertBothSteps(role: RoleModule, roleId: string, target: string) {
   assert.equal(nightResolverFor(role, 2), undefined, roleId + " keeps the engine path");
@@ -22,8 +23,8 @@ function assertBothSteps(role: RoleModule, roleId: string, target: string) {
     { target, infoKind: "note" },
     roleId + " death step",
   );
-  assert.equal(typeof night.actor, "function");
-  assert.equal(typeof death.actor, "function");
+  assert.equal(isFunction(night.actor), true);
+  assert.equal(isFunction(death.actor), true);
 }
 
 test("the Barber declares both wakes on capabilities (SNV-BARBER-01)", () => {

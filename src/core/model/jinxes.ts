@@ -156,5 +156,6 @@ export function jinxFor(a: RoleId, b: RoleId): JinxPair | null {
 
 export function scriptJinxes(roles: readonly RoleId[]): readonly JinxPair[] {
   const unique = [...new Set(roles)];
+
   return JINX_PAIRS.filter((entry) => entry.roles.every((id) => unique.includes(id)));
 }

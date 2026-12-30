@@ -35,17 +35,22 @@ export type Panel = "play" | "roster" | "tools";
 
 function useMap<T>(initial: Map<string, T>) {
   const [map, setMap] = useState(initial);
+
   const put = useCallback((key: string, value: T) => {
     setMap((previous) => new Map(previous).set(key, value));
   }, []);
+
   const drop = useCallback((key: string) => {
     setMap((previous) => {
       const next = new Map(previous);
       next.delete(key);
+
       return next;
     });
   }, []);
+
   const reset = useCallback(() => setMap(new Map()), []);
+
   return { map, put, drop, reset };
 }
 
@@ -166,9 +171,11 @@ export function useTableDrafts(
   const jugglerGuesses = useMap<JugglerDraft>(new Map());
   const targets = useMap<string[]>(restoredMap(restored, restored?.targets));
   const redirects = useMap<string | null>(restoredMap(restored, restored?.redirect));
+
   const registrations = useMap<Record<string, string>>(
     restoredMap(restored, restored?.registrations),
   );
+
   const givens = useMap<StepInfo>(restoredMap(restored, restored?.given));
   // Source choices are explicit and transient: never restore or infer one on reload.
   const targetDeaths = useMap<TargetDeath>(new Map());
@@ -178,6 +185,7 @@ export function useTableDrafts(
   const bmrDrunk = useMap<string | null>(restoredMap(restored, restored?.bmrDrunk));
   const widowKnow = useMap<string | null>(restoredMap(restored, restored?.widowKnow));
   const bmrPoison = useMap<string | null>(restoredMap(restored, restored?.bmrPoison));
+
   const alhadikhiaChoices = useMap<Record<string, boolean>>(
     restoredMap(restored, restored?.alhadikhiaChoices),
   );

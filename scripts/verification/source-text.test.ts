@@ -21,6 +21,7 @@ test("stripComments keeps string contents and removes both comment forms", () =>
     'const marker = 1; /* block test("hidden", () => {}) */',
     "const template = `// still a string`;",
   ].join("\n");
+
   const stripped = stripComments(source);
   assert.ok(stripped.includes('"http://example.test//path"'));
   assert.ok(stripped.includes("`// still a string`"));
@@ -43,6 +44,7 @@ test("testDeclarations captures plain and only declarations as running", () => {
     test("explicit false", { skip: false }, () => {});
     test(\`a template \${name} test\`, () => {});
   `);
+
   assert.deepEqual(
     declarations.map((entry) => [entry.name, entry.skipped]),
     [
@@ -67,6 +69,7 @@ test("testDeclarations keeps indexing after a regex literal holds an apostrophe"
     const ALSO = /не обязан's/;
     test("after the literal", () => {});
   `);
+
   assert.deepEqual(
     declarations.map((entry) => entry.name),
     ["before the literal", "after the literal"],
@@ -96,6 +99,7 @@ test("testDeclarations ignores a commented-out declaration", () => {
     /* test("removed evidence too", () => {}); */
     test("real evidence", () => {});
   `);
+
   assert.deepEqual(declarations, [{ name: "real evidence", skipped: false }]);
 });
 
@@ -105,6 +109,7 @@ test("testDeclarations treats every test in a skipped suite as skipped", () => {
       test("inner", () => {});
     });
   `);
+
   assert.deepEqual(declarations, [{ name: "inner", skipped: true }]);
 });
 
@@ -114,6 +119,7 @@ test("testDeclarations ignores test source carried in a string literal", () => {
     const example = "test('another fixture', () => {})";
     test("real evidence", () => {});
   `);
+
   assert.deepEqual(declarations, [{ name: "real evidence", skipped: false }]);
 });
 
@@ -143,8 +149,10 @@ test("commandReferences counts dispatch sites but not comment mentions", () => {
     ports.commands.dispatch({ type: "startNight", payload: {} });
     ports.commands.completeNightStep(step);
   `;
+
   assert.equal(commandReferences(live, "startNight"), 1);
   assert.equal(commandReferences(live, "completeNightStep"), 1);
+
   for (const source of [
     'const fixture = "actions.run({type: startNight})";',
     'type Shape = {type:"startNight"}; actions.preview({type:"startNight"});',
@@ -162,6 +170,7 @@ test("commandReferences counts dispatch sites but not comment mentions", () => {
     commandReferences('actions.run(flag ? {type:"startNight"} : {type:"other"});', "startNight"),
     1,
   );
+
   for (const file of [
     "src/entry/store.test.ts",
     "src/ui/projection.test-d.ts",
@@ -177,6 +186,7 @@ test("commandReferences counts dispatch sites but not comment mentions", () => {
 
 test("test-only and preview command references cannot satisfy production UI coverage", () => {
   const root = mkdtempSync(join(tmpdir(), "grimoria-ui-proof-"));
+
   try {
     mkdirSync(join(root, "src/ui"), { recursive: true });
     mkdirSync(join(root, "src/entry"), { recursive: true });

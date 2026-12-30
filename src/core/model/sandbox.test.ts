@@ -20,10 +20,12 @@ function catalogOf(
     team: roleTeam(id)!,
     edition: "tb",
   }));
+
   for (const entry of entries) {
     if (roles.some((role) => role.id === entry.id)) continue;
     roles.push({ ...entry, edition: "traveller" });
   }
+
   return roles;
 }
 
@@ -101,7 +103,9 @@ function lunarJson(): string {
 
 function parseLunar() {
   const result = parseScript(lunarJson(), LUNAR_CATALOG, "url");
+
   if (!result.ok) assert.fail(result.error);
+
   return result;
 }
 
@@ -112,8 +116,10 @@ test("a names-only script tool JSON imports as a manual sandbox with catalog dat
   assert.equal(result.script.manualOnly, true);
   assert.equal(result.script.edition, "custom");
   assert.equal(result.script.roles.length, 25);
+
   const teamOf = (id: RoleId) =>
     result.script.characters?.[id]?.team ?? LUNAR_CATALOG.find((role) => role.id === id)?.team;
+
   assert.deepEqual(
     ["townsfolk", "outsider", "minion", "demon"].map(
       (team) => result.script.roles.filter((id) => teamOf(id) === team).length,
@@ -136,10 +142,12 @@ test("a names-only script tool JSON imports as a manual sandbox with catalog dat
   ]);
   assert.ok(!result.script.roles.includes("spiritofivory"), "a Fabled never enters the bag");
   assert.equal(result.script.characters?.spiritofivory?.team, "fabled");
+
   for (const id of ["pixie", "lycanthrope", "magician", "puzzlemaster"]) {
     assert.ok(result.script.characters?.[id], id + " is copied from the catalog");
     assert.ok(result.script.characters?.[id]?.ability, id + " keeps its ability");
   }
+
   assert.equal(result.script.characters?.cannibal, undefined, "an implemented role needs no copy");
   assert.equal(
     result.script.characters?.marionette,
@@ -158,6 +166,7 @@ test("a full custom definition is accepted, an incomplete one is rejected with i
     ]),
     LUNAR_CATALOG,
   );
+
   if (!accepted.ok) assert.fail(accepted.error);
   assert.equal(accepted.script.manualOnly, true);
   assert.equal(accepted.script.characters?.dreamweaver?.name, "Dreamweaver");
@@ -173,6 +182,7 @@ test("a full custom definition is accepted, an incomplete one is rejected with i
       JSON.stringify(["chef", "empath", "monk", "poisoner", "imp", broken]),
       LUNAR_CATALOG,
     );
+
     if (rejected.ok) assert.fail(broken.id + " must be rejected");
     assert.equal(rejected.code, "unknown");
     assert.ok(rejected.unknown.includes(broken.id));
@@ -185,6 +195,7 @@ test("duplicate ids are refused with a clear reason (SYS-SANDBOX-03)", () => {
     JSON.stringify(["chef", "empath", "monk", "poisoner", "imp", "chef"]),
     LUNAR_CATALOG,
   );
+
   if (result.ok) assert.fail("a duplicate must be rejected");
   assert.equal(result.code, "script");
   assert.match(result.error, /chef/);
@@ -200,6 +211,7 @@ test("travellers stay out of the bag and a Fabled definition never becomes a sea
     ]),
     LUNAR_CATALOG,
   );
+
   if (!result.ok) assert.fail(result.error);
   assert.ok(result.travellers.includes("wanderer"));
   assert.ok(!result.script.roles.includes("wanderer"));
@@ -213,6 +225,7 @@ const CUSTOM_ROLES: RoleId[] = [
   "m2",
   "d1",
 ];
+
 const CUSTOM_CHARACTERS: Record<RoleId, ScriptCharacter> = Object.fromEntries(
   CUSTOM_ROLES.map((id) => [
     id,
@@ -241,6 +254,7 @@ function sandboxGame(count: number, roles: RoleId[], bluffs: RoleId[]) {
   game.scriptId = game.script.id;
   game.setup.roles = roles.slice();
   game.setup.bluffs = bluffs.slice();
+
   return game;
 }
 
@@ -249,6 +263,7 @@ function dealCustom(count: number) {
     count === 7
       ? ["t1", "t2", "t3", "t4", "t5", "m1", "d1"]
       : ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "m1", "m2", "d1"];
+
   const unused = CUSTOM_ROLES.filter((id) => !roles.includes(id));
   const bluffs = unused.filter((id) => id.startsWith("t")).slice(0, 3);
   const game = sandboxGame(count, roles, bluffs);
@@ -256,6 +271,7 @@ function dealCustom(count: number) {
   assert.deepEqual(validateState(game), []);
   const result = dealGame(game);
   assert.equal(result.ok, true, JSON.stringify(result));
+
   return game;
 }
 
@@ -272,12 +288,16 @@ test("a sandbox bag deals to 7 and 10 players and keeps the team counters (SYS-S
     const dealt = Object.values(game.players).map((player) => player.roleId!);
     const tags = CUSTOM_CHARACTERS;
     const teamOf = (id: RoleId) => tags[id]?.team ?? null;
+
     const counted = bagCounts(dealt, (id) => {
       const team = teamOf(id);
+
       return team && team !== "fabled" ? team : null;
     });
+
     const required = compositionFor(count, game.setup.roles)!;
     assert.deepEqual(counted, required);
+
     for (const player of Object.values(game.players)) {
       const team = CUSTOM_CHARACTERS[player.roleId || ""]?.team;
       const evil = team === "minion" || team === "demon";
@@ -289,9 +309,11 @@ test("a sandbox bag deals to 7 and 10 players and keeps the team counters (SYS-S
 test("export and import keep the sandbox definitions and dealt roles (SYS-SANDBOX-06)", () => {
   const game = dealCustom(10);
   const restored = importGame(exportGame(game));
+
   if (!restored.ok) assert.fail(restored.error);
   assert.deepEqual(restored.state.script, game.script);
   assert.deepEqual(validateState(restored.state), []);
+
   for (const id of game.order) {
     assert.equal(restored.state.players[id].roleId, game.players[id].roleId);
   }
@@ -332,6 +354,7 @@ test("state validation accepts a defined role and rejects an undeclared one (SYS
 
 test("official scripts keep their roster and support level (SYS-SANDBOX-08)", () => {
   const result = parseScript(JSON.stringify(ALL_ROLES), LUNAR_CATALOG);
+
   if (!result.ok) assert.fail(result.error);
   assert.equal(result.script.manualOnly, undefined);
   assert.equal(result.script.characters, undefined);
@@ -384,6 +407,7 @@ test("an official script cannot carry character definitions (SYS-SANDBOX-09)", (
   );
 
   const game = createGame(7);
+
   const written = applyCommand(game, {
     id: "sandbox-official-script",
     type: "bagUpdate",
@@ -402,12 +426,14 @@ test("an official script cannot carry character definitions (SYS-SANDBOX-09)", (
       },
     },
   });
+
   assert.equal(written.status, "rejected", JSON.stringify(written));
   assert.equal(game.script.id, "tb");
 });
 
 test("a sandbox script forces manual-only play with no night queue and no win check (SYS-SANDBOX-10)", () => {
   const game = createGame(7);
+
   const written = applyCommand(game, {
     id: "sandbox-manual-only",
     type: "bagUpdate",
@@ -427,6 +453,7 @@ test("a sandbox script forces manual-only play with no night queue and no win ch
       },
     },
   });
+
   assert.equal(written.status, "allowed", JSON.stringify(written));
   assert.equal(game.script.manualOnly, true, "definitions force the manual-only switch");
 

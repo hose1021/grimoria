@@ -24,6 +24,7 @@ function resolve(overrides: Partial<AbilityContext> = {}): AbilityDecision {
   const facts = context(overrides);
   const resolver = nightResolverFor(role, facts.at.number);
   assert.ok(resolver, "the module owns the resolution");
+
   return resolver(facts);
 }
 
@@ -32,12 +33,14 @@ test("the Devil's Advocate module declares a step for every night, and the choic
     target: "one-any",
     noteKey: "note.bmr.devilAdvocateFirst",
   });
+
   for (const night of [2, 5]) {
     assert.deepEqual(nightStepFor(role, night), {
       target: "one-any",
       noteKey: "note.bmr.devilAdvocateOther",
     });
   }
+
   for (const night of [1, 2, 5]) {
     assert.deepEqual(nightArmFor(role, night)?.endsOnUse, ["survives-execution"]);
   }

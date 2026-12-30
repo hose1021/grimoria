@@ -17,6 +17,7 @@ test("the seat projection carries a name and a seat number only", () => {
     { id: "2", seat: 2, name: "Bo" },
   ]);
   const text = JSON.stringify(seats);
+
   for (const secret of ["imp", "drunk", "chef", "demon", "townsfolk", "alive", "roleId"]) {
     assert.equal(text.includes(secret), false, `the projection leaks ${secret}`);
   }

@@ -13,11 +13,11 @@ export function revolutionaryRegistrationError(
   registrations: Record<string, string> = {},
   version?: string,
 ): string | null {
-  const chosen = Object.entries(registrations).filter(
-    ([, value]) => typeof value === "string" && value.startsWith("rev:"),
-  );
+  const chosen = Object.entries(registrations).filter(([, value]) => value.startsWith("rev:"));
+
   if (!chosen.length) return null;
   const pair = state.setup.revolutionary;
+
   if (
     !supportsRevolutionary(version) ||
     !pair ||
@@ -29,37 +29,44 @@ export function revolutionaryRegistrationError(
   const [id, value] = chosen[0]!;
   const override = decodeRevolutionaryRegistration(value);
   const player = state.players[id];
+
   if (!override || !player || !pair.pair.includes(id))
     return "Выберите участника пары Революционеров.";
+
   if (
     (override.roleId &&
       (!state.script.roles.includes(override.roleId) || override.roleId === player.roleId)) ||
     (override.alignment && override.alignment === realTeamOf(player))
   )
     return "Выберите отличающуюся регистрацию.";
+
   // An impaired observer can already receive false information. Do not spend
   // the once-per-game registration on an observation that has no checked truth.
   if (!step.actorId || isImpaired(state, step.actorId))
     return "Нет действующей способности для этой регистрации.";
+
   // The initial implemented paths are deliberately limited to observations
   // that pass through the registered facts. All other paths reject, not guess.
   if (step.roleId === "dreamer" && targets[0] === id && override.roleId) return null;
+
   if (
     step.roleId === "empath" &&
     aliveNeighbors(state, step.actorId).includes(id) &&
     override.alignment
   )
     return null;
+
   if (step.roleId === "noble" && targets.includes(id) && override.alignment) return null;
+
   if (["investigator", "washerwoman", "librarian"].includes(step.roleId || "")) {
     const prepared = state.setup.info[step.roleId || ""];
-    if (
-      prepared &&
-      "roleId" in prepared &&
-      prepared.pair.includes(id) &&
-      override.roleId === prepared.roleId
-    )
-      return null;
+
+    if (prepared) {
+      const pair: readonly string[] = prepared.pair;
+
+      if ("roleId" in prepared && pair.includes(id) && override.roleId === prepared.roleId)
+        return null;
+    }
   }
 
   return "Эта регистрация не относится к текущему действию.";
@@ -72,9 +79,11 @@ export function spendRevolutionaryRegistration(
   version?: string,
 ): void {
   if (!supportsRevolutionary(version) || !state.setup.revolutionary) return;
+
   const chosen = Object.entries(registrations).find(([, value]) =>
     decodeRevolutionaryRegistration(value),
   );
+
   if (chosen)
     state.setup.revolutionary.spent = {
       playerId: chosen[0],

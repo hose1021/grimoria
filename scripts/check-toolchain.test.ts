@@ -19,7 +19,9 @@ import { resolveGateTests } from "./run-gate-tests.ts";
 function scriptTestFiles(directory: string, prefix = "scripts"): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const relative = `${prefix}/${entry.name}`;
+
     if (entry.isDirectory()) return scriptTestFiles(join(directory, entry.name), relative);
+
     return entry.name.endsWith(".test.ts") ? [relative] : [];
   });
 }
@@ -55,6 +57,7 @@ test("a linter in devDependencies is reported", () => {
     ...CLEAN,
     devDependencies: { ...CLEAN.devDependencies, eslint: "9.39.1" },
   });
+
   assert.equal(problems.length, 1);
   assert.match(problems[0], /devDependencies declares "eslint"/);
 });
@@ -114,6 +117,7 @@ for (const name of ["browser-check.mjs", "serve.js", "legacy.cjs", "check.jsx"])
       ...CLEAN,
       scriptFiles: [...CLEAN.scriptFiles, name],
     });
+
     assert.equal(problems.length, 1);
     assert.match(problems[0], new RegExp(`scripts/${name.replace(/\./g, "\\.")}`));
     assert.match(problems[0], /must be TypeScript/);
@@ -132,6 +136,7 @@ test("a scripts test named by no runner is reported", () => {
     runners: ["node --test src/**/*.test.ts"],
     gateRunner: GATE_SOURCE,
   });
+
   assert.deepEqual(problems, [
     "scripts/harness.test.ts is not run by any package script or workflow",
   ]);
@@ -170,9 +175,12 @@ test("an allowlisted findings test passes only while a gate still names it", () 
 
 test("this repository names a runner for every test file under scripts", () => {
   const root = fileURLToPath(new URL("../", import.meta.url));
+
+  // SAFETY: package.json is this repository's manifest, whose scripts entries are strings.
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
     scripts: Record<string, string>;
   };
+
   const workflowDir = join(root, ".github", "workflows");
   assert.deepEqual(
     checkTestWiring({
@@ -195,5 +203,6 @@ test("a gate test resolved by the marker runner counts as wired", () => {
     scriptFiles: ["marker.test.ts"],
     gateTests: ["scripts/marker.test.ts"],
   });
+
   assert.deepEqual(problems, []);
 });

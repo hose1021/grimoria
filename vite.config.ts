@@ -10,6 +10,7 @@ const APP_VERSION = readFileSync(new URL("./VERSION", import.meta.url), "utf8").
 // production build never emits it.
 export default defineConfig(({ mode }) => {
   const testMode = mode === "test";
+
   return {
     base: normalizeBasePath(process.env.BASE_PATH),
     publicDir: "public",

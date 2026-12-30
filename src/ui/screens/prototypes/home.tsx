@@ -11,6 +11,7 @@ export function HomeIndex({ data }: { data: ProtoHome }) {
   const ports = useShellPorts();
   const t = ports.strings.t;
   const teamText = ports.strings.teamText;
+
   return (
     <main className={cx(PAGE, "px-3 py-6 min-[560px]:px-5 min-[560px]:py-10")}>
       <article
@@ -129,6 +130,7 @@ export function HomeTonight({ data }: { data: ProtoHome }) {
   const ports = useShellPorts();
   const t = ports.strings.t;
   const teamText = ports.strings.teamText;
+
   return (
     <main className={cx(PAGE, "px-4 py-7 min-[900px]:px-6 min-[900px]:py-12")}>
       <div className="mx-auto grid w-full max-w-[1120px] gap-8 min-[960px]:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] min-[960px]:gap-12">
@@ -240,8 +242,10 @@ export function HomeTonight({ data }: { data: ProtoHome }) {
 
 const CATALOG_ACTION =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-[8px] px-4 text-[14px] font-medium leading-none transition-colors focus-visible:outline-2 focus-visible:outline-steel-ring focus-visible:outline-offset-2";
+
 const CATALOG_CARD = "rounded-[16px] border border-steel-edge bg-steel-surface";
 const TEAMS: ProtoTeam[] = ["townsfolk", "outsider", "minion", "demon"];
+
 const TEAM_BAR: Record<ProtoTeam, string> = {
   townsfolk: "bg-townsfolk",
   outsider: "bg-outsider",
@@ -295,6 +299,7 @@ export function HomeCatalog({ data }: { data: ProtoHome }) {
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => setReady(true));
+
     return () => cancelAnimationFrame(frame);
   }, []);
 
@@ -334,6 +339,7 @@ export function HomeCatalog({ data }: { data: ProtoHome }) {
         <section className="mt-3 grid gap-3 min-[760px]:grid-cols-3">
           {data.editions.map((edition, index) => {
             const scale = edition.count || 1;
+
             return (
               <article
                 key={edition.id}

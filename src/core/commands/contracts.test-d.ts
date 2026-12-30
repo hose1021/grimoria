@@ -23,25 +23,30 @@ const legacyPhaseValue: LegacyPhase = corePhaseValue;
 
 // CommandInput is a discriminated union: the payload must match the type.
 const night: CommandInput = { type: "startNight", payload: {} };
+
 const votes: CommandInput = {
   type: "recordVotes",
   payload: { nominationId: "n", voterIds: ["1"] },
 };
+
 const wrongPayload: CommandInput = {
   type: "recordVotes",
   // @ts-expect-error -- recordVotes carries voterIds, not votes
   payload: { nominationId: "n", votes: ["1"] },
 };
+
 // @ts-expect-error -- startNight takes no payload fields
 const extraPayload: CommandInput = { type: "startNight", payload: { key: "x" } };
 
 // A prepared command is immutable.
 declare const prepared: PreparedCommand;
+
 // @ts-expect-error -- a prepared command cannot be edited in place
 prepared.id = "other";
 
 // Result narrowing.
 declare const outcome: DomainOutcome;
+
 if (outcome.status === "allowed") {
   const at: string = outcome.at;
   // @ts-expect-error -- an allowed result has no rejection reason
@@ -64,6 +69,7 @@ if (outcome.status === "allowed") {
 
 // Persistence is reported by the store, never by the domain.
 declare const dispatchResult: DispatchResult;
+
 if (dispatchResult.status === "allowed") {
   const persisted: true = dispatchResult.persisted;
   void persisted;
@@ -74,13 +80,17 @@ if (dispatchResult.status === "allowed") {
 
 // Event names and payloads are closed.
 declare const sink: EventSink;
+
 sink.push("phase.changed", { from: "day", to: "night" });
+
 // @ts-expect-error -- an unlisted event name is rejected
 sink.push("game.bogus", {});
+
 // @ts-expect-error -- the payload must match the event
 sink.push("phase.changed", { from: "day" });
 
 declare const event: DomainEvent;
+
 if (event.type === "phase.changed") {
   const to: Phase = event.payload.to;
   void to;
@@ -88,17 +98,28 @@ if (event.type === "phase.changed") {
 
 // Every command type has exactly one payload entry.
 type MissingPayload = Exclude<CommandType, keyof CommandPayloads>;
+
 type ExtraPayload = Exclude<keyof CommandPayloads, CommandType>;
+
 const noMissingPayload: MissingPayload extends never ? true : false = true;
 const noExtraPayload: ExtraPayload extends never ? true : false = true;
 
 void coreCommandType;
+
 void legacyCommandTypeValue;
+
 void corePhase;
+
 void legacyPhaseValue;
+
 void night;
+
 void votes;
+
 void wrongPayload;
+
 void extraPayload;
+
 void noMissingPayload;
+
 void noExtraPayload;

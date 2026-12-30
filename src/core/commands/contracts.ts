@@ -2,6 +2,14 @@
 // the runtime shadow of both. Pure: no DOM, no storage, no React.
 
 import type { AmnesiacAccuracy, ArtistAnswer, SavantDelivery } from "../model/types.ts";
+import {
+  isBoolean,
+  isExternalArray,
+  isExternalRecord,
+  isNumber,
+  isString,
+} from "../model/external.ts";
+import type { ExternalRecord } from "../model/external.ts";
 
 export const COMMAND_TYPES = [
   "startNight",
@@ -63,21 +71,23 @@ export const COMMAND_TYPES = [
 export type CommandType = (typeof COMMAND_TYPES)[number];
 
 export type Phase = "setup" | "deal" | "seat" | "night" | "day" | "over";
+
 export type Alignment = "good" | "evil";
+
 export type InfoRoleId = "washerwoman" | "librarian" | "investigator";
 
 /** Existing S&V Demons attack one player. Bind the answer to that exact seat. */
-export interface TargetDeath {
+export interface TargetDeath extends ExternalRecord {
   playerId: string;
   source: "attack" | "discretion";
 }
 
-export interface StepOptions {
+export interface StepOptions extends ExternalRecord {
   poisonId?: string | null;
   targetIds?: string[];
   redirectId?: string | null;
   registrations?: Record<string, string>;
-  given?: Record<string, unknown> | null;
+  given?: ExternalRecord | null;
   resurrectId?: string | null;
   roleId?: string | null;
   drunkId?: string | null;
@@ -85,20 +95,20 @@ export interface StepOptions {
   liveChoices?: Record<string, boolean>;
 }
 
-export interface NominationOptions {
+export interface NominationOptions extends ExternalRecord {
   spyRegistersTownsfolk?: boolean;
 }
 
-export interface ExecutionOptions {
+export interface ExecutionOptions extends ExternalRecord {
   survives?: boolean;
   recluseRegistersDemon?: boolean;
 }
 
-export interface SlayerOptions {
+export interface SlayerOptions extends ExternalRecord {
   recluseRegistersDemon?: boolean;
 }
 
-export interface ScriptInput {
+export interface ScriptInput extends ExternalRecord {
   id: string;
   name: string;
   edition?: string;
@@ -108,7 +118,7 @@ export interface ScriptInput {
   manualOnly?: boolean;
 }
 
-export interface BagPatch {
+export interface BagPatch extends ExternalRecord {
   revolutionaryManual?: boolean;
   revolutionary?: { pair: [string, string]; consentConfirmed: true; spyAsGood?: true } | null;
   script?: ScriptInput;
@@ -130,22 +140,22 @@ export interface BagPatch {
   evilTwinGoodId?: string | null;
 }
 
-export interface DealOptions {
+export interface DealOptions extends ExternalRecord {
   assignment?: Record<string, string>;
   random?: boolean;
 }
 
 /** The host's one action that takes a prepared bag into the first night. */
-export interface StartGameOptions {
+export interface StartGameOptions extends ExternalRecord {
   assignment?: Record<string, string>;
   secrets?: boolean;
 }
 
-export interface AutoSecretsOptions {
+export interface AutoSecretsOptions extends ExternalRecord {
   onlyMissing?: boolean;
 }
 
-export interface SetupInfoPatch {
+export interface SetupInfoPatch extends ExternalRecord {
   roleId?: string;
   pair?: [string, string];
   matchIndex?: number;
@@ -162,12 +172,12 @@ export type CorrectionChange =
   | { kind: "effect"; effectId: string; value: boolean; reason: string }
   | { kind: "clear-winner"; reason: string };
 
-export interface BmrOutcomeOptions {
+export interface BmrOutcomeOptions extends ExternalRecord {
   deathIds?: string[];
   resurrectId?: string | null;
 }
 
-export interface SvOutcomeOptions {
+export interface SvOutcomeOptions extends ExternalRecord {
   targetDeath?: TargetDeath;
   redirectId?: string | null;
   deathIds?: string[];
@@ -183,7 +193,7 @@ export interface CommandPayloads {
     targetIds?: string[];
     redirectId?: string | null;
     registrations?: Record<string, string>;
-    given?: Record<string, unknown> | null;
+    given?: ExternalRecord | null;
     resurrectId?: string | null;
     roleId?: string | null;
     drunkId?: string | null;
@@ -439,40 +449,31 @@ export const PAYLOAD_SCHEMA = {
 
 export const PHASES: readonly Phase[] = ["setup", "deal", "seat", "night", "day", "over"];
 
-export function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+export const isPlainObject = isExternalRecord;
 
-function matchesRule(value: unknown, rule: FieldRule): boolean {
+function matchesRule(value: ExternalValue, rule: FieldRule): boolean {
   switch (rule) {
     case "string":
-      return typeof value === "string";
+      return isString(value);
     case "nullable-string":
-      return value === null || typeof value === "string";
+      return value === null || isString(value);
     case "string-array":
-      return Array.isArray(value) && value.every((item) => typeof item === "string");
+      return isExternalArray(value) && value.every(isString);
     case "string-pair":
-      return (
-        Array.isArray(value) &&
-        value.length === 2 &&
-        value.every((item) => typeof item === "string")
-      );
+      return isExternalArray(value) && value.length === 2 && value.every(isString);
     case "boolean":
-      return typeof value === "boolean";
+      return isBoolean(value);
     case "number":
-      return typeof value === "number" && Number.isFinite(value);
+      return isNumber(value) && Number.isFinite(value);
     case "object":
       return isPlainObject(value);
     case "nullable-object":
       return value === null || isPlainObject(value);
     case "guess-array":
       return (
-        Array.isArray(value) &&
+        isExternalArray(value) &&
         value.every(
-          (entry) =>
-            isPlainObject(entry) &&
-            typeof entry.playerId === "string" &&
-            typeof entry.roleId === "string",
+          (entry) => isPlainObject(entry) && isString(entry.playerId) && isString(entry.roleId),
         )
       );
     case "alignment":
@@ -480,7 +481,7 @@ function matchesRule(value: unknown, rule: FieldRule): boolean {
     case "shift":
       return value === 1 || value === -1;
     case "phase":
-      return typeof value === "string" && (PHASES as readonly string[]).includes(value);
+      return isString(value) && PHASES.some((phase) => phase === value);
   }
 }
 
@@ -490,33 +491,39 @@ export interface PayloadProblem {
 }
 
 /** Validates the payload shape for one command type. Unknown fields are errors. */
-export function validatePayload(
-  type: CommandType,
-  payload: Record<string, unknown>,
-): PayloadProblem[] {
+export function validatePayload(type: CommandType, payload: ExternalRecord): PayloadProblem[] {
   // A separate, closed shape keeps missing or mixed legacy fields invalid.
   const schema: Record<string, FieldSpec> =
     type === "savantVisit" && payload.spoken === true
       ? { playerId: requiredString, spoken: ["boolean", true] }
       : PAYLOAD_SCHEMA[type];
+
   const problems: PayloadProblem[] = [];
+
   for (const field of Object.keys(payload)) {
     const spec = schema[field];
+
     if (!spec) {
       problems.push({ field, reason: "unknown" });
       continue;
     }
+
     if (!matchesRule(payload[field], spec[0])) problems.push({ field, reason: "type" });
   }
+
   for (const [field, spec] of Object.entries(schema)) {
     if (spec[1] && !(field in payload)) problems.push({ field, reason: "missing" });
   }
+
   return problems;
 }
 
 export function describePayloadProblem(type: CommandType, problem: PayloadProblem): string {
   const field = problem.field ? `'${problem.field}'` : "";
+
   if (problem.reason === "unknown") return `Unknown field ${field} in ${type}.`;
+
   if (problem.reason === "missing") return `Missing field ${field} in ${type}.`;
+
   return `Wrong type for field ${field} in ${type}.`;
 }

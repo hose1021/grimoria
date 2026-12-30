@@ -16,17 +16,20 @@ function entry(
 ): IntelEntry {
   return { id, kind, actor, role, result, targets, round, source, note: "" };
 }
+
 const book = (entries: IntelEntry[], token = "chef"): Notebook => ({
   seats: ["Me", "A", "B", "C", "D", "E", "F", "G"],
   self: 0,
   token,
   entries,
 });
+
 const a = entry("read-a", "night", 1, "undertaker", "monk", [3]);
 const b = entry("read-b", "night", 2, "ravenkeeper", "butler", [4]);
 const c = entry("c", "claim", 3, "chef", "", []);
 const d = entry("d", "claim", 4, "virgin", "", []);
 const v = entry("v", "day", 4, "virgin", "executed", [5], 2, "observed");
+
 function lead(e: IntelEntry, ...ids: string[]) {
   return [{ round: e.round, actor: e.actor, clueIds: [e.id, ...ids] }];
 }
@@ -50,11 +53,13 @@ test("Repeated statements and reports of the same wake never break a same-night 
   const d2 = { ...d, id: "d2", recordedRound: 9 };
   const v2 = { ...v, id: "v2", recordedRound: 10 };
   const v3 = { ...v, id: "v3", actor: 3, targets: [6] };
+
   const n = rankPoison(book([a, b, a2, c, d, d2, v, v2, v3]), {
     [a.id]: lead(a, c.id, v3.id),
     [a2.id]: lead(a2, c.id, v3.id),
     [b.id]: lead(b, d.id, d2.id, v.id, v2.id),
   })[4]!;
+
   assert.deepEqual(n.leaders, [1, 2]);
   assert.deepEqual(
     n.candidates.map((s) => s.independent),
@@ -67,10 +72,12 @@ test("Repeated statements and reports of the same wake never break a same-night 
 test("An independently reported reading outranks a bare claim and repeated clues from the same reader count once", () => {
   const other = entry("other", "night", 6, "ravenkeeper", "virgin", [4], 3);
   const repeat = { ...other, id: "repeat", recordedRound: 7 };
+
   const n = rankPoison(book([a, b, c, other, repeat]), {
     [a.id]: lead(a, c.id),
     [b.id]: lead(b, other.id, repeat.id),
   })[4]!;
+
   assert.deepEqual(n.leaders, [2]);
   assert.equal(n.candidates[0]!.basis, "read");
   assert.equal(n.candidates[0]!.independent, 1);
@@ -80,11 +87,13 @@ test("An independently reported reading outranks a bare claim and repeated clues
 test("Only an eligible private Poisoner choice outranks a witnessed discrepancy and no earlier-night lead carries forward", () => {
   const picked = entry("own", "night", 0, "poisoner", "", [1], 4, "observed");
   const next = { ...a, id: "next", round: 5 };
+
   const n = rankPoison(book([a, b, picked, next, v, d], "poisoner"), {
     [a.id]: lead(a, picked.id),
     [b.id]: lead(b, v.id),
     [next.id]: lead(next, d.id),
   });
+
   assert.deepEqual(n[4]!.leaders, [1]);
   assert.equal(n[4]!.candidates[0]!.basis, "choice");
   assert.equal(n[5]!.candidates[0]!.basis, "claim");
@@ -135,9 +144,11 @@ test("A separate reader supporting the owner's starting role cannot downgrade an
   const corroborates = entry("supports", "night", 2, "undertaker", "chef", [0]);
   const original = analyzeNotebook(book([wrong])).poisonNights[4]!.candidates[0]!;
   assert.equal(original.basis, "constraint");
+
   const strengthened = analyzeNotebook(
     book([wrong, corroborates]),
   ).poisonNights[4]!.candidates.find((c) => c.actor === 1)!;
+
   assert.equal(strengthened.basis, "constraint");
   assert.equal(strengthened.independent, 2);
   assert.ok(strengthened.evidenceIds.includes(corroborates.id));
@@ -177,6 +188,7 @@ test("A Chef report that exceeds the setup limit keeps the setup as its explicit
 
 test("A private token that contradicts a Fortune Teller or Librarian result keeps its weight in either seat order", () => {
   const bluff = entry("bluff", "claim", 1, "imp", "", [], 1);
+
   for (const targets of [
     [1, 4],
     [4, 1],
@@ -185,7 +197,9 @@ test("A private token that contradicts a Fortune Teller or Librarian result keep
     const town = { ...book([bluff, fortune], "imp"), self: 4 };
     assert.equal(analyzeNotebook(town).poisonNights[1]!.candidates[0]!.basis, "constraint");
   }
+
   const zero = entry("zero", "night", 2, "librarian", "zero", [], 1);
+
   for (const self of [0, 4]) {
     const town = { ...book([{ ...bluff, role: "butler" }, zero], "saint"), self };
     assert.equal(analyzeNotebook(town).poisonNights[1]!.candidates[0]!.basis, "constraint");
@@ -197,6 +211,7 @@ const trigger = entry("trigger", "day", 3, "virgin", "executed", [0], 2, "observ
 const empath = entry("empath", "night", 2, "empath", "1", [1, 3]);
 const raven = entry("raven", "night", 4, "ravenkeeper", "chef", [3]);
 const dawn = entry("dawn", "day", 4, "dawn", "died", [], 4, "observed");
+
 const table = (entries: IntelEntry[]): Notebook => ({
   ...book(entries),
   seats: [...book([]).seats, "H", "I", "J"],
@@ -219,8 +234,10 @@ test("Both witnessed good neighbours are jointly sufficient to challenge an Empa
 test("Either witnessed good neighbour refutes an Empath two on its own and repeating those notes preserves the originals", () => {
   const two = { ...empath, result: "2" };
   const repeat = (e: IntelEntry) => ({ ...e, id: e.id + "-copy", recordedRound: 6 });
+
   const n = analyzeNotebook(table([shot, trigger, two, raven, dawn, repeat(shot), repeat(two)]))
     .poisonNights[4]!;
+
   assert.deepEqual(n.leaders, [2]);
   assert.deepEqual(
     n.candidates.map((c) => c.independent),
@@ -234,9 +251,11 @@ test("A separate Undertaker reading of the executed Virgin breaks the tie once e
   const execution = entry("execution", "day", 3, "execution", "died", [], 4, "observed");
   const corroborates = entry("support", "night", 6, "undertaker", "virgin", [3], 5);
   const copy = { ...corroborates, id: "copy", recordedRound: 6 };
+
   const n = analyzeNotebook(
     table([shot, trigger, empath, raven, dawn, execution, corroborates, copy]),
   ).poisonNights[4]!;
+
   assert.deepEqual(n.leaders, [4]);
   assert.deepEqual(
     n.candidates.map((c) => c.independent),
@@ -247,9 +266,11 @@ test("A separate Undertaker reading of the executed Virgin breaks the tie once e
     new Set([raven.id, trigger.id, corroborates.id]),
   );
   const disputed = { ...copy, result: "slayer" };
+
   const contested = analyzeNotebook(
     table([shot, trigger, empath, raven, dawn, execution, corroborates, disputed]),
   ).poisonNights[4]!;
+
   assert.deepEqual(contested.leaders, [2, 4]);
 });
 
@@ -271,10 +292,13 @@ test("A Spy's Day 1 execution supplies one private role constraint however that 
   const executed = entry("execution", "day", 0, "execution", "died", [], 1, "observed");
   const raven = entry("raven", "night", 1, "ravenkeeper", "imp", [0], 3);
   const undertaker = entry("undertaker", "night", 2, "undertaker", "spy", [0], 2);
+
   for (const records of [[trigger], [executed], [trigger, executed], [executed, trigger]]) {
     const town = { ...book([...records, raven], "spy"), seats: [...book([]).seats, "H", "I"] };
+
     const ranked = (entries: IntelEntry[]) =>
       analyzeNotebook({ ...town, entries }).poisonNights[3]!.candidates[0]!;
+
     const alone = ranked(town.entries);
     assert.deepEqual([alone.basis, alone.independent], ["constraint", 1]);
     assert.ok(alone.evidenceIds.includes(raven.id));
@@ -292,11 +316,13 @@ test("Context for the private half of a pair comparison cannot upgrade its unver
   const pair = entry("pair", "night", 1, "investigator", "baron", [0, 2], 1);
   const contextual = entry("event", "day", 3, "virgin", "executed", [0], 1, "observed");
   const other = entry("claim", "claim", 2, "chef", "", [], 1);
+
   const ranks = rankPoison(
     book([pair, contextual, other], "spy"),
     { [pair.id]: lead(pair, contextual.id, other.id) },
     new Map([[pair.id, [{ basis: "claim", sources: [0], ids: [contextual.id] }]]]),
   );
+
   const candidate = ranks[1]!.candidates[0]!;
   assert.deepEqual([candidate.basis, candidate.independent], ["claim", 0]);
   assert.deepEqual(new Set(candidate.evidenceIds), new Set([pair.id, contextual.id, other.id]));

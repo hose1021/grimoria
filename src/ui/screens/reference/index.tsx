@@ -20,27 +20,40 @@ import {
 } from "./data.ts";
 
 const EDITIONS = ["tb", "bmr", "snv", "alvsal"] as const;
-const SCENARIO_KEYS: Record<string, string> = {
+
+const SCENARIO_KEYS = {
   tb: "sheetScenarioTb",
   bmr: "sheetScenarioBmr",
   snv: "sheetScenarioSnv",
-};
+} satisfies Record<string, string>;
+
+type ScenarioKey = keyof typeof SCENARIO_KEYS;
+
+const isScenarioKey = (id: string): id is ScenarioKey => id in SCENARIO_KEYS;
+
 // AL VS AL is a script, not an edition: its roster, title and author come
 // from the bundled script data and its characters are labelled with its title.
 const AL_VS_AL = alVsAlScript();
 const AL_VS_AL_ROSTER: ReadonlySet<string> = new Set(AL_VS_AL.roles);
-const TEAM_TEXT: Record<string, string> = {
+
+const TEAM_TEXT = {
   townsfolk: "text-townsfolk",
   outsider: "text-outsider",
   minion: "text-minion",
   demon: "text-demon",
-};
-const TEAM_DOT: Record<string, string> = {
+} satisfies Record<string, string>;
+
+type TeamKey = keyof typeof TEAM_TEXT;
+
+const isTeamKey = (team: string): team is TeamKey => team in TEAM_TEXT;
+
+const TEAM_DOT = {
   townsfolk: "bg-townsfolk",
   outsider: "bg-outsider",
   minion: "bg-minion",
   demon: "bg-demon",
-};
+} satisfies Record<string, string>;
+
 const TARGET_KEYS: Record<Exclude<ReferenceTarget, "any">, string> = {
   none: "referenceNoTarget",
   "one-any": "referenceAnyPlayer",
@@ -51,22 +64,30 @@ const TARGET_KEYS: Record<Exclude<ReferenceTarget, "any">, string> = {
 
 function targetKey(target: ReferenceTarget | null | undefined): string {
   if (target === "any") return "referenceAnyPlayers";
+
   return TARGET_KEYS[target ?? "none"];
 }
 
 function usesKey(ability: string): string {
   if (/once per game/i.test(ability)) return "referenceOncePerGame";
+
   if (/you start knowing/i.test(ability)) return "referenceAtStart";
+
   if (/each day/i.test(ability)) return "referenceEachDay";
+
   if (/each night/i.test(ability)) return "referenceEachNight";
+
   if (/the first time/i.test(ability)) return "referenceFirstTime";
+
   return "referencePassive";
 }
 
 function tokenText(tokens: readonly string[]): string {
   if (tokens.length === 0) return "—";
   const counts = new Map<string, number>();
+
   for (const token of tokens) counts.set(token, (counts.get(token) ?? 0) + 1);
+
   return [...counts].map(([token, count]) => (count > 1 ? `${token} ×${count}` : token)).join(", ");
 }
 
@@ -87,6 +108,7 @@ export function ReferenceScreen({ roleId }: ReferenceScreenProps) {
 
   const role = roleId ? ports.roles.byId(roleId) : null;
   let content: ReactNode;
+
   if (!roleId) {
     content = (
       <ReferenceIndex
@@ -139,6 +161,7 @@ function ReferenceDetail({ role, lang }: { role: Role; lang: string }) {
       .catch(() => {
         if (alive) setFailed(true);
       });
+
     return () => {
       alive = false;
     };
@@ -146,6 +169,7 @@ function ReferenceDetail({ role, lang }: { role: Role; lang: string }) {
 
   const entry = dataset?.roles[role.id];
   const facts = ports.reference.facts(role.id);
+
   return (
     <div className={PAGE}>
       <div className="mx-auto w-full max-w-[792px] px-3 py-3 max-[480px]:px-2 max-[480px]:py-2">
@@ -220,12 +244,14 @@ function ReferenceDetail({ role, lang }: { role: Role; lang: string }) {
 }
 
 const PAGE = "min-h-[calc(100dvh-6.25rem)] bg-ref-page text-ref-ink";
+
 const CARD =
   "mx-auto w-full max-w-[792px] rounded-[16px] border border-ref-edge bg-ref-surface p-4";
 
 function ReferenceFooter() {
   const ports = useShellPorts();
   const t = ports.strings.t;
+
   return (
     <p className="m-0 mt-3 text-[11px] leading-[18px] text-ref-dim">
       <span className="tabular-nums">Grimoria v{APP_VERSION}</span>
@@ -244,6 +270,7 @@ function Token({ role, size }: { role: Role; size: "lg" | "sm" }) {
   const ports = useShellPorts();
   const frame = size === "lg" ? "h-16 w-16 rounded-[10px] p-1" : "size-9 rounded-[7px] p-0.5";
   const face = size === "lg" ? "p-1.5" : "p-1";
+
   return (
     <span
       className={`flex shrink-0 items-center justify-center bg-ref-well ${frame}`}
@@ -270,10 +297,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function RoleHeader({ role, entry }: { role: Role; entry: ReferenceEntry | undefined }) {
   const ports = useShellPorts();
   const t = ports.strings.t;
+
   const scenario =
     role.edition === "carousel" && AL_VS_AL_ROSTER.has(role.id)
       ? AL_VS_AL.name
-      : t(SCENARIO_KEYS[role.edition] ?? "sheetScenarioAll");
+      : t(isScenarioKey(role.edition) ? SCENARIO_KEYS[role.edition] : "sheetScenarioAll");
+
   return (
     <header>
       <div className="flex items-start gap-5">
@@ -283,7 +312,11 @@ function RoleHeader({ role, entry }: { role: Role; entry: ReferenceEntry | undef
           <p className="m-0 mt-1 text-[14px] leading-[20px] text-ref-muted">
             {entry?.name ?? role.id} · {t(scenario)}
           </p>
-          <p className={`m-0 mt-1 text-[14px] leading-[20px] ${TEAM_TEXT[role.team] ?? ""}`}>
+          <p
+            className={`m-0 mt-1 text-[14px] leading-[20px] ${
+              isTeamKey(role.team) ? TEAM_TEXT[role.team] : ""
+            }`}
+          >
             {ports.strings.teamText(role.team)}
           </p>
         </div>
@@ -334,9 +367,11 @@ function BasicInformation({
   const ability = entry.ability;
   const entryUses = usesKey(ability);
   const target = targetKey(facts?.target);
+
   const tokens = Array.isArray(role.reminders)
     ? role.reminders.filter((token): token is string => typeof token === "string")
     : [];
+
   const rows: Array<[string, string]> = [
     [t("referenceSetup"), role.setup === true ? t("referenceYes") : t("referenceNo")],
     [t("referenceFirstWake"), role.firstNight != null ? t("referenceYes") : t("referenceNo")],
@@ -345,6 +380,7 @@ function BasicInformation({
     [t("referenceTarget"), t(target)],
     [t("referenceTokens"), tokenText(tokens)],
   ];
+
   return (
     <Section title={t("referenceBasic")}>
       <InfoRows rows={rows} header={[t("referenceParam"), t("referenceValue")]} />
@@ -355,8 +391,10 @@ function BasicInformation({
 function HowToRun({ rules, notes }: { rules: readonly ReferenceRule[]; notes: readonly string[] }) {
   const ports = useShellPorts();
   const t = ports.strings.t;
+
   if (notes.length === 0 && rules.length === 0)
     return <p className="m-0 text-[15px] text-ref-dim">—</p>;
+
   return (
     <div className="space-y-4">
       {notes.map((key) => (
@@ -382,7 +420,9 @@ function HowToRun({ rules, notes }: { rules: readonly ReferenceRule[]; notes: re
 function EngineBehavior({ rules }: { rules: readonly ReferenceRule[] }) {
   const ports = useShellPorts();
   const t = ports.strings.t;
+
   if (rules.length === 0) return <p className="m-0 text-[15px] text-ref-dim">—</p>;
+
   return (
     <ul className="m-0 list-none space-y-4 p-0">
       {rules.map((rule) => (
@@ -400,6 +440,7 @@ function EngineBehavior({ rules }: { rules: readonly ReferenceRule[] }) {
 
 function Bullets({ items }: { items: readonly string[] }) {
   if (items.length === 0) return <p className="m-0 text-[15px] text-ref-dim">—</p>;
+
   return (
     <ul className="m-0 list-none space-y-2.5 p-0">
       {items.map((item, index) => (
@@ -426,33 +467,46 @@ function SpecialConditions({
   const conditions: string[] = [];
   const ability = entry.ability;
   conditions.push(role.setup === true ? t("referenceSetupEffect") : t("referenceNoSetupEffect"));
+
   if (role.firstNight != null && role.otherNight == null) conditions.push(t("referenceWakesFirst"));
   else if (role.firstNight == null && role.otherNight != null)
     conditions.push(t("referenceWakesOther"));
   else if (role.firstNight == null && role.otherNight == null)
     conditions.push(t("referenceDoesNotWake"));
+
   if (usesKey(ability) === "referenceOncePerGame") conditions.push(t("referenceOncePerGameNote"));
+
   if (facts?.optional) conditions.push(t("referenceOptional"));
+
   if (facts?.canKill) conditions.push(t("referenceKills"));
+
   if (facts?.canResurrect) conditions.push(t("referenceResurrects"));
+
   if (facts?.registersToStoryteller) conditions.push(t("referenceRegistration"));
   const verified = entry.rules.filter((rule) => rule.status === "verified").length;
   const host = entry.rules.filter((rule) => rule.status === "host-choice").length;
+
   if (verified > 0) conditions.push(t("referenceVerifiedCount", { count: verified }));
+
   if (host > 0) conditions.push(t("referenceHostCount", { count: host }));
+
   return <Bullets items={conditions} />;
 }
 
 function Interactions({ entry }: { entry: ReferenceEntry }) {
   const ports = useShellPorts();
   const t = ports.strings.t;
+
   if (entry.interactions.length === 0)
     return <p className="m-0 text-[15px] text-ref-dim">{t("referenceNoInteractions")}</p>;
+
   return (
     <ul className="m-0 list-none space-y-4 p-0">
       {entry.interactions.map((jinx) => {
         const other = ports.roles.byId(jinx.roleId);
+
         if (!other) return null;
+
         return (
           <li key={jinx.roleId} className="flex items-start gap-3">
             <Token role={other} size="sm" />
@@ -476,7 +530,9 @@ function Interactions({ entry }: { entry: ReferenceEntry }) {
 
 function Examples({ rules }: { rules: readonly ReferenceRule[] }) {
   const items = rules.flatMap((rule) => rule.examples).slice(0, 6);
+
   if (items.length === 0) return <p className="m-0 text-[15px] text-ref-dim">—</p>;
+
   return (
     <div className="space-y-3">
       {items.map((item, index) => (
@@ -503,11 +559,14 @@ function QuickReference({
   const ports = useShellPorts();
   const t = ports.strings.t;
   const ability = entry.ability;
+
   const tokens = Array.isArray(role.reminders)
     ? role.reminders.filter((token): token is string => typeof token === "string")
     : [];
+
   const target = targetKey(facts?.target);
   const verified = entry.rules.filter((rule) => rule.status === "verified").length;
+
   const rows: Array<[string, string]> = [
     [t("referenceFirstNightOrder"), role.firstNight != null ? `#${role.firstNight}` : "—"],
     [t("referenceOtherNightOrder"), role.otherNight != null ? `#${role.otherNight}` : "—"],
@@ -516,6 +575,7 @@ function QuickReference({
     [t("referenceTokens"), tokenText(tokens)],
     [t("referenceRulesVerified"), `${verified} / ${entry.rules.length}`],
   ];
+
   return (
     <Section title={t("referenceQuick")}>
       <InfoRows rows={rows} />
@@ -526,6 +586,7 @@ function QuickReference({
 function Sources({ entry, lang }: { entry: ReferenceEntry; lang: string }) {
   const ports = useShellPorts();
   const t = ports.strings.t;
+
   return (
     <Section title={t("referenceSources")}>
       <div className="space-y-3 text-[15px] leading-[24px]">
@@ -563,6 +624,7 @@ function ReferenceIndex({
 }) {
   const ports = useShellPorts();
   const t = ports.strings.t;
+
   const roles = useMemo(() => {
     const list = ports.roles
       .all()
@@ -574,19 +636,23 @@ function ReferenceIndex({
             role.edition === "snv" ||
             AL_VS_AL_ROSTER.has(role.id)),
       );
+
     return list.filter(
       (role) =>
         (edition !== "alvsal" || AL_VS_AL_ROSTER.has(role.id)) &&
         matchesReference(role, query, edition === "alvsal" ? "all" : edition, lang),
     );
   }, [ports, query, edition, lang]);
+
   // "All" shows each character once, so its script group holds the carousel
   // characters only; the script tab shows the whole 24-character roster alone.
   const grouped = EDITIONS.map((key) => {
     const inGroup = (role: Role): boolean => {
       if (edition === "alvsal") return key === "alvsal" && AL_VS_AL_ROSTER.has(role.id);
+
       return key === "alvsal" ? role.edition === "carousel" : role.edition === key;
     };
+
     return {
       key,
       roles: roles.filter(inGroup).sort((left, right) => left.name.localeCompare(right.name, lang)),
@@ -640,7 +706,7 @@ function ReferenceIndex({
                     ? t("sheetScenarioAll")
                     : id === "alvsal"
                       ? AL_VS_AL.name
-                      : t(SCENARIO_KEYS[id]!)}
+                      : t(isScenarioKey(id) ? SCENARIO_KEYS[id] : "sheetScenarioAll")}
                 </button>
               ))}
             </div>
@@ -658,7 +724,9 @@ function ReferenceIndex({
             group.length ? (
               <section key={key} className="mt-6 border-t border-ref-divider pt-6">
                 <h2 className="m-0 mb-3 text-[16px] font-semibold leading-[26px]">
-                  {key === "alvsal" ? AL_VS_AL.name : t(SCENARIO_KEYS[key] ?? "sheetScenarioAll")}
+                  {key === "alvsal"
+                    ? AL_VS_AL.name
+                    : t(isScenarioKey(key) ? SCENARIO_KEYS[key] : "sheetScenarioAll")}
                 </h2>
                 <ul className="m-0 grid list-none grid-cols-1 gap-1 p-0 min-[560px]:grid-cols-2">
                   {group.map((role) => (
@@ -674,7 +742,9 @@ function ReferenceIndex({
                           </span>
                           <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-ref-muted">
                             <span
-                              className={`size-1.5 rounded-full ${TEAM_DOT[role.team] ?? ""}`}
+                              className={`size-1.5 rounded-full ${
+                                isTeamKey(role.team) ? TEAM_DOT[role.team] : ""
+                              }`}
                             />
                             {ports.strings.teamText(role.team)}
                           </span>

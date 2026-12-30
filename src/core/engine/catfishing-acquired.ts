@@ -1,5 +1,6 @@
 import { CATFISHING_ROLES } from "../model/scripts.ts";
 import type { GameState, NightStep, Player, RoleId } from "../model/types.ts";
+import { isString } from "../model/external.ts";
 import { nativeCatfishingAcquisition } from "./command-versions.ts";
 
 export function usesNativeCatfishingAcquisition(state: GameState, version?: string): boolean {
@@ -24,9 +25,13 @@ import { nightAt } from "./context.ts";
 import { makeRoleStep } from "./shared-role-step.ts";
 
 export const CAT_NATIVE_ROLES = ["chef", "investigator", "grandmother", "fortuneteller"] as const;
-export function isCatNativeRole(role: unknown): role is (typeof CAT_NATIVE_ROLES)[number] {
-  return CAT_NATIVE_ROLES.includes(role as (typeof CAT_NATIVE_ROLES)[number]);
+
+export function isCatNativeRole(
+  role: string | null | undefined,
+): role is (typeof CAT_NATIVE_ROLES)[number] {
+  return CAT_NATIVE_ROLES.some((native) => native === role);
 }
+
 export function nativeCatfishingHolderHas(
   actor: Player | null | undefined,
   roleId: RoleId,
@@ -38,8 +43,10 @@ export function nativeCatfishingHolderHas(
       (actor.roleId === "cannibal" && cannibalAbilityOf(actor) === roleId))
   );
 }
+
 export function clearCatfishingHolderSetup(state: GameState, actor: Player, version?: string) {
   if (!usesNativeCatfishingAcquisition(state, version)) return;
+
   if (actor.roleId === "grandmother" || actor.changedFrom === "grandmother")
     state.setup.grandmotherId = null;
   delete actor.used.catGrandchildId;
@@ -47,6 +54,7 @@ export function clearCatfishingHolderSetup(state: GameState, actor: Player, vers
   delete actor.used.catHerringId;
   delete actor.used.catFortuneFresh;
 }
+
 export function nativeCatfishingWake(
   state: GameState,
   actor: Player,
@@ -57,14 +65,24 @@ export function nativeCatfishingWake(
     roleId === "fortuneteller"
       ? nightStepFor(roleModule(roleId), nightAt(state).number)
       : firstNightStepOf(roleModule(roleId));
-  return makeRoleStep(state, order, roleId, actor, {
+
+  const extra: ExternalRecord = {
     acquiredRoleWake: true,
-    ...(actor.roleId === "cannibal" ? { hideBorrowedRole: true } : {}),
     targetMode: spec?.target ?? "none",
     infoKind: spec?.infoKind ?? "none",
-    ...(roleId === "grandmother" ? { bmr: true, minTargets: 1, maxTargets: 1 } : {}),
-  });
+  };
+
+  if (actor.roleId === "cannibal") extra.hideBorrowedRole = true;
+
+  if (roleId === "grandmother") {
+    extra.bmr = true;
+    extra.minTargets = 1;
+    extra.maxTargets = 1;
+  }
+
+  return makeRoleStep(state, order, roleId, actor, extra);
 }
+
 function herringStep(state: GameState, actor: Player, order: number): NightStep {
   return makeRoleStep(state, order, "fortuneteller", actor, {
     acquiredRoleWake: true,
@@ -75,18 +93,22 @@ function herringStep(state: GameState, actor: Player, order: number): NightStep 
     optional: false,
   });
 }
+
 export function catfishingFortuneSteps(
   state: GameState,
   actor: Player,
   order: number,
 ): NightStep[] {
   const wake = nativeCatfishingWake(state, actor, "fortuneteller", order);
+
   if (actor.roleId === "fortuneteller" && !actor.used.catFortuneFresh && actor.changedFrom == null)
     return [wake];
-  return typeof actor.used.catHerringId === "string"
+
+  return isString(actor.used.catHerringId)
     ? [wake]
     : [herringStep(state, actor, order - 0.05), wake];
 }
+
 export function gainedCatfishingSteps(
   state: GameState,
   actor: Player,
@@ -94,16 +116,20 @@ export function gainedCatfishingSteps(
   afterOrder: number,
 ): NightStep[] {
   if (!isCatNativeRole(roleId) || !actor.alive) return [];
+
   if (roleId === "fortuneteller") {
     actor.used.catFortuneFresh = true;
+
     return catfishingFortuneSteps(
       state,
       actor,
       Math.max(afterOrder + 0.2, nightOrderRank(roleId, nightAt(state).number)),
     );
   }
+
   return [nativeCatfishingWake(state, actor, roleId, afterOrder + 0.2)];
 }
+
 export function isLegacyAcquiredCatfishingWake(
   state: GameState,
   step: NightStep,
@@ -117,6 +143,7 @@ export function isLegacyAcquiredCatfishingWake(
     nativeCatfishingHolderHas(state.players[step.actorId], step.roleId)
   );
 }
+
 export function nativeCatfishingQueue(
   state: GameState,
   steps: NightStep[],
@@ -124,6 +151,7 @@ export function nativeCatfishingQueue(
 ): NightStep[] {
   if (!usesNativeCatfishingAcquisition(state, version)) return steps;
   const night = nightAt(state).number;
+
   // Both actual and borrowed Fortune Tellers need independent wakes. Preserve
   // native first-night keys; only replace borrowed/duplicate actions.
   const result = steps.filter(
@@ -134,6 +162,7 @@ export function nativeCatfishingQueue(
         ["cannibal", "philosopher"].includes(state.players[step.actorId]?.roleId ?? "")
       ),
   );
+
   for (const actor of livingPlayers(state)) {
     if (actor.roleId === "drunk" && effectiveRoleId(actor) === "fortuneteller") {
       if (!result.some((step) => step.roleId === "fortuneteller" && step.actorId === actor.id))
@@ -142,30 +171,38 @@ export function nativeCatfishingQueue(
         );
       continue;
     }
+
     const ability =
       cannibalAbilityOf(actor) ??
       (actor.roleId === "philosopher" ? actor.used.philosopherAbility : actor.roleId);
-    if (!isCatNativeRole(ability)) continue;
+
+    if (!isString(ability) || !isCatNativeRole(ability)) continue;
+
     if (ability === "fortuneteller") {
       const existing = result.find((s) => s.roleId === ability && s.actorId === actor.id);
+
       if (
         !existing ||
         ((actor.used.catFortuneFresh || actor.changedFrom != null) &&
-          typeof actor.used.catHerringId !== "string")
+          !isString(actor.used.catHerringId))
       ) {
         if (existing) result.splice(result.indexOf(existing), 1);
         result.push(...catfishingFortuneSteps(state, actor, nightOrderRank(ability, night)));
       }
+
       continue;
     }
+
     if (
       actor.roleId !== "cannibal" ||
       night === 1 ||
       executionDeathForDay(state, night - 1)?.roleId !== ability
     )
       continue;
+
     if (!result.some((s) => s.roleId === ability && s.actorId === actor.id))
       result.push(nativeCatfishingWake(state, actor, ability, nightOrderRank(ability, 1)));
   }
+
   return result;
 }

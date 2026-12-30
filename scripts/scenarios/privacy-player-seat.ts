@@ -23,6 +23,7 @@ async function roleNames(page: Page, ids: (null | string | undefined)[]) {
       [...new Set(list.filter((id): id is string => Boolean(id)))].map((id) => {
         const roles = window.PG?.roles ?? [];
         const role = roles.find((candidate) => candidate.id === id);
+
         return role ? role.name : id;
       }),
     ids,
@@ -32,6 +33,7 @@ async function roleNames(page: Page, ids: (null | string | undefined)[]) {
 /** Every role id the saved game hides: real roles, shown roles and bluffs. */
 async function secretRoleIds(page: Page) {
   const secrets = await gameSecrets(page);
+
   return [
     ...new Set(
       [
@@ -48,6 +50,7 @@ async function gameSecrets(page: Page) {
   return page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
     const state = store.state;
+
     return {
       order: state.order.slice(),
       phase: state.phase,
@@ -71,6 +74,7 @@ async function gameSecrets(page: Page) {
 async function publicProjection(page: Page) {
   return page.evaluate(async () => {
     const { model, store } = await window.PG_MODULES();
+
     return model.publicGameView(store.state);
   });
 }
@@ -125,20 +129,24 @@ await runScenario("privacy-player-seat", async ({ page, url }) => {
   await page.locator('[data-apply="preset-2"]').click();
   await page.waitForSelector("[data-drunk-role]");
   const bag = await gameSecrets(page);
+
   const mask = await page.evaluate(
     ({ roles, bluffs, script }) => {
       const taken = new Set([...roles, ...bluffs]);
       const all = window.PG?.roles ?? [];
+
       const role = all.find(
         (candidate) =>
           candidate.team === "townsfolk" &&
           script.includes(candidate.id) &&
           !taken.has(candidate.id),
       );
+
       return role ? role.id : "";
     },
     { roles: bag.roles, bluffs: bag.bluffs, script: bag.script },
   );
+
   assert.ok(mask, "the Drunk needs an unused Townsfolk for the mask");
   await page.locator(`[data-drunk-role="${mask}"]`).click();
   await page.locator('[data-act="deal"]').click();
@@ -146,9 +154,11 @@ await runScenario("privacy-player-seat", async ({ page, url }) => {
 
   // The number picker is a public projection: a seat number, no role.
   const pickerText = await visibleText(page);
+
   const pickerLeaks = (await roleNames(page, await secretRoleIds(page))).filter((name) =>
     pickerText.includes(name),
   );
+
   assert.deepEqual(
     pickerLeaks,
     [],
@@ -183,6 +193,7 @@ await runScenario("privacy-player-seat", async ({ page, url }) => {
   // Every player claims a number on the handoff, then the seat route is read.
   for (let index = 0; index < dealt.order.length; index += 1) {
     const seat = page.locator(`[data-seat="${index}"]`);
+
     if (!(await seat.count())) continue;
     await seat.click();
     await page.waitForSelector("#player-name");
@@ -193,20 +204,25 @@ await runScenario("privacy-player-seat", async ({ page, url }) => {
       index,
     );
   }
+
   await page.locator('[data-act="to-seat"]').click();
   await waitRoute(page, "seat");
   await page.waitForSelector(".seat-item");
   const seatAfterDeal = await visibleText(page);
+
   const missingNames = dealt.order
     .map((id, index) => `P${index + 1}`)
     .filter((name) => !seatAfterDeal.includes(name));
+
   assert.deepEqual(missingNames, [], "the seat route lists every claimed name after a deal");
+
   // The setup seat route is the Storyteller's host surface: it lists the roles
   // so the host can place the Marionette and the Demon. The player handoff
   // above and the locked route below remain names-only. Owner decision.
   const seatAfterDealRoles = (await roleNames(page, await secretRoleIds(page))).filter((name) =>
     seatAfterDeal.includes(name),
   );
+
   assert.ok(
     seatAfterDealRoles.length > 0,
     "the setup seat route shows the roles to the Storyteller",
@@ -234,6 +250,7 @@ await runScenario("privacy-player-seat", async ({ page, url }) => {
     dealt.players.find((player) => player.roleId === "chef") ||
     dealt.players.find((player) => player.roleId === "undertaker") ||
     dealt.players.find((player) => player.roleId === "virgin");
+
   assert.ok(changedSeat, "a non-demon seat for the host role change");
   await page.locator('[data-act="roster"]').click();
   const rosterRow = page.locator(`[data-roster-player="${changedSeat.id}"]`);
@@ -257,20 +274,24 @@ await runScenario("privacy-player-seat", async ({ page, url }) => {
   await gotoRoute(page, "seat");
   await page.waitForSelector(".seat-item");
   const seatAfterChange = await visibleText(page);
+
   const missingAfterChange = dealt.order
     .map((id, index) => `P${index + 1}`)
     .filter((name) => !seatAfterChange.includes(name));
+
   assert.deepEqual(
     missingAfterChange,
     [],
     "the seat route lists every claimed name after a role change",
   );
+
   // The setup seat route is the Storyteller's host surface and shows the roles
   // by default; the player handoff and the locked route stay names-only. Owner
   // decision from 0.22.2.
   const seatAfterChangeRoles = (await roleNames(page, await secretRoleIds(page))).filter((name) =>
     seatAfterChange.includes(name),
   );
+
   assert.ok(
     seatAfterChangeRoles.length > 0,
     "the setup seat route shows the roles after a role change",
@@ -293,6 +314,7 @@ await runScenario("privacy-player-seat", async ({ page, url }) => {
     "the exported public projection carries no role, bluff, note or effect field",
   );
   const projectionText = JSON.stringify(projection);
+
   const secretWords = [
     ...secretsNow.players.map((player) => player.roleId),
     ...secretsNow.players.map((player) => player.shownRoleId),
@@ -301,6 +323,7 @@ await runScenario("privacy-player-seat", async ({ page, url }) => {
     "effects",
     "note",
   ].filter((word): word is string => Boolean(word));
+
   const projectionLeaks = secretWords.filter((word) => projectionText.includes(word));
   assert.deepEqual(
     projectionLeaks,
@@ -313,11 +336,13 @@ await runScenario("privacy-player-seat", async ({ page, url }) => {
   await page.locator('[data-act="start-night"]').click();
   await playNight(page, {}, { skipUnplanned: true });
   const night = await gameSecrets(page);
+
   const victim = night.players.find(
     (player) =>
       player.alive &&
       ["spy", "drunk", "undertaker", "slayer", "virgin"].includes(player.roleId || ""),
   );
+
   assert.ok(victim, "a plain seat for the day execution");
   await playDay(page, { execute: victim.id });
   const executed = await snapshot(page);

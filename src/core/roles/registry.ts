@@ -190,10 +190,11 @@ export const ROLE_MODULES = {
   widow,
 } satisfies Record<EngineRoleId, RoleModule>;
 
+const MODULE_BY_ROLE = new Map<string, RoleModule>(Object.entries(ROLE_MODULES));
+
 /** The module for one role id, or null for a role the game does not support. */
 export function roleModule(id: string): RoleModule | null {
-  const modules: Record<string, RoleModule> = ROLE_MODULES;
-  return Object.hasOwn(modules, id) ? modules[id]! : null;
+  return MODULE_BY_ROLE.get(id) ?? null;
 }
 
 type DayAction = Extract<RoleCapability, { kind: "day-action" }>;

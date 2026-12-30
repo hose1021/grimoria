@@ -29,8 +29,10 @@ const SEAT =
 
 const ACTION =
   "inline-flex min-h-11 items-center justify-center rounded-sm border px-3 py-2 text-[13px]";
+
 const ACCENT = `${ACTION} border-amber-2 bg-amber font-semibold text-btn-accent-text hover:bg-amber-2`;
 const NEUTRAL = `${ACTION} border-edge-2 bg-crypt-3 text-text hover:bg-crypt-2`;
+
 const SIDE_BUTTON: Record<SeatSide, string> = {
   good: "border-side-good bg-side-good/15 text-side-good hover:bg-side-good/25",
   evil: "border-side-evil bg-side-evil/15 text-side-evil hover:bg-side-evil/25",
@@ -51,24 +53,32 @@ export function PlayerScreen() {
 
   const session = handoffSession(snapshot.state);
   const seat = revealedSeat(seats, session, selection);
+
   if (selection && !seat) setSelection(null);
+
   const role = seat?.shownRoleId
     ? (ports.roles.byId(seat.shownRoleId) ??
       scriptCharacterRole(snapshot.state.script, seat.shownRoleId))
     : null;
+
   const roleImage = ports.roles.image(role);
   const showing = seat !== null && role !== null;
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
+
       if (warning) {
         setWarning(false);
+
         return;
       }
+
       if (showing) hide();
     };
+
     document.addEventListener("keydown", onKey);
+
     return () => document.removeEventListener("keydown", onKey);
   }, [warning, showing, hide]);
 
@@ -76,8 +86,10 @@ export function PlayerScreen() {
     const onVisibility = () => {
       if (document.hidden) hide();
     };
+
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pagehide", hide);
+
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", hide);
@@ -94,26 +106,36 @@ export function PlayerScreen() {
     event.preventDefault();
     const latest = ports.game.getSnapshot().state;
     const current = revealedSeat(projectSeats(latest), handoffSession(latest), selection);
+
     if (!current) {
       hide();
+
       return;
     }
+
     const typed = name.trim();
+
     if (!typed) {
       window.alert(t("enterName"));
       input.current?.focus();
+
       return;
     }
+
     const result = ports.commands.claimSeat(current.id, typed);
+
     if (result.status === "allowed") {
       hide();
+
       return;
     }
+
     window.alert(result.reason || t("notAvailable"));
   };
 
   const chooseSide = (side: SeatSide) => {
     const target = sideSeat(snapshot.state, side);
+
     if (target) reveal(target);
   };
 
@@ -162,6 +184,7 @@ export function PlayerScreen() {
   );
 
   const hasRoles = seats.some((entry) => entry.shownRoleId);
+
   if (!hasRoles) {
     return (
       <>
@@ -241,8 +264,10 @@ export function PlayerScreen() {
 
   const open = seats.filter((entry) => !entry.claimed && entry.shownRoleId).length;
   const claimedCount = seats.filter((entry) => entry.claimed).length;
+
   const canChooseSide =
     snapshot.state.phase === "deal" && snapshot.state.setup.count > 8 && claimedCount < 2;
+
   return (
     <>
       {header}
@@ -278,6 +303,7 @@ export function PlayerScreen() {
                   </button>
                 );
               }
+
               if (!entry.shownRoleId) {
                 return (
                   <button
@@ -294,6 +320,7 @@ export function PlayerScreen() {
                   </button>
                 );
               }
+
               return (
                 <button
                   key={entry.id}

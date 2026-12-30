@@ -43,13 +43,17 @@ export function EventLog({
   // Grouped mode keeps the append order: a new section starts whenever the
   // phase label changes, so the chronicle follows the game as it was played.
   const sections: Array<{ label: string; lines: Array<{ entry: EventEntry; index: number }> }> = [];
+
   for (const [index, entry] of visible.entries()) {
     const label = entry.group ?? "";
     const last = sections.at(-1);
+
     if (!last || last.label !== label) sections.push({ label, lines: [{ entry, index }] });
     else last.lines.push({ entry, index });
   }
+
   const grouped = visible.some((entry) => entry.group);
+
   const line = (entry: EventEntry, index: number) => (
     <li
       key={`${entry.title}-${index}`}
@@ -80,6 +84,7 @@ export function EventLog({
       </span>
     </li>
   );
+
   return (
     <section data-log className={cx("rounded-md border border-edge bg-crypt-2 p-3", className)}>
       <h2 className="m-0 flex items-baseline justify-between gap-2 border-b border-edge pb-2 text-[12px] uppercase tracking-[.18em] text-muted">

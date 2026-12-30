@@ -21,6 +21,7 @@ import { createExecutionContext } from "./ports.ts";
 import type { Effect } from "./types.ts";
 
 const FIXED_NOW = "2030-01-02T03:04:05.000Z";
+
 const fixedPorts = createExecutionContext(
   () => FIXED_NOW,
   () => 0.5,
@@ -30,7 +31,7 @@ const fixedPorts = createExecutionContext(
 // between a saved or imported game and the engine, so an effect that reaches
 // the engine must carry the source, the target and the interval it needs.
 
-type Json = Record<string, unknown>;
+type Json = ExternalRecord;
 
 function poison(overrides: Json = {}): Json {
   return {
@@ -47,13 +48,16 @@ function poison(overrides: Json = {}): Json {
 
 function errorsFor(effect: Json): string[] {
   const game = createGame(7);
+  // SAFETY: the fixture supplies the effect fields validateState checks.
   game.effects.push(effect as Effect);
+
   return validateState(game);
 }
 
 test("Juggler ledgers accept earlier save formats and reject malformed guesses on import", () => {
   const game = createGame(5);
   const legacy = { day: 1, guesses: { "2": "artist" } };
+
   const named = {
     day: 1,
     holderId: "1",
@@ -63,12 +67,14 @@ test("Juggler ledgers accept earlier save formats and reject malformed guesses o
       { playerId: "2", roleId: "artist" },
     ],
   };
+
   for (const jugglers of [undefined, {}, { "1": named, "3": legacy }]) {
     const saved = importGame(JSON.stringify({ ...game, juggler: legacy, jugglers }));
     assert.ok(saved.ok, JSON.stringify(saved));
     assert.deepEqual(saved.state.jugglers, jugglers);
     assert.deepEqual(saved.state.juggler, legacy);
   }
+
   for (const jugglers of [
     [],
     "invalid",
@@ -85,6 +91,7 @@ test("Juggler ledgers accept earlier save formats and reject malformed guesses o
 test("Savant visit history accepts legacy records and rejects malformed imports", () => {
   const state = createGame(7);
   const visit = { day: 1, statements: ["A", "B"], truth: "first" };
+
   for (const savantVisits of [
     undefined,
     null,
@@ -96,6 +103,7 @@ test("Savant visit history accepts legacy records and rejects malformed imports"
     assert.deepEqual(imported.state.savant, visit);
     assert.deepEqual(imported.state.savantVisits, savantVisits);
   }
+
   for (const savantVisits of [
     {},
     "invalid",
@@ -117,20 +125,24 @@ test("optional manual vote maps retain v4 compatibility and reject malformed imp
   const state = createGame(7);
   assert.deepEqual(validateState(state), []);
   assert.equal(importGame(JSON.stringify(state)).ok, true);
+
   for (const voteCounts of [{}, { 1: 0, 2: 7 }]) {
     const saved = {
       ...state,
       day: { ...state.day, voteCounts },
       lastDay: { number: 1, nominations: [], execution: null, voteCounts },
     };
+
     assert.deepEqual(validateState(saved), []);
     const imported = importGame(JSON.stringify(saved));
     assert.equal(imported.ok, true, JSON.stringify(imported));
+
     if (imported.ok) {
       assert.deepEqual(imported.state.day.voteCounts, voteCounts);
       assert.deepEqual(imported.state.lastDay?.voteCounts, voteCounts);
     }
   }
+
   for (const voteCounts of [
     null,
     [],
@@ -156,6 +168,7 @@ test("optional manual vote maps retain v4 compatibility and reject malformed imp
 
 test("nomination snapshots reject invalid tallies, voter arrays and identifiers when importing (#983)", () => {
   const state = createGame(5);
+
   const valid = {
     id: "nom-1-1",
     nominatorId: "1",
@@ -169,6 +182,7 @@ test("nomination snapshots reject invalid tallies, voter arrays and identifiers 
     deadVoters: ["1"],
     demonVoters: ["5"],
   };
+
   assert.deepEqual(savedNominationTally(valid, 5), { count: 6, threshold: 3 });
   assert.deepEqual(savedNominationTally({ count: 17, threshold: 8 }, 16), {
     count: 17,
@@ -180,18 +194,22 @@ test("nomination snapshots reject invalid tallies, voter arrays and identifiers 
   assert.equal(savedNominationTally({ ...valid, count: {} }, 5), null);
   assert.equal(savedNominationTally(null, 5), null);
   assert.equal(savedNominationTally({ count: 0, threshold: 4294967296 }, 2 ** 34), null);
+
   for (const activeNominationId of [42, {}, "", "absent"]) {
     const saved = { ...state, day: { ...state.day, nominations: [valid], activeNominationId } };
     assert.ok(validateState(saved).length);
     assert.equal(importGame(JSON.stringify(saved)).ok, false);
   }
+
   for (const container of ["day", "lastDay"] as const) {
     const day = container === "day" ? state.day : { number: 1, nominations: [], execution: null };
+
     for (const nominations of [[valid], [{ ...valid, threshold: 0 }]]) {
       const saved = { ...state, [container]: { ...day, nominations } };
       assert.deepEqual(validateState(saved), []);
       assert.ok(importGame(JSON.stringify(saved)).ok);
     }
+
     for (const nominations of [
       [{ ...valid, threshold: 4294967296 }],
       [{ ...valid, threshold: 4 }],
@@ -259,11 +277,13 @@ test("an open-ended effect with a null expiry passes validation", () => {
 });
 
 test("a v3 save with an effect keeps loading after the interval rule", () => {
+  // SAFETY: JSON round-trip of createGame preserves the serialised state shape.
   const saved = JSON.parse(JSON.stringify(createGame(7))) as Json;
   saved.v = 3;
   saved.scriptId = "tb";
   delete saved.script;
-  (saved.effects as Json[]).push(poison());
+  assert.ok(Array.isArray(saved.effects));
+  saved.effects.push(poison());
   const migrated = migrateV3(saved);
   assert.equal(migrated.v, 4);
   assert.equal(migrated.effects.length, 1);
@@ -272,13 +292,15 @@ test("a v3 save with an effect keeps loading after the interval rule", () => {
 });
 
 test("migration does not invent an interval for an undated effect", () => {
+  // SAFETY: JSON round-trip of createGame preserves the serialised state shape.
   const saved = JSON.parse(JSON.stringify(createGame(7))) as Json;
   saved.v = 3;
   saved.scriptId = "tb";
   delete saved.script;
   const effect = poison();
   delete effect.start;
-  (saved.effects as Json[]).push(effect);
+  assert.ok(Array.isArray(saved.effects));
+  saved.effects.push(effect);
   const migrated = migrateV3(saved);
   assert.equal(migrated.effects[0]?.start, undefined);
   assert.ok(validateState(migrated).includes("Invalid effect interval."));
@@ -288,6 +310,7 @@ test("imports reject malformed effect collections without throwing", () => {
   for (const effects of [{}, "invalid", 1, null]) {
     const result = importGame(JSON.stringify({ ...createGame(7), effects }));
     assert.equal(result.ok, false);
+
     if (result.ok) continue;
     assert.match(result.error, /Invalid effects/);
   }
@@ -296,6 +319,7 @@ test("imports reject malformed effect collections without throwing", () => {
 test("journal bases must contain a valid game without a nested journal", () => {
   const invalidEffectBase: Json = { ...createGame(7), effects: {} };
   delete invalidEffectBase.journal;
+
   for (const base of [{}, invalidEffectBase, createGame(7)]) {
     const saved = { ...createGame(7), journal: { base, entries: [] } };
     assert.ok(validateState(saved).includes("Invalid command journal base."));
@@ -308,12 +332,14 @@ test("schema v4 saves without journals and with valid journal bases remain impor
   delete base.journal;
   const withoutJournal = importGame(JSON.stringify(base));
   assert.equal(withoutJournal.ok, true);
+
   if (withoutJournal.ok)
     assert.deepEqual(withoutJournal.state.journal, { base: null, entries: [] });
 
   const saved = { ...createGame(7), journal: { base, entries: [] } };
   const withJournal = importGame(JSON.stringify(saved));
   assert.equal(withJournal.ok, true);
+
   if (withJournal.ok) assert.deepEqual(withJournal.state.journal, saved.journal);
 });
 
@@ -329,6 +355,7 @@ test("present Lunatic setup preferences reject malformed values while absent leg
     Object.assign(state.setup, patch);
     assert.equal(importGame(JSON.stringify(state)).ok, false, JSON.stringify(patch));
   }
+
   const legacy = createGame(7);
   delete legacy.setup.lunaticShownExplicit;
   delete legacy.setup.lunaticBluffs;
@@ -402,12 +429,13 @@ test("legacy script normalization reaches the journal base and stays idempotent"
       },
     },
   ];
+
   for (const { script, check } of cases) {
     const state = createGame(7);
     state.script = { ...script, roles: script.roles.slice() };
     state.scriptId = script.id;
     const base = createGame(7);
-    delete (base as Partial<typeof base>).journal;
+    Reflect.deleteProperty(base, "journal");
     base.script = { ...script, roles: script.roles.slice() };
     base.scriptId = script.id;
     state.journal = { base, entries: [] };
@@ -440,8 +468,10 @@ test("the bundled AL VS AL scenario survives a save round trip (SYS-SCRIPTS-01)"
   assert.deepEqual(validateState(state), []);
   const imported = importGame(exportGame(state));
   assert.equal(imported.ok, true, JSON.stringify(imported));
+
   if (imported.ok) assert.equal(imported.state.script?.id, "alvsal");
 
+  // SAFETY: exportGame writes the documented envelope around the game state.
   const tampered = JSON.parse(exportGame(state)) as { game: typeof state };
   tampered.game.script = { ...alVsAlScript(), roles: AL_VS_AL_ROLES.slice(0, 23) };
   assert.ok(
@@ -474,6 +504,7 @@ test("an imported save cannot hold two copies of one character", () => {
   assert.deepEqual(validateState(legal), []);
   assert.equal(importGame(JSON.stringify(legal)).ok, true, "the legal save imports");
 
+  // SAFETY: JSON round-trip of the legal game preserves its state shape.
   const duplicated = JSON.parse(JSON.stringify(legal)) as typeof legal;
   const second = duplicated.order[1]!;
   duplicated.players[second]!.roleId = "chef";
@@ -484,6 +515,7 @@ test("an imported save cannot hold two copies of one character", () => {
   );
   assert.equal(importGame(JSON.stringify(duplicated)).ok, false);
 
+  // SAFETY: JSON round-trip of the legal game preserves its state shape.
   const roster = JSON.parse(JSON.stringify(legal)) as typeof legal;
   roster.setup.roles = ["chef", "chef", "imp", "baron", "poisoner"];
   assert.ok(
@@ -505,7 +537,9 @@ test("legacy v2 import stamps a game without timestamps from the injected clock"
     { v: 2, order: ["1", "2", "3", "4", "5"], players: {}, nightOrder: [] },
     fixedPorts,
   );
+
   assert.equal(imported.ok, true, imported.ok ? "" : imported.error);
+
   if (!imported.ok) return;
   assert.equal(imported.state.createdAt, FIXED_NOW);
   assert.equal(imported.state.updatedAt, FIXED_NOW);
@@ -534,6 +568,7 @@ test("the export is the host's complete private history and public views omit it
 
   const imported = importGame(text);
   assert.equal(imported.ok, true, JSON.stringify(imported));
+
   if (!imported.ok) return;
   assert.equal(imported.state.notes, state.notes, "the import restores the host notes");
   assert.equal(

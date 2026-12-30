@@ -20,38 +20,48 @@ function game(
 ) {
   const state = createGame(Object.keys(assignment).length),
     runtime = createRuntime();
+
   let n = 0;
-  const attempt = (type: Command["type"], payload: Record<string, unknown> = {}) =>
-    applyCommand(
-      state,
-      {
-        type,
-        payload,
-        id: "exec-" + ++n,
-        at: "2030-01-01T00:00:00Z",
-        ...(version ? { rulesetVersion: version } : {}),
-      } as Command,
-      runtime,
-    );
-  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+
+  const attempt = (type: Command["type"], payload: ExternalRecord = {}) => {
+    const command: Command = {
+      id: "exec-" + ++n,
+      type,
+      payload,
+      at: "2030-01-01T00:00:00Z",
+    };
+
+    if (version) command.rulesetVersion = version;
+
+    return applyCommand(state, command, runtime);
+  };
+
+  const run = (type: Command["type"], payload: ExternalRecord = {}) => {
     const x = attempt(type, payload);
     assert.equal(x.status, "allowed", JSON.stringify(x));
+
     return x;
   };
-  const refuse = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+
+  const refuse = (type: Command["type"], payload: ExternalRecord = {}) => {
     const before = canonicalState(state),
       journal = JSON.stringify(state.journal);
+
     const x = attempt(type, payload);
     assert.notEqual(x.status, "allowed", JSON.stringify(x));
     assert.deepEqual(canonicalState(state), before);
     assert.equal(JSON.stringify(state.journal), journal);
+
     return x;
   };
+
   const replays = () => {
     const x = replay(state.journal);
     assert.equal(x.ok, true, JSON.stringify(x));
+
     if (x.ok) assert.deepEqual(canonicalState(x.state), canonicalState(state));
   };
+
   run("bagUpdate", {
     patch: {
       script,
@@ -63,9 +73,11 @@ function game(
     },
   });
   run("startGame", { options: { assignment } });
+
   return { state, run, refuse, replays };
 }
-const tb: Record<string, RoleId> = {
+
+const tb = {
   "1": "mayor",
   "2": "chef",
   "3": "monk",
@@ -98,6 +110,7 @@ test("a genuine Mutant may still be executed via the verified night madness rout
     },
     sectsAndVioletsScript(),
   );
+
   g.refuse("executeByDecision", { playerId: "4", options: { cause: "madness" } });
   g.run("madnessPenalty", { playerId: "4", penalty: "execute", reason: "Storyteller decision" });
   assert.equal(g.state.players["4"]!.alive, false);
@@ -111,19 +124,24 @@ test("a verified previous-night Cerenovus assignment can still cause a night exe
     { "1": "savant", "2": "clockmaker", "3": "oracle", "4": "cerenovus", "5": "nodashii" },
     sectsAndVioletsScript(),
   );
+
   for (let guard = 0; guard < 10 && currentStep(g.state); guard++) {
     const step = currentStep(g.state)!;
+
     if (step.roleId === "cerenovus") {
       g.run("completeNightStep", { key: step.key, targetIds: ["3"], roleId: "savant" });
       g.refuse("madnessPenalty", { playerId: "3", penalty: "execute", reason: "Too soon" });
     } else {
       const info = infoForStep(g.state, step);
-      g.run("completeNightStep", {
-        key: step.key,
-        ...(info.needsChoice ? { given: { kind: info.kind, value: info.options?.[0] } } : {}),
-      });
+      const payload: ExternalRecord = { key: step.key };
+
+      if (info.needsChoice)
+        // SAFETY: a night-step option is a plain string or number answer value.
+        payload.given = { kind: info.kind, value: info.options?.[0] as ExternalValue };
+      g.run("completeNightStep", payload);
     }
   }
+
   g.run("endNight");
   g.run("madnessPenalty", { playerId: "3", penalty: "none", reason: "Still convincing" });
   g.run("endDay");
@@ -145,12 +163,16 @@ function finalDay(version?: string) {
   g.run("completeNightStep", { key: currentStep(g.state)!.key, targetIds: ["2"] });
   g.run("endNight");
   assert.equal(livingPlayers(g.state).length, 3);
+
   return g;
 }
+
 function nominate(g: ReturnType<typeof finalDay>, nominatorId: string, nomineeId: string) {
   g.run("nominate", { nominatorId, nomineeId });
+
   return g.state.day.activeNominationId!;
 }
+
 test("a uniquely qualified nomination must not silently become a Mayor no-execution win (SYS-VOTES-02, SYS-VOTES-04)", () => {
   const g = finalDay();
   g.run("openNominations");

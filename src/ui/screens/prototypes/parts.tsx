@@ -54,13 +54,17 @@ export interface ProtoHome {
   total: number;
 }
 
-const TEAM_DOT: Record<string, string> = {
+const TEAM_DOT = {
   townsfolk: "bg-townsfolk",
   outsider: "bg-outsider",
   minion: "bg-minion",
   demon: "bg-demon",
   traveller: "bg-traveller",
-};
+} satisfies Record<string, string>;
+
+type TeamDotKey = keyof typeof TEAM_DOT;
+
+const isTeamDotKey = (team: string): team is TeamDotKey => team in TEAM_DOT;
 
 const SAMPLE_EDITION: Record<"tb" | "bmr" | "snv", string[]> = {
   tb: ["washerwoman", "chef", "empath", "imp"],
@@ -100,6 +104,7 @@ const TABLE_QUEUE: Array<[string, "done" | "current" | "next"]> = [
 export function useProtoHome(): ProtoHome {
   const ports = useShellPorts();
   const role = (id: string) => ports.roles.byId(id);
+
   const all = ports.roles
     .all()
     .filter(
@@ -107,6 +112,7 @@ export function useProtoHome(): ProtoHome {
         item.team !== "traveller" &&
         (item.edition === "tb" || item.edition === "bmr" || item.edition === "snv"),
     );
+
   const editions = (["tb", "bmr", "snv"] as const).map((id) => {
     const teams: Record<ProtoTeam, number> = {
       townsfolk: all.filter((item) => item.edition === id && item.team === "townsfolk").length,
@@ -114,6 +120,7 @@ export function useProtoHome(): ProtoHome {
       minion: all.filter((item) => item.edition === id && item.team === "minion").length,
       demon: all.filter((item) => item.edition === id && item.team === "demon").length,
     };
+
     return {
       id,
       name: ports.strings.t(SCENARIO_KEYS[id]),
@@ -122,9 +129,11 @@ export function useProtoHome(): ProtoHome {
       teams,
     };
   });
+
   const order = nightSequence(1, "tb")
     .map(role)
     .filter((item): item is Role => item !== null);
+
   return {
     firstNight: order.slice(0, 5),
     firstNightOrder: order,
@@ -137,19 +146,26 @@ export function useProtoHome(): ProtoHome {
 export function useProtoTable(): ProtoTable {
   const ports = useShellPorts();
   const role = (id: string) => ports.roles.byId(id);
+
   const seats = TABLE_SEATS.flatMap(([name, roleId, alive], index) => {
     const found = role(roleId);
+
     return found ? [{ seat: index + 1, name, role: found, alive }] : [];
   });
+
   const queue = TABLE_QUEUE.flatMap(([roleId, state], index) => {
     const found = role(roleId);
+
     if (!found) return [];
+
     return [
       { order: index + 1, role: found, current: state === "current", done: state === "done" },
     ];
   });
+
   const current = queue.find((item) => item.current);
   const living = seats.filter((item) => item.alive).length;
+
   return {
     edition: ports.strings.t("sheetScenarioTb"),
     night: 1,
@@ -176,6 +192,7 @@ export function Token({
   disc?: string;
 }) {
   const ports = useShellPorts();
+
   const box = {
     28: "size-7",
     32: "size-8",
@@ -184,6 +201,7 @@ export function Token({
     44: "size-11",
     56: "size-14",
   }[size];
+
   return (
     <span
       className={cx("grid shrink-0 place-items-center rounded-full", disc, box)}
@@ -197,7 +215,10 @@ export function Token({
 export function TeamDot({ team }: { team: string }) {
   return (
     <span
-      className={cx("inline-block size-1.5 shrink-0 rounded-full", TEAM_DOT[team] ?? "bg-ref-dim")}
+      className={cx(
+        "inline-block size-1.5 shrink-0 rounded-full",
+        isTeamDotKey(team) ? TEAM_DOT[team] : "bg-ref-dim",
+      )}
       aria-hidden="true"
     />
   );
@@ -292,6 +313,7 @@ export function Quiet({
 
 export function DeadMark() {
   const ports = useShellPorts();
+
   return (
     <span className="inline-flex items-center rounded-[6px] border border-[#4a2521] px-1.5 py-0.5 text-[11px] leading-[14px] text-[#ff9c90]">
       {ports.strings.t("deadShort")}
@@ -301,6 +323,7 @@ export function DeadMark() {
 
 export function usePick(max: number) {
   const [ids, setIds] = useState<string[]>([]);
+
   const toggle = (id: string) =>
     setIds((previous) =>
       previous.includes(id)
@@ -309,6 +332,7 @@ export function usePick(max: number) {
           ? previous
           : [...previous, id],
     );
+
   return { ids, toggle, clear: () => setIds([]), has: (id: string) => ids.includes(id) };
 }
 

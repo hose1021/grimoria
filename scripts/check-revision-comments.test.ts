@@ -7,6 +7,7 @@ test("a role row pins its revision", () => {
   const matrix =
     "| `monk` [r3257](https://wiki.bloodontheclocktower.com/index.php?title=Monk&oldid=3257) `TB-MONK-01` |\n" +
     "| `chef` [r3193](https://wiki.bloodontheclocktower.com/index.php?title=Chef&oldid=3193) `TB-CHEF-02` |";
+
   assert.deepEqual(
     [...rolePins(matrix)],
     [
@@ -19,6 +20,7 @@ test("a role row pins its revision", () => {
 test("only full-line comments are checked", () => {
   const names = new Map([["Monk", "monk"]]);
   const pins = new Map([["monk", "3257"]]);
+
   const files = [
     {
       path: "src/example.ts",
@@ -33,6 +35,7 @@ test("only full-line comments are checked", () => {
       ].join("\n"),
     },
   ];
+
   assert.deepEqual(staleCitations(files, pins, names), [
     { file: "src/example.ts", line: 1, name: "Monk", revid: "3124", pin: "3257" },
     { file: "src/example.ts", line: 6, name: "Monk", revid: "3124", pin: "3257" },

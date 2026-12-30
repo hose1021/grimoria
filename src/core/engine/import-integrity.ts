@@ -1,4 +1,5 @@
 import type { GameJournal, GameState, JournalEntry } from "../model/types.ts";
+import { isString } from "../model/external.ts";
 import { importGame } from "../model/state.ts";
 import type { ClockPort } from "../model/ports.ts";
 import { canonicalState, fingerprintOf, sameValue } from "./command-state.ts";
@@ -17,6 +18,7 @@ import {
 import { isHistoricalIntro, legacyMarionetteQueue, replay } from "./replay.ts";
 
 const NON_REPRODUCING = "The journal does not reproduce the saved state.";
+
 const AMBIGUOUS_DRAFT =
   "Черновой журнал tb-bmr-snv-2026-12-06.11 имеет два несовместимых значения: " +
   "контракты команд #630 и объединённые правила #629. Этот журнал не воспроизводится " +
@@ -44,12 +46,14 @@ function matchesPendingSmallMarionette(
     return false;
   const { entries } = state.journal;
   let start = entries.length - 1;
+
   while (
     start >= 0 &&
     entries[start]?.type !== "startGame" &&
     entries[start]?.type !== "startNight"
   )
     start--;
+
   if (
     start < 0 ||
     entries[start]?.rulesetVersion !== HARPY_MADNESS_RULESET_VERSION ||
@@ -60,6 +64,7 @@ function matchesPendingSmallMarionette(
   )
     return false;
   const legacy = legacySmallMarionetteQueue(modern);
+
   return Boolean(
     legacy && sameCanonical({ ...modern, night: { ...modern.night, queue: legacy } }, state),
   );
@@ -67,8 +72,10 @@ function matchesPendingSmallMarionette(
 
 function hasOldPendingMarionetteWake(state: GameState): boolean {
   const hidden = unplayedSmallMarionette(state);
+
   if (hidden) return !state.night.queue.some((step) => step.actorId === hidden);
   const demon = state.night.queue.find((step) => step.system === "demoninfo");
+
   return Boolean(demon && oldMarionetteRecipient(state, demon, false));
 }
 
@@ -77,11 +84,14 @@ function hasOldPendingMarionetteWake(state: GameState): boolean {
 // if the old queue exactly reproduces the supplied canonical state.
 function matchesPendingMarionetteWake(state: GameState, modern: GameState): boolean {
   const hidden = unplayedSmallMarionette(state);
+
   if (hidden) return matchesPendingSmallMarionette(state, modern, hidden);
   const shared = modern.night.queue.some((step) => step.system === "minioninfo");
   const legacy = legacyMarionetteQueue(modern, shared);
+
   if (!legacy) return false;
   const old = { ...modern, night: { ...modern.night, queue: legacy } };
+
   return JSON.stringify(canonicalState(old)) === JSON.stringify(canonicalState(state));
 }
 
@@ -92,25 +102,28 @@ function matchesPendingMarionetteWake(state: GameState, modern: GameState): bool
 function verifiedSharedIntro(state: GameState): GameJournal | null {
   if (state.night.number !== 1 || !state.journal?.base) return null;
   const step = state.night.queue.find((item) => item.key === OLD_INTRO_KEY);
+
   if (
     !step?.done ||
     !Array.isArray(step.actorIds) ||
     step.actorIds.length < 2 ||
-    !step.actorIds.some(
-      (id) => typeof id === "string" && state.players[id]?.roleId === "marionette",
-    )
+    !step.actorIds.some((id) => isString(id) && state.players[id]?.roleId === "marionette")
   )
     return null;
   const { entries } = state.journal;
   const completion = entries.find(isHistoricalIntro);
+
   if (!completion || completion.legacySharedMarionette !== undefined) return null;
+
   const trial: GameJournal = {
     ...state.journal,
     entries: entries.map((entry) =>
       entry === completion ? { ...entry, legacySharedMarionette: true } : entry,
     ),
   };
+
   const historical = replay(trial);
+
   return historical.ok &&
     JSON.stringify(canonicalState(historical.state)) === JSON.stringify(canonicalState(state))
     ? trial
@@ -137,7 +150,7 @@ function isNightCompletion(entry: JournalEntry): boolean {
     (entry.type === "completeNightStep" ||
       entry.type === "completeStep" ||
       entry.type === "skipStep") &&
-    typeof entry.payload?.key === "string" &&
+    isString(entry.payload?.key) &&
     entry.payload.key.startsWith("n1-")
   );
 }
@@ -150,9 +163,12 @@ function hasSmallMarker(journal: GameJournal | null): boolean {
 // queue. Entries written by the current engine after that prefix still undo.
 export function historicalSmallMarionetteUndoFloor(journal: GameJournal): number {
   const index = journal.entries.findIndex((entry) => entry.legacySmallMarionette === true);
+
   if (index < 0) return 0;
   let end = index + 1;
+
   while (journal.entries[end]?.rulesetVersion === HARPY_MADNESS_RULESET_VERSION) end++;
+
   return end;
 }
 
@@ -161,6 +177,7 @@ function markedSmallMarionetteIntegrity(state: GameState): string | null {
   const journal = state.journal;
   const starter = journal.entries.findIndex((entry) => entry.legacySmallMarionette === true);
   const end = historicalSmallMarionetteUndoFloor(journal);
+
   if (
     !journal.base ||
     starter < 0 ||
@@ -170,7 +187,9 @@ function markedSmallMarionetteIntegrity(state: GameState): string | null {
   )
     return NON_REPRODUCING;
   const reconstructed = replay(journal);
+
   if (!reconstructed.ok) return reconstructed.error;
+
   return sameCanonical(reconstructed.state, state) &&
     sameValue(reconstructed.state.log, state.log) &&
     sameValue(reconstructed.state.corrections, state.corrections)
@@ -184,13 +203,17 @@ function markedSmallMarionetteIntegrity(state: GameState): string | null {
 function verifiedPlayedSmallMarionette(state: GameState): GameJournal | null {
   const hidden = smallMarionetteInFirstNight(state);
   const journal = state.journal;
+
   if (!hidden || !journal?.base || state.night.queue.some((step) => step.actorId === hidden))
     return null;
   const entries = journal.entries;
+
   const starterIndex = entries.findIndex(
     (entry) => entry.type === "startGame" || entry.type === "startNight",
   );
+
   const starter = entries[starterIndex];
+
   if (
     starter?.rulesetVersion !== HARPY_MADNESS_RULESET_VERSION ||
     entries.some(
@@ -202,6 +225,7 @@ function verifiedPlayedSmallMarionette(state: GameState): GameJournal | null {
     return null;
   const afterStart = entries.slice(starterIndex + 1);
   const completed = state.night.queue.filter((step) => step.done || step.skipped);
+
   if (
     afterStart.some((entry) => entry.rulesetVersion !== HARPY_MADNESS_RULESET_VERSION) ||
     !afterStart.some(
@@ -210,13 +234,16 @@ function verifiedPlayedSmallMarionette(state: GameState): GameJournal | null {
     )
   )
     return null;
+
   const trial: GameJournal = {
     ...journal,
     entries: entries.map((entry) =>
       entry === starter ? { ...entry, legacySmallMarionette: true } : entry,
     ),
   };
+
   const historical = replay(trial);
+
   return historical.ok &&
     sameCanonical(historical.state, state) &&
     sameValue(historical.state.log, state.log) &&
@@ -230,6 +257,7 @@ function verifiedPlayedSmallMarionette(state: GameState): GameJournal | null {
 function revolutionaryJournalIntegrity(state: GameState): string | null {
   if (!state.setup.revolutionary && !state.setup.revolutionaryManual) return null;
   const journal = state.journal;
+
   if (
     !journal?.base ||
     !journal.entries.length ||
@@ -238,6 +266,7 @@ function revolutionaryJournalIntegrity(state: GameState): string | null {
   )
     return NON_REPRODUCING;
   const reconstructed = replay(journal);
+
   return reconstructed.ok
     ? sameCanonical(reconstructed.state, state)
       ? null
@@ -246,34 +275,44 @@ function revolutionaryJournalIntegrity(state: GameState): string | null {
 }
 
 export function importPlayableGame(
-  value: unknown,
+  value: ExternalValue,
   ports?: ClockPort,
 ): ReturnType<typeof importGame> {
   const imported = importGame(value, ports);
+
   if (!imported.ok) return imported;
   const { state } = imported;
   const revolutionaryError = revolutionaryJournalIntegrity(state);
+
   if (revolutionaryError)
     return { ok: false, error: revolutionaryError, errorCode: "journal-invalid" };
+
   if (hasSmallMarker(state.journal)) {
     const error = markedSmallMarionetteIntegrity(state);
+
     return error ? { ok: false, error, errorCode: "journal-invalid" } : imported;
   }
+
   if (state.journal?.base && hasOldPendingMarionetteWake(state)) {
     const modern = replay(state.journal);
+
     if (modern.ok && matchesPendingMarionetteWake(state, modern.state))
       state.night.queue = modern.state.night.queue;
   } else {
     const verified = verifiedSharedIntro(state);
+
     if (verified) state.journal = verified;
     else if (smallMarionetteInFirstNight(state) && state.journal?.base) {
       const ordinary = replay(state.journal);
+
       if (!ordinary.ok || !sameCanonical(ordinary.state, state)) {
         const historical = verifiedPlayedSmallMarionette(state);
+
         if (historical) state.journal = historical;
       }
     }
   }
+
   return imported;
 }
 
@@ -288,15 +327,17 @@ export function startupJournalIntegrity(state: GameState): string | null {
   const needsProof = (state.journal?.entries || []).some((entry) => {
     // Runtime JSON is not constrained by JournalEntry's declared string type.
     // Only the legacy implicit (null/absent) identity is exempt from proof.
-    const version: unknown = entry.rulesetVersion;
+    const version = entry.rulesetVersion;
+
     return (
       version !== null &&
       version !== undefined &&
-      (typeof version !== "string" ||
+      (!isString(version) ||
         version === SV_COMMAND_CONTRACTS_RULESET_VERSION ||
         !SUPPORTED_RULESET_VERSIONS.has(version))
     );
   });
+
   return needsProof ? journalIntegrity(state) : null;
 }
 
@@ -308,23 +349,34 @@ export function journalIntegrity(state: GameState): string | null {
   if (state.setup.revolutionary || state.setup.revolutionaryManual)
     return revolutionaryJournalIntegrity(state);
   const journal = state.journal;
+
   if (!journal) return null;
+
   if (hasSmallMarker(journal)) return markedSmallMarionetteIntegrity(state);
+
   const ambiguous = (journal.entries || []).some(
     (entry) => entry.rulesetVersion === SV_COMMAND_CONTRACTS_RULESET_VERSION,
   );
+
   const failure = ambiguous ? AMBIGUOUS_DRAFT : NON_REPRODUCING;
+
   if (!journal.base) {
     return journal.entries.length > 0 ? failure : null;
   }
+
   if (verifiedSharedIntro(state)) return null;
   const replayed = replay(journal);
+
   if (!replayed.ok) {
     if (verifiedPlayedSmallMarionette(state)) return null;
+
     return ambiguous ? AMBIGUOUS_DRAFT : replayed.error;
   }
+
   if (sameCanonical(replayed.state, state)) return null;
+
   if (hasOldPendingMarionetteWake(state) && matchesPendingMarionetteWake(state, replayed.state))
     return null;
+
   return verifiedPlayedSmallMarionette(state) ? null : failure;
 }

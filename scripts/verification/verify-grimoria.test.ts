@@ -10,6 +10,7 @@ const HOSTILE: NodeJS.ProcessEnv = {
   BASE_PATH: "/pocket/",
   VERIFICATION_BASE_REF: "HEAD",
 };
+
 const context = {
   tmp: "/run/tmp",
   inherited: HOSTILE,
@@ -35,6 +36,7 @@ test("a release plan clears inherited selectors and keeps the full suite", () =>
   );
   const gate = steps.find((step) => step.name === "semantic-all");
   assert.equal(gate?.env.VERIFICATION_BASE_REF, "base-sha");
+
   for (const step of steps) assert.equal(step.env.TEMP, context.tmp);
 });
 
@@ -48,6 +50,7 @@ test("each focused step sets only its own check and never a stale build", () => 
     steps.map((step) => step.mode),
     ["focused:reveal-placards", "focused:step-action"],
   );
+
   for (const step of steps) assert.equal(step.env.PG_SKIP_BUILD, undefined);
 });
 

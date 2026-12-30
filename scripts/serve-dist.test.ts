@@ -12,12 +12,15 @@ async function serve(root: string, prefix = "/") {
   const listening = Promise.withResolvers<void>();
   server.listen(0, "127.0.0.1", listening.resolve);
   await listening.promise;
+  // SAFETY: the TCP server is listening on port 0, so address() returns an AddressInfo.
   const { port } = server.address() as AddressInfo;
+
   return {
     url: `http://127.0.0.1:${port}`,
     close: () => {
       const closed = Promise.withResolvers<void>();
       server.close((error) => (error ? closed.reject(error) : closed.resolve()));
+
       return closed.promise;
     },
   };
@@ -25,9 +28,11 @@ async function serve(root: string, prefix = "/") {
 
 test("a missing 404.html answers a plain 404 instead of a half-sent response", async () => {
   const root = await mkdtemp(join(tmpdir(), "pg-serve-dist-"));
+
   try {
     await writeFile(join(root, "index.html"), "<h1>app</h1>");
     const server = await serve(root, "/pocket/");
+
     try {
       const response = await fetch(`${server.url}/pocket/missing`);
       assert.equal(response.status, 404);
@@ -45,9 +50,11 @@ test("a missing 404.html answers a plain 404 instead of a half-sent response", a
 
 test("an existing 404.html is served for an unknown path", async () => {
   const root = await mkdtemp(join(tmpdir(), "pg-serve-dist-"));
+
   try {
     await writeFile(join(root, "404.html"), "<h1>missing</h1>");
     const server = await serve(root);
+
     try {
       const response = await fetch(`${server.url}/missing`);
       assert.equal(response.status, 404);

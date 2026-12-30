@@ -1,3 +1,4 @@
+import { isBoolean, isExternalRecord, isNumber, isString } from "../model/external.ts";
 import { usesNativeCatfishingAcquisition } from "./catfishing-acquired.ts";
 import { decodeRevolutionaryRegistration } from "../model/revolutionary.ts";
 // The engine's facts for one information ability. Extracted from
@@ -34,9 +35,12 @@ export function alignmentOf(
 ): "good" | "evil" | null {
   if (!player) return null;
   const rev = decodeRevolutionaryRegistration(registrations[player.id]);
+
   if (rev?.alignment) return rev.alignment;
   const override = registrationApplies(state, player) ? registrations[player.id] : undefined;
+
   if (override === "good" || override === "evil") return override;
+
   return realTeamOf(player) === "evil" ? "evil" : "good";
 }
 
@@ -46,10 +50,13 @@ export function registersAsDemon(
   registrations: Registrations = {},
 ): boolean {
   if (!player) return false;
+
   if (roleTeam(player.roleId || "") === "demon" || isLilMonstaHolder(state, player)) return true;
+
   if (player.roleId === "recluse") {
     return registrationApplies(state, player) && registrations[player.id] === "demon";
   }
+
   return false;
 }
 
@@ -59,7 +66,9 @@ export function registersAsTownsfolk(
   registrations: Registrations = {},
 ): boolean {
   if (!player) return false;
+
   if (roleTeam(player.roleId || "") === "townsfolk") return true;
+
   return (
     player.roleId === "spy" &&
     registrationApplies(state, player) &&
@@ -73,7 +82,9 @@ export function registersAsMinion(
   registrations: Registrations = {},
 ): boolean {
   if (!player) return false;
+
   if (roleTeam(player.roleId || "") === "minion") return true;
+
   return (
     player.roleId === "recluse" &&
     registrationApplies(state, player) &&
@@ -87,7 +98,9 @@ export function registersAsOutsider(
   registrations: Registrations = {},
 ): boolean {
   if (!player) return false;
+
   if (roleTeam(player.roleId || "") === "outsider") return true;
+
   return (
     player.roleId === "spy" &&
     registrationApplies(state, player) &&
@@ -104,9 +117,12 @@ export function characterChoices(
   // The token bag holds the script's characters; a game without a script
   // keeps every supported character.
   const scriptRoles = state.script?.roles?.length ? state.script.roles : SUPPORTED_ROLES;
+
   if (actorImpaired) return scriptRoles.slice();
   const rev = decodeRevolutionaryRegistration(registrations[targetId]);
+
   if (rev?.roleId && scriptRoles.includes(rev.roleId)) return [rev.roleId];
+
   return registrationChoices(state, targetId, scriptRoles);
 }
 
@@ -116,20 +132,28 @@ function registrationChoices(
   scriptRoles: readonly RoleId[],
 ): RoleId[] {
   const player = playerById(state, targetId);
+
   if (!player) return [];
+  const roleId = player.roleId;
+
+  if (!roleId) return [];
+
   // A drunk or poisoned Spy or Recluse has no registration to show.
-  if (isImpaired(state, targetId)) return [player.roleId as RoleId];
-  if (player.roleId === "recluse") {
-    return [player.roleId].concat(
+  if (isImpaired(state, targetId)) return [roleId];
+
+  if (roleId === "recluse") {
+    return [roleId].concat(
       scriptRoles.filter((id) => roleTeam(id) === "minion" || roleTeam(id) === "demon"),
     );
   }
-  if (player.roleId === "spy") {
-    return [player.roleId].concat(
+
+  if (roleId === "spy") {
+    return [roleId].concat(
       scriptRoles.filter((id) => roleTeam(id) === "townsfolk" || roleTeam(id) === "outsider"),
     );
   }
-  return [player.roleId as RoleId];
+
+  return [roleId];
 }
 
 // Mathematician r3365: the count is the number of characters carrying an
@@ -138,15 +162,18 @@ function registrationChoices(
 // The step clears the ledger, so the interval is exactly the live marks.
 export function abnormalCount(state: GameState, exceptPlayerId?: string): number {
   const ids = new Set<string>();
+
   for (const mark of state.abnormal || []) {
     if (!mark || !mark.playerId || mark.playerId === exceptPlayerId) continue;
     ids.add(mark.playerId);
   }
+
   return ids.size;
 }
 
 function executedOn(state: GameState, dayNumber: number): InformationContext["executedToday"] {
   const death = executionDeathForDay(state, dayNumber);
+
   return death ? { playerId: death.playerId, roleId: death.roleId } : null;
 }
 
@@ -155,29 +182,34 @@ function executedOn(state: GameState, dayNumber: number): InformationContext["ex
 // identities, so their presence never answers from a partial ledger.
 export function votesOn(state: GameState, dayNumber: number): InformationContext["votesToday"] {
   const day = state.lastDay;
+
   if (
     !day ||
-    typeof day.number !== "number" ||
+    !isNumber(day.number) ||
     !Array.isArray(day.nominations) ||
     day.number !== dayNumber ||
     day.voteCounts !== undefined
   ) {
     return null;
   }
+
   return {
     // Flowergirl r3362: the Demon voters recorded at vote time, so a later
     // character change neither hides the original Demon nor adds a new one.
     demonVoted: day.nominations.some((nomination) => {
       if (Array.isArray(nomination.demonVoters)) return nomination.demonVoters.length > 0;
+
       return (nomination.votes || []).some((id) => {
         const voter = playerById(state, String(id));
+
         return Boolean(voter && roleTeam(voter.roleId || "") === "demon");
       });
     }),
     // Town Crier r3360: whether the nominator was a Minion when they nominated.
     minionNominated: day.nominations.some((nomination) => {
-      if (typeof nomination.minionNomination === "boolean") return nomination.minionNomination;
+      if (isBoolean(nomination.minionNomination)) return nomination.minionNomination;
       const nominator = playerById(state, nomination.nominatorId);
+
       return Boolean(nominator && roleTeam(nominator.roleId || "") === "minion");
     }),
   };
@@ -198,20 +230,25 @@ export interface BountyHunterReveal {
 export function bountyHunterReveals(state: GameState): BountyHunterReveal[] {
   const entries =
     state.journal && Array.isArray(state.journal.entries) ? state.journal.entries : [];
+
   const reveals: BountyHunterReveal[] = [];
   const seen = new Set<string>();
+
   for (const entry of entries) {
     if (entry.type !== "completeNightStep" || !entry.payload) continue;
-    const payload = entry.payload as Record<string, unknown>;
-    const key = typeof payload.key === "string" ? payload.key : "";
+    const payload = entry.payload;
+    const key = isString(payload.key) ? payload.key : "";
+
     if (!key.includes("-bountyhunter-") || seen.has(key)) continue;
     seen.add(key);
-    const given = payload.given as Record<string, unknown> | null | undefined;
-    const value = given && typeof given.value === "string" ? given.value : null;
+    const given = isExternalRecord(payload.given) ? payload.given : null;
+    const value = given && isString(given.value) ? given.value : null;
+
     if (!value) continue;
     const night = Number(key.slice(1).split("-")[0]) || 1;
     reveals.push({ night, playerId: value });
   }
+
   return reveals;
 }
 
@@ -223,18 +260,23 @@ export function bountyHunterReveals(state: GameState): BountyHunterReveal[] {
 export function previousBalloonistType(state: GameState): CharacterTeam | null {
   const entries =
     state.journal && Array.isArray(state.journal.entries) ? state.journal.entries : [];
+
   let previous: CharacterTeam | null = null;
   const seen = new Set<string>();
+
   for (const entry of entries) {
     if (entry.type !== "completeNightStep" || !entry.payload) continue;
-    const payload = entry.payload as Record<string, unknown>;
-    const key = typeof payload.key === "string" ? payload.key : "";
+    const payload = entry.payload;
+    const key = isString(payload.key) ? payload.key : "";
+
     if (!key.includes("-balloonist-") || seen.has(key)) continue;
     seen.add(key);
-    const given = payload.given as Record<string, unknown> | null | undefined;
-    const value = given && typeof given.value === "string" ? given.value : null;
+    const given = isExternalRecord(payload.given) ? payload.given : null;
+    const value = given && isString(given.value) ? given.value : null;
+
     if (!value) continue;
-    const registrations = payload.registrations as Registrations | undefined;
+    const rawRegistrations = payload.registrations;
+    const registrations = isExternalRecord(rawRegistrations) ? rawRegistrations : undefined;
     const type = registrations?.[value];
     previous =
       filtersBalloonistAnswers(entry.rulesetVersion) &&
@@ -242,6 +284,7 @@ export function previousBalloonistType(state: GameState): CharacterTeam | null {
         ? type
         : roleTeam(playerById(state, value)?.roleId ?? "");
   }
+
   return previous;
 }
 
@@ -271,10 +314,12 @@ export function informationFacts(
 ): InformationContext {
   const { registrations } = query;
   const acquiredHerring = state.players[query.actorId]?.used?.catHerringId;
+
   const wakeRules: WakeRules =
     query.rulesetVersion === undefined
       ? CURRENT_WAKE_RULES
       : { countsDeclined: countsDeclinedWake(query.rulesetVersion) };
+
   return {
     actorId: query.actorId,
     infoKind: query.infoKind,
@@ -300,7 +345,9 @@ export function informationFacts(
     // chosen for this step so far.
     mayRegisterAs: (playerId, team) => {
       const player = playerById(state, playerId);
+
       if (alignmentOf(state, player) === team) return true;
+
       return Boolean(
         player &&
         player.roleId === (team === "evil" ? "recluse" : "spy") &&
@@ -313,7 +360,7 @@ export function informationFacts(
     redHerringId:
       (usesNativeCatfishingAcquisition(state, query.rulesetVersion) &&
       query.infoKind === "fortuneteller" &&
-      typeof acquiredHerring === "string"
+      isString(acquiredHerring)
         ? acquiredHerring
         : state.setup && state.setup.herringId
           ? state.setup.herringId

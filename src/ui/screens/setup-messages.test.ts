@@ -9,12 +9,14 @@ import { commandRejectionText, setupProblemKey, setupProblemText } from "./setup
 
 test("a rejected setup command renders the localized error.N reason", () => {
   setUiLang("az");
+
   const result = {
     status: "rejected" as const,
     reason: "Сначала соберите мешок.",
     errorCode: "error.34",
     errors: null,
   };
+
   assert.equal(commandRejectionText(result), "Əvvəl rolları paylayın.");
 });
 

@@ -71,5 +71,6 @@ export function scenarioNightOrder(scenario: SheetScenario, night: number): read
   if (scenario === "tb" || scenario === "bmr" || scenario === "snv") {
     return nightSequence(night, scenario);
   }
+
   return orderedScriptRoles(SCENARIO_ROLES[scenario], night);
 }

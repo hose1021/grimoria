@@ -13,6 +13,7 @@ function context(
   const unread = (fact: string) => (): never => {
     throw new Error("the Flowergirl read " + fact);
   };
+
   return {
     actorId: "1",
     infoKind: "flowergirl",
@@ -40,6 +41,7 @@ function context(
 function resolve(facts: InformationContext): InformationDecision {
   const information = informationOf(role);
   assert.ok(information, "the module owns the answer");
+
   return information.resolve(facts);
 }
 
@@ -51,6 +53,7 @@ test("the Flowergirl module declares its step on every night except the first an
     assert.equal(nightResolverFor(role, night), undefined, "the step applies nothing");
     assert.equal(nightArmFor(role, night)?.timing, "other");
   }
+
   for (const night of [1]) assert.equal(nightStepFor(role, night), undefined);
   assert.equal(informationOf(role)?.infoKind, "flowergirl");
   assert.deepEqual(

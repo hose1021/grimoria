@@ -40,7 +40,7 @@ interface Trace {
   uiContracts: UiContract[];
 }
 
-const UI_ISSUES: Record<string, string> = {
+const UI_ISSUES = {
   "UI-021": "#328",
   "UI-023": "#324",
   "UI-035": "#318",
@@ -61,9 +61,9 @@ const UI_ISSUES: Record<string, string> = {
   "UI-084": "#331",
   "UI-085": "#331",
   "UI-086": "#331",
-};
+} satisfies Record<string, string>;
 
-const UI_REASONS: Record<string, string> = {
+const UI_REASONS = {
   "UI-021":
     "Mid-game seat reorder is an app-contract escape hatch; official circle is fixed. Owner decision required.",
   "UI-023":
@@ -86,11 +86,13 @@ const UI_REASONS: Record<string, string> = {
   "UI-084": "QueuePanel is unreachable.",
   "UI-085": "RoleCard hidden mode is unreachable.",
   "UI-086": "publicRoleView is unreachable.",
-};
+} satisfies Record<string, string>;
 
-function build(): unknown {
+function build() {
   if (!existsSync(TRACE)) throw new Error("traceability.json is missing");
+  // SAFETY: traceability.json is a generated repository artifact matching the Trace interface.
   const trace = JSON.parse(readFileSync(TRACE, "utf8")) as Trace;
+
   const officialRules = trace.officialRules
     .filter((rule) => rule.status !== "ENGINE_VERIFIED" || rule.uiCoverage !== "UI_COVERED")
     .map((rule) => ({
@@ -117,6 +119,7 @@ function build(): unknown {
             ? "none while the rule has no UI surface; add a UI contract if a surface appears."
             : "close the linked UI issue and add a regression test.",
     }));
+
   const engineRules = trace.engineRules
     .filter((rule) => rule.level !== "verified")
     .map((rule) => ({
@@ -134,6 +137,7 @@ function build(): unknown {
           ? "none; host-choice row."
           : "add an asserting test or record the owner decision.",
     }));
+
   const uiContracts = trace.uiContracts
     .filter(
       (contract) =>
@@ -144,9 +148,9 @@ function build(): unknown {
       id: contract.id,
       status: contract.status,
       evidence: contract.evidence,
-      issue: UI_ISSUES[contract.id] ?? null,
+      issue: Object.entries(UI_ISSUES).find(([id]) => id === contract.id)?.[1] ?? null,
       reason:
-        UI_REASONS[contract.id] ??
+        Object.entries(UI_REASONS).find(([id]) => id === contract.id)?.[1] ??
         (contract.evidence === "STATIC_VERIFIED"
           ? "Static review only; needs a contract/component/browser test."
           : contract.note || contract.status),
@@ -155,6 +159,7 @@ function build(): unknown {
           ? "add a selector/component/browser test."
           : "close the linked issue and add a regression test.",
     }));
+
   return {
     version: 1,
     sources: ["docs/audits/verification-gates/traceability.json"],
@@ -174,33 +179,37 @@ export function uncoveredCheckFailure(out: string, text: string): string | null 
   if (!existsSync(out)) {
     return "reports/uncovered.json is missing; run node scripts/verification/build-uncovered.ts";
   }
+
   if (readFileSync(out, "utf8") !== text) {
     return "reports/uncovered.json is stale; run node scripts/verification/build-uncovered.ts";
   }
+
   return null;
 }
 
 function main(): void {
   const value = build();
   const text = JSON.stringify(value, null, 2) + "\n";
+
   if (process.argv.includes("--check")) {
     const failure = uncoveredCheckFailure(OUT, text);
+
     if (failure) {
       console.error(failure);
       process.exit(1);
     }
-    const parsed = JSON.parse(text) as {
-      summary: { uiContractsNotGateCovered: number; weakEngineRules: number };
-    };
+
     console.log(
-      `Uncovered register regenerates: ${parsed.summary.uiContractsNotGateCovered} UI contracts, ${parsed.summary.weakEngineRules} engine rules.`,
+      `Uncovered register regenerates: ${value.summary.uiContractsNotGateCovered} UI contracts, ${value.summary.weakEngineRules} engine rules.`,
     );
+
     return;
   }
+
   mkdirSync(dirname(OUT), { recursive: true });
   writeFileSync(OUT, text);
   console.log(`Wrote ${OUT}`);
-  console.log(JSON.stringify(JSON.parse(text).summary, null, 2));
+  console.log(JSON.stringify(value.summary, null, 2));
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();

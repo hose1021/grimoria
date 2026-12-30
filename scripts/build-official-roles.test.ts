@@ -14,6 +14,7 @@ import { build } from "./build-official-roles.ts";
 const SCRIPT = fileURLToPath(new URL("./build-official-roles.ts", import.meta.url));
 
 const roots: string[] = [];
+
 after(async () => {
   await Promise.all(roots.map((root) => rm(root, { recursive: true, force: true })));
 });
@@ -94,6 +95,7 @@ async function fixture() {
     }),
   );
   const entries: ManifestEntry[] = [];
+
   for (const role of ROLES) {
     const revid = 100 + entries.length;
     const path = snapshotPath(role.name, revid);
@@ -110,6 +112,7 @@ async function fixture() {
       ROLE_SECTIONS(role.ability, "Run the role.", "Example text."),
     );
   }
+
   for (const [title, revid] of SCENARIOS) {
     const path = snapshotPath(title, revid);
     entries.push({
@@ -125,7 +128,9 @@ async function fixture() {
       `== Synopsis ==\nProse for ${title}.\n== Gameplay ==\nGameplay for ${title}.\n`,
     );
   }
+
   await writeFile(join(official, "manifest.json"), JSON.stringify({ version: 1, files: entries }));
+
   return root;
 }
 
@@ -141,10 +146,12 @@ test("one markdown file per supported role, with cleaned sections", async () => 
   assert.match(role, /## Examples/);
   assert.doesNotMatch(role, /\{\{|\[\[|:reminder:|<div/);
   assert.equal(existsSync(join(root, "docs", "reference", "roles", "balloonist.md")), true);
+
   const balloonist = await readFile(
     join(root, "docs", "reference", "roles", "balloonist.md"),
     "utf8",
   );
+
   assert.match(balloonist, /- Scenario: AL VS AL 2\.3/);
   assert.match(balloonist, /Pinned source: \[Balloonist r\d+\]/);
 });
@@ -152,6 +159,7 @@ test("one markdown file per supported role, with cleaned sections", async () => 
 test("a supported jinx pair appears on both roles", async () => {
   const root = await fixture();
   build({ root, log: () => {} });
+
   for (const id of ["recluse", "sage"]) {
     const text = await readFile(join(root, "docs", "reference", "roles", `${id}.md`), "utf8");
     assert.match(text, /## Jinxes/);
@@ -233,9 +241,11 @@ test("check mode exits 1 when a generated file is stale", async () => {
   const root = await fixture();
   build({ root, log: () => {} });
   await writeFile(join(root, "docs", "reference", "roles", "washerwoman.md"), "stale\n");
+
   const result = spawnSync(process.execPath, [SCRIPT, "--root", root, "--check"], {
     encoding: "utf8",
   });
+
   assert.equal(result.status, 1);
   assert.match(result.stderr, /stale or incomplete/);
 });

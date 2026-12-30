@@ -1,3 +1,5 @@
+import type { ExternalRecord, ExternalValue } from "./external.ts";
+
 export type Phase = "setup" | "deal" | "seat" | "night" | "day" | "over";
 
 export type CommandType =
@@ -61,9 +63,10 @@ export type CommandStatus = "allowed" | "rejected" | "requires-storyteller-choic
 export interface Command {
   id: string;
   type: CommandType | string;
-  payload?: Record<string, unknown>;
+  payload?: ExternalRecord;
   at?: string | number;
   rulesetVersion?: string;
+  [key: string]: ExternalValue;
 }
 
 export interface DomainEvent {
@@ -73,23 +76,25 @@ export interface DomainEvent {
   commandType: string;
   at: string;
   phase: string | null;
-  payload: Record<string, unknown>;
+  payload: ExternalRecord;
+  [key: string]: ExternalValue;
 }
 
 export interface AllowedResult {
   status: "allowed";
   id: string;
   type: string;
-  result?: Record<string, unknown> | null;
-  followUp?: Record<string, unknown> | null;
+  result?: ExternalRecord | null;
+  followUp?: ExternalRecord | null;
   events?: DomainEvent[];
-  changes?: Record<string, unknown> | null;
-  future?: Record<string, unknown> | null;
+  changes?: ExternalRecord | null;
+  future?: ExternalRecord | null;
   idempotent?: boolean;
   at?: string | null;
   undoable?: boolean;
   persisted?: boolean;
   resetHistory?: boolean;
+  [key: string]: ExternalValue;
 }
 
 export interface RejectedResult {
@@ -101,19 +106,25 @@ export interface RejectedResult {
   errorCode?: string | null;
   errors?: string[] | null;
   persisted?: boolean;
+  [key: string]: ExternalValue;
 }
 
 export interface ChoiceResult {
   status: "requires-storyteller-choice";
-  choice: { kind: string; options: unknown[]; context: unknown };
+  choice: { kind: string; options: ExternalValue[]; context: ExternalValue };
   reason: string;
   errorCode?: string | null;
+  [key: string]: ExternalValue;
 }
 
 export type CommandResult = AllowedResult | RejectedResult | ChoiceResult;
+
 export type Team = "townsfolk" | "outsider" | "minion" | "demon" | "traveller" | "fabled";
+
 export type Alignment = "good" | "evil";
+
 export type ScriptEdition = "tb" | "bmr" | "snv" | "carousel" | "custom";
+
 export type RoleId = string;
 
 /** The teams a sandbox character definition may declare. */
@@ -131,6 +142,7 @@ export interface ScriptCharacter {
   firstNight?: number | null;
   otherNight?: number | null;
   reminders?: string[];
+  [key: string]: ExternalValue;
 }
 
 export interface Role {
@@ -142,7 +154,7 @@ export interface Role {
   image?: string | string[];
   firstNight?: number | null;
   otherNight?: number | null;
-  [key: string]: unknown;
+  [key: string]: ExternalValue;
 }
 
 export interface Script {
@@ -161,14 +173,14 @@ export interface Script {
   manualOnly?: boolean;
   /** The ruleset revision the script was certified against, when recorded. */
   rulesetRevision?: string;
-  [key: string]: unknown;
+  [key: string]: ExternalValue;
 }
 
 export interface DeadAt {
   phase: Phase;
   number: number;
   cause?: string;
-  [key: string]: unknown;
+  [key: string]: ExternalValue;
 }
 
 export interface Used {
@@ -216,7 +228,7 @@ export interface Player {
   deadAt: DeadAt | null;
   notes: string;
   registeredDead?: boolean;
-  [key: string]: unknown;
+  [key: string]: ExternalValue;
 }
 
 export interface InfoPair {
@@ -224,11 +236,13 @@ export interface InfoPair {
   pair: [string, string];
   matchIndex?: number;
   forDrunk?: boolean;
+  [key: string]: ExternalValue;
 }
 
 export interface ZeroInfo {
   zero: true;
   pair: [];
+  [key: string]: ExternalValue;
 }
 
 export type SetupInfo = InfoPair | ZeroInfo | null;
@@ -247,6 +261,7 @@ export interface RevolutionaryPair {
   spyAsGood?: true;
   /** A successful observation spends the one choice across the entire pair. */
   spent?: { playerId: string; observation: string; value: string };
+  [key: string]: ExternalValue;
 }
 
 export interface Setup {
@@ -275,7 +290,7 @@ export interface Setup {
   /** Fabled characters chosen publicly by the Storyteller; never seated. */
   fabled?: RoleId[];
   ready: boolean;
-  [key: string]: unknown;
+  [key: string]: ExternalValue;
 }
 
 export interface LogEntry {
@@ -295,13 +310,13 @@ export interface LogEntry {
   actorId?: string | null;
   /** The players a night step chose, in the host's order. */
   targetIds?: string[];
-  [key: string]: unknown;
+  [key: string]: ExternalValue;
 }
 
 export interface PendingStep {
   kind: string;
-  options?: unknown[];
-  [key: string]: unknown;
+  options?: ExternalValue[];
+  [key: string]: ExternalValue;
 }
 
 export type RevealPartType =
@@ -354,15 +369,15 @@ export interface NightStep {
   /** Characters the host may name for this step (Courtier, Gambler, Cerenovus, Pit-Hag). */
   roleChoices?: RoleId[];
   previousTarget?: string;
-  given?: Record<string, unknown> | null;
-  result?: Record<string, unknown> | null;
+  given?: ExternalRecord | null;
+  result?: ExternalRecord | null;
   /**
    * The frozen parts a rule-driven reveal shows. Written once when the
    * originating step resolves, so a later correction cannot rewrite a card the
    * Storyteller already opened.
    */
   revealParts?: RevealPartType[];
-  [key: string]: unknown;
+  [key: string]: ExternalValue;
 }
 
 export interface NightState {
@@ -370,6 +385,7 @@ export interface NightState {
   queue: NightStep[];
   currentIndex: number;
   demonChanged: boolean;
+  [key: string]: ExternalValue;
 }
 
 export interface Nomination {
@@ -386,7 +402,7 @@ export interface Nomination {
   count: number;
   threshold: number;
   recorded: boolean;
-  [key: string]: unknown;
+  [key: string]: ExternalValue;
 }
 
 export interface Death {
@@ -403,7 +419,7 @@ export interface Death {
   demon?: boolean;
   /** This bound kill no longer grants retention after genuine loss of its Demon ability. */
   vigormortisRetentionEnded?: true;
-  [key: string]: unknown;
+  [key: string]: ExternalValue;
 }
 
 export interface Execution {
@@ -412,19 +428,20 @@ export interface Execution {
   at: string;
   deathId?: string | null;
   nominationId?: string | null;
-  [key: string]: unknown;
+  [key: string]: ExternalValue;
 }
 
 export interface DayState {
   number: number;
   /** Host totals; presence marks an incomplete external voting ledger. */
   voteCounts?: Record<string, number>;
-  morning: Array<{ playerId: string; [key: string]: unknown }>;
+  morning: Array<{ playerId: string; [key: string]: ExternalValue }>;
   nominations: Nomination[];
   activeNominationId: string | null;
   execution: Execution | null;
   ended: boolean;
   open: boolean;
+  [key: string]: ExternalValue;
 }
 
 export interface Effect {
@@ -450,17 +467,17 @@ export interface Effect {
   onDeath?: boolean;
   /** An impairment created by a Minstrel when a Minion dies by execution. */
   minstrelExecution?: boolean;
-  [key: string]: unknown;
+  [key: string]: ExternalValue;
 }
 
 export interface Correction {
   id?: string;
   at: string;
-  change?: Record<string, unknown>;
+  change?: ExternalRecord;
   kind?: string;
   playerId?: string;
   reason?: string;
-  [key: string]: unknown;
+  [key: string]: ExternalValue;
 }
 
 export interface Winner {
@@ -469,7 +486,7 @@ export interface Winner {
   title?: string;
   detail?: string;
   at?: string;
-  [key: string]: unknown;
+  [key: string]: ExternalValue;
 }
 
 export type EffectGraphResult =
@@ -484,16 +501,17 @@ export interface AppliedEntry {
   fingerprint?: string;
   /** Compact persisted idempotency identity: new entries only. */
   identity?: string;
-  followUp: Record<string, unknown> | null;
-  result: Record<string, unknown> | null;
+  followUp: ExternalRecord | null;
+  result: ExternalRecord | null;
   undoable?: boolean;
+  [key: string]: ExternalValue;
 }
 
 /** One replayable command: the boundaries it crossed, not the state it made. */
 export interface JournalEntry {
   id: string;
   type: string;
-  payload: Record<string, unknown> | null;
+  payload: ExternalRecord | null;
   at: string;
   rulesetVersion: string;
   fingerprint: string;
@@ -502,18 +520,20 @@ export interface JournalEntry {
   legacySharedMarionette?: true;
   /** Verified v0.22.3 starter at 5–6 seats. Replay-only; never a command parameter. */
   legacySmallMarionette?: true;
+  [key: string]: ExternalValue;
 }
 
 /** The deterministic command history: one base state plus ordered commands. */
 export interface GameJournal {
   base: GameState | null;
   entries: JournalEntry[];
+  [key: string]: ExternalValue;
 }
 
 export interface Gossip {
   truth: boolean;
   day: number;
-  [key: string]: unknown;
+  [key: string]: ExternalValue;
 }
 
 // The Juggler's public first-day guesses. The current shape is a list because
@@ -522,6 +542,7 @@ export interface Gossip {
 export interface JugglerGuess {
   playerId: string;
   roleId: RoleId;
+  [key: string]: ExternalValue;
 }
 
 export interface Juggler {
@@ -531,7 +552,7 @@ export interface Juggler {
   guesses: JugglerGuess[] | Record<string, RoleId>;
   /** Correct guesses at the moment the guesses were recorded. */
   correct?: number;
-  [key: string]: unknown;
+  [key: string]: ExternalValue;
 }
 
 // The day that just ended, kept for the next night's "today" questions.
@@ -541,11 +562,11 @@ export interface LastDay {
   voteCounts?: Record<string, number>;
   nominations: Nomination[];
   execution: Execution | null;
-  [key: string]: unknown;
+  [key: string]: ExternalValue;
 }
 
 export interface Mastermind {
-  [key: string]: unknown;
+  [key: string]: ExternalValue;
 }
 
 // The Storyteller's ABNORMAL reminder for the Mathematician. One entry per
@@ -555,13 +576,14 @@ export interface AbnormalMark {
   playerId: string;
   reason: string;
   at: DeadAt;
-  [key: string]: unknown;
+  [key: string]: ExternalValue;
 }
 
 declare global {
   interface Window {
     PG?: { roles?: Role[] };
   }
+
   interface ImportMeta {
     readonly env?: { readonly BASE_URL?: string };
   }
@@ -576,7 +598,7 @@ export interface ArtistRecord {
   playerId: string;
   question: string;
   answer: ArtistAnswer;
-  [key: string]: unknown;
+  [key: string]: ExternalValue;
 }
 
 export type AmnesiacAccuracy = "cold" | "warm" | "hot" | "bingo";
@@ -595,7 +617,7 @@ export type SavantDelivery =
 export type SavantRecord = SavantDelivery & {
   day: number;
   playerId: string;
-  [key: string]: unknown;
+  [key: string]: ExternalValue;
 };
 
 export interface GameState {
@@ -638,4 +660,5 @@ export interface GameState {
   storageError: string | null;
   migratedFrom: string | null;
   revision?: number;
+  [key: string]: ExternalValue;
 }

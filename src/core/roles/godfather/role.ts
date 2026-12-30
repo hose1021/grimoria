@@ -14,7 +14,9 @@ export const role = {
         noteKey: "note.bmr.godfather",
         actor(state, night) {
           const holder = roleHolder(state, "godfather");
+
           if (!holder?.alive) return null;
+
           return night === 1 || outsiderDiedToday(state, night) ? holder : null;
         },
       },

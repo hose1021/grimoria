@@ -22,6 +22,7 @@ function deathResolver(
   for (const capability of module?.capabilities || []) {
     if (capability.kind === "death-trigger" && capability.onDeath) return capability.onDeath;
   }
+
   return null;
 }
 
@@ -37,9 +38,11 @@ export function resolveDeathCapability(
   ports: CommandExecutionContext = systemPorts,
 ): DeathOutcome | null {
   const resolve = deathResolver(module);
+
   if (!resolve) return null;
 
   const living = orderedPlayers(state).filter((player) => player.alive);
+
   const context: DeathContext = {
     deadId: event.playerId,
     deadRoleId: event.roleId,
@@ -57,12 +60,16 @@ export function resolveDeathCapability(
   };
 
   const decision = resolve(context);
+
   if (decision.kind === "inherit") {
     const heir = playerById(state, decision.heirId);
+
     if (!heir || !heir.alive) return { inherited: false };
     becomeDemon(state, heir, decision.via, event.at, ports, event.roleId || "imp");
+
     return { inherited: true, playerId: heir.id, via: decision.via };
   }
+
   if (decision.kind === "choose-heir") {
     return {
       inherited: false,
@@ -72,5 +79,6 @@ export function resolveDeathCapability(
       },
     };
   }
+
   return { inherited: false };
 }

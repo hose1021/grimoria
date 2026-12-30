@@ -5,6 +5,7 @@ import type { RoleId } from "../../model/types.ts";
 import type { InformationContext, InformationDecision } from "../ability.ts";
 import { informationOf, nightResolverFor, nightStepFor } from "../night-step.ts";
 import { role } from "./role.ts";
+import { isFunction } from "../../model/external.ts";
 
 type Executed = InformationContext["executedToday"];
 
@@ -19,6 +20,7 @@ function context(
   const unread = (fact: string) => (): never => {
     throw new Error("the Undertaker read " + fact);
   };
+
   return {
     actorId: "1",
     infoKind: "undertaker",
@@ -46,6 +48,7 @@ function context(
 function resolve(facts: InformationContext): InformationDecision {
   const information = informationOf(role);
   assert.ok(information, "the module owns the answer");
+
   return information.resolve(facts);
 }
 
@@ -53,7 +56,7 @@ test("the Undertaker module declares the character shape and keeps its wake (TB-
   const step = nightStepFor(role, 2);
   assert.equal(step?.infoKind, "character");
   assert.equal(step?.target, undefined, "the Undertaker chooses nobody");
-  assert.equal(typeof step?.actor, "function", "who wakes is still read from the game");
+  assert.equal(isFunction(step?.actor), true, "who wakes is still read from the game");
   assert.equal(nightResolverFor(role, 2), undefined, "the step applies nothing");
   assert.deepEqual(
     role.capabilities.map((capability) => capability.kind),
@@ -84,6 +87,7 @@ test("the Undertaker names every character the executed player may register as (
   const decision = resolve(context({ playerId: "3", roleId: "spy" }, { "3": mayBe }));
 
   assert.equal(decision.kind, "answer");
+
   if (decision.kind !== "answer") return;
   assert.equal(decision.value, "spy", "the answer is the character on record");
   assert.deepEqual(decision.legal, mayBe);
@@ -96,6 +100,7 @@ test("the Undertaker reads the character recorded at the death (TB-UNDERTAKER-01
   const decision = resolve(context({ playerId: "2", roleId: "chef" }, { "2": ["empath"] }));
 
   assert.equal(decision.kind, "answer");
+
   if (decision.kind !== "answer") return;
   assert.equal(decision.value, "chef");
   assert.deepEqual(decision.legal, ["empath"]);
@@ -111,7 +116,7 @@ test("without an execution death the Undertaker has a note and no answer (TB-UND
 
 test("the Undertaker returns the same answer when its owner is impaired (SYS-EFFECTS-01)", () => {
   const executed = { playerId: "2", roleId: "recluse" } as const;
-  const mayBe: Record<string, RoleId[]> = { "2": ["recluse", "imp"] };
+  const mayBe = { "2": ["recluse", "imp"] } satisfies Record<string, RoleId[]>;
 
   assert.deepEqual(
     resolve(context(executed, mayBe, { impaired: true })),

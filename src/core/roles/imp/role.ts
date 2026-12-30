@@ -13,7 +13,9 @@ export const role = {
       step: { target: "one-any" },
       resolve({ targetIds }) {
         const targetId = targetIds[0];
+
         if (!targetId) return { kind: "no-effect" };
+
         // Whether anyone dies is the shared attack path's answer, which the
         // table also asks before the step completes: a poisoned Imp, a dead
         // target, the Monk and the Soldier stop the attack, and a working
@@ -36,19 +38,23 @@ export const role = {
         ) {
           return { kind: "no-effect" };
         }
+
         const scarlet = context.livingPlayerIds.find(
           (playerId) =>
             context.actualRoleOf(playerId) === "scarletwoman" && !context.impairedOf(playerId),
         );
+
         if (scarlet && context.livingBefore >= 5) {
           return { kind: "inherit", heirId: scarlet, via: "scarletwoman" };
         }
 
         if (context.cause === "imp-self-kill") {
           const minions = context.livingMinionIds;
+
           if (minions.length === 1) {
             return { kind: "inherit", heirId: minions[0]!, via: "imp" };
           }
+
           if (minions.length > 1) {
             return {
               kind: "choose-heir",
@@ -60,6 +66,7 @@ export const role = {
             };
           }
         }
+
         return { kind: "no-effect" };
       },
     },

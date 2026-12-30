@@ -19,24 +19,28 @@ export const role = {
           };
         const minions = [...new Set(minionIds)];
         const demons = [...new Set(demonIds)];
+
         if (!minions.length && !demons.length)
           return {
             ok: false,
             errorCode: "error.85",
             error: "Назовите хотя бы одного Приспешника или Демона.",
           };
+
         if (!minions.every(hasPlayer) || !demons.every(hasPlayer))
           return {
             ok: false,
             errorCode: "error.85",
             error: "Догадка называет неизвестного игрока.",
           };
+
         if (minions.some((id) => demons.includes(id)))
           return {
             ok: false,
             errorCode: "error.85",
             error: "Игрок не может быть и Приспешником, и Демоном.",
           };
+
         return { ok: true, minionIds: minions, demonIds: demons };
       },
     },

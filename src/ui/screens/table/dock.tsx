@@ -52,6 +52,7 @@ export function TableDock({ view }: { view: TableView }) {
   // The Po's step is mandatory and its "no one" is a recorded decision; the
   // dock offers it as its own action instead of a generic skip (Po r3104).
   const poNoOne = Boolean(step && step.targetMode === "po" && (step.minTargets ?? 0) === 0);
+
   const stepPreview = useMemo(
     () =>
       step && context
@@ -60,6 +61,7 @@ export function TableDock({ view }: { view: TableView }) {
     // The payload content and the store publication decide the preview.
     [actions.preview, step?.key, context ? JSON.stringify(context.payload) : "", viewVersion],
   );
+
   const nightEndPreview = useMemo(
     () =>
       state.phase === "night" && !step && !heir
@@ -67,17 +69,21 @@ export function TableDock({ view }: { view: TableView }) {
         : null,
     [actions.preview, state.phase, step?.key, heir?.key, viewVersion],
   );
+
   const dayEndPreview = useMemo(
     () => (state.phase === "day" ? actions.preview({ type: "endDay", payload: {} }) : null),
     [actions.preview, state.phase, viewVersion],
   );
+
   const target = state.phase === "day" ? playerById(state, drafts.executeTarget) : null;
+
   const canExecute =
     state.phase === "day" &&
     Boolean(target) &&
     !state.day.execution &&
     !state.day.ended &&
     !state.winner;
+
   const executePreview = useMemo(
     () =>
       canExecute && drafts.executeTarget
@@ -91,28 +97,38 @@ export function TableDock({ view }: { view: TableView }) {
         : null,
     [actions.preview, canExecute, drafts.executeTarget, drafts.executeSurvives, viewVersion],
   );
+
   const executed = state.day.execution ? playerById(state, state.day.execution.playerId) : null;
+
   const saintWarning =
     state.phase === "day" && !state.day.execution && !state.day.ended && target?.roleId === "saint";
+
   const registeredDead = orderedPlayers(state).filter(
     (player) => player.alive && player.registeredDead,
   );
+
   const guide = step ? guideForStep(t, ports.guidance.for, state, step) : null;
   const actor = step?.actorId ? playerById(state, step.actorId) : null;
+
   const stepAbility =
     step?.roleId && actor?.roleId !== "drunk" ? ports.roles.byId(step.roleId)?.ability || "" : "";
+
   const helpCount = dayHelpFormCount(state);
   const outcome = state.phase === "night" ? (step ? stepPreview : nightEndPreview) : dayEndPreview;
+
   const nextWake =
     state.phase === "night" && step
       ? state.night.queue
           .filter((entry) => !entry.done && !entry.skipped && entry.key !== step.key)
           .map((entry) => {
             if (entry.roleId) return roleNameOf(entry.roleId, ports.roles.byId);
+
             if (entry.system) return t("system." + entry.system);
+
             return t("step");
           })[0]
       : null;
+
   const dockStep =
     state.phase === "night"
       ? heir
@@ -127,6 +143,7 @@ export function TableDock({ view }: { view: TableView }) {
         : state.phase === "over"
           ? t("gameOver")
           : t("setup");
+
   const hint =
     state.phase === "night" && heir
       ? t("pendingHeirText")
@@ -139,25 +156,32 @@ export function TableDock({ view }: { view: TableView }) {
           : "";
 
   const outcomeRejection = rejectionOf(outcome);
+
   const quietSelection = Boolean(
     context?.targetsIncomplete &&
     outcomeRejection &&
     ["error.39", "error.41", "error.42"].includes(outcomeRejection.code ?? ""),
   );
+
   const singlePreview = state.phase === "day" && executePreview ? executePreview : outcome;
+
   const previewTargets =
     state.phase === "day" && executePreview && drafts.executeTarget
       ? [drafts.executeTarget]
       : context
         ? context.selected
         : [];
+
   const previewLines = singlePreview ? consequencesOf(singlePreview, previewTargets) : [];
+
   const hasPreview = Boolean(
     singlePreview &&
     !quietSelection &&
     (previewLines.some((line) => line.kind !== "applied") || rejectionOf(singlePreview)),
   );
+
   const effects = context?.derived.effects ?? [];
+
   // A target or an unfinished secret list is answered on another surface than
   // the step sheet, so this action cannot open a confirmable sheet. The other
   // blockers (info, role, drunk, redirect) are answered inside the sheet and
@@ -165,18 +189,22 @@ export function TableDock({ view }: { view: TableView }) {
   const canReturnBeforeAttack = Boolean(
     step?.roleId === "shabaloth" && resurrectChoices(state, step, []).length,
   );
+
   const ringBlocker =
     context?.blockers.find(
       (blocker) => blocker === "secrets" || (blocker === "targets" && !canReturnBeforeAttack),
     ) ?? null;
+
   const blocked = ringBlocker !== null;
   // A disabled history button says why: an empty history or a loaded journal
   // that no longer replays.
   const undoable = ports.history.canUndo();
   const redoable = ports.history.canRedo();
+
   const undoTitle = undoable
     ? t("undo")
     : t(historyReasonKey(ports.history.undoBlockedReason() ?? "nothing-to-undo"));
+
   const redoTitle = redoable ? t("redo") : t(historyReasonKey("nothing-to-redo"));
 
   return (
@@ -313,6 +341,7 @@ export function TableDock({ view }: { view: TableView }) {
               {effects.slice(0, 4).map((effect) => {
                 const key = "ui.effect." + effect.kind;
                 const label = t(key);
+
                 return (
                   <span
                     key={effect.id}
@@ -539,8 +568,10 @@ export function TableDock({ view }: { view: TableView }) {
                   onClick={() => {
                     if (sweetheartPending) {
                       drafts.setOverlay("day");
+
                       return;
                     }
+
                     drafts.setExecuteTarget("");
                     actions.run({
                       type: "endDay",

@@ -10,10 +10,12 @@ import type { StepDraftSource } from "./step-context.ts";
 
 function svDemonState(): GameState {
   const game = createGame(8);
+
   for (const player of Object.values(game.players)) {
     player.claimed = true;
     player.name = "Player " + player.seat;
   }
+
   const roles = [
     "clockmaker",
     "oracle",
@@ -24,6 +26,7 @@ function svDemonState(): GameState {
     "cerenovus",
     "vortox",
   ];
+
   game.setup.count = 8;
   game.setup.roles = roles.slice();
   game.order.forEach((id, index) => {
@@ -32,6 +35,7 @@ function svDemonState(): GameState {
   });
   game.phase = "night";
   game.night.number = 2;
+
   return game;
 }
 
@@ -60,7 +64,7 @@ function svDemonStep(): NightStep {
     done: false,
     skipped: false,
     completedAt: null,
-  } as NightStep;
+  };
 }
 
 function drafts(
@@ -93,16 +97,20 @@ test("a Pit-Hag-created Demon leaves the death decision to the host (SNV-PITHAG-
   const state = svDemonState();
   state.script = sectsAndVioletsScript();
   state.scriptId = "snv";
+
   const step: NightStep = {
     ...svDemonStep(),
     roleId: "vigormortis",
     optional: true,
     arbitraryDeaths: true,
   };
+
   state.players["8"].roleId = "vigormortis";
   const key = keyOf(state, step);
+
   const choice = (target: string, deaths?: string[]) =>
     stepContext(state, drafts(key, [target], deaths), step);
+
   assert.deepEqual(choice("5").payload.deathIds, [], "an arbitrary outcome has no default death");
   assert.equal(choice("5").derived.deathChoices, null, "all living players can be marked");
   assert.deepEqual(choice("5", ["7"]).payload.deathIds, ["7"]);
@@ -149,6 +157,7 @@ test("a Pit-Hag-created Demon leaves the death decision to the host (SNV-PITHAG-
 
 test("an Al-Hadikhia step blocks until each of the three choices is recorded (CAR-ALHADIKHIA-02)", () => {
   const state = svDemonState();
+
   const step: NightStep = {
     ...svDemonStep(),
     key: "n2-1-alhadikhia-1",
@@ -160,6 +169,7 @@ test("an Al-Hadikhia step blocks until each of the three choices is recorded (CA
     maxTargets: 3,
     actorId: "1",
   };
+
   const key = keyOf(state, step);
   const source = drafts(key, ["2", "3", "5"], undefined);
   const pending = stepContext(state, source, step);
@@ -179,6 +189,7 @@ test("a Gambler guess on a Recluse asks the Storyteller before completion", () =
   const state = svDemonState();
   state.players["1"]!.roleId = "gambler";
   state.players["2"]!.roleId = "recluse";
+
   const step: NightStep = {
     ...svDemonStep(),
     key: "n2-9-gambler-1",
@@ -190,6 +201,7 @@ test("a Gambler guess on a Recluse asks the Storyteller before completion", () =
     requiresRoleChoice: true,
     actorId: "1",
   };
+
   const key = keyOf(state, step);
   const context = stepContext(state, drafts(key, ["2"], undefined, "imp"), step);
   assert.equal(context.info.kind, "yes-no");
@@ -218,6 +230,7 @@ test("a Bad Moon Rising killing step sends its prefilled death and keeps a clear
   const state = svDemonState();
   state.players["8"]!.roleId = "shabaloth";
   state.players["8"]!.shownRoleId = "shabaloth";
+
   const step: NightStep = {
     ...svDemonStep(),
     key: "n2-9-shabaloth-1",
@@ -229,6 +242,7 @@ test("a Bad Moon Rising killing step sends its prefilled death and keeps a clear
     minTargets: 2,
     maxTargets: 2,
   };
+
   const key = keyOf(state, step);
   const open = stepContext(state, drafts(key, ["2", "3"], undefined), step);
   assert.deepEqual(open.payload.deathIds, ["2", "3"], "Open step sends the lawful deaths");
@@ -262,12 +276,14 @@ test("a mixed Demon targeting the Mayor requires a legal answer and keeps the or
   const step = svDemonStep();
   const key = keyOf(state, step);
   const choices = drafts(key, ["1"], []);
+
   for (const invalid of [null, "1", "unknown"]) {
     choices.redirects.set(key, invalid);
     const pending = stepContext(state, choices, step);
     assert.ok(pending.blockers.includes("redirect"));
     assert.equal(pending.payload.redirectId, null);
   }
+
   for (const answer of ["none", "2"]) {
     choices.redirects.set(key, answer);
     const ready = stepContext(state, choices, step);
@@ -275,6 +291,7 @@ test("a mixed Demon targeting the Mayor requires a legal answer and keeps the or
     assert.equal(ready.payload.redirectId, answer);
     assert.deepEqual(ready.payload.deathIds, ["1"]);
   }
+
   choices.targets.set(key, ["3"]);
   assert.equal(stepContext(state, choices, step).payload.redirectId, null);
 });
@@ -328,6 +345,7 @@ function balloonistSheet() {
       },
     ],
   };
+
   const step: NightStep = {
     ...svDemonStep(),
     key: "n2-3-balloonist-1",
@@ -340,6 +358,7 @@ function balloonistSheet() {
     bmr: false,
     canKill: false,
   };
+
   return { state, step };
 }
 
@@ -379,6 +398,7 @@ test("the Bounty Hunter sheet drops stale player answers when registration chang
   const state = svDemonState();
   state.players["1"]!.roleId = "bountyhunter";
   state.players["7"]!.roleId = "spy";
+
   const step: NightStep = {
     ...svDemonStep(),
     roleId: "bountyhunter",
@@ -391,6 +411,7 @@ test("the Bounty Hunter sheet drops stale player answers when registration chang
     sv: false,
     canKill: false,
   };
+
   const key = keyOf(state, step);
   const choices = drafts(key, [], undefined);
   const first = stepContext(state, choices, step);
@@ -415,15 +436,19 @@ test("the Bounty Hunter sheet drops stale player answers when registration chang
 test("a repaired Empath's stale poisoned draft cannot replace the actual card or payload (#986)", () => {
   const state = createGame(5),
     runtime = createRuntime();
+
   let count = 0;
-  const run = (type: Command["type"], payload: Record<string, unknown>) => {
+
+  const run = (type: Command["type"], payload: ExternalRecord) => {
     const result = applyCommand(
       state,
-      { type, payload, id: "draft-" + ++count, at: "2030-01-01T00:00:00Z" } as Command,
+      { type, payload, id: "draft-" + ++count, at: "2030-01-01T00:00:00Z" },
       runtime,
     );
+
     assert.equal(result.status, "allowed", JSON.stringify(result));
   };
+
   const assignment = { "1": "chef", "2": "empath", "3": "monk", "4": "poisoner", "5": "imp" };
   run("bagUpdate", {
     patch: {
@@ -439,8 +464,10 @@ test("a repaired Empath's stale poisoned draft cannot replace the actual card or
   run("completeNightStep", { key: currentStep(state)!.key });
   const step = currentStep(state)!;
   assert.equal(step.roleId, "empath");
+
   const key = keyOf(state, step),
     source = drafts(key, [], undefined);
+
   const poisoned = stepContext(state, source, step);
   assert.equal(poisoned.info.impaired, true);
   source.givens.set(key, { ...poisoned.info, value: 2, needsChoice: false, answerText: "2" });

@@ -76,13 +76,16 @@ export function revealStep(
     skipped: false,
     completedAt: null,
   };
+
   // The card is frozen here, at the moment its source resolved, so a later
   // correction cannot rewrite what the recipient was shown. A journal recorded
   // before this field existed must replay without it.
   if (freezesRevealParts(version)) {
     const parts = revealPartsFor(state, step, player, showsReturnedGodfatherCard(version));
+
     if (parts) step.revealParts = parts;
   }
+
   return step;
 }
 
@@ -97,6 +100,7 @@ export function insertRevealStep(
 ): NightStep {
   const step = revealStep(state, kind, player, order, targetIds, version);
   insertStepInto(state.night.queue, step);
+
   return step;
 }
 
@@ -132,6 +136,7 @@ export function addLog(
         : state.phase === "over"
           ? "Итог"
           : "Подготовка";
+
   const item: LogEntry = {
     id: "log-" + (state.log.length + 1) + "-" + idSuffix(ports, 5),
     at: nowIso(ports),
@@ -142,11 +147,16 @@ export function addLog(
     playerId: entry.playerId || null,
     secret: Boolean(entry.secret),
   };
+
   if (entry.consequence) item.consequence = entry.consequence;
+
   if (entry.case) item.case = entry.case;
+
   if (entry.actorId !== undefined) item.actorId = entry.actorId;
+
   if (entry.targetIds) item.targetIds = entry.targetIds.slice();
   state.log.push(item);
+
   return item;
 }
 
@@ -161,6 +171,7 @@ export function insertStepInto(queue: NightStep[], step: NightStep) {
   // fire again after its step completed (the Grandmother death card), and a
   // second entry with the same key would break the queue invariants.
   const at = queue.findIndex((candidate) => (candidate.order || 0) > (step.order || 0));
+
   if (at === -1) queue.push(step);
   else queue.splice(at, 0, step);
 }
@@ -185,6 +196,7 @@ export function actorForRole(
   return (
     orderedPlayers(state).find((p) => {
       if (!includeDead && !p.alive) return false;
+
       return effectiveRoleId(p) === roleId;
     }) || null
   );
@@ -197,27 +209,34 @@ export function playersWithEffectiveRole(state: GameState, roleId: RoleId): Play
 export function aliveNeighbors(state: GameState, id: string): string[] {
   const ids = state.order;
   const at = ids.indexOf(String(id));
+
   if (at === -1) return [];
   const alive = new Set(livingPlayers(state).map((p) => p.id));
   const found: string[] = [];
+
   for (const dir of [-1, 1]) {
     for (let step = 1; step < ids.length; step += 1) {
       const index = (at + dir * step + ids.length) % ids.length;
       const candidate = String(ids[index]);
+
       if (candidate === String(id)) continue;
+
       if (alive.has(candidate)) {
         found.push(candidate);
         break;
       }
     }
   }
+
   return found.filter((value, index) => found.indexOf(value) === index);
 }
 
 export function allNeighbors(state: GameState, id: string): string[] {
   const ids = state.order;
   const at = ids.indexOf(String(id));
+
   if (at === -1 || ids.length < 2) return [];
+
   return [String(ids[(at - 1 + ids.length) % ids.length]), String(ids[(at + 1) % ids.length])];
 }
 

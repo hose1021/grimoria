@@ -11,22 +11,31 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { Page, Playwright } from "./playwright.ts";
 import { createDistServer } from "./serve-dist.ts";
+import { isExternalRecord } from "../src/core/model/external.ts";
 
-const { chromium } = (await import(
+// SAFETY: PLAYWRIGHT_MODULE or the installed playwright package exports match the Playwright interface.
+const playwright = (await import(
   process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : "playwright"
 )) as Playwright;
+
+const { chromium } = playwright;
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const BASELINE = join(root, "scripts/fixtures/computed-styles.json");
 
 const ROUTES = ["/bag", "/seat", "/secrets", "/table", "/player", "/sheet/en", "/help", "/demo"];
+
 const VIEWPORTS = [
   { width: 1280, height: 900 },
   { width: 390, height: 844 },
 ];
 
+interface RouteMarkers {
+  [route: string]: string;
+}
+
 // The element that proves the route finished its first render.
-const MARKERS: Record<string, string> = {
+const MARKERS: RouteMarkers = {
   "/bag": ".setup",
   "/seat": ".seat-ring",
   "/secrets": ".secrets-head",
@@ -84,6 +93,7 @@ const PROPERTIES = [
 ];
 
 const DURATION_PROPERTIES = ["animation-duration", "transition-duration"];
+
 const IDENTITY_PROPERTIES = [
   "tag",
   "id",
@@ -96,6 +106,7 @@ const IDENTITY_PROPERTIES = [
 
 function argument(name: string): string | null {
   const index = process.argv.indexOf(name);
+
   return index === -1 ? null : (process.argv[index + 1] ?? null);
 }
 
@@ -103,7 +114,8 @@ const record = process.argv.includes("--record");
 const distRoot = resolve(root, argument("--root") ?? "dist");
 const target = resolve(root, argument("--out") ?? BASELINE);
 
-let expected: unknown = null;
+let expected: ExternalValue = null;
+
 if (!record) {
   try {
     expected = JSON.parse(await readFile(target, "utf8"));
@@ -117,12 +129,16 @@ if (!record) {
 }
 
 const server = createDistServer({ root: distRoot, prefix: "/" });
+
 await new Promise<void>((done) =>
   server.listen(0, "127.0.0.1", () => {
     done();
   }),
 );
-const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
+
+// SAFETY: the TCP server is listening on port 0, so address() returns an AddressInfo.
+const address = server.address() as AddressInfo;
+const base = `http://127.0.0.1:${address.port}/`;
 const browser = await chromium.launch({ headless: true });
 
 // A seven-player Trouble Brewing deal with every seat claimed: the console and
@@ -130,6 +146,7 @@ const browser = await chromium.launch({ headless: true });
 async function seed(page: Page) {
   const result = await page.evaluate(async () => {
     const { model, engine, store } = await window.PG_MODULES();
+
     const assignment = {
       1: "chef",
       2: "empath",
@@ -139,6 +156,7 @@ async function seed(page: Page) {
       6: "poisoner",
       7: "imp",
     };
+
     const game = model.createGame(7);
     Object.entries(assignment).forEach(([id, role]) => {
       game.players[id].name = id === "1" ? "Alice" : `Player ${id}`;
@@ -149,14 +167,18 @@ async function seed(page: Page) {
     game.setup.roles = Object.values(assignment);
     game.setup.bluffs = ["washerwoman", "librarian", "monk"];
     const dealt = engine.dealGame(game, { assignment });
+
     if (!dealt.ok) return dealt;
     engine.autoSecrets(game);
     const errors = model.validateState(game);
+
     if (errors.length) return { ok: false, errors };
     store.replaceState(game);
     dispatchEvent(new PopStateEvent("popstate"));
+
     return { ok: true };
   });
+
   if (!result.ok) throw new Error(`seed failed: ${JSON.stringify(result)}`);
   await page.waitForTimeout(50);
 }
@@ -176,10 +198,12 @@ async function visit(page: Page, route: string) {
   await page.waitForFunction(
     () => {
       const images = [...document.images];
+
       if (images.some((image) => !image.complete)) return false;
       const height = document.body.scrollHeight;
       const previous = window.__parityHeight;
       window.__parityHeight = height;
+
       return previous === height;
     },
     undefined,
@@ -199,8 +223,10 @@ const snapshot = ({
 }: SnapshotArgument): [string, Record<string, string>][] =>
   selectors.flatMap((selector): [string, Record<string, string>][] => {
     const element = document.querySelector(selector);
+
     if (!element) return [];
     const style = getComputedStyle(element);
+
     return [
       [
         selector,
@@ -212,16 +238,18 @@ const snapshot = ({
   });
 
 async function capture(page: Page) {
-  const result: Record<string, unknown> = {};
+  const result: ExternalRecord = {};
   result.default = Object.fromEntries(
     await page.evaluate(snapshot, { selectors: [...PROBES], properties: PROPERTIES }),
   );
 
   const hoverable = "#screen button:not([disabled]), #screen a[href], #screen [data-act]";
+
   const hovered = await page.evaluate((selector) => {
     const element = [...document.querySelectorAll(selector)].find((candidate) => {
       const style = getComputedStyle(candidate);
       const rect = candidate.getBoundingClientRect();
+
       return (
         style.display !== "none" &&
         style.visibility !== "hidden" &&
@@ -229,11 +257,14 @@ async function capture(page: Page) {
         rect.height > 0
       );
     });
+
     if (!element) return false;
     element.setAttribute("data-parity-hover", "");
     element.scrollIntoView({ block: "center" });
+
     return true;
   }, hoverable);
+
   if (hovered) {
     await page.hover("[data-parity-hover]");
     result.hover = Object.fromEntries(
@@ -253,8 +284,10 @@ async function capture(page: Page) {
   result.focus = await page.evaluate(
     (values: { identity: string[]; outline: string[] }) => {
       const element = document.activeElement;
+
       if (!element) return {};
       const style = getComputedStyle(element);
+
       return {
         identity: Object.fromEntries(
           values.identity.map((key) => [
@@ -281,6 +314,7 @@ async function capture(page: Page) {
     await page.evaluate(snapshot, { selectors: [...PROBES], properties: DURATION_PROPERTIES }),
   );
   await page.emulateMedia({ reducedMotion: "no-preference" });
+
   return result;
 }
 
@@ -300,32 +334,41 @@ async function captureRoute(viewport: { height: number; width: number }, route: 
   // `/bag` fills an empty bag with a random one on mount, so it gets a fixed
   // bag too; otherwise two runs measure two different compositions.
   const SEEDED = new Set(["/bag", "/table", "/player", "/seat", "/secrets"]);
+
   if (SEEDED.has(route)) await seed(page);
   await visit(page, route);
   const marker = MARKERS[route];
+
   if (marker) await page.waitForSelector(marker, { timeout: 5000 });
+
   if (route === "/player") {
     const seat = page.locator('[data-seat="0"]');
+
     if (await seat.count()) {
       await seat.click();
       await page.waitForSelector(".player-card");
       await page.evaluate(() => document.fonts.ready);
     }
   }
+
   const result = await capture(page);
   await context.close();
+
   return result;
 }
 
-const baseline: Record<string, Record<string, unknown>> = {};
+const baseline: Record<string, Record<string, ExternalRecord>> = {};
+
 for (const route of ROUTES) {
   baseline[route] = {};
+
   for (const viewport of VIEWPORTS) {
     baseline[route][`${viewport.width}x${viewport.height}`] = await captureRoute(viewport, route);
   }
 }
 
 await browser.close();
+
 await new Promise((done) => server.close(done));
 
 if (record) {
@@ -334,32 +377,38 @@ if (record) {
   console.log(`Recorded ${ROUTES.length} routes x ${VIEWPORTS.length} viewports to ${target}`);
 } else {
   const differences: string[] = [];
-  const compare = (path: string, left: unknown, right: unknown): void => {
+
+  const compare = (path: string, left: ExternalValue, right: ExternalValue): void => {
     if (left === undefined || right === undefined) {
       differences.push(
         `${path}: ${left === undefined ? "missing" : left} -> ${right === undefined ? "missing" : right}`,
       );
+
       return;
     }
-    if (left && right && typeof left === "object" && typeof right === "object") {
+
+    if (isExternalRecord(left) && isExternalRecord(right)) {
       for (const key of new Set([...Object.keys(left), ...Object.keys(right)])) {
-        compare(
-          `${path}.${key}`,
-          (left as Record<string, unknown>)[key],
-          (right as Record<string, unknown>)[key],
-        );
+        compare(`${path}.${key}`, left[key], right[key]);
       }
+
       return;
     }
+
     if (left !== right) differences.push(`${path}: ${left} -> ${right}`);
   };
+
   compare("", expected, baseline);
+
   if (differences.length) {
     console.error(`Computed styles changed in ${differences.length} place(s):`);
+
     for (const line of differences.slice(0, 60)) console.error(`  - ${line}`);
+
     if (differences.length > 60) console.error(`  ... ${differences.length - 60} more`);
     process.exit(1);
   }
+
   console.log(
     `Computed styles match the baseline for ${ROUTES.length} routes at ${VIEWPORTS.length} viewports.`,
   );

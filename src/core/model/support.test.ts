@@ -30,13 +30,19 @@ type JinxSnapshot = {
 };
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+
+// SAFETY: the checked-in official roles snapshot has an id per entry.
 const OFFICIAL_ROSTER = JSON.parse(
   readFileSync(join(ROOT, "docs/official/roles.json"), "utf8"),
 ) as Array<{ id: string }>;
+
 const OFFICIAL_ROSTER_IDS = OFFICIAL_ROSTER.map((entry) => entry.id);
+
+// SAFETY: the checked-in official jinxes snapshot has the documented shape.
 const JINX_SNAPSHOT = JSON.parse(
   readFileSync(join(ROOT, "docs/official/jinxes.json"), "utf8"),
 ) as JinxSnapshot;
+
 const OFFICIAL_REASONS = new Map<string, string>(
   JINX_SNAPSHOT.jinxes.flatMap((entry) =>
     (entry.jinx ?? []).map((jinx): [string, string] => [
@@ -45,57 +51,71 @@ const OFFICIAL_REASONS = new Map<string, string>(
     ]),
   ),
 );
+
 const ENGINE_ROLES = new Set<string>([...SUPPORTED_ROLES, ...CAROUSEL_ROLE_IDS]);
+
 const MATRIX_STATUSES = new Set([
   "verified",
   "implemented-unverified",
   "host-choice",
   "unsupported",
 ]);
+
 // The status legend itself uses backticked words as its first column.
 const MATRIX_LEGEND_ROWS = new Set(["verified", "unsupported"]);
 
 const readMatrixLevels = (): Map<RoleId, SupportLevel> => {
   const lines = readFileSync(join(ROOT, "docs/rules-matrix.md"), "utf8").split("\n");
   const statuses = new Map<RoleId, string[]>();
+
   for (const line of lines) {
     const match = /^\|\s*`([a-z]+)`\s/.exec(line);
+
     if (!match || MATRIX_LEGEND_ROWS.has(match[1]!)) continue;
+
     const cells = line
       .trim()
       .replace(/^\||\|$/g, "")
       .split("|");
+
     const status = cells.at(-1)!.trim();
     assert.ok(MATRIX_STATUSES.has(status), match[1]! + " has an unknown matrix status: " + status);
     const list = statuses.get(match[1]!) ?? [];
     list.push(status);
     statuses.set(match[1]!, list);
   }
+
   const levels = new Map<RoleId, SupportLevel>();
+
   for (const [id, list] of statuses) {
     const level = list.includes("unsupported")
       ? "unsupported"
       : list.includes("host-choice") || list.includes("implemented-unverified")
         ? "requires-storyteller-choice"
         : "verified";
+
     levels.set(id, level);
   }
+
   return levels;
 };
 
 test("every supported role has an explicit support level that matches the rules matrix (SYS-SCRIPTS-07)", () => {
   const matrix = readMatrixLevels();
   assert.equal(SUPPORTED_ROLES.length, 72);
+
   for (const id of SUPPORTED_ROLES) {
     assert.ok(SUPPORT_LEVELS.includes(ROLE_SUPPORT[id]), id + " has no support level");
     assert.equal(ROLE_SUPPORT[id], matrix.get(id), id + " disagrees with the rules matrix");
   }
+
   assert.equal(Object.keys(ROLE_SUPPORT).length, SUPPORTED_ROLES.length);
 });
 
 test("the three support levels name exactly the roles the matrix records", () => {
   const byLevel = (level: SupportLevel) =>
     SUPPORTED_ROLES.filter((id) => ROLE_SUPPORT[id] === level);
+
   assert.equal(byLevel("verified").length, 58);
   assert.deepEqual(byLevel("requires-storyteller-choice").sort(), [
     "artist",
@@ -141,6 +161,7 @@ test("the status split ignores the object prototype", () => {
     assert.equal(verdict.status, "unknown", id);
     assert.equal(verdict.reason, "unknown character", id);
   }
+
   const support = scriptSupport(["__proto__"]);
   assert.equal(support.level, "unsupported");
   assert.deepEqual(support.unknown, ["__proto__"]);
@@ -232,12 +253,14 @@ test("every character has a screen support entry, so no manual fallback is silen
     "requires-storyteller-choice": "host-choice",
     unsupported: "unsupported",
   };
+
   for (const id of SUPPORTED_ROLES) {
     const entries = roleSupportEntries([id]);
     assert.equal(entries.length, 1, id + " has no support entry");
     assert.equal(entries[0].status, expected[ROLE_SUPPORT[id]], id + " has a wrong status");
     assert.match(entries[0].detail, /^roleSupport\./);
   }
+
   const unknown = roleSupportEntries(["notarole"]);
   assert.deepEqual(unknown, [
     { roleId: "notarole", status: "unsupported", detail: "roleSupport.detail.unsupported" },
@@ -255,13 +278,16 @@ test("the jinx table is versioned and every applicable pair has a source and a r
   assert.equal(JINX_SNAPSHOT.committed, JINX_RESOURCES_VERSION);
   assert.equal(JINX_PAIRS.length, 27);
   const expected = new Set();
+
   for (const entry of JINX_SNAPSHOT.jinxes) {
     for (const jinx of entry.jinx ?? []) {
       if (!ENGINE_ROLES.has(entry.id) || !ENGINE_ROLES.has(jinx.id)) continue;
       expected.add([entry.id, jinx.id].sort().join("+"));
     }
   }
+
   const seen = new Set();
+
   for (const pair of JINX_PAIRS) {
     const key = [...pair.roles].sort().join("+");
     assert.equal(seen.has(key), false, key + " is duplicated");
@@ -269,8 +295,10 @@ test("the jinx table is versioned and every applicable pair has a source and a r
     assert.equal(expected.has(key), true, key + " is not an official pair");
     assert.ok(pair.reason.length > 10, key + " has no reason");
     assert.match(pair.source, /^docs\/official\/jinxes\.json#/, key + " has no versioned source");
+
     for (const id of pair.roles) assert.ok(ENGINE_ROLES.has(id), key + " names " + id);
   }
+
   assert.deepEqual([...seen].sort(), [...expected].sort());
 });
 
@@ -283,6 +311,7 @@ for (const pair of JINX_PAIRS) {
       ["verified", "requires-storyteller-choice", "unsupported"].includes(entry.status),
       key,
     );
+
     if (entry.status === "unsupported") assert.equal(entry.test, null, key);
     else assert.ok(entry.test, key);
     assert.equal(entry.reason, pair.reason, key);
@@ -299,12 +328,14 @@ test("a jinx lookup names the pair, or the verdict marks an unknown character un
 
   assert.equal(interactionFor("fanggu", "scarletwoman")?.status, "verified");
   assert.equal(interactionFor("imp", "chef"), null);
+
   const unknown = scriptCompatibility({
     id: "unknown-jinx",
     name: "Unknown",
     edition: "custom",
     roles: ["notarole", "scarletwoman"],
   });
+
   assert.equal(unknown.level, "unsupported");
   assert.deepEqual(unknown.unknown, ["notarole"]);
 });

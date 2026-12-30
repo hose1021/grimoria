@@ -98,11 +98,18 @@ import type { InformationContext, InformationDecision } from "../roles/ability.t
 import type { RoleModule } from "../roles/types.ts";
 import { systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
-import type { DeadAt, GameState, NightStep, Nomination, RoleId } from "../model/types.ts";
+import {
+  isBoolean,
+  isExternalArray,
+  isExternalRecord,
+  isNumber,
+  isString,
+} from "../model/external.ts";
+import type { Command, DeadAt, GameState, NightStep, Nomination, RoleId } from "../model/types.ts";
 
 type StepOptions = {
   targetIds?: string[];
-  given?: Record<string, unknown>;
+  given?: ExternalRecord;
   redirectId?: string | null;
 };
 
@@ -112,11 +119,40 @@ type StepResult = {
   error?: string;
   needsRedirect?: boolean;
   options?: Array<{ id: string; alive?: boolean }>;
-  result?: { noDeath?: boolean; deathId?: string | null; [key: string]: unknown };
+  result?: { noDeath?: boolean; deathId?: string | null; [key: string]: ExternalValue };
   step?: NightStep;
 };
 
 type TestNomination = Nomination & { butlerWarning: string[]; result?: string };
+
+function isExternalValue(value: unknown): value is ExternalValue {
+  return (
+    value === null ||
+    value === undefined ||
+    isString(value) ||
+    isNumber(value) ||
+    isBoolean(value) ||
+    isExternalArray(value) ||
+    isExternalRecord(value)
+  );
+}
+
+function infoRecord(info: InfoResult): ExternalRecord {
+  const record: ExternalRecord = {};
+
+  for (const [key, value] of Object.entries(info)) {
+    if (isExternalValue(value)) record[key] = value;
+  }
+
+  return record;
+}
+
+function optionId(option: ExternalValue): string | undefined {
+  if (!isExternalRecord(option)) return undefined;
+  const id = option.id;
+
+  return isString(id) ? id : undefined;
+}
 
 function make(
   assignment: Record<string, string>,
@@ -130,9 +166,11 @@ function make(
   const roles = [...new Set(Object.values(assignment))];
   state.setup.count = count;
   state.setup.roles = roles;
+
   const bluffPool = ALL_ROLES.filter(
     (id) => isGoodRole(id) && !roles.includes(id) && id !== options.drunkShownId,
   );
+
   state.setup.bluffs = count >= 7 ? bluffPool.slice(0, 3) : [];
   state.setup.drunkShownId = options.drunkShownId || null;
   const result = dealGame(state, { assignment });
@@ -140,9 +178,11 @@ function make(
   autoSecrets(state);
   const drunk = orderedPlayers(state).find((player) => player.roleId === "drunk");
   const mask = drunk && drunk.shownRoleId;
+
   if (mask && ["washerwoman", "librarian", "investigator"].includes(mask)) {
     const team =
       mask === "washerwoman" ? "townsfolk" : mask === "librarian" ? "outsider" : "minion";
+
     const pool = orderedPlayers(state).filter((player) => player.id !== drunk!.id);
     state.setup.info[mask] = {
       forDrunk: true,
@@ -150,6 +190,7 @@ function make(
       pair: [pool[0].id, pool[1].id],
     };
   }
+
   return state;
 }
 
@@ -163,26 +204,33 @@ function makeBmr(assignment: Record<string, RoleId>, options: { count?: number }
   state.setup.count = count;
   const required = [...new Set(Object.values(assignment))];
   const target = compositionFor(count, required)!;
-  const counts: Record<string, number> = { townsfolk: 0, outsider: 0, minion: 0, demon: 0 };
+  const counts = { townsfolk: 0, outsider: 0, minion: 0, demon: 0 };
+
   for (const id of required) counts[roleTeam(id)!] += 1;
   const roles = [...required];
+
   for (const team of ["outsider", "townsfolk", "minion", "demon"] as const) {
     const need = target[team] - counts[team];
     assert.ok(need >= 0, "too many " + team + " in fixture");
     roles.push(...BMR[team].filter((id) => !roles.includes(id)).slice(0, need));
   }
+
   assert.equal(roles.length, count, "fixture bag size");
   state.setup.roles = roles;
   state.setup.bluffs = count >= 7 ? BMR_ALL.filter((id) => !roles.includes(id)).slice(0, 3) : [];
-  const full: Record<string, string> = { ...assignment };
+  const full = { ...assignment };
   const spare = roles.filter((id) => !required.includes(id));
+
   for (const id of state.order) {
     if (full[id]) continue;
     full[id] = spare.shift()!;
   }
+
   const result = dealGame(state, { assignment: full });
   assert.equal(result.ok, true, JSON.stringify(result));
+
   for (const id of state.order) state.players[id].name = "P" + id;
+
   return state;
 }
 
@@ -196,26 +244,33 @@ function makeSnv(assignment: Record<string, RoleId>, options: { count?: number }
   state.setup.count = count;
   const required = [...new Set(Object.values(assignment))];
   const target = compositionFor(count, required)!;
-  const counts: Record<string, number> = { townsfolk: 0, outsider: 0, minion: 0, demon: 0 };
+  const counts = { townsfolk: 0, outsider: 0, minion: 0, demon: 0 };
+
   for (const id of required) counts[roleTeam(id)!] += 1;
   const roles = [...required];
+
   for (const team of ["outsider", "townsfolk", "minion", "demon"] as const) {
     const need = target[team] - counts[team];
     assert.ok(need >= 0, "too many " + team + " in fixture");
     roles.push(...SNV[team].filter((id) => !roles.includes(id)).slice(0, need));
   }
+
   assert.equal(roles.length, count, "fixture bag size");
   state.setup.roles = roles;
   state.setup.bluffs = count >= 7 ? SNV_ALL.filter((id) => !roles.includes(id)).slice(0, 3) : [];
-  const full: Record<string, string> = { ...assignment };
+  const full = { ...assignment };
   const spare = roles.filter((id) => !required.includes(id));
+
   for (const id of state.order) {
     if (full[id]) continue;
     full[id] = spare.shift()!;
   }
+
   const result = dealGame(state, { assignment: full });
   assert.equal(result.ok, true, JSON.stringify(result));
+
   for (const id of state.order) state.players[id].name = "P" + id;
+
   return state;
 }
 
@@ -232,6 +287,8 @@ function completeSystem(state: GameState, system: string): StepResult {
   assert.ok(step, "no system step " + system);
   const result = completeStep(state, step.key, {});
   assert.equal(result.ok, true, JSON.stringify(result));
+
+  // SAFETY: completeStep returns the ok and step fields this fixture reads.
   return result as StepResult;
 }
 
@@ -240,6 +297,8 @@ function completeRole(state: GameState, roleId: string, options: StepOptions = {
   assert.ok(step, "no step for " + roleId);
   const result = completeStep(state, step.key, options);
   assert.equal(result.ok, true, JSON.stringify(result));
+
+  // SAFETY: completeStep returns the ok and step fields this fixture reads.
   return result as StepResult;
 }
 
@@ -249,11 +308,13 @@ function skipNight(state: GameState): void {
   // because this helper is setup, not a host action under test.
   for (const step of state.night.queue) {
     if (step.done || step.skipped) continue;
+
     if (!skipStep(state, step.key, "test").ok) {
       step.done = true;
       step.skipped = true;
     }
   }
+
   const result = endNight(state);
   assert.equal(result.ok, true, JSON.stringify(result));
 }
@@ -262,6 +323,7 @@ function toDay(state: GameState): GameState {
   const result = startNight(state);
   assert.equal(result.ok, true, JSON.stringify(result));
   skipNight(state);
+
   return state;
 }
 
@@ -276,6 +338,8 @@ function appoint(
   const nomination = state.day.nominations[state.day.nominations.length - 1]!;
   const votes = recordVotes(state, nomination.id, voters);
   assert.equal(votes.ok, true, JSON.stringify(votes));
+
+  // SAFETY: the recorded nomination carries the butler warning view this helper returns.
   return nomination as TestNomination;
 }
 
@@ -293,6 +357,7 @@ test("composition table is exact and Baron shifts two Townsfolk to Outsiders (TB
     14: [9, 1, 3, 1],
     15: [9, 2, 3, 1],
   };
+
   for (const [count, rows] of Object.entries(expected)) {
     const got = COMPOSITION[Number(count)];
     assert.deepEqual(got, rows, "table " + count);
@@ -300,6 +365,7 @@ test("composition table is exact and Baron shifts two Townsfolk to Outsiders (TB
     assert.equal(sum, Number(count));
     assert.equal(got[3], 1);
   }
+
   assert.deepEqual(compositionFor(5), { townsfolk: 3, outsider: 0, minion: 1, demon: 1 });
   assert.deepEqual(compositionFor(5, ["baron"]), {
     townsfolk: 1,
@@ -329,19 +395,23 @@ test("bag validation rejects duplicates, wrong counts, and Drunk mask leaks", ()
     }).length,
     0,
   );
+
   const drunkErrors = bagErrors({
     count: 6,
     roles: ["drunk", "chef", "empath", "monk", "poisoner", "imp"],
     bluffs: [],
     drunkShownId: "empath",
   });
+
   assert.ok(drunkErrors.some((error) => error.code === "drunk-inplay"));
+
   const bluffErrors = bagErrors({
     count: 7,
     roles: ["drunk", "chef", "empath", "monk", "undertaker", "poisoner", "imp"],
     bluffs: ["washerwoman", "librarian", "mayor"],
     drunkShownId: "washerwoman",
   });
+
   assert.ok(bluffErrors.some((error) => error.code === "bluffs-drunk"));
 });
 
@@ -366,6 +436,7 @@ test("Drunk keeps the real role and the shown role apart", () => {
     },
     { drunkShownId: "washerwoman" },
   );
+
   assert.equal(state.players["1"].roleId, "drunk");
   assert.equal(state.players["1"].shownRoleId, "washerwoman");
   assert.equal(state.players["2"].roleId, "empath");
@@ -392,6 +463,7 @@ test("5–6 player first night has no evil introduction and no bluffs (SYS-SETUP
     4: "poisoner",
     5: "imp",
   });
+
   assert.equal(five.bluffs.length, 0);
   startNight(five);
   assert.equal(
@@ -412,6 +484,7 @@ test("5–6 player first night has no evil introduction and no bluffs (SYS-SETUP
     6: "poisoner",
     7: "imp",
   });
+
   assert.equal(seven.bluffs.length, 3);
   startNight(seven);
   assert.ok(systemStep(seven, "minioninfo"));
@@ -435,6 +508,7 @@ test("the first-night evil introduction names the exact Minions, Demon and bluff
     6: "poisoner",
     7: "imp",
   });
+
   startNight(state);
   const minions = systemStep(state, "minioninfo");
   assert.deepEqual(minions.actorIds, ["6"], "the Minion learns the one Minion");
@@ -474,6 +548,7 @@ test("first-night information is computed from real players and seats (TB-CHEF-0
     6: "poisoner",
     7: "imp",
   });
+
   startNight(state);
   completeSystem(state, "minioninfo");
   completeSystem(state, "demoninfo");
@@ -486,7 +561,7 @@ test("first-night information is computed from real players and seats (TB-CHEF-0
   completeRole(state, "washerwoman");
   const chefInfo = infoForStep(state, roleStep(state, "chef"), {});
   assert.equal(chefInfo.kind, "number");
-  assert.equal(typeof chefInfo.value, "number");
+  assert.ok(isNumber(chefInfo.value));
   const empath = roleStep(state, "empath");
   assert.equal(isImpaired(state, "3", { phase: "night", number: 1 }), true);
   const empathInfo = infoForStep(state, empath, {});
@@ -505,6 +580,7 @@ test("poison lasts the night and the next day, then expires (TB-POISONER-01)", (
     6: "poisoner",
     7: "imp",
   });
+
   startNight(state);
   completeSystem(state, "minioninfo");
   completeSystem(state, "demoninfo");
@@ -529,6 +605,7 @@ test("a dead player's persistent ability effects end immediately (SYS-EFFECTS-05
     6: "poisoner",
     7: "imp",
   });
+
   startNight(state);
   completeSystem(state, "minioninfo");
   completeSystem(state, "demoninfo");
@@ -558,6 +635,7 @@ test("Monk protection and Soldier safety stop the Imp (TB-MONK-01, TB-SOLDIER-01
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   assert.equal(endDay(state).ok, true);
   assert.equal(state.phase, "night");
@@ -576,6 +654,7 @@ test("Monk protection and Soldier safety stop the Imp (TB-MONK-01, TB-SOLDIER-01
     6: "poisoner",
     7: "imp",
   });
+
   toDay(soldier);
   assert.equal(endDay(soldier).ok, true);
   completeRole(soldier, "poisoner", { targetIds: ["3"] });
@@ -594,6 +673,7 @@ test("the Monk cannot choose themself (TB-MONK-01)", () => {
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   assert.equal(endDay(state).ok, true);
   const monk = roleStep(state, "monk");
@@ -605,39 +685,40 @@ test("the Monk cannot choose themself (TB-MONK-01)", () => {
 // Ports that hand out predictable ids and times and record every draw. A step
 // completed with them pins its records and the order in which it consumes the
 // command stream, which is what replay depends on.
-function recordingPorts(rulesetVersion?: string): {
-  ports: CommandExecutionContext;
-  draws: string[];
-} {
+function recordingPorts(rulesetVersion?: string) {
   const draws: string[] = [];
   let ids = 0;
   let ticks = 0;
-  return {
-    draws,
-    ports: {
-      ...(rulesetVersion ? { rulesetVersion } : {}),
-      clock: {
-        now: () => {
-          draws.push("clock");
-          ticks += 1;
-          return "2030-01-01T00:00:0" + ticks + ".000Z";
-        },
+
+  const base = {
+    clock: {
+      now: () => {
+        draws.push("clock");
+        ticks += 1;
+
+        return "2030-01-01T00:00:0" + ticks + ".000Z";
       },
-      rng: {
-        next: () => {
-          draws.push("rng");
-          return 0.5;
-        },
+    },
+    rng: {
+      next: () => {
+        draws.push("rng");
+
+        return 0.5;
       },
-      idFactory: {
-        suffix: (length) => {
-          draws.push("id:" + length);
-          ids += 1;
-          return ("k" + ids).padEnd(length, "0");
-        },
+    },
+    idFactory: {
+      suffix: (length: number) => {
+        draws.push("id:" + length);
+        ids += 1;
+
+        return ("k" + ids).padEnd(length, "0");
       },
     },
   };
+
+  const ports: CommandExecutionContext = rulesetVersion ? { ...base, rulesetVersion } : base;
+
+  return { draws, ports };
 }
 
 function plain<T>(value: T): T {
@@ -926,6 +1007,7 @@ test("a Drunk shown the Monk takes the Monk step and protects no one (TB-DRUNK-0
     { 1: "drunk", 2: "empath", 3: "chef", 4: "mayor", 5: "poisoner", 6: "imp" },
     { drunkShownId: "monk" },
   );
+
   toDay(state);
   assert.equal(endDay(state).ok, true);
   const step = roleStep(state, "monk");
@@ -1137,6 +1219,7 @@ test("an impaired Butler's recorded choice replays to the same inactive record (
   const state = make(BUTLER_ROLES);
   startNight(state);
   const runtime = createRuntime({ now: () => new Date("2030-01-01T00:00:00.000Z") });
+
   const complete = (id: string, roleId: string, targetId: string) =>
     applyCommand(
       state,
@@ -1173,6 +1256,7 @@ test("a suppressed ability keeps its dated effect as a record that never applies
   completeRole(state, "poisoner", { targetIds: ["3"] });
   nextNight(state);
   const working = plain(state.effects[0]);
+
   // A module whose ability failed but still names a dated, replacing effect.
   const wasted: RoleModule = {
     id: "poisoner",
@@ -1196,6 +1280,7 @@ test("a suppressed ability keeps its dated effect as a record that never applies
       },
     ],
   };
+
   const step = roleStep(state, "poisoner");
   const { ports, draws } = recordingPorts();
 
@@ -1218,11 +1303,13 @@ test("a suppressed ability keeps its dated effect as a record that never applies
 });
 
 /** A night-two game whose Monk step a synthetic module completes. */
-function monkNightTwo(): { state: GameState; step: NightStep; at: DeadAt } {
+function monkNightTwo() {
   const state = make(NIGHT_ROLES);
   startNight(state);
   nextNight(state);
-  return { state, step: roleStep(state, "monk"), at: { phase: "night", number: 2 } };
+  const at: DeadAt = { phase: "night", number: 2 };
+
+  return { state, step: roleStep(state, "monk"), at };
 }
 
 /** A module that names the effects its use ends and reports the health it saw. */
@@ -1237,6 +1324,7 @@ function endingModule(seen: boolean[]): RoleModule {
         endsOnUse: ["drunk"],
         resolve: ({ impaired }) => {
           seen.push(impaired);
+
           return { kind: "suppressed" };
         },
       },
@@ -1330,6 +1418,7 @@ test("a night step that ends its own drunkenness keeps the Goon's drunkenness on
 test("the safe and drunk dated effects are stored as the Innkeeper's protection and a drunk effect", () => {
   const { state, step, at } = monkNightTwo();
   const facts: Array<string | null> = [];
+
   const module: RoleModule = {
     id: "monk",
     capabilities: [
@@ -1339,6 +1428,7 @@ test("the safe and drunk dated effects are stored as the Innkeeper's protection 
         step: { target: "one-any" },
         resolve: ({ drunkId }) => {
           facts.push(drunkId);
+
           return {
             kind: "effects",
             effects: [
@@ -1360,6 +1450,7 @@ test("the safe and drunk dated effects are stored as the Innkeeper's protection 
       },
     ],
   };
+
   const { ports, draws } = recordingPorts();
   const before = state.effects.length;
 
@@ -1396,6 +1487,7 @@ test("the safe and drunk dated effects are stored as the Innkeeper's protection 
 
 test("the survives-execution dated effect is stored as the Devil's Advocate's protection for the next day (BMR-DEVILSADVOCATE-01)", () => {
   const { state, step, at } = monkNightTwo();
+
   const module: RoleModule = {
     id: "monk",
     capabilities: [
@@ -1417,6 +1509,7 @@ test("the survives-execution dated effect is stored as the Devil's Advocate's pr
       },
     ],
   };
+
   const { ports, draws } = recordingPorts();
   const before = state.effects.length;
 
@@ -1452,6 +1545,7 @@ test("the survives-execution dated effect is stored as the Devil's Advocate's pr
 test("the record of tonight's choice names the module's role and is written also when the ability fails", () => {
   const { state, step, at } = monkNightTwo();
   const choices: Array<string | null> = ["3", null];
+
   const module: RoleModule = {
     id: "monk",
     capabilities: [
@@ -1461,6 +1555,7 @@ test("the record of tonight's choice names the module's role and is written also
         step: { target: "one-any" },
         resolve: ({ impaired }) => {
           const choice = { kind: "record-choice" as const, playerId: choices.shift() ?? null };
+
           return impaired
             ? { kind: "suppressed", effects: [choice] }
             : { kind: "effects", effects: [choice] };
@@ -1468,6 +1563,7 @@ test("the record of tonight's choice names the module's role and is written also
       },
     ],
   };
+
   state.effects.push({
     id: "fixture-poison",
     kind: "poison",
@@ -1504,6 +1600,7 @@ test("the record of tonight's choice names the module's role and is written also
 
 test("the record of a choice of no one names the module's role and is written also when the ability fails", () => {
   const { state, step, at } = monkNightTwo();
+
   const module: RoleModule = {
     id: "monk",
     capabilities: [
@@ -1513,6 +1610,7 @@ test("the record of a choice of no one names the module's role and is written al
         step: { target: "one-any" },
         resolve: ({ targetIds, impaired }) => {
           const record = { kind: "record-no-one" as const, noOne: targetIds.length === 0 };
+
           return impaired
             ? { kind: "suppressed", effects: [record] }
             : { kind: "effects", effects: [record] };
@@ -1520,6 +1618,7 @@ test("the record of a choice of no one names the module's role and is written al
       },
     ],
   };
+
   state.effects.push({
     id: "fixture-poison",
     kind: "poison",
@@ -1553,6 +1652,7 @@ test("the record of a choice of no one names the module's role and is written al
 test("the record of tonight's players keeps the record it replaces as last night's, in the order it was written, also when the ability fails", () => {
   const { state, step, at } = monkNightTwo();
   const chosen: string[][] = [["3", "4"], ["5"]];
+
   const module: RoleModule = {
     id: "monk",
     capabilities: [
@@ -1562,6 +1662,7 @@ test("the record of tonight's players keeps the record it replaces as last night
         step: { target: "two" },
         resolve: ({ impaired }) => {
           const record = { kind: "record-choices" as const, playerIds: chosen[0]! };
+
           return impaired
             ? { kind: "suppressed", effects: [record] }
             : { kind: "effects", effects: [record] };
@@ -1569,6 +1670,7 @@ test("the record of tonight's players keeps the record it replaces as last night
       },
     ],
   };
+
   const actor = state.players["1"]!;
   const others = JSON.stringify(Object.values(state.players).filter((p) => p.id !== "1"));
   const { ports, draws } = recordingPorts();
@@ -1619,12 +1721,14 @@ test("the record of tonight's players keeps the record it replaces as last night
 
 test("the madness intent writes the token under the module's ability with an id of the seat, the player and the night, and nothing when the ability fails", () => {
   const { state, step, at } = monkNightTwo();
+
   const madness = {
     kind: "madness" as const,
     playerId: "3",
     roleId: "artist" as const,
     expires: { phase: "day" as const, number: 3 },
   };
+
   const module: RoleModule = {
     id: "monk",
     capabilities: [
@@ -1639,6 +1743,7 @@ test("the madness intent writes the token under the module's ability with an id 
       },
     ],
   };
+
   state.effects.push({
     id: "fixture-poison",
     kind: "poison",
@@ -1714,6 +1819,7 @@ test("an attack decision is resolved for the acting seat and handed back under t
   );
 
   assert.equal(outcome.kind, "attack");
+
   if (outcome.kind !== "attack") return;
   assert.equal(outcome.title, "Проверочная атака");
   assert.equal(outcome.attack.deathId, "4");
@@ -1734,6 +1840,7 @@ test("an attack decision on a working Mayor returns the host's question and appl
   const asked = applyRoleAbility(state, attacker, step, ["5"], at, {}, ports);
 
   assert.equal(asked.kind, "needs-redirect");
+
   if (asked.kind !== "needs-redirect") return;
   assert.deepEqual(
     asked.options.map((option) => option.id),
@@ -1745,6 +1852,7 @@ test("an attack decision on a working Mayor returns the host's question and appl
   const answered = applyRoleAbility(state, attacker, step, ["5"], at, { redirectId: "4" }, ports);
 
   assert.equal(answered.kind, "attack");
+
   if (answered.kind !== "attack") return;
   assert.equal(answered.attack.redirected, true);
   assert.equal(state.players["5"].alive, true);
@@ -1810,16 +1918,20 @@ for (const scenario of [
       const state = make(scenario.roles);
       toDay(state);
       assert.equal(endDay(state).ok, true);
+
       return state;
     };
+
     const state = build();
     const runtime = createRuntime({ now: () => new Date("2030-01-01T00:00:00.000Z") });
+
     const command = {
       id: scenario.roleId + "-choice",
       type: "completeNightStep",
       payload: { key: roleStep(state, scenario.roleId).key, targetIds: [scenario.targetId] },
       at: "2030-01-01T00:00:00.000Z",
     };
+
     const before = canonicalState(state);
 
     const preview = previewCommand(state, command, runtime);
@@ -1851,6 +1963,7 @@ for (const scenario of [
 
     const saved = importGame(exportGame(state));
     assert.equal(saved.ok, true, JSON.stringify(saved));
+
     if (!saved.ok) return;
     const reloaded = replay(saved.state.journal, runtime);
     assert.equal(reloaded.ok, true, JSON.stringify(reloaded));
@@ -1864,6 +1977,7 @@ function attackNight(roles: Record<string, string> = NIGHT_ROLES): GameState {
   const state = make(roles);
   toDay(state);
   assert.equal(endDay(state).ok, true);
+
   return state;
 }
 
@@ -1880,6 +1994,7 @@ test("the Imp's attack kills the chosen player and writes the attack's own step 
   const logged = state.log.length;
   const { ports, draws } = recordingPorts();
 
+  // SAFETY: completeStep returns the ok and redirect view this fixture reads.
   const result = completeStep(state, step.key, { targetIds: ["4"] }, ports) as StepResult;
 
   const outcome = {
@@ -1890,6 +2005,7 @@ test("the Imp's attack kills the chosen player and writes the attack's own step 
     inheritance: null,
     pendingInheritance: null,
   };
+
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.deepEqual(plain(result.result), outcome, "the caller reads the outcome from the result");
   assert.deepEqual(plain(state.deaths), [
@@ -2009,6 +2125,7 @@ for (const scenario of [
     const alive = state.players[scenario.targetId].alive;
     const { ports, draws } = recordingPorts();
 
+    // SAFETY: completeStep returns the ok and result view this fixture reads.
     const result = completeStep(
       state,
       step.key,
@@ -2072,6 +2189,7 @@ test("a redirected Imp attack kills the host's choice and journals the redirect 
   const logged = state.log.length;
   const { ports, draws } = recordingPorts();
 
+  // SAFETY: completeStep returns the ok and result view this fixture reads.
   const result = completeStep(
     state,
     step.key,
@@ -2147,6 +2265,7 @@ test("the host may let the Mayor die: the answer is journaled and the death is n
   const step = roleStep(state, "imp");
   const logged = state.log.length;
 
+  // SAFETY: completeStep returns the ok and result view this fixture reads.
   const result = completeStep(state, step.key, {
     targetIds: ["5"],
     redirectId: "none",
@@ -2168,6 +2287,7 @@ test("an Imp self-kill passes the role to the only living Minion inside the atta
   const logged = state.log.length;
   const { ports, draws } = recordingPorts();
 
+  // SAFETY: completeStep returns the ok and result view this fixture reads.
   const result = completeStep(state, step.key, { targetIds: ["7"] }, ports) as StepResult;
 
   assert.equal(result.ok, true, JSON.stringify(result));
@@ -2228,10 +2348,12 @@ test("an Imp self-kill with several living Minions holds the win check until the
     9: "spy",
     10: "imp",
   });
+
   const step = roleStep(state, "imp");
   const logged = state.log.length;
   const { ports, draws } = recordingPorts();
 
+  // SAFETY: completeStep returns the ok and choice view this fixture reads.
   const result = completeStep(state, step.key, { targetIds: ["10"] }, ports) as StepResult;
 
   const choice = {
@@ -2241,6 +2363,7 @@ test("an Imp self-kill with several living Minions holds the win check until the
       { id: "9", name: "P9", roleId: "spy" },
     ],
   };
+
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.deepEqual(plain(step.pending), choice);
   assert.deepEqual(plain(step.result), {
@@ -2275,6 +2398,7 @@ test("an Imp kill that leaves two players alive ends the game from the attack st
   const logged = state.log.length;
   const { ports, draws } = recordingPorts();
 
+  // SAFETY: completeStep returns the ok and result view this fixture reads.
   const result = completeStep(state, step.key, { targetIds: ["1"] }, ports) as StepResult;
 
   assert.equal(result.ok, true, JSON.stringify(result));
@@ -2303,12 +2427,14 @@ test("an Imp kill that leaves two players alive ends the game from the attack st
 test("the Imp attack previews, applies and replays with the command clock and ids (TB-IMP-01)", () => {
   const state = attackNight();
   const runtime = createRuntime({ now: () => new Date("2030-01-01T00:00:00.000Z") });
+
   const command = {
     id: "imp-attack",
     type: "completeNightStep",
     payload: { key: roleStep(state, "imp").key, targetIds: ["4"] },
     at: "2030-01-01T00:00:00.000Z",
   };
+
   const before = canonicalState(state);
 
   const preview = previewCommand(state, command, runtime);
@@ -2351,6 +2477,7 @@ test("the Imp attack previews, applies and replays with the command clock and id
 
   const saved = importGame(exportGame(state));
   assert.equal(saved.ok, true, JSON.stringify(saved));
+
   if (!saved.ok) return;
   const reloaded = replay(saved.state.journal, runtime);
   assert.equal(reloaded.ok, true, JSON.stringify(reloaded));
@@ -2379,7 +2506,7 @@ test("an Imp attack on a working Mayor is a host choice on the command path and 
   const choice = "choice" in asked ? asked.choice : null;
   assert.equal(choice?.kind, "redirect");
   assert.deepEqual(
-    (choice?.options ?? []).map((option) => (option as { id: string }).id),
+    (choice?.options ?? []).map(optionId),
     ["1", "2", "3", "4", "6", "7"],
     "every other player may be named",
   );
@@ -2412,7 +2539,9 @@ test("an Imp attack on a working Mayor is a host choice on the command path and 
 function empathNight(poisoned = false): GameState {
   const state = make(NIGHT_ROLES);
   assert.equal(startNight(state).ok, true);
+
   if (poisoned) completeRole(state, "poisoner", { targetIds: ["3"] });
+
   return state;
 }
 
@@ -2536,6 +2665,7 @@ test("an impaired Empath waits for the host's number and changes nothing (TB-EMP
     needsChoice: true,
     info,
   });
+
   const rejected = {
     ok: false,
     needsChoice: true,
@@ -2543,6 +2673,7 @@ test("an impaired Empath waits for the host's number and changes nothing (TB-EMP
     errorCode: "error.66",
     error: "Выберите один из предложенных вариантов.",
   };
+
   assert.deepEqual(
     completeStep(state, step.key, { given: { kind: "number", value: 3 } }, ports),
     rejected,
@@ -2617,6 +2748,7 @@ test("the Empath step journals the host's registration before the step line (TB-
     },
     { count: 9 },
   );
+
   assert.equal(startNight(state).ok, true);
   const step = roleStep(state, "empath");
   const logged = state.log.length;
@@ -2658,6 +2790,7 @@ test("a Drunk shown the Empath gets the same host question and record (TB-EMPATH
     },
     { count: 8, drunkShownId: "empath" },
   );
+
   assert.equal(startNight(state).ok, true);
   const step = roleStep(state, "empath");
   assert.equal(step.actorId, "3", "the Drunk takes the Empath's step");
@@ -2677,12 +2810,14 @@ test("a Drunk shown the Empath gets the same host question and record (TB-EMPATH
 test("the Empath step previews, applies and replays with the command clock and ids (TB-EMPATH-01)", () => {
   const state = empathNight();
   const runtime = createRuntime({ now: () => new Date("2030-01-01T00:00:00.000Z") });
+
   const command = {
     id: "empath-step",
     type: "completeNightStep",
     payload: { key: roleStep(state, "empath").key },
     at: "2030-01-01T00:00:00.000Z",
   };
+
   const before = canonicalState(state);
 
   const preview = previewCommand(state, command, runtime);
@@ -2719,6 +2854,7 @@ test("the Empath step previews, applies and replays with the command clock and i
 
   const saved = importGame(exportGame(state));
   assert.equal(saved.ok, true, JSON.stringify(saved));
+
   if (!saved.ok) return;
   const reloaded = replay(saved.state.journal, runtime);
   assert.equal(reloaded.ok, true, JSON.stringify(reloaded));
@@ -2731,7 +2867,8 @@ test("an impaired Empath is a host choice on the command path and the answer com
   const key = roleStep(state, "empath").key;
   const before = canonicalState(state);
   const journaled = state.journal.entries.length;
-  const send = (id: string, given?: Record<string, unknown>) =>
+
+  const send = (id: string, given?: ExternalRecord) =>
     applyCommand(
       state,
       {
@@ -2742,6 +2879,7 @@ test("an impaired Empath is a host choice on the command path and the answer com
       },
       runtime,
     );
+
   const question = {
     kind: "info",
     options: [0, 1, 2],
@@ -2784,6 +2922,7 @@ function answering(decision: InformationDecision, seen: InformationContext[] = [
         infoKind: "probe",
         resolve(context) {
           seen.push(context);
+
           return decision;
         },
       },
@@ -2858,6 +2997,7 @@ test("an information role that learns nothing yields no information", () => {
 test("a module without an information capability leaves the answer to the engine", () => {
   const state = empathNight();
   const step = roleStep(state, "empath");
+
   const stepOnly: RoleModule = {
     id: "empath",
     capabilities: [{ kind: "night-step", timing: "any", step: { infoKind: "number" } }],
@@ -2883,6 +3023,7 @@ test("an information role reads its seat, the night, the targets and the registr
     },
     { count: 9 },
   );
+
   assert.equal(startNight(state).ok, true);
   state.players["6"].alive = false;
   const step = roleStep(state, "empath");
@@ -2950,6 +3091,7 @@ test("an information role is told who registers as a Demon and who the red herri
     },
     { count: 9 },
   );
+
   state.setup.herringId = "5";
   assert.equal(startNight(state).ok, true);
   const step = roleStep(state, "fortuneteller");
@@ -2960,11 +3102,8 @@ test("an information role is told who registers as a Demon and who the red herri
   moduleInfoForStep(state, module, step, { registrations: { "3": "evil" } });
   moduleInfoForStep(state, module, step);
 
-  const [asDemon, asEvil, unregistered] = seen as [
-    InformationContext,
-    InformationContext,
-    InformationContext,
-  ];
+  const [asDemon, asEvil, unregistered] = seen;
+
   assert.equal(asDemon.redHerringId, "5");
   assert.equal(asDemon.registersAsDemon("9"), true, "the Demon");
   assert.equal(asDemon.registersAsDemon("3"), true, "a Recluse the host registered as the Demon");
@@ -3057,6 +3196,7 @@ test("an information role is told the seats and who may register as each team", 
     },
     { count: 9 },
   );
+
   assert.equal(startNight(state).ok, true);
   const step = roleStep(state, "empath");
   const seen: InformationContext[] = [];
@@ -3067,10 +3207,12 @@ test("an information role is told the seats and who may register as each team", 
   const context = seen[0]!;
   assert.deepEqual(context.seatIds, ["1", "2", "3", "4", "5", "6", "7", "8", "9"]);
   assert.notEqual(context.seatIds, state.order, "the role is given a copy of the order");
+
   const may = (id: string) => [
     context.mayRegisterAs(id, "good"),
     context.mayRegisterAs(id, "evil"),
   ];
+
   assert.deepEqual(may("1"), [true, true], "a Spy might register as good");
   assert.deepEqual(may("3"), [true, true], "a Recluse might register as evil");
   assert.deepEqual(may("9"), [false, true], "the Demon is evil");
@@ -3100,6 +3242,7 @@ test("a drunk or poisoned Spy or Recluse may register only as its own team", () 
     10: "undertaker",
     11: "virgin",
   };
+
   const facts = (poisonedId: string) => {
     const state = make(seats, { count: 11 });
     assert.equal(startNight(state).ok, true);
@@ -3110,6 +3253,7 @@ test("a drunk or poisoned Spy or Recluse may register only as its own team", () 
       answering({ kind: "answer", value: false }, seen),
       roleStep(state, "empath"),
     );
+
     return seen[0]!;
   };
 
@@ -3141,7 +3285,9 @@ function fortuneNight(poisoned = false): GameState {
   const state = make(FORTUNE_ROLES);
   state.setup.herringId = "5";
   assert.equal(startNight(state).ok, true);
+
   if (poisoned) completeRole(state, "poisoner", { targetIds: ["3"] });
+
   return state;
 }
 
@@ -3303,6 +3449,7 @@ test("a healthy Fortune Teller step stores what the host sends and journals no c
 test("an impaired Fortune Teller waits for the host's answer and changes nothing (SYS-EFFECTS-01)", () => {
   const state = fortuneNight(true);
   const step = roleStep(state, "fortuneteller");
+
   const info = {
     kind: "yes-no",
     value: true,
@@ -3310,6 +3457,7 @@ test("an impaired Fortune Teller waits for the host's answer and changes nothing
     needsChoice: true,
     options: [true, false],
   };
+
   const before = JSON.stringify(canonicalState(state));
   const { ports, draws } = recordingPorts();
 
@@ -3319,6 +3467,7 @@ test("an impaired Fortune Teller waits for the host's answer and changes nothing
     needsChoice: true,
     info,
   });
+
   const rejected = {
     ok: false,
     needsChoice: true,
@@ -3326,6 +3475,7 @@ test("an impaired Fortune Teller waits for the host's answer and changes nothing
     errorCode: "error.66",
     error: "Выберите один из предложенных вариантов.",
   };
+
   assert.deepEqual(
     completeStep(
       state,
@@ -3411,12 +3561,15 @@ test("the Fortune Teller step journals a Recluse registered as the Demon before 
     8: "saint",
     9: "imp",
   };
+
   const night = () => {
     const state = make(seats, { count: 9 });
     state.setup.herringId = "5";
     assert.equal(startNight(state).ok, true);
+
     return state;
   };
+
   const state = night();
   const step = roleStep(state, "fortuneteller");
   const logged = state.log.length;
@@ -3477,9 +3630,11 @@ test("a Drunk shown the Fortune Teller gets the same host question and record (S
     },
     { count: 8, drunkShownId: "fortuneteller" },
   );
+
   assert.equal(startNight(state).ok, true);
   const step = roleStep(state, "fortuneteller");
   assert.equal(step.actorId, "3", "the Drunk takes the Fortune Teller's step");
+
   const info = {
     kind: "yes-no",
     value: true,
@@ -3494,6 +3649,7 @@ test("a Drunk shown the Fortune Teller gets the same host question and record (S
     info,
   });
   const { ports, draws } = recordingPorts();
+
   const result = completeStep(
     state,
     step.key,
@@ -3511,12 +3667,14 @@ test("a Drunk shown the Fortune Teller gets the same host question and record (S
 test("the Fortune Teller step previews, applies and replays with the command clock and ids (TB-FORTUNETELLER-01)", () => {
   const state = fortuneNight();
   const runtime = createRuntime({ now: () => new Date("2030-01-01T00:00:00.000Z") });
+
   const command = {
     id: "fortune-step",
     type: "completeNightStep",
     payload: { key: roleStep(state, "fortuneteller").key, targetIds: ["5", "1"] },
     at: "2030-01-01T00:00:00.000Z",
   };
+
   const before = canonicalState(state);
 
   const preview = previewCommand(state, command, runtime);
@@ -3554,6 +3712,7 @@ test("the Fortune Teller step previews, applies and replays with the command clo
 
   const saved = importGame(exportGame(state));
   assert.equal(saved.ok, true, JSON.stringify(saved));
+
   if (!saved.ok) return;
   const reloaded = replay(saved.state.journal, runtime);
   assert.equal(reloaded.ok, true, JSON.stringify(reloaded));
@@ -3566,7 +3725,8 @@ test("an impaired Fortune Teller is a host choice on the command path and the an
   const key = roleStep(state, "fortuneteller").key;
   const before = canonicalState(state);
   const journaled = state.journal.entries.length;
-  const send = (id: string, given?: Record<string, unknown>) =>
+
+  const send = (id: string, given?: ExternalRecord) =>
     applyCommand(
       state,
       {
@@ -3577,6 +3737,7 @@ test("an impaired Fortune Teller is a host choice on the command path and the an
       },
       runtime,
     );
+
   const question = {
     kind: "info",
     options: [true, false],
@@ -3620,7 +3781,9 @@ test("an impaired Fortune Teller is a host choice on the command path and the an
 function chefNight(poisoned = false): GameState {
   const state = make(NIGHT_ROLES);
   assert.equal(startNight(state).ok, true);
+
   if (poisoned) completeRole(state, "poisoner", { targetIds: ["4"] });
+
   return state;
 }
 
@@ -3639,7 +3802,9 @@ const CHEF_RECLUSE = {
 function chefBesideRecluse(poisonedId: string | null = null): GameState {
   const state = make(CHEF_RECLUSE);
   assert.equal(startNight(state).ok, true);
+
   if (poisonedId) completeRole(state, "poisoner", { targetIds: [poisonedId] });
+
   return state;
 }
 
@@ -3683,6 +3848,7 @@ const CHEF_LINE = {
 
 const AMBIGUITY_TITLE =
   "Ответ зависит от того, как регистрируются Шпион или Отшельник: ведущий выбирает один из законных вариантов.";
+
 const FALSE_INFORMATION_TITLE =
   "Способность даёт ложную информацию (Вортокс, отравление или опьянение): ведущий выбирает, что именно услышит игрок.";
 
@@ -3706,6 +3872,7 @@ test("the Chef counts the pairs of neighbouring evil players around the ring (TB
     const info = infoForStep(state, roleStep(state, "chef"), {});
     assert.equal(info.needsChoice, false);
     assert.deepEqual(info.options, []);
+
     return info.value;
   };
 
@@ -3806,6 +3973,7 @@ test("a healthy Chef step stores what the host sends and journals no choice (TB-
 test("an impaired Chef waits for the host's number and changes nothing (SYS-EFFECTS-01)", () => {
   const state = chefNight(true);
   const step = roleStep(state, "chef");
+
   const info = {
     kind: "number",
     value: 1,
@@ -3813,6 +3981,7 @@ test("an impaired Chef waits for the host's number and changes nothing (SYS-EFFE
     needsChoice: true,
     options: [0, 1, 2, 3, 4, 5, 6, 7],
   };
+
   const before = JSON.stringify(canonicalState(state));
   const { ports, draws } = recordingPorts();
 
@@ -3822,6 +3991,7 @@ test("an impaired Chef waits for the host's number and changes nothing (SYS-EFFE
     needsChoice: true,
     info,
   });
+
   const rejected = {
     ok: false,
     needsChoice: true,
@@ -3829,6 +3999,7 @@ test("an impaired Chef waits for the host's number and changes nothing (SYS-EFFE
     errorCode: "error.66",
     error: "Выберите один из предложенных вариантов.",
   };
+
   assert.deepEqual(
     completeStep(state, step.key, { given: { kind: "number", value: 8 } }, ports),
     rejected,
@@ -4006,6 +4177,7 @@ test("a Spy beside the Demon may register as good to the Chef (TB-CHEF-02, TB-SP
     7: "mayor",
     8: "saint",
   };
+
   const state = make(seats);
   assert.equal(startNight(state).ok, true);
   const step = roleStep(state, "chef");
@@ -4049,6 +4221,7 @@ test("a Spy and a Recluse beside the Demon widen the Chef's range together (TB-C
     },
     { count: 9 },
   );
+
   assert.equal(startNight(state).ok, true);
   const step = roleStep(state, "chef");
   const range = { impaired: false, needsChoice: true, options: [0, 1, 2] };
@@ -4105,6 +4278,7 @@ test("a poisoned Recluse leaves the Chef no choice and takes no registration (TB
 test("an impaired Chef beside a Recluse is offered every number as false information (TB-CHEF-02, SYS-EFFECTS-01)", () => {
   const state = chefBesideRecluse("3");
   const step = roleStep(state, "chef");
+
   const info = {
     kind: "number",
     value: 0,
@@ -4145,9 +4319,11 @@ test("a Drunk shown the Chef gets the same host question and record (SYS-EFFECTS
     },
     { count: 8, drunkShownId: "chef" },
   );
+
   assert.equal(startNight(state).ok, true);
   const step = roleStep(state, "chef");
   assert.equal(step.actorId, "3", "the Drunk takes the Chef's step");
+
   const info = {
     kind: "number",
     value: 1,
@@ -4170,12 +4346,14 @@ test("a Drunk shown the Chef gets the same host question and record (SYS-EFFECTS
 test("the Chef step previews, applies and replays with the command clock and ids (TB-CHEF-01)", () => {
   const state = chefNight();
   const runtime = createRuntime({ now: () => new Date("2030-01-01T00:00:00.000Z") });
+
   const command = {
     id: "chef-step",
     type: "completeNightStep",
     payload: { key: roleStep(state, "chef").key },
     at: "2030-01-01T00:00:00.000Z",
   };
+
   const before = canonicalState(state);
 
   const preview = previewCommand(state, command, runtime);
@@ -4212,6 +4390,7 @@ test("the Chef step previews, applies and replays with the command clock and ids
 
   const saved = importGame(exportGame(state));
   assert.equal(saved.ok, true, JSON.stringify(saved));
+
   if (!saved.ok) return;
   const reloaded = replay(saved.state.journal, runtime);
   assert.equal(reloaded.ok, true, JSON.stringify(reloaded));
@@ -4224,7 +4403,8 @@ test("a Chef's registration range is a host choice on the command path and the a
   const key = roleStep(state, "chef").key;
   const before = canonicalState(state);
   const journaled = state.journal.entries.length;
-  const send = (id: string, given?: Record<string, unknown>) =>
+
+  const send = (id: string, given?: ExternalRecord) =>
     applyCommand(
       state,
       {
@@ -4235,6 +4415,7 @@ test("a Chef's registration range is a host choice on the command path and the a
       },
       runtime,
     );
+
   const question = {
     kind: "info",
     options: [0, 1, 2],
@@ -4271,7 +4452,8 @@ test("an impaired Chef is a host choice on the command path and the answer compl
   const key = roleStep(state, "chef").key;
   const before = canonicalState(state);
   const journaled = state.journal.entries.length;
-  const send = (id: string, given?: Record<string, unknown>) =>
+
+  const send = (id: string, given?: ExternalRecord) =>
     applyCommand(
       state,
       {
@@ -4282,7 +4464,9 @@ test("an impaired Chef is a host choice on the command path and the answer compl
       },
       runtime,
     );
+
   const options = [0, 1, 2, 3, 4, 5, 6, 7];
+
   const question = {
     kind: "info",
     options,
@@ -4354,6 +4538,7 @@ const RAVENKEEPER_SPY = { ...UNDERTAKER_SPY, 1: "ravenkeeper" };
 // What a sober and healthy Recluse or Spy may be shown as, in the order the
 // host is offered it: the real character first.
 const RECLUSE_MAY_BE = ["recluse", "poisoner", "spy", "scarletwoman", "baron", "imp"];
+
 const SPY_MAY_BE = [
   "spy",
   "washerwoman",
@@ -4374,6 +4559,7 @@ const SPY_MAY_BE = [
   "recluse",
   "saint",
 ];
+
 const ANY_CHARACTER = [
   "washerwoman",
   "librarian",
@@ -4409,15 +4595,18 @@ function nightAfterExecution(
   toDay(state);
   openNominations(state);
   const living = livingPlayers(state).map((player) => player.id);
+
   const nomination = appoint(
     state,
     living.find((id) => id !== nomineeId)!,
     nomineeId,
     living,
   );
+
   assert.equal(execute(state, nomination.id).ok, true);
   assert.equal(endDay(state).ok, true);
   assert.equal(state.night.number, 2);
+
   return state;
 }
 
@@ -4430,9 +4619,11 @@ function nightOfTheKill(
   const state = make(roles, options);
   toDay(state);
   assert.equal(endDay(state).ok, true);
+
   if (options.poisonedId) completeRole(state, "poisoner", { targetIds: [options.poisonedId] });
   completeRole(state, "imp", { targetIds: ["1"] });
   assert.equal(state.players["1"].alive, false);
+
   return state;
 }
 
@@ -4762,6 +4953,7 @@ test("an executed Recluse may be shown to the Undertaker as a Minion or the Demo
     { given: { kind: "character", roleId: "imp" } },
     ports,
   );
+
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.deepEqual(plain(step.given), { kind: "character", roleId: "imp" });
   assert.equal(step.impaired, false);
@@ -4819,16 +5011,19 @@ test("a character registration sent with the Undertaker step is refused (TB-RECL
       error: "Недопустимое значение регистрации.",
     });
   }
+
   assert.equal(JSON.stringify(canonicalState(state)), before);
   assert.deepEqual(
     infoForStep(state, step, { registrations: { "2": "evil" } }),
     characterAnswer("recluse", "2", RECLUSE_MAY_BE),
     "a registration does not change what the Undertaker is offered",
   );
+
   const accepted = completeStep(state, step.key, {
     registrations: { "2": "minion" },
     given: { kind: "character", roleId: "poisoner" },
   });
+
   assert.equal(accepted.ok, true, JSON.stringify(accepted));
 });
 
@@ -4847,6 +5042,7 @@ test("a Drunk shown the Undertaker gets the same host question and record (SYS-E
     "2",
     { drunkShownId: "undertaker" },
   );
+
   const step = roleStep(state, "undertaker");
   const info = falseCharacter("chef", "2");
   const logged = state.log.length;
@@ -4859,12 +5055,14 @@ test("a Drunk shown the Undertaker gets the same host question and record (SYS-E
     needsChoice: true,
     info,
   });
+
   const result = completeStep(
     state,
     step.key,
     { given: { kind: "character", roleId: "saint" } },
     ports,
   );
+
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.deepEqual(plain(step.given), { kind: "character", roleId: "saint" });
   assert.equal(step.impaired, true);
@@ -4889,6 +5087,7 @@ test("an executed Drunk is shown to the Undertaker as the Drunk (TB-UNDERTAKER-0
     "2",
     { drunkShownId: "virgin" },
   );
+
   const step = roleStep(state, "undertaker");
 
   assert.equal(step.executedRoleId, "drunk");
@@ -4919,12 +5118,14 @@ test("an Undertaker step without an execution death on record stores the note th
 test("the Undertaker step previews, applies and replays with the command clock and ids (TB-UNDERTAKER-01)", () => {
   const state = nightAfterExecution(UNDERTAKER_ROLES, "2");
   const runtime = createRuntime({ now: () => new Date("2030-01-01T00:00:00.000Z") });
+
   const command = {
     id: "undertaker-step",
     type: "completeNightStep",
     payload: { key: roleStep(state, "undertaker").key },
     at: "2030-01-01T00:00:00.000Z",
   };
+
   const before = canonicalState(state);
   // The same game a second time: the earlier day drew its ids from the system
   // ports, so a twin is a copy of this state and not a second deal.
@@ -4957,6 +5158,7 @@ test("the Undertaker step previews, applies and replays with the command clock a
 
   const saved = importGame(exportGame(state));
   assert.equal(saved.ok, true, JSON.stringify(saved));
+
   if (!saved.ok) return;
   const reloaded = replay(saved.state.journal, runtime);
   assert.equal(reloaded.ok, true, JSON.stringify(reloaded));
@@ -4980,6 +5182,7 @@ for (const scenario of [
     build: () => {
       const state = nightAfterExecution(UNDERTAKER_ROLES, "2");
       completeRole(state, "poisoner", { targetIds: ["1"] });
+
       return state;
     },
     info: falseCharacter("chef", "2"),
@@ -4995,6 +5198,7 @@ for (const scenario of [
     const key = roleStep(state, "undertaker").key;
     const before = canonicalState(state);
     const journaled = state.journal.entries.length;
+
     const send = (id: string, roleId?: string) =>
       applyCommand(
         state,
@@ -5006,6 +5210,7 @@ for (const scenario of [
         },
         runtime,
       );
+
     const question = { kind: "info", options: scenario.info.options, context: scenario.info };
 
     const asked = send("undertaker-asked");
@@ -5214,6 +5419,7 @@ test("an impaired Ravenkeeper waits for the host's character and records it as f
     { targetIds: ["2"], given: { kind: "character", roleId: "saint" } },
     ports,
   );
+
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.deepEqual(plain(step), {
     ...RAVENKEEPER_STEP,
@@ -5261,6 +5467,7 @@ test("a Recluse may be shown to the Ravenkeeper as a Minion or the Demon, alive 
     { targetIds: ["2"], given: { kind: "character", roleId: "poisoner" } },
     ports,
   );
+
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.deepEqual(plain(step.given), { kind: "character", roleId: "poisoner" });
   assert.deepEqual(plain(state.log.slice(logged)), [
@@ -5333,6 +5540,7 @@ test("a Drunk shown the Ravenkeeper is woken by its death and gets the host ques
     },
     { drunkShownId: "ravenkeeper" },
   );
+
   const step = roleStep(state, "ravenkeeper");
   const info = falseCharacter("chef", "2");
 
@@ -5355,12 +5563,14 @@ test("a Drunk shown the Ravenkeeper is woken by its death and gets the host ques
 test("the Ravenkeeper step previews, applies and replays with the command clock and ids (TB-RAVENKEEPER-01)", () => {
   const state = nightOfTheKill(RAVENKEEPER_ROLES);
   const runtime = createRuntime({ now: () => new Date("2030-01-01T00:00:00.000Z") });
+
   const command = {
     id: "ravenkeeper-step",
     type: "completeNightStep",
     payload: { key: roleStep(state, "ravenkeeper").key, targetIds: ["2"] },
     at: "2030-01-01T00:00:00.000Z",
   };
+
   const before = canonicalState(state);
   // The same game a second time: the earlier day drew its ids from the system
   // ports, so a twin is a copy of this state and not a second deal.
@@ -5394,6 +5604,7 @@ test("the Ravenkeeper step previews, applies and replays with the command clock 
 
   const saved = importGame(exportGame(state));
   assert.equal(saved.ok, true, JSON.stringify(saved));
+
   if (!saved.ok) return;
   const reloaded = replay(saved.state.journal, runtime);
   assert.equal(reloaded.ok, true, JSON.stringify(reloaded));
@@ -5428,6 +5639,7 @@ for (const scenario of [
     const key = roleStep(state, "ravenkeeper").key;
     const before = canonicalState(state);
     const journaled = state.journal.entries.length;
+
     const send = (id: string, roleId?: string) =>
       applyCommand(
         state,
@@ -5441,6 +5653,7 @@ for (const scenario of [
         },
         runtime,
       );
+
     const question = { kind: "info", options: scenario.info.options, context: scenario.info };
 
     const asked = send("ravenkeeper-asked");
@@ -5481,6 +5694,7 @@ function naming(decision: InformationDecision, seen: InformationContext[] = []):
         infoKind: "probe",
         resolve(context) {
           seen.push(context);
+
           return decision;
         },
       },
@@ -5610,11 +5824,13 @@ test("a character step without an answer stays a question with every character",
   };
 
   const healthy = nightAfterExecution(UNDERTAKER_ROLES, "2");
+
   const info = moduleInfoForStep(
     healthy,
     naming({ kind: "no-effect" }),
     roleStep(healthy, "undertaker"),
   );
+
   assert.deepEqual(info, placeholder);
   assert.notEqual(info?.options, ALL_ROLES, "the host's list is a copy of the catalog");
 
@@ -5630,8 +5846,10 @@ test("a character step without an answer stays a question with every character",
 test("an information role is told who died by execution today and nothing about other deaths", () => {
   const seen: InformationContext[] = [];
   const module = naming({ kind: "no-effect" }, seen);
+
   const told = (state: GameState, roleId: string) => {
     moduleInfoForStep(state, module, roleStep(state, roleId));
+
     return seen.at(-1)!.executedToday;
   };
 
@@ -5659,6 +5877,7 @@ test("an information role is told who died by execution today and nothing about 
 
 test("an executed Drunk is on record as the Drunk, not as the Townsfolk the Drunk was shown", () => {
   const seen: InformationContext[] = [];
+
   const state = nightAfterExecution({ ...UNDERTAKER_RECLUSE, 2: "drunk" }, "2", {
     drunkShownId: "virgin",
   });
@@ -5682,9 +5901,11 @@ test("an information role is told the characters a player may register as, the r
     10: "undertaker",
     11: "virgin",
   };
+
   const facts = (poisonedId: string | null) => {
     const state = make(seats, { count: 11 });
     assert.equal(startNight(state).ok, true);
+
     if (poisonedId) completeRole(state, "poisoner", { targetIds: [poisonedId] });
     const seen: InformationContext[] = [];
     moduleInfoForStep(
@@ -5692,6 +5913,7 @@ test("an information role is told the characters a player may register as, the r
       answering({ kind: "answer", value: false }, seen),
       roleStep(state, "empath"),
     );
+
     return seen[0]!;
   };
 
@@ -5736,6 +5958,7 @@ const TOWNSFOLK = [
   "soldier",
   "mayor",
 ];
+
 const OUTSIDERS = ["butler", "drunk", "recluse", "saint"];
 const MINIONS = ["poisoner", "spy", "scarletwoman", "baron"];
 
@@ -5787,13 +6010,14 @@ const ONE_OF_TWO = [
 
 function preparedNight(
   roles: Record<string, string> = PREPARED_ROLES,
-  prepared: Record<string, unknown> = PREPARED,
+  prepared: ExternalRecord = PREPARED,
   options: { drunkShownId?: string | null } = {},
 ): GameState {
   const state = make(roles, options);
   Object.assign(state.setup.info, plain(prepared));
   const started = startNight(state);
   assert.equal(started.ok, true, JSON.stringify(started));
+
   return state;
 }
 
@@ -5919,6 +6143,7 @@ test("the Washerwoman, Librarian and Investigator steps are built on the first n
     "n1-6-chef-5",
     "n1-7-empath-6",
   ]);
+
   for (const { roleId, order, actorId } of ONE_OF_TWO) {
     assert.deepEqual(plain(roleStep(state, roleId)), oneOfTwoStep(roleId, order, actorId));
   }
@@ -5926,6 +6151,7 @@ test("the Washerwoman, Librarian and Investigator steps are built on the first n
   skipNight(state);
   assert.equal(endDay(state).ok, true);
   assert.equal(state.night.number, 2);
+
   for (const { roleId } of ONE_OF_TWO) {
     assert.equal(
       state.night.queue.some((step) => step.roleId === roleId),
@@ -5959,7 +6185,8 @@ for (const scenario of [
       impaired: false,
     });
     assert.deepEqual(Object.keys(step.given!), PAIR_KEYS, "the stored answer keeps its key order");
-    const prepared = state.setup.info[scenario.roleId] as { pair: string[] };
+    const prepared = state.setup.info[scenario.roleId];
+    assert.ok(prepared, "the scenario prepared its info record");
     assert.notEqual(step.given!.pair, prepared.pair, "the record holds its own copy of the pair");
     assert.deepEqual(plain(state.log.slice(logged)), [
       firstNightStepLine(scenario.roleId, scenario.title, logged),
@@ -5997,11 +6224,12 @@ test("a one-of-two step without a prepared answer asks for setup and changes not
     ["three players", { roleId: "chef", pair: ["5", "6", "4"] }],
     ["no players", { roleId: "chef" }],
   ];
+
   for (const { roleId } of ONE_OF_TWO) {
     for (const [label, record] of unprepared) {
       const state = preparedNight();
       const step = roleStep(state, roleId);
-      state.setup.info[roleId] = record as never;
+      Reflect.set(state.setup.info, roleId, record);
       const before = JSON.stringify(canonicalState(state));
       const { ports, draws } = recordingPorts();
 
@@ -6074,6 +6302,7 @@ for (const scenario of [
       rejected,
       "a character of another type is not offered",
     );
+
     if (scenario.roleId !== "librarian") {
       assert.deepEqual(
         completeStep(
@@ -6086,6 +6315,7 @@ for (const scenario of [
         "the zero is not offered around a prepared pair",
       );
     }
+
     assert.deepEqual(
       completeStep(state, step.key, { given: { kind: "number", value: 1 } }, ports),
       rejected,
@@ -6153,8 +6383,10 @@ test("a poisoned Librarian with a prepared zero is offered every Outsider and th
   const poisonedLibrarian = () => {
     const state = preparedNight(NO_OUTSIDER_ROLES, {});
     completeRole(state, "poisoner", { targetIds: ["3"] });
+
     return state;
   };
+
   // The two players are the first two seats that are not the Librarian's.
   const info = falseZero(["1", "2"]);
   const state = poisonedLibrarian();
@@ -6294,7 +6526,11 @@ for (const scenario of [
 
     // A record that is there but names no character is not prepared.
     const blank = preparedNight(DRUNK_ROLES, {}, { drunkShownId: scenario.roleId });
-    blank.setup.info[scenario.roleId] = { forDrunk: true, roleId: "", pair: ["2", "3"] } as never;
+    Reflect.set(blank.setup.info, scenario.roleId, {
+      forDrunk: true,
+      roleId: "",
+      pair: ["2", "3"],
+    });
     assert.deepEqual(infoForStep(blank, roleStep(blank, scenario.roleId), {}), NOT_PREPARED);
   });
 }
@@ -6389,6 +6625,7 @@ test("a zero sent for the Washerwoman during the night is stored as sent, and th
     { id: "zero", type: "setSetupInfoZero", payload: { roleId: "washerwoman" }, at },
     runtime,
   );
+
   assert.equal(zero.status, "allowed", JSON.stringify(zero));
   assert.deepEqual(plain(state.setup.info.washerwoman), { zero: true, pair: [] });
   const held = canonicalState(state);
@@ -6396,6 +6633,7 @@ test("a zero sent for the Washerwoman during the night is stored as sent, and th
   const command = { id: "washerwoman-step", type: "completeNightStep", payload: { key }, at };
   const preview = previewCommand(state, command, runtime);
   const refused = applyCommand(state, command, runtime);
+
   for (const result of [preview, refused]) {
     assert.equal(result.status, "requires-storyteller-choice", JSON.stringify(result));
     assert.deepEqual("choice" in result ? result.choice : null, {
@@ -6405,6 +6643,7 @@ test("a zero sent for the Washerwoman during the night is stored as sent, and th
     });
     assert.equal("errorCode" in result ? result.errorCode : null, "error.44");
   }
+
   assert.deepEqual(canonicalState(state), held, "the refusal leaves the game as it was");
 
   const prepared = applyCommand(
@@ -6417,6 +6656,7 @@ test("a zero sent for the Washerwoman during the night is stored as sent, and th
     },
     runtime,
   );
+
   assert.equal(prepared.status, "allowed", JSON.stringify(prepared));
   const applied = applyCommand(state, { ...command, id: "washerwoman-step-2" }, runtime);
   assert.equal(applied.status, "allowed", JSON.stringify(applied));
@@ -6444,13 +6684,16 @@ test("a one-of-two step previews, applies and replays with the command clock and
     },
     runtime,
   );
+
   assert.equal(cleared.status, "allowed", JSON.stringify(cleared));
   const unprepared = canonicalState(state);
+
   const refused = applyCommand(
     state,
     { id: "too-early", type: "completeNightStep", payload: { key }, at },
     runtime,
   );
+
   assert.equal(refused.status, "requires-storyteller-choice", JSON.stringify(refused));
   assert.deepEqual("choice" in refused ? refused.choice : null, {
     kind: "setup",
@@ -6473,6 +6716,7 @@ test("a one-of-two step previews, applies and replays with the command clock and
     },
     runtime,
   );
+
   assert.equal(prepared.status, "allowed", JSON.stringify(prepared));
 
   const command = { id: "washerwoman-step", type: "completeNightStep", payload: { key }, at };
@@ -6506,6 +6750,7 @@ test("a one-of-two step previews, applies and replays with the command clock and
 
   const saved = importGame(exportGame(state));
   assert.equal(saved.ok, true, JSON.stringify(saved));
+
   if (!saved.ok) return;
   const reloaded = replay(saved.state.journal, runtime);
   assert.equal(reloaded.ok, true, JSON.stringify(reloaded));
@@ -6534,6 +6779,7 @@ for (const version of [LEGACY_RULESET_VERSION, ANY_ROLE_ZERO_RULESET_VERSION]) {
       },
       runtime,
     );
+
     assert.equal(zero.status, "allowed", JSON.stringify(zero));
 
     const now = previewCommand(
@@ -6541,6 +6787,7 @@ for (const version of [LEGACY_RULESET_VERSION, ANY_ROLE_ZERO_RULESET_VERSION]) {
       { id: "now", type: "completeNightStep", payload: { key }, at },
       runtime,
     );
+
     assert.equal(now.status, "requires-storyteller-choice", "a command sent now asks for setup");
     assert.equal("errorCode" in now ? now.errorCode : null, "error.44");
 
@@ -6549,6 +6796,7 @@ for (const version of [LEGACY_RULESET_VERSION, ANY_ROLE_ZERO_RULESET_VERSION]) {
       { id: "then", type: "completeNightStep", payload: { key }, at, rulesetVersion: version },
       runtime,
     );
+
     assert.equal(recorded.status, "allowed", JSON.stringify(recorded));
     const step = state.night.queue.find((candidate) => candidate.roleId === "washerwoman")!;
     assert.deepEqual(plain(step.given), ZERO, "the answer the Storyteller was shown then");
@@ -6568,11 +6816,15 @@ test("a journal recorded before the zero became the Librarian's alone replays an
   const imported = importGame(
     readFileSync(new URL("./fixtures/legacy-setup-zero-game.json", import.meta.url), "utf8"),
   );
+
   assert.equal(imported.ok, true, JSON.stringify(imported));
+
   if (!imported.ok) return;
   const saved = imported.state;
+
   const stepOf = (state: GameState, roleId: string) =>
     state.night.queue.find((candidate) => candidate.roleId === roleId)!;
+
   assert.deepEqual(plain(saved.setup.info.washerwoman), { zero: true, pair: [] });
   assert.deepEqual(plain(saved.setup.info.investigator), { zero: true, pair: [] });
   assert.equal(stepOf(saved, "washerwoman").done, true);
@@ -6590,6 +6842,7 @@ test("a journal recorded before the zero became the Librarian's alone replays an
 
   const replayed = replay(saved.journal);
   assert.equal(replayed.ok, true, JSON.stringify(replayed));
+
   if (!replayed.ok) return;
   assert.deepEqual(canonicalState(replayed.state), canonicalState(saved));
 
@@ -6599,6 +6852,7 @@ test("a journal recorded before the zero became the Librarian's alone replays an
   assert.equal(completeEntry?.type, "completeNightStep");
   const undone = replay(undoJournal);
   assert.equal(undone.ok, true, JSON.stringify(undone));
+
   if (!undone.ok || !completeEntry) return;
   const open = stepOf(undone.state, "investigator");
   assert.equal(open.done, false);
@@ -6607,11 +6861,13 @@ test("a journal recorded before the zero became the Librarian's alone replays an
     NOT_PREPARED,
     "what the table reads now follows the rule",
   );
+
   const sentNow = previewCommand(undone.state, {
     id: "sent-now",
     type: "completeNightStep",
     payload: { key: open.key },
   });
+
   assert.equal(sentNow.status, "requires-storyteller-choice", "a command sent now asks for setup");
   assert.equal(
     applyCommand(undone.state, { ...completeEntry, payload: completeEntry.payload ?? {} }).status,
@@ -6629,11 +6885,12 @@ for (const scenario of [
     build: () => {
       const state = preparedNight();
       completeRole(state, "poisoner", { targetIds: ["1"] });
+
       return state;
     },
-    info: falsePair("chef", ["6", "5"], TOWNSFOLK, 1) as Record<string, unknown>,
-    refused: { kind: "one-of-two", roleId: "baron", pair: ["6", "5"] } as Record<string, unknown>,
-    answer: { kind: "one-of-two", roleId: "slayer", pair: ["6", "5"] } as Record<string, unknown>,
+    info: falsePair("chef", ["6", "5"], TOWNSFOLK, 1),
+    refused: { kind: "one-of-two", roleId: "baron", pair: ["6", "5"] },
+    answer: { kind: "one-of-two", roleId: "slayer", pair: ["6", "5"] },
     detail: "slayer: P6 / P5",
   },
   {
@@ -6643,11 +6900,12 @@ for (const scenario of [
     build: () => {
       const state = preparedNight(NO_OUTSIDER_ROLES, {});
       completeRole(state, "poisoner", { targetIds: ["3"] });
+
       return state;
     },
-    info: falseZero(["1", "2"]) as Record<string, unknown>,
-    refused: { kind: "one-of-two", zero: true, roleId: "saint" } as Record<string, unknown>,
-    answer: { kind: "one-of-two", zero: true, roleId: null } as Record<string, unknown>,
+    info: falseZero(["1", "2"]),
+    refused: { kind: "one-of-two", zero: true, roleId: "saint" },
+    answer: { kind: "one-of-two", zero: true, roleId: null },
     detail: "0",
   },
   {
@@ -6657,14 +6915,12 @@ for (const scenario of [
     build: () => {
       const state = preparedNight(DRUNK_ROLES, {}, { drunkShownId: "investigator" });
       state.setup.info.investigator = null;
+
       return state;
     },
-    info: drunkDefault(MINIONS, ["2", "3"]) as Record<string, unknown>,
-    refused: { kind: "one-of-two", roleId: "imp", pair: ["2", "3"] } as Record<string, unknown>,
-    answer: { kind: "one-of-two", roleId: "scarletwoman", pair: ["2", "3"] } as Record<
-      string,
-      unknown
-    >,
+    info: drunkDefault(MINIONS, ["2", "3"]),
+    refused: { kind: "one-of-two", roleId: "imp", pair: ["2", "3"] },
+    answer: { kind: "one-of-two", roleId: "scarletwoman", pair: ["2", "3"] },
     detail: "scarletwoman: P2 / P3",
   },
 ]) {
@@ -6674,7 +6930,8 @@ for (const scenario of [
     const key = roleStep(state, scenario.roleId).key;
     const before = canonicalState(state);
     const journaled = state.journal.entries.length;
-    const send = (id: string, given?: Record<string, unknown>) =>
+
+    const send = (id: string, given?: ExternalRecord) =>
       applyCommand(
         state,
         {
@@ -6685,6 +6942,7 @@ for (const scenario of [
         },
         runtime,
       );
+
     const question = { kind: "info", options: scenario.info.options, context: scenario.info };
 
     const asked = send("asked");
@@ -6720,7 +6978,8 @@ test("a poisoned Washerwoman's answer is a Townsfolk and two different players (
   const key = roleStep(state, "washerwoman").key;
   const before = canonicalState(state);
   const journaled = state.journal.entries.length;
-  const send = (id: string, given?: Record<string, unknown>) =>
+
+  const send = (id: string, given?: ExternalRecord) =>
     applyCommand(
       state,
       {
@@ -6732,11 +6991,13 @@ test("a poisoned Washerwoman's answer is a Townsfolk and two different players (
       runtime,
     );
 
-  for (const [label, pair] of [
+  const invalidPairs: Array<[string, string[]]> = [
     ["the same player twice", ["6", "6"]],
     ["an unknown player", ["6", "99"]],
     ["one player", ["6"]],
-  ] as const) {
+  ];
+
+  for (const [label, pair] of invalidPairs) {
     const refused = send(label, { kind: "one-of-two", roleId: "monk", pair });
     assert.equal(
       refused.status,
@@ -6745,6 +7006,7 @@ test("a poisoned Washerwoman's answer is a Townsfolk and two different players (
     );
     assert.equal("errorCode" in refused ? refused.errorCode : undefined, "error.66", label);
   }
+
   const noPlayers = send("no players", { kind: "one-of-two", roleId: "monk" });
   assert.equal(noPlayers.status, "requires-storyteller-choice", JSON.stringify(noPlayers));
   assert.equal("errorCode" in noPlayers ? noPlayers.errorCode : undefined, "error.66");
@@ -6761,6 +7023,7 @@ test("a poisoned Washerwoman's answer is a Townsfolk and two different players (
     pair: ["6", "5"],
     answerText: "P6 или P5 — Монах.",
   });
+
   assert.equal(answered.status, "allowed", JSON.stringify(answered));
   const step = state.night.queue.find((candidate) => candidate.roleId === "washerwoman")!;
   assert.deepEqual(plain(step.given), {
@@ -6781,7 +7044,8 @@ test("a healthy Washerwoman refuses an answer that is not the prepared one (TB-W
   const runtime = createRuntime({ now: () => new Date("2030-01-01T00:00:00.000Z") });
   const key = roleStep(state, "washerwoman").key;
   const before = canonicalState(state);
-  const send = (id: string, given: Record<string, unknown>) =>
+
+  const send = (id: string, given: ExternalRecord) =>
     applyCommand(
       state,
       { id, type: "completeNightStep", payload: { key, given }, at: "2030-01-01T00:00:00.000Z" },
@@ -6806,6 +7070,7 @@ test("a journal recorded before the full one-of-two check replays a different he
   const state = preparedNight();
   const runtime = createRuntime({ now: () => new Date("2030-01-01T00:00:00.000Z") });
   const key = roleStep(state, "washerwoman").key;
+
   const before = applyCommand(
     state,
     {
@@ -6817,6 +7082,7 @@ test("a journal recorded before the full one-of-two check replays a different he
     },
     runtime,
   );
+
   assert.equal(before.status, "allowed", JSON.stringify(before));
   const step = state.night.queue.find((candidate) => candidate.roleId === "washerwoman")!;
   assert.equal(step.given!.roleId, "imp", "the old check accepted the different answer");
@@ -6834,18 +7100,19 @@ function preparing(
   id: RoleModule["id"],
   possible: readonly string[],
   seen: InformationContext[] = [],
-  shape: string = "one-of-two",
+  stepInfoKind: string = "one-of-two",
   orZero: boolean = false,
 ): RoleModule {
   return {
     id,
     capabilities: [
-      { kind: "night-step", timing: "first", step: { infoKind: shape } },
+      { kind: "night-step", timing: "first", step: { infoKind: stepInfoKind } },
       {
         kind: "information",
         infoKind: "probe",
         resolve(context) {
           seen.push(context);
+
           return orZero ? { kind: "prepared", possible, orZero } : { kind: "prepared", possible };
         },
       },
@@ -6947,6 +7214,7 @@ test("a module with a prepared answer is told nothing of what was prepared", () 
   moduleInfoForStep(state, preparing("washerwoman", [], seen), roleStep(state, "washerwoman"), {});
 
   assert.equal(seen.length, 1, "the module is asked once");
+
   for (const secret of ["setup", "info", "prepared", "pair", "zero"]) {
     assert.equal(secret in seen[0]!, false, "the context has no " + secret);
   }
@@ -7006,7 +7274,9 @@ function spyNight(night: number = 1): GameState {
   const state = make(SPY_ROLES);
   const started = startNight(state);
   assert.equal(started.ok, true, JSON.stringify(started));
+
   if (night === 2) nextNight(state);
+
   return state;
 }
 
@@ -7173,9 +7443,11 @@ test("a step of a role that owns no answer has no information", () => {
   assert.deepEqual(infoForStep(state, poisoner, { targetIds: ["2"] }), { kind: "none" });
 
   nextNight(state);
+
   for (const roleId of ["monk", "imp"] as const) {
     assert.deepEqual(infoForStep(state, roleStep(state, roleId)), { kind: "none" }, roleId);
   }
+
   assert.deepEqual(
     infoForStep(state, { ...roleStep(state, "monk"), roleId: null }),
     { kind: "none" },
@@ -7219,12 +7491,14 @@ test("the Spy step previews, applies and replays with the command clock and ids,
     const runtime = createRuntime({ now: () => new Date("2030-01-01T00:00:00.000Z") });
     const at = "2030-01-01T00:00:00.000Z";
     const key = roleStep(state, "spy").key;
+
     const command = {
       id: "spy-step",
       type: "completeNightStep",
       payload: given ? { key, given } : { key },
       at,
     };
+
     const before = canonicalState(state);
     const twin = plain(state);
 
@@ -7259,6 +7533,7 @@ test("the Spy step previews, applies and replays with the command clock and ids,
 
     const saved = importGame(exportGame(state));
     assert.equal(saved.ok, true, JSON.stringify(saved));
+
     if (!saved.ok) return;
     const reloaded = replay(saved.state.journal, runtime);
     assert.equal(reloaded.ok, true, JSON.stringify(reloaded));
@@ -7272,17 +7547,18 @@ test("the Spy step previews, applies and replays with the command clock and ids,
 function showing(
   id: RoleModule["id"],
   seen: InformationContext[] = [],
-  shape: string = "grimoire",
+  stepInfoKind: string = "grimoire",
 ): RoleModule {
   return {
     id,
     capabilities: [
-      { kind: "night-step", timing: "any", step: { infoKind: shape } },
+      { kind: "night-step", timing: "any", step: { infoKind: stepInfoKind } },
       {
         kind: "information",
         infoKind: "probe",
         resolve(context) {
           seen.push(context);
+
           return { kind: "grimoire" };
         },
       },
@@ -7335,6 +7611,7 @@ test("a drunk or poisoned Soldier dies to the Demon (TB-SOLDIER-01)", () => {
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   assert.equal(endDay(state).ok, true);
   completeRole(state, "poisoner", { targetIds: ["2"] });
@@ -7347,6 +7624,7 @@ test("the Drunk has no ability at any phase (TB-DRUNK-01)", () => {
     { 1: "drunk", 2: "chef", 3: "empath", 4: "monk", 5: "poisoner", 6: "imp" },
     { count: 6, drunkShownId: "mayor" },
   );
+
   assert.equal(state.players["1"].roleId, "drunk");
   assert.equal(isImpaired(state, "1", { phase: "night", number: 1 }), true);
   assert.equal(isImpaired(state, "1", { phase: "day", number: 1 }), true);
@@ -7362,6 +7640,7 @@ test("poisoned protection fails and the target dies", () => {
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   assert.equal(endDay(state).ok, true);
   completeRole(state, "poisoner", { targetIds: ["1"] });
@@ -7380,6 +7659,7 @@ test("Ravenkeeper wakes after a night death and learns a character (TB-RAVENKEEP
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   assert.equal(endDay(state).ok, true);
   completeRole(state, "poisoner", { targetIds: ["2"] });
@@ -7409,6 +7689,7 @@ test("Undertaker learns an execution death, not a night death (TB-UNDERTAKER-01)
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   openNominations(state);
   appoint(state, "1", "2", ["1", "2", "3", "4", "5"]);
@@ -7431,6 +7712,7 @@ test("Scarlet Woman inherits only with five living before the Demon dies (TB-SCA
     4: "scarletwoman",
     5: "imp",
   });
+
   five.phase = "day";
   five.day = {
     number: 1,
@@ -7553,6 +7835,7 @@ function selfKillWithChoice(state: GameState): NightStep {
   const imp = roleStep(state, "imp");
   completeRole(state, "imp", { targetIds: ["10"] });
   assert.equal(imp.pending?.kind, "demon-inheritance");
+
   return imp;
 }
 
@@ -7568,10 +7851,13 @@ for (const ending of ["completed", "skipped"] as const) {
     assert.equal(state.players["6"].roleId, "imp");
     const [wake] = wakeSteps(state);
     assert.ok(wake, "the new Imp is woken the night of the change");
+
     const ended =
       ending === "completed" ? completeStep(state, wake.key, {}) : skipStep(state, wake.key, "");
+
     assert.equal(ended.ok, true, JSON.stringify(ended));
     skipNight(state);
+
     if (ending === "completed") {
       // A death today that is not a Demon's changes nothing.
       state.day.open = true;
@@ -7579,6 +7865,7 @@ for (const ending of ["completed", "skipped"] as const) {
       assert.equal(execute(state, state.day.nominations[0].id).ok, true);
       assert.equal(state.players["3"].alive, false);
     }
+
     assert.equal(endDay(state).ok, true);
 
     assert.equal(state.night.number, 3);
@@ -7658,6 +7945,7 @@ test("a Demon who died on an earlier day does not make a later night change wake
     9: "scarletwoman",
     10: "imp",
   });
+
   toDay(state);
   state.day.open = true;
   appoint(state, "1", "10", ["1", "2", "3", "4", "5"]);
@@ -7683,18 +7971,15 @@ test("a named heir an older ruleset left unwoken is woken on the next night by a
   const runtime = createRuntime({ now: () => new Date("2030-01-01T00:00:00.000Z") });
   const at = "2030-01-01T00:00:00.000Z";
   let sent = 0;
-  const send = (type: string, payload: Record<string, unknown> = {}, recorded = true) =>
-    applyCommand(
-      state,
-      {
-        id: "c" + ++sent,
-        type,
-        payload,
-        at,
-        ...(recorded ? { rulesetVersion: REPEATED_DEMON_WAKE_RULESET_VERSION } : {}),
-      },
-      runtime,
-    );
+
+  const send = (type: string, payload: ExternalRecord = {}, recorded = true) => {
+    const command: Command = { id: "c" + ++sent, type, payload, at };
+
+    if (recorded) command.rulesetVersion = REPEATED_DEMON_WAKE_RULESET_VERSION;
+
+    return applyCommand(state, command, runtime);
+  };
+
   assert.equal(
     send("completeNightStep", { key: roleStep(state, "poisoner").key, targetIds: ["9"] }).status,
     "allowed",
@@ -7728,8 +8013,10 @@ for (const version of [
     const runtime = createRuntime({ now: () => new Date("2030-01-01T00:00:00.000Z") });
     const at = "2030-01-01T00:00:00.000Z";
     let sent = 0;
-    const send = (type: string, payload: Record<string, unknown> = {}, rulesetVersion = version) =>
+
+    const send = (type: string, payload: ExternalRecord = {}, rulesetVersion = version) =>
       applyCommand(state, { id: "c" + ++sent, type, payload, at, rulesetVersion }, runtime);
+
     const allowed = (result: { status: string }) =>
       assert.equal(result.status, "allowed", JSON.stringify(result));
 
@@ -7765,6 +8052,7 @@ for (const version of [
 
     const replayed = replay(state.journal, runtime);
     assert.equal(replayed.ok, true, JSON.stringify(replayed));
+
     if (!replayed.ok) return;
     assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
   });
@@ -7779,7 +8067,9 @@ test("a journal recorded while the new Demon was woken twice replays and undoes 
   const imported = importGame(
     readFileSync(new URL("./fixtures/legacy-demon-wake-game.json", import.meta.url), "utf8"),
   );
+
   assert.equal(imported.ok, true, JSON.stringify(imported));
+
   if (!imported.ok) return;
   const saved = imported.state;
   assert.equal(saved.phase, "day");
@@ -7797,6 +8087,7 @@ test("a journal recorded while the new Demon was woken twice replays and undoes 
 
   const replayed = replay(saved.journal);
   assert.equal(replayed.ok, true, JSON.stringify(replayed));
+
   if (!replayed.ok) return;
   assert.deepEqual(canonicalState(replayed.state), canonicalState(saved));
 
@@ -7806,6 +8097,7 @@ test("a journal recorded while the new Demon was woken twice replays and undoes 
   const endOfDay2 = entries.findLastIndex((entry) => entry.type === "endDay");
   const atDay2 = replay({ ...saved.journal, entries: entries.slice(0, endOfDay2) });
   assert.equal(atDay2.ok, true, JSON.stringify(atDay2));
+
   if (!atDay2.ok) return;
   assert.equal(atDay2.state.phase, "day");
   const dayNow = structuredClone(atDay2.state);
@@ -7831,6 +8123,7 @@ test("a journal recorded while the new Demon was woken twice replays and undoes 
   const choice = entries.findIndex((entry) => entry.type === "chooseDemonHeir");
   const atChoice = replay({ ...saved.journal, entries: entries.slice(0, choice) });
   assert.equal(atChoice.ok, true, JSON.stringify(atChoice));
+
   if (!atChoice.ok) return;
   const choiceNow = structuredClone(atChoice.state);
   const recordedChoice = entries[choice]!;
@@ -7861,7 +8154,9 @@ test("a journal recorded during a mid-game seat reorder replays and keeps its or
   const imported = importGame(
     readFileSync(new URL("./fixtures/legacy-seat-order-game.json", import.meta.url), "utf8"),
   );
+
   assert.equal(imported.ok, true, JSON.stringify(imported));
+
   if (!imported.ok) return;
   const saved = imported.state;
   assert.equal(saved.phase, "day");
@@ -7874,6 +8169,7 @@ test("a journal recorded during a mid-game seat reorder replays and keeps its or
 
   const replayed = replay(saved.journal);
   assert.equal(replayed.ok, true, JSON.stringify(replayed));
+
   if (!replayed.ok) return;
   assert.deepEqual(canonicalState(replayed.state), canonicalState(saved));
 
@@ -7882,17 +8178,20 @@ test("a journal recorded during a mid-game seat reorder replays and keeps its or
   const dayEntry = entries.findLastIndex((entry) => entry.type === "setOrder");
   const night = replay({ ...saved.journal, entries: entries.slice(0, dayEntry) });
   assert.equal(night.ok, true, JSON.stringify(night));
+
   if (!night.ok) return;
   assert.deepEqual(night.state.order, saved.order.slice().reverse());
   assert.equal(night.state.phase, "day");
 
   // A command sent now is held to the fixed circle.
   const now = structuredClone(saved);
+
   const result = applyCommand(now, {
     id: "seat-order-now",
     type: "setOrder",
     payload: { order: saved.order.slice().reverse() },
   });
+
   assert.equal(result.status, "rejected");
   assert.equal(result.errorCode, "error.47");
   assert.deepEqual(now.order, saved.order);
@@ -7906,6 +8205,7 @@ test("Scarlet Woman does not inherit below the threshold", () => {
     4: "scarletwoman",
     5: "imp",
   });
+
   kill(state, "1", "test", dayAt(state));
   state.phase = "day";
   state.day = {
@@ -7917,13 +8217,16 @@ test("Scarlet Woman does not inherit below the threshold", () => {
     ended: false,
     open: true,
   };
+
   const result = execute(
     state,
     (() => {
       appoint(state, "2", "5", ["2", "3", "4"]);
+
       return state.day.nominations[0].id;
     })(),
   );
+
   assert.equal(result.ok, true);
   assert.equal(state.players["4"].roleId, "scarletwoman");
   assert.equal(state.winner && state.winner.team, "good");
@@ -7939,6 +8242,7 @@ test("Imp self-kill passes the role and the new Demon does not act again (TB-IMP
     6: "scarletwoman",
     7: "imp",
   });
+
   toDay(state);
   assert.equal(endDay(state).ok, true);
   completeRole(state, "monk", { targetIds: ["3"] });
@@ -7958,6 +8262,7 @@ test("Virgin executes only the first eligible Townsfolk nominator (TB-VIRGIN-01)
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   openNominations(state);
   const result = nominate(state, "2", "1");
@@ -7983,6 +8288,7 @@ test("Drunk nominator does not trigger the Virgin", () => {
     },
     { drunkShownId: "washerwoman" },
   );
+
   toDay(state);
   openNominations(state);
   const result = nominate(state, "2", "1");
@@ -8002,6 +8308,7 @@ test("a poisoned Slayer spends the ability without killing (TB-SLAYER-01)", () =
     6: "poisoner",
     7: "imp",
   });
+
   startNight(state);
   completeSystem(state, "minioninfo");
   completeSystem(state, "demoninfo");
@@ -8026,6 +8333,7 @@ test("a once-per-game ability spent while impaired stays spent after recovery (S
     6: "poisoner",
     7: "imp",
   });
+
   state.effects.push({
     id: "test-poison-slayer",
     kind: "poison",
@@ -8064,6 +8372,7 @@ test("an ability returns when its owner becomes sober, except a spent once-per-g
     6: "poisoner",
     7: "imp",
   });
+
   startNight(state);
   completeSystem(state, "minioninfo");
   completeSystem(state, "demoninfo");
@@ -8092,6 +8401,7 @@ test("a healthy Slayer kills the Demon and good wins", () => {
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   const result = useSlayer(state, "1", "7");
   assert.equal(result.ok, true);
@@ -8110,6 +8420,7 @@ test("a Slayer shot replays and undoes with its death and the good win (TB-SLAYE
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   const before = canonicalState(state);
 
@@ -8118,6 +8429,7 @@ test("a Slayer shot replays and undoes with its death and the good win (TB-SLAYE
     type: "useSlayer",
     payload: { slayerId: "1", targetId: "7" },
   });
+
   assert.equal(result.status, "allowed", JSON.stringify(result));
   assert.equal(state.players["1"].used.slayer, true);
   assert.equal(state.players["7"].alive, false);
@@ -8130,6 +8442,7 @@ test("a Slayer shot replays and undoes with its death and the good win (TB-SLAYE
 
   const replayed = replay(state.journal);
   assert.equal(replayed.ok, true, JSON.stringify(replayed));
+
   if (!replayed.ok) return;
   assert.deepEqual(canonicalState(replayed.state), live, "the journal rebuilds the same shot");
   assert.equal(replayed.state.players["1"].used.slayer, true);
@@ -8145,7 +8458,9 @@ test("a Slayer shot replays and undoes with its death and the good win (TB-SLAYE
     base: state.journal.base,
     entries: state.journal.entries.slice(0, -1),
   });
+
   assert.equal(undone.ok, true, JSON.stringify(undone));
+
   if (!undone.ok) return;
   assert.deepEqual(canonicalState(undone.state), before, "undo restores the journal base");
   assert.equal(Boolean(undone.state.players["1"].used.slayer), false);
@@ -8168,6 +8483,7 @@ test("a healthy Slayer shot at a non-Demon misses and spends the ability (TB-SLA
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   const result = useSlayer(state, "1", "2");
   assert.equal(result.ok, true);
@@ -8190,6 +8506,7 @@ test("dead votes count once, are spent on a failed nomination, and cannot repeat
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   openNominations(state);
   appoint(state, "1", "2", ["1", "2", "3", "4", "5"]);
@@ -8205,6 +8522,7 @@ test("dead votes count once, are spent on a failed nomination, and cannot repeat
   assert.equal(second.ok, true);
   const votes = recordVotes(state, second.nomination!.id, ["2"]);
   assert.equal(votes.ok, true);
+  // SAFETY: recordVotes returns the counted nomination with its butler warning view.
   const counted = votes.nomination as TestNomination;
   assert.equal(counted.count, 0);
   assert.ok(counted.butlerWarning.length >= 0);
@@ -8220,6 +8538,7 @@ test("ties on the maximum block execution, and a lower tie does not dethrone the
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   openNominations(state);
   appoint(state, "1", "2", ["1", "2", "3", "4"]);
@@ -8247,6 +8566,7 @@ test("the unique most-voted nominee is executed, and a tie blocks every executio
     6: "poisoner",
     7: "imp",
   };
+
   const state = make(seats);
   toDay(state);
   openNominations(state);
@@ -8285,6 +8605,7 @@ test("execution is an execution event, not automatically a death (SYS-WINS-01)",
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   kill(state, "4", "test", dayAt(state));
   openNominations(state);
@@ -8310,6 +8631,7 @@ test("Saint loses on execution and Mayor wins at three alive without execution (
     7: "poisoner",
     8: "imp",
   });
+
   toDay(saint);
   openNominations(saint);
   appoint(saint, "1", "1", ["1", "2", "3", "4", "5"]);
@@ -8324,6 +8646,7 @@ test("Saint loses on execution and Mayor wins at three alive without execution (
     4: "poisoner",
     5: "imp",
   });
+
   toDay(mayor);
   kill(mayor, "2", "test", dayAt(mayor));
   kill(mayor, "3", "test", dayAt(mayor));
@@ -8344,6 +8667,7 @@ test("the Saint's night death does not lose the game (TB-SAINT-02)", () => {
     7: "poisoner",
     8: "imp",
   });
+
   toDay(state);
   assert.equal(endDay(state).ok, true);
   completeRole(state, "imp", { targetIds: ["1"] });
@@ -8359,6 +8683,7 @@ test("a corpse execution counts as an execution event and prevents the Mayor win
     4: "poisoner",
     5: "imp",
   });
+
   toDay(state);
   kill(state, "2", "test", dayAt(state));
   kill(state, "3", "test", dayAt(state));
@@ -8378,6 +8703,7 @@ test("win priorities: no living Demon is checked before the two-alive evil win (
     4: "scarletwoman",
     5: "imp",
   });
+
   kill(state, "4", "test", dayAt(state));
   kill(state, "1", "test", dayAt(state));
   kill(state, "5", "test", dayAt(state));
@@ -8397,10 +8723,12 @@ test("every dealt player begins on the team their character prints (SYS-SETUP-05
     5: "imp",
     6: "soldier",
   });
+
   const teams = state.order.map((id) => [
     roleTeam(state.players[id]!.roleId!),
     state.players[id]!.team,
   ]);
+
   assert.deepEqual(teams, [
     ["townsfolk", "good"],
     ["outsider", "good"],
@@ -8409,6 +8737,7 @@ test("every dealt player begins on the team their character prints (SYS-SETUP-05
     ["demon", "evil"],
     ["townsfolk", "good"],
   ]);
+
   for (const team of ["townsfolk", "outsider", "minion", "demon"] as const) {
     const id = Object.values(state.players).find((player) => roleTeam(player.roleId!) === team)!.id;
     const expected = team === "minion" || team === "demon" ? "evil" : "good";
@@ -8421,6 +8750,7 @@ test("execution requires at least half the living players (SYS-VOTES-02)", () =>
   assert.equal(executionThreshold(6), 3);
   assert.equal(executionThreshold(7), 4);
   assert.equal(executionThreshold(8), 4);
+
   const state = make({
     1: "chef",
     2: "empath",
@@ -8429,6 +8759,7 @@ test("execution requires at least half the living players (SYS-VOTES-02)", () =>
     5: "poisoner",
     6: "imp",
   });
+
   toDay(state);
   openNominations(state);
   const nomination = nominate(state, "1", "2").nomination!;
@@ -8453,6 +8784,7 @@ test("completed night steps and recorded votes cannot be applied twice (SYS-STAT
     6: "poisoner",
     7: "imp",
   });
+
   startNight(state);
   completeSystem(state, "minioninfo");
   completeSystem(state, "demoninfo");
@@ -8522,6 +8854,7 @@ test("migration, export/import and public projection keep secrets out of public 
     log: [],
     notes: "secret",
   };
+
   const migrated = migrateV2(legacy);
   assert.equal(migrated.v, 4);
   assert.equal(migrated.players["3"].alive, false);
@@ -8550,10 +8883,12 @@ test("Imp attack on the Mayor can be redirected to another player", () => {
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   assert.equal(endDay(state).ok, true);
   completeRole(state, "poisoner", { targetIds: ["5"] });
   const imp = roleStep(state, "imp");
+  // SAFETY: completeStep returns the ok and redirect view this fixture reads.
   const first = completeStep(state, imp.key, { targetIds: ["1"] }) as StepResult;
   assert.equal(first.ok, false);
   assert.equal(first.needsRedirect, true);
@@ -8573,12 +8908,14 @@ test("a Mayor redirect to a dead player kills nobody and keeps the Mayor alive",
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   assert.equal(endDay(state).ok, true);
   completeRole(state, "poisoner", { targetIds: ["5"] });
   kill(state, "2", "test");
   const deathsBefore = state.deaths.length;
   const imp = roleStep(state, "imp");
+  // SAFETY: completeStep returns the ok, redirect and option view this fixture reads.
   const prompt = completeStep(state, imp.key, { targetIds: ["1"] }) as StepResult;
   assert.equal(prompt.ok, false);
   assert.equal(prompt.needsRedirect, true);
@@ -8586,10 +8923,13 @@ test("a Mayor redirect to a dead player kills nobody and keeps the Mayor alive",
     prompt.options!.some((option) => option.id === "2" && option.alive === false),
     "the Storyteller may name a dead player",
   );
+
+  // SAFETY: completeStep returns the ok and result view this fixture reads.
   const attack = completeStep(state, imp.key, {
     targetIds: ["1"],
     redirectId: "2",
   }) as StepResult;
+
   assert.equal(attack.ok, true);
   assert.equal(attack.result!.noDeath, true);
   assert.equal(attack.result!.deathId, undefined);
@@ -8608,14 +8948,18 @@ test("a Mayor redirect to a healthy Soldier kills nobody and keeps the Mayor ali
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   assert.equal(endDay(state).ok, true);
   completeRole(state, "poisoner", { targetIds: ["5"] });
   const imp = roleStep(state, "imp");
+
+  // SAFETY: completeStep returns the ok and result view this fixture reads.
   const attack = completeStep(state, imp.key, {
     targetIds: ["1"],
     redirectId: "4",
   }) as StepResult;
+
   assert.equal(attack.ok, true);
   assert.equal(attack.result!.noDeath, true);
   assert.equal(state.players["1"].alive, true, "the Mayor survives a Soldier replacement");
@@ -8632,15 +8976,19 @@ test("a Mayor redirect to a Monk-protected player kills nobody and keeps the May
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   assert.equal(endDay(state).ok, true);
   completeRole(state, "poisoner", { targetIds: ["4"] });
   completeRole(state, "monk", { targetIds: ["5"] });
   const imp = roleStep(state, "imp");
+
+  // SAFETY: completeStep returns the ok and result view this fixture reads.
   const attack = completeStep(state, imp.key, {
     targetIds: ["1"],
     redirectId: "5",
   }) as StepResult;
+
   assert.equal(attack.ok, true);
   assert.equal(attack.result!.noDeath, true);
   assert.equal(state.players["1"].alive, true, "the Mayor survives");
@@ -8655,6 +9003,7 @@ test("a poisoned Mayor dies to the Demon with no redirection and no host prompt"
     4: "poisoner",
     5: "imp",
   });
+
   toDay(state);
   assert.equal(endDay(state).ok, true);
   completeRole(state, "poisoner", { targetIds: ["1"] });
@@ -8669,6 +9018,7 @@ test("a poisoned Mayor dies to the Demon with no redirection and no host prompt"
     false,
   );
   assert.equal(attackNeedsRedirect(state, { attackerId: "5", targetId: "1" }), false);
+  // SAFETY: completeStep returns the ok and redirect view this fixture reads.
   const attack = completeStep(state, imp.key, { targetIds: ["1"] }) as StepResult;
   assert.equal(attack.ok, true);
   assert.equal(attack.needsRedirect, undefined);
@@ -8685,6 +9035,7 @@ test("a poisoned Mayor does not win for good at three alive without execution", 
     4: "poisoner",
     5: "imp",
   });
+
   toDay(state);
   assert.equal(endDay(state).ok, true);
   completeRole(state, "poisoner", { targetIds: ["1"] });
@@ -8708,6 +9059,7 @@ test("a Monk-protected or Soldier Mayor target never asks for a redirection", ()
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   assert.equal(endDay(state).ok, true);
   assert.equal(attackNeedsRedirect(state, { attackerId: "7", targetId: "1" }), true);
@@ -8730,6 +9082,7 @@ test("a poisoned Demon attacking a healthy Mayor asks for no redirection", () =>
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   assert.equal(endDay(state).ok, true);
   completeRole(state, "poisoner", { targetIds: ["7"] });
@@ -8753,6 +9106,7 @@ test("a poisoned Scarlet Woman cannot inherit the Demon role", () => {
     9: "scarletwoman",
     10: "imp",
   });
+
   startNight(state);
   completeSystem(state, "minioninfo");
   completeSystem(state, "demoninfo");
@@ -8776,6 +9130,7 @@ test("Spy and Recluse registrations are explicit host choices (TB-RECLUSE-01, SY
     7: "mayor",
     8: "poisoner",
   });
+
   assert.equal(chefCount(state, {}), 0);
   assert.equal(chefCount(state, { 1: "evil" }), 2);
 
@@ -8789,6 +9144,7 @@ test("Spy and Recluse registrations are explicit host choices (TB-RECLUSE-01, SY
     7: "mayor",
     8: "poisoner",
   });
+
   fortune.setup.herringId = "3";
   assert.equal(fortuneTellerYes(fortune, ["1"], {}), false);
   assert.equal(fortuneTellerYes(fortune, ["1"], { 1: "demon" }), true);
@@ -8805,6 +9161,7 @@ test("the Chef offers the count for a Recluse registered per pair (TB-CHEF-02)",
     7: "mayor",
     8: "poisoner",
   } as const;
+
   const state = make(seats);
   startNight(state);
   const info = infoForStep(state, roleStep(state, "chef"), {});
@@ -8845,13 +9202,17 @@ test("Fortune Teller may choose themself and dead players (TB-FORTUNETELLER-01)"
     6: "poisoner",
     7: "imp",
   });
+
   state.setup.herringId = "3";
   startNight(state);
   const step = roleStep(state, "fortuneteller");
   assert.equal(step.targetMode, "two");
+
+  // SAFETY: completeStep returns the ok and step view this fixture reads.
   const selfAndChef = completeStep(state, step.key, {
     targetIds: ["1", "2"],
   }) as StepResult;
+
   assert.equal(selfAndChef.ok, true, "selecting themself is allowed");
   assert.equal(selfAndChef.step!.given!.value, false);
   assert.equal(step.impaired, false);
@@ -8867,11 +9228,15 @@ test("the Fortune Teller answers yes for a real Demon (TB-FORTUNETELLER-01)", ()
     6: "poisoner",
     7: "imp",
   });
+
   state.setup.herringId = "3";
   startNight(state);
+
+  // SAFETY: completeStep returns the ok and step view this fixture reads.
   const result = completeStep(state, roleStep(state, "fortuneteller").key, {
     targetIds: ["6", "7"],
   }) as StepResult;
+
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.equal(result.step!.given!.value, true, "the Imp in the pair answers yes");
 });
@@ -8886,6 +9251,7 @@ test("the Fortune Teller may be their own red herring", () => {
     6: "poisoner",
     7: "imp",
   });
+
   state.setup.herringId = "1";
   assert.equal(
     secretsErrors(state).some((error) => error.code === "herring-self"),
@@ -8909,13 +9275,17 @@ test("Fortune Teller may pair a dead player with themself", () => {
     6: "poisoner",
     7: "imp",
   });
+
   state.setup.herringId = "3";
   startNight(state);
   kill(state, "2", "test");
   const step = roleStep(state, "fortuneteller");
+
+  // SAFETY: completeStep returns the ok and step view this fixture reads.
   const result = completeStep(state, step.key, {
     targetIds: ["1", "2"],
   }) as StepResult;
+
   assert.equal(result.ok, true);
   assert.equal(result.step!.given!.value, false);
   assert.equal(fortuneTellerYes(state, ["1", "3"], {}), true, "the red herring still answers yes");
@@ -8931,6 +9301,7 @@ test("one-of-two setup rejects a pair without the real role", () => {
     6: "poisoner",
     7: "imp",
   });
+
   state.setup.info.washerwoman = { roleId: "chef", pair: ["1", "3"], matchIndex: 0 };
   assert.ok(secretsErrors(state).some((error) => error.code === "info-true-washerwoman"));
 });
@@ -8946,6 +9317,7 @@ test("an illegal Butler vote is counted and only warned about privately (TB-BUTL
     7: "poisoner",
     8: "imp",
   });
+
   startNight(state);
   completeSystem(state, "minioninfo");
   completeSystem(state, "demoninfo");
@@ -8975,6 +9347,7 @@ test("a Butler vote counts normally when the master votes too", () => {
     7: "poisoner",
     8: "imp",
   });
+
   startNight(state);
   completeSystem(state, "minioninfo");
   completeSystem(state, "demoninfo");
@@ -9015,6 +9388,7 @@ test("a player killed before their night wake is skipped (SYS-NIGHT-03)", () => 
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   assert.equal(endDay(state).ok, true);
   completeRole(state, "poisoner", { targetIds: ["5"] });
@@ -9037,6 +9411,7 @@ test("a minion promoted to Demon loses their old night step", () => {
     9: "poisoner",
     10: "imp",
   });
+
   toDay(state);
   assert.equal(endDay(state).ok, true);
   const imp = roleStep(state, "imp");
@@ -9059,6 +9434,7 @@ test("the host execution result needs no nomination ledger", () => {
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   const before = state.deaths.length;
   const result = executeByDecision(state, "2");
@@ -9084,6 +9460,7 @@ test("table Virgin control spends a non-triggering nomination without opening a 
     },
     { drunkShownId: "soldier" },
   );
+
   toDay(state);
   const result = recordVirginNomination(state, "2", "1");
   assert.equal(result.ok, true);
@@ -9107,6 +9484,7 @@ test("table Virgin control executes a qualifying nominator and persists the deat
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   const result = recordVirginNomination(state, "2", "1");
   assert.equal(result.virgin, true);
@@ -9126,6 +9504,7 @@ test("claim recovery clears only the selected claim and records a reason", () =>
     6: "poisoner",
     7: "imp",
   });
+
   state.players["1"].claimed = true;
   state.players["2"].claimed = true;
   const role = state.players["1"].roleId;
@@ -9146,6 +9525,7 @@ test("Librarian learns one of two players is a particular Outsider or that zero 
     5: "poisoner",
     6: "imp",
   });
+
   startNight(withOutsider);
   const info = infoForStep(withOutsider, roleStep(withOutsider, "librarian"), {});
   assert.equal(info.kind, "one-of-two");
@@ -9179,6 +9559,7 @@ test("Investigator learns one of two players is a particular Minion (TB-INVESTIG
     5: "poisoner",
     6: "imp",
   });
+
   startNight(state);
   const info = infoForStep(state, roleStep(state, "investigator"), {});
   assert.equal(info.kind, "one-of-two");
@@ -9207,7 +9588,7 @@ test("a Librarian impaired with no Outsider in play may give the true zero answe
   assert.equal(
     info
       .options!.filter((id) => id !== "zero")
-      .every((id) => roleTeam(id as string) === "outsider"),
+      .every((id) => isString(id) && roleTeam(id) === "outsider"),
     true,
     "the other answers are Outsider roles",
   );
@@ -9226,12 +9607,15 @@ test("a Librarian impaired with no Outsider in play may give the true zero answe
     4: "poisoner",
     5: "imp",
   });
+
   startNight(contradictoryState);
   completeRole(contradictoryState, "poisoner", { targetIds: ["1"] });
   const contradictoryStep = roleStep(contradictoryState, "librarian");
+
   const contradictory = completeStep(contradictoryState, contradictoryStep.key, {
     given: { ...info, zero: true, roleId: "saint" },
   });
+
   assert.equal(contradictory.ok, false, "zero plus a role is contradictory");
   assert.equal("errorCode" in contradictory ? contradictory.errorCode : null, "error.66");
 
@@ -9242,17 +9626,22 @@ test("a Librarian impaired with no Outsider in play may give the true zero answe
     4: "poisoner",
     5: "imp",
   });
+
   startNight(falseRoleState);
   completeRole(falseRoleState, "poisoner", { targetIds: ["1"] });
   const falseRoleStep = roleStep(falseRoleState, "librarian");
   const falseRoleInfo = infoForStep(falseRoleState, falseRoleStep, {});
+
   const falseRole = completeStep(falseRoleState, falseRoleStep.key, {
     given: { ...falseRoleInfo, zero: false, roleId: "saint" },
   });
+
   assert.equal(falseRole.ok, true, JSON.stringify(falseRole));
+
   const falseRecorded = falseRoleState.night.queue.find(
     (candidate) => candidate.roleId === "librarian",
   )!.given!;
+
   assert.equal(falseRecorded.zero, false);
   assert.equal(falseRecorded.roleId, "saint");
 });
@@ -9266,6 +9655,7 @@ test("a paired impaired Librarian may be shown the zero as false information (TB
     5: "poisoner",
     6: "imp",
   });
+
   startNight(state);
   completeRole(state, "poisoner", { targetIds: ["1"] });
   const step = roleStep(state, "librarian");
@@ -9289,15 +9679,18 @@ test("a poisoned Recluse cannot be the prepared Minion the Investigator sees (TB
     5: "poisoner",
     6: "imp",
   });
+
   state.setup.info.investigator = { roleId: "baron", pair: ["2", "3"], matchIndex: 0 };
   startNight(state);
   completeRole(state, "poisoner", { targetIds: ["2"] });
   const step = roleStep(state, "investigator");
   const info = infoForStep(state, step, {});
   assert.equal(info.missing, true, "the prepared Minion relied on a poisoned Recluse");
+
   const rejected = completeStep(state, step.key, {
     given: { ...info, roleId: "baron", pair: ["2", "3"] },
   });
+
   assert.equal(rejected.ok, false);
 });
 
@@ -9314,6 +9707,7 @@ test("a poisoned Spy cannot be the prepared Townsfolk the Washerwoman sees (TB-W
     9: "poisoner",
     10: "imp",
   });
+
   state.setup.info.washerwoman = { roleId: "mayor", pair: ["2", "3"], matchIndex: 0 };
   startNight(state);
   completeRole(state, "poisoner", { targetIds: ["2"] });
@@ -9336,6 +9730,7 @@ test("a poisoned Spy cannot be the prepared Outsider the Librarian sees (TB-LIBR
     10: "imp",
     11: "saint",
   });
+
   state.setup.info.librarian = { roleId: "butler", pair: ["2", "3"], matchIndex: 0 };
   startNight(state);
   completeRole(state, "poisoner", { targetIds: ["2"] });
@@ -9353,6 +9748,7 @@ test("a Recluse registers as evil, a Minion or a Demon and a Spy as good, a Town
     5: "monk",
     6: "imp",
   });
+
   kill(state, "1", "demon");
   kill(state, "2", "demon");
   const recluse = state.players["1"];
@@ -9391,6 +9787,7 @@ test("a poisoned Saint executed by the town does not lose the game for good (TB-
     5: "poisoner",
     6: "imp",
   });
+
   startNight(state);
   completeRole(state, "poisoner", { targetIds: ["1"] });
   skipNight(state);
@@ -9414,6 +9811,7 @@ test("the Spy sees the grimoire on their night step and may register as good, a 
     5: "saint",
     6: "imp",
   });
+
   startNight(state);
   const step = roleStep(state, "spy");
   assert.ok(step);
@@ -9469,6 +9867,7 @@ test("Trouble Brewing uses the official first-night and other-night order", () =
     14: "scarletwoman",
     15: "imp",
   });
+
   startNight(state);
   assert.deepEqual(
     state.night.queue.map((step) => step.system || step.roleId),
@@ -9511,8 +9910,10 @@ test("every Trouble Brewing first-night information role offers allowed false in
     14: "scarletwoman",
     15: "imp",
   });
+
   startNight(state);
   const source = state.players["12"];
+
   for (const targetId of ["1", "2", "3", "4", "5", "6"]) {
     state.effects.push({
       id: "test-poison-" + targetId,
@@ -9524,6 +9925,7 @@ test("every Trouble Brewing first-night information role offers allowed false in
       active: true,
     });
   }
+
   assert.equal(isImpaired(state, "1", { phase: "night", number: 1 }), true);
 
   const expected = {
@@ -9531,16 +9933,18 @@ test("every Trouble Brewing first-night information role offers allowed false in
     librarian: "outsider",
     investigator: "minion",
   };
+
   for (const [roleId, team] of Object.entries(expected)) {
     const info = infoForStep(state, roleStep(state, roleId), {});
     assert.equal(info.impaired, true, roleId);
     assert.equal(info.needsChoice, true, roleId);
     assert.ok(info.options!.length > 0, roleId);
     assert.equal(
-      info.options!.every((id) => id === "zero" || roleTeam(id as string) === team),
+      info.options!.every((id) => id === "zero" || (isString(id) && roleTeam(id) === team)),
       true,
       roleId,
     );
+
     if (roleId === "librarian") {
       assert.ok(info.options!.includes("zero"), "the Librarian's zero stays a legal false answer");
     }
@@ -9596,6 +10000,7 @@ test("the Empath counts the host's Spy and Recluse registration (TB-EMPATH-02)",
     },
     { count: 9 },
   );
+
   startNight(state);
   const empath = roleStep(state, "empath");
   assert.equal(infoForStep(state, empath, {}).value, 1, "the Spy is evil; the Recluse is good");
@@ -9620,6 +10025,7 @@ test("an impaired Undertaker collects an execution today and then offers any cha
     5: "poisoner",
     6: "imp",
   });
+
   startNight(state);
   skipNight(state);
   openNominations(state);
@@ -9647,6 +10053,7 @@ test("an impaired Ravenkeeper killed tonight offers any character for the false 
     5: "poisoner",
     6: "imp",
   });
+
   toDay(state);
   assert.equal(endDay(state).ok, true);
   assert.equal(state.night.number, 2);
@@ -9678,6 +10085,7 @@ test("a living player may nominate only once per day and a player may be nominat
     5: "poisoner",
     6: "imp",
   });
+
   toDay(state);
   openNominations(state);
   const first = nominate(state, "1", "2");
@@ -9706,20 +10114,26 @@ test("a Trouble Brewing game runs from deal through a night and a day at every p
 
     for (let guard = 0; guard < 40; guard += 1) {
       const step = currentStep(state);
+
       if (!step) break;
+
       if (step.kind === "system") {
         assert.equal(completeStep(state, step.key, {}).ok, true, step.system);
         continue;
       }
+
       const living = state.order.filter((id) => state.players[id].alive);
-      const options: { targetIds?: string[]; given?: InfoResult } = {};
+      const options: Parameters<typeof completeStep>[2] = {};
+
       if (step.targetMode === "one-any" || step.targetMode === "one-other") {
         options.targetIds = [living.find((id) => id !== step.actorId) || living[0]];
       } else if (step.targetMode === "two") {
         options.targetIds = living.filter((id) => id !== step.actorId).slice(0, 2);
       }
+
       const info = infoForStep(state, step, options);
-      if (info.needsChoice) options.given = info;
+
+      if (info.needsChoice) options.given = infoRecord(info);
       const done = completeStep(state, step.key, options);
       assert.equal(
         done.ok,
@@ -9727,9 +10141,11 @@ test("a Trouble Brewing game runs from deal through a night and a day at every p
         count + " " + (step.roleId || step.system) + ": " + JSON.stringify(done),
       );
     }
+
     assert.equal(endNight(state).ok, true, "night ends at " + count);
 
     openNominations(state);
+
     const nominee = state.order
       .map((id) => state.players[id])
       .find((player) =>
@@ -9745,6 +10161,7 @@ test("a Trouble Brewing game runs from deal through a night and a day at every p
           "investigator",
         ].includes(player.roleId!),
       )!;
+
     const nominator = state.order.find((id) => id !== nominee.id)!;
     const nomination = nominate(state, nominator, nominee.id).nomination!;
     const living = state.order.filter((id) => state.players[id].alive);
@@ -9768,6 +10185,7 @@ test("a sober Spy registered as a Townsfolk triggers the Virgin (TB-VIRGIN-01, T
     6: "slayer",
     7: "imp",
   });
+
   toDay(state);
   openNominations(state);
   const nomination = nominate(state, "2", "1", { spyRegistersTownsfolk: true });
@@ -9797,6 +10215,7 @@ test("a sober Slayer kills a Recluse registered as the Demon (TB-SLAYER-01, TB-R
     },
     { count: 9 },
   );
+
   toDay(state);
   const slayer = useSlayer(state, "1", "2", { recluseRegistersDemon: true });
   assert.equal(slayer.ok, true);
@@ -9814,6 +10233,7 @@ test("a drunk or poisoned Spy or Recluse registration never applies to an abilit
     6: "slayer",
     7: "imp",
   });
+
   toDay(spyState);
   spyState.effects.push({
     id: "poison-spy",
@@ -9849,6 +10269,7 @@ test("a drunk or poisoned Spy or Recluse registration never applies to an abilit
     8: "imp",
     9: "spy",
   });
+
   toDay(recluseState);
   recluseState.effects.push({
     id: "poison-recluse",
@@ -9879,6 +10300,7 @@ test("a Poisoner who becomes the Imp ends the poison it sourced (TB-POISONER-01)
     6: "monk",
     7: "soldier",
   });
+
   toDay(state);
   assert.equal(endDay(state).ok, true);
   completeRole(state, "poisoner", { targetIds: ["2"] });
@@ -9903,17 +10325,22 @@ test("a Mayor redirect onto the Imp is not the Imp's self-kill (TB-MAYOR-01)", (
     4: "imp",
     5: "empath",
   });
+
   toDay(state);
   kill(state, "5", "test", dayAt(state));
   assert.equal(endDay(state).ok, true);
   const imp = roleStep(state, "imp");
+  // SAFETY: completeStep returns the ok, redirect and option view this fixture reads.
   const prompt = completeStep(state, imp.key, { targetIds: ["1"] }) as StepResult;
   assert.equal(prompt.ok, false);
   assert.equal(prompt.needsRedirect, true);
+
+  // SAFETY: completeStep returns the ok and result view this fixture reads.
   const attack = completeStep(state, imp.key, {
     targetIds: ["1"],
     redirectId: "4",
   }) as StepResult;
+
   assert.equal(attack.ok, true, JSON.stringify(attack));
   assert.equal(attack.result!.redirected, true);
   assert.equal(state.players["4"].alive, false, "the redirected Imp dies");
@@ -9936,7 +10363,9 @@ test("the Virgin's first nomination is recorded after a day execution (TB-VIRGIN
     7: "imp",
     8: "soldier",
   });
+
   toDay(state);
+  // SAFETY: executeByDecision returns an ok verdict.
   const executed = executeByDecision(state, "3") as { ok: boolean };
   assert.equal(executed.ok, true, JSON.stringify(executed));
   assert.ok(state.day.execution, "the day already carries an execution");
@@ -9957,6 +10386,7 @@ test("an impaired Virgin's first nomination still spends the ability", () => {
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   state.effects.push({
     id: "poison-virgin",
@@ -10013,10 +10443,12 @@ test("a dead player may be executed again on a later day without a second death 
 
 test("the alive and deadAt fields stay one exclusive pair through kill, resurrection and correction (DEATH-001)", () => {
   const state = make({ 1: "chef", 2: "empath", 3: "monk", 4: "poisoner", 5: "imp" });
+
   const pair = (id: string) => {
     const player = state.players[id];
     assert.equal(player.alive, player.deadAt === null, id + " alive/deadAt");
   };
+
   pair("2");
   kill(state, "2", "test", { phase: "night", number: 1 });
   pair("2");
@@ -10057,14 +10489,17 @@ test("every player is exactly one of each exclusive state pair (STATUS-001)", ()
   kill(state, "4", "test", at);
   const graph = effectGraph(state, at);
   assert.equal(graph.ok, true, JSON.stringify(graph));
+
   const targets = (kind: string, set: Set<string>) =>
     new Set(
       state.effects
         .filter((effect) => effect.kind === kind && set.has(effect.id))
         .map((effect) => effect.targetId),
     );
+
   const drunk = targets("drunk", graph.activeDrunk);
   const poisoned = targets("poison", graph.activePoison);
+
   for (const id of state.order) {
     const player = state.players[id];
     const dead = player.deadAt !== null;
@@ -10076,6 +10511,7 @@ test("every player is exactly one of each exclusive state pair (STATUS-001)", ()
     assert.equal(Number(poisoned.has(id)) + Number(healthy), 1, id + " poisoned/healthy");
     assert.equal(Number(!sane) + Number(sane), 1, id + " mad/sane");
   }
+
   assert.deepEqual(
     [...drunk, ...poisoned].sort(),
     ["1", "2"],
@@ -10130,6 +10566,7 @@ test("registration changes the reading and grants no character ability (STATUS-0
     7: "mayor",
     8: "imp",
   });
+
   const recluse = state.players["1"];
   const spy = state.players["2"];
   assert.equal(registersAsTownsfolk(state, spy, { "2": "townsfolk" }), true);
@@ -10190,6 +10627,7 @@ test("a host execution of a dead player still closes the day", () => {
     4: "poisoner",
     5: "imp",
   });
+
   toDay(state);
   kill(state, "2", "test", dayAt(state));
   kill(state, "3", "test", dayAt(state));
@@ -10211,6 +10649,7 @@ test("the Saint loss is scoped to the day of the execution (TB-SAINT-01)", () =>
     7: "imp",
     8: "virgin",
   });
+
   toDay(state);
   openNominations(state);
   appoint(state, "2", "1", ["1", "2", "3", "4"]);
@@ -10239,6 +10678,7 @@ test("startNight rejects the day phase", () => {
     5: "poisoner",
     6: "imp",
   });
+
   toDay(state);
   const result = startNight(state);
   assert.equal(result.ok, false);
@@ -10259,6 +10699,7 @@ test("a sober Sailor survives execution and only a bypassing kill lands (BMR-SAI
     },
     { count: 8 },
   );
+
   state.phase = "day";
   state.day = {
     number: 1,
@@ -10269,10 +10710,12 @@ test("a sober Sailor survives execution and only a bypassing kill lands (BMR-SAI
     ended: false,
     open: true,
   };
-  const executed = executeByDecision(state, "1") as { ok: boolean; death?: unknown };
+  // SAFETY: executeByDecision returns an ok verdict and optional death view.
+  const executed = executeByDecision(state, "1") as { ok: boolean; death?: ExternalValue };
   assert.equal(executed.ok, true, JSON.stringify(executed));
   assert.equal(executed.death ?? null, null);
   assert.equal(state.players["1"].alive, true, "the Sailor is executed but remains alive");
+
   const bypass = kill(
     state,
     "1",
@@ -10280,6 +10723,7 @@ test("a sober Sailor survives execution and only a bypassing kill lands (BMR-SAI
     { phase: "night", number: 1 },
     { bypassProtection: true },
   );
+
   assert.ok(bypass, "the Assassin's bypass still kills the Sailor");
   assert.equal(state.players["1"].alive, false);
 });
@@ -10297,6 +10741,7 @@ test("the Zombuul's first death is recorded and keeps it from waking that night 
     },
     { count: 8 },
   );
+
   state.phase = "day";
   state.day = {
     number: 1,
@@ -10307,6 +10752,7 @@ test("the Zombuul's first death is recorded and keeps it from waking that night 
     ended: false,
     open: true,
   };
+  // SAFETY: executeByDecision returns an ok verdict.
   const executed = executeByDecision(state, "6") as { ok: boolean };
   assert.equal(executed.ok, true);
   assert.equal(state.players["6"].alive, true);
@@ -10337,6 +10783,7 @@ test("the Fool is not spent when Tea Lady or Innkeeper protection prevents the d
     },
     { count: 8 },
   );
+
   const at = { phase: "night" as const, number: 1 };
   assert.equal(kill(tea, "1", "demon", at), null);
   assert.equal(tea.players["1"].used.fool, undefined, "the Tea Lady was the reason");
@@ -10353,6 +10800,7 @@ test("the Fool is not spent when Tea Lady or Innkeeper protection prevents the d
     },
     { count: 8 },
   );
+
   inn.effects.push({
     id: "innkeeper-protect",
     kind: "protected",
@@ -10367,8 +10815,12 @@ test("the Fool is not spent when Tea Lady or Innkeeper protection prevents the d
   assert.equal(inn.players["1"].alive, true);
 });
 
-function rejectionCode(result: unknown): string | undefined {
-  return (result as { errorCode?: string }).errorCode;
+function rejectionCode(
+  result: ReturnType<typeof completeStep> | ReturnType<typeof applyCommand>,
+): string | undefined {
+  const errorCode = "errorCode" in result ? result.errorCode : undefined;
+
+  return isString(errorCode) ? errorCode : undefined;
 }
 
 test("Bad Moon Rising target modes reject dead, self and invalid targets (BMR-DEVILSADVOCATE-02)", () => {
@@ -10383,6 +10835,7 @@ test("Bad Moon Rising target modes reject dead, self and invalid targets (BMR-DE
     },
     { count: 8 },
   );
+
   startNight(state);
   kill(state, "7", "test", { phase: "night", number: 1 });
   const sailor = roleStep(state, "sailor");
@@ -10420,6 +10873,7 @@ test("a registered-dead Zombuul is not a Tea Lady neighbour but still counts as 
     },
     { count: 8 },
   );
+
   state.players["1"].registeredDead = true;
   const at = { phase: "night" as const, number: 1 };
   assert.equal(
@@ -10440,6 +10894,7 @@ test("a registered-dead player does not count toward the Scarlet Woman's five (T
     4: "empath",
     5: "monk",
   });
+
   // A player other abilities see as dead (the Zombuul's registered-dead state).
   state.players["3"].registeredDead = true;
   state.phase = "day";
@@ -10452,6 +10907,7 @@ test("a registered-dead player does not count toward the Scarlet Woman's five (T
     ended: false,
     open: true,
   };
+  // SAFETY: executeByDecision returns an ok verdict.
   const executed = executeByDecision(state, "2") as { ok: boolean };
   assert.equal(executed.ok, true);
   assert.equal(state.players["2"].alive, false, "the Imp dies");
@@ -10476,6 +10932,7 @@ test("the Pacifist survival flag is legal only for a good target with a sober Pa
       },
       { count: 8 },
     );
+
     state.phase = "day";
     state.day = {
       number: 1,
@@ -10486,14 +10943,18 @@ test("the Pacifist survival flag is legal only for a good target with a sober Pa
       ended: false,
       open: true,
     };
+
     return state;
   };
 
   const evil = dayState();
+
+  // SAFETY: executeByDecision returns an ok verdict and optional error code.
   const evilResult = executeByDecision(evil, "6", { survives: true }) as {
     ok: boolean;
     errorCode?: string;
   };
+
   assert.equal(evilResult.ok, false);
   assert.equal(evilResult.errorCode, "error.57");
   assert.equal(evil.players["6"].alive, true);
@@ -10524,10 +10985,13 @@ test("the Pacifist survival flag is legal only for a good target with a sober Pa
     expires: { phase: "night", number: 2 },
     active: true,
   });
+
+  // SAFETY: executeByDecision returns an ok verdict and optional error code.
   const impaired = executeByDecision(poisoned, "2", { survives: true }) as {
     ok: boolean;
     errorCode?: string;
   };
+
   assert.equal(impaired.ok, false);
   assert.equal(impaired.errorCode, "error.57");
 
@@ -10535,6 +10999,7 @@ test("the Pacifist survival flag is legal only for a good target with a sober Pa
     { 1: "fool", 2: "chambermaid", 3: "courtier", 4: "gossip", 5: "assassin", 6: "po" },
     { count: 8 },
   );
+
   noPacifist.phase = "day";
   noPacifist.day = {
     number: 1,
@@ -10545,10 +11010,13 @@ test("the Pacifist survival flag is legal only for a good target with a sober Pa
     ended: false,
     open: true,
   };
+
+  // SAFETY: executeByDecision returns an ok verdict and optional error code.
   const foolResult = executeByDecision(noPacifist, "1", { survives: true }) as {
     ok: boolean;
     errorCode?: string;
   };
+
   assert.equal(foolResult.ok, false, "without a Pacifist the flag cannot spare a role");
   assert.equal(foolResult.errorCode, "error.57");
   assert.equal(noPacifist.players["1"].used.fool, undefined, "the Fool's ability is not spent");
@@ -10567,6 +11035,7 @@ test("a protected Tinker does not die from their ability (BMR-TINKER-01)", () =>
     },
     { count: 8 },
   );
+
   toDay(state);
   assert.equal(
     applyCommand(state, {
@@ -10614,12 +11083,15 @@ test("a sober Tinker dies from an ability death during the day and the night (BM
     },
     { count: 8 },
   );
+
   toDay(state);
+
   const result = applyCommand(state, {
     id: "tinker-day",
     type: "tinkerDeath",
     payload: { playerId: "1" },
   });
+
   assert.equal(result.status, "allowed", JSON.stringify(result));
   assert.equal(state.players["1"].alive, false);
   const death = state.deaths.at(-1)!;
@@ -10631,12 +11103,15 @@ test("a sober Tinker dies from an ability death during the day and the night (BM
     { 1: "tinker", 2: "chambermaid", 3: "courtier", 4: "gossip", 5: "assassin", 6: "po" },
     { count: 8 },
   );
+
   assert.equal(startNight(night).ok, true);
+
   const nightResult = applyCommand(night, {
     id: "tinker-night",
     type: "tinkerDeath",
     payload: { playerId: "1" },
   });
+
   assert.equal(nightResult.status, "allowed", JSON.stringify(nightResult));
   assert.equal(night.players["1"].alive, false);
 
@@ -10644,12 +11119,15 @@ test("a sober Tinker dies from an ability death during the day and the night (BM
     { 1: "chambermaid", 2: "tinker", 3: "courtier", 4: "gossip", 5: "assassin", 6: "po" },
     { count: 8 },
   );
+
   assert.equal(startNight(other).ok, true);
+
   const wrong = applyCommand(other, {
     id: "tinker-wrong",
     type: "tinkerDeath",
     payload: { playerId: "1" },
   });
+
   assert.equal(wrong.status, "rejected");
   assert.equal(wrong.errorCode, "error.58");
 });
@@ -10661,10 +11139,12 @@ function tinkerNight(): GameState {
     { 1: "tinker", 2: "chambermaid", 3: "courtier", 4: "gossip", 5: "assassin", 6: "po" },
     { count: 8 },
   );
+
   assert.equal(startNight(state).ok, true);
   nextNight(state);
   assert.equal(state.night.number, 2);
   assert.ok(roleStep(state, "tinker"), "the Tinker wakes on night 2");
+
   return state;
 }
 
@@ -10695,6 +11175,7 @@ test("a drunk or poisoned Tinker does not die on their night step, as by day (BM
     const runtime = createRuntime({ now: () => new Date("2030-01-01T00:00:00.000Z") });
     const key = roleStep(state, "tinker").key;
     const before = canonicalState(state);
+
     const marked = {
       id: "tinker-" + label,
       type: "completeNightStep",
@@ -10715,7 +11196,9 @@ test("a drunk or poisoned Tinker does not die on their night step, as by day (BM
       { id: "tinker-lives-" + label, type: "completeNightStep", payload: { key } },
       runtime,
     );
+
     assert.equal(lives.status, "allowed", JSON.stringify(lives));
+
     const outcome = applyCommand(
       state,
       {
@@ -10725,24 +11208,29 @@ test("a drunk or poisoned Tinker does not die on their night step, as by day (BM
       },
       runtime,
     );
+
     assert.equal(outcome.status, "rejected", label + " " + JSON.stringify(outcome));
     assert.equal(rejectionCode(outcome), "error.59", label);
+
     const command = applyCommand(
       state,
       { id: "tinker-command-" + label, type: "tinkerDeath", payload: { playerId: "1" } },
       runtime,
     );
+
     assert.equal(command.status, "rejected", label + " " + JSON.stringify(command));
     assert.equal(rejectionCode(command), "error.59", label);
     assert.equal(state.players["1"].alive, true, label);
     assert.deepEqual(state.deaths, [], label);
 
     skipNight(state);
+
     const day = applyCommand(
       state,
       { id: "tinker-day-" + label, type: "tinkerDeath", payload: { playerId: "1" } },
       runtime,
     );
+
     assert.equal(day.status, "rejected", label + " " + JSON.stringify(day));
     assert.equal(rejectionCode(day), "error.59", label + ": by day as well");
     assert.equal(state.players["1"].alive, true, label);
@@ -10757,12 +11245,14 @@ test("only the Tinker dies on the Tinker's step (BMR-TINKER-01)", () => {
   const runtime = createRuntime({ now: () => new Date("2030-01-01T00:00:00.000Z") });
   const key = roleStep(state, "tinker").key;
   const before = canonicalState(state);
+
   for (const deathIds of [["4"], ["1", "4"], ["4", "1"]]) {
     const command = {
       id: "tinker-" + deathIds.join("-"),
       type: "completeNightStep",
       payload: { key, deathIds },
     };
+
     const preview = previewCommand(state, command, runtime);
     assert.equal(preview.status, "rejected", JSON.stringify(preview));
     assert.equal(rejectionCode(preview), "error.51", deathIds.join(","));
@@ -10777,7 +11267,9 @@ test("only the Tinker dies on the Tinker's step (BMR-TINKER-01)", () => {
     { id: "tinker-lives", type: "completeNightStep", payload: { key } },
     runtime,
   );
+
   assert.equal(lives.status, "allowed", JSON.stringify(lives));
+
   const other = applyCommand(
     state,
     {
@@ -10787,6 +11279,7 @@ test("only the Tinker dies on the Tinker's step (BMR-TINKER-01)", () => {
     },
     runtime,
   );
+
   assert.equal(other.status, "rejected", JSON.stringify(other));
   assert.equal(rejectionCode(other), "error.51");
   assert.equal(state.players["4"].alive, true);
@@ -10800,6 +11293,7 @@ test("only the Tinker dies on the Tinker's step (BMR-TINKER-01)", () => {
     },
     runtime,
   );
+
   assert.equal(dies.status, "allowed", JSON.stringify(dies));
   assert.equal(state.players["1"].alive, false);
   assert.deepEqual(
@@ -10824,17 +11318,21 @@ for (const version of [
     const runtime = createRuntime({ now: () => new Date("2030-01-01T00:00:00.000Z") });
     const at = "2030-01-01T00:00:00.000Z";
     let sent = 0;
-    const send = (type: string, payload: Record<string, unknown>, rulesetVersion = version) =>
+
+    const send = (type: string, payload: ExternalRecord, rulesetVersion = version) =>
       applyCommand(state, { id: "c" + ++sent, type, payload, at, rulesetVersion }, runtime);
+
     const key = roleStep(state, "tinker").key;
 
     const now = structuredClone(state);
+
     for (const deathIds of [["1"], ["4"]]) {
       const refused = applyCommand(
         now,
         { id: "now-" + deathIds[0], type: "completeNightStep", payload: { key, deathIds }, at },
         runtime,
       );
+
       assert.equal(refused.status, "rejected", "a command sent now is refused");
     }
 
@@ -10854,6 +11352,7 @@ for (const version of [
 
     const replayed = replay(state.journal, runtime);
     assert.equal(replayed.ok, true, JSON.stringify(replayed));
+
     if (!replayed.ok) return;
     assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
   });
@@ -10867,7 +11366,9 @@ test("a journal recorded while the Tinker's step took any death replays and undo
   const imported = importGame(
     readFileSync(new URL("./fixtures/legacy-tinker-night-game.json", import.meta.url), "utf8"),
   );
+
   assert.equal(imported.ok, true, JSON.stringify(imported));
+
   if (!imported.ok) return;
   const saved = imported.state;
   assert.equal(saved.phase, "day");
@@ -10886,17 +11387,25 @@ test("a journal recorded while the Tinker's step took any death replays and undo
 
   const replayed = replay(saved.journal);
   assert.equal(replayed.ok, true, JSON.stringify(replayed));
+
   if (!replayed.ok) return;
   assert.deepEqual(canonicalState(replayed.state), canonicalState(saved));
 
   const entries = saved.journal.entries;
+
   const tinkerSteps = entries
     .map((entry, index) => ({ entry, index }))
-    .filter(
-      ({ entry }) =>
+    .filter(({ entry }) => {
+      const payload = entry.payload;
+
+      return (
         entry.type === "completeNightStep" &&
-        String((entry.payload as { key?: string } | undefined)?.key).includes("-tinker-"),
-    );
+        isExternalRecord(payload) &&
+        isString(payload.key) &&
+        payload.key.includes("-tinker-")
+      );
+    });
+
   assert.equal(tinkerSteps.length, 2);
 
   // Undo to the drunk Tinker's step of night 3. The recorded death lands; the
@@ -10904,19 +11413,24 @@ test("a journal recorded while the Tinker's step took any death replays and undo
   const [night2, night3] = tinkerSteps;
   const atNight3 = replay({ ...saved.journal, entries: entries.slice(0, night3!.index) });
   assert.equal(atNight3.ok, true, JSON.stringify(atNight3));
+
   if (!atNight3.ok) return;
   assert.equal(isImpaired(atNight3.state, "1"), true, "the Courtier made the Tinker drunk");
+
   const drunkNow = applyCommand(structuredClone(atNight3.state), {
     id: "drunk-now",
     type: "completeNightStep",
     payload: night3!.entry.payload ?? {},
   });
+
   assert.equal(drunkNow.status, "rejected", JSON.stringify(drunkNow));
   assert.equal(rejectionCode(drunkNow), "error.59");
+
   const drunkRecorded = applyCommand(atNight3.state, {
     ...night3!.entry,
     payload: night3!.entry.payload ?? {},
   });
+
   assert.equal(drunkRecorded.status, "allowed", "the recorded death applies as it did");
   assert.equal(atNight3.state.players["1"].alive, false);
 
@@ -10924,18 +11438,23 @@ test("a journal recorded while the Tinker's step took any death replays and undo
   // lands; the same death sent now is refused.
   const atNight2 = replay({ ...saved.journal, entries: entries.slice(0, night2!.index) });
   assert.equal(atNight2.ok, true, JSON.stringify(atNight2));
+
   if (!atNight2.ok) return;
+
   const otherNow = applyCommand(structuredClone(atNight2.state), {
     id: "other-now",
     type: "completeNightStep",
     payload: night2!.entry.payload ?? {},
   });
+
   assert.equal(otherNow.status, "rejected", JSON.stringify(otherNow));
   assert.equal(rejectionCode(otherNow), "error.51");
+
   const otherRecorded = applyCommand(atNight2.state, {
     ...night2!.entry,
     payload: night2!.entry.payload ?? {},
   });
+
   assert.equal(otherRecorded.status, "allowed", "the recorded death applies as it did");
   assert.equal(atNight2.state.players["4"].alive, false);
 });
@@ -10946,6 +11465,7 @@ function resurrectionNight(runtime: ReturnType<typeof createRuntime>) {
   const state = tinkerNight();
   const po = roleStep(state, "po").key;
   const tinker = roleStep(state, "tinker").key;
+
   const killed = applyCommand(
     state,
     {
@@ -10955,8 +11475,10 @@ function resurrectionNight(runtime: ReturnType<typeof createRuntime>) {
     },
     runtime,
   );
+
   assert.equal(killed.status, "allowed", JSON.stringify(killed));
   assert.equal(state.players["4"].alive, false, "the Po killed the Gossip");
+
   return { state, po, tinker };
 }
 
@@ -10971,6 +11493,7 @@ test("a night step whose ability does not resurrect brings no one back (BMR-PROF
   const step = state.night.queue.find((entry) => entry.key === tinker)!;
   assert.equal(step.canResurrect, false);
   const before = canonicalState(state);
+
   for (const payload of [
     { key: tinker, resurrectId: "4" },
     { key: tinker, deathIds: ["1"], resurrectId: "4" },
@@ -10980,6 +11503,7 @@ test("a night step whose ability does not resurrect brings no one back (BMR-PROF
       type: "completeNightStep",
       payload,
     };
+
     const preview = previewCommand(state, command, runtime);
     assert.equal(preview.status, "rejected", JSON.stringify(preview));
     assert.equal(rejectionCode(preview), "error.51", command.id);
@@ -10994,7 +11518,9 @@ test("a night step whose ability does not resurrect brings no one back (BMR-PROF
     { id: "tinker-lives", type: "completeNightStep", payload: { key: tinker } },
     runtime,
   );
+
   assert.equal(lives.status, "allowed", JSON.stringify(lives));
+
   for (const [label, stepKey] of [
     ["the Tinker's step", tinker],
     ["the Po's step", po],
@@ -11008,9 +11534,11 @@ test("a night step whose ability does not resurrect brings no one back (BMR-PROF
       },
       runtime,
     );
+
     assert.equal(outcome.status, "rejected", label + " " + JSON.stringify(outcome));
     assert.equal(rejectionCode(outcome), "error.51", label);
   }
+
   assert.equal(state.players["4"].alive, false, "the Gossip stays dead");
   assert.equal(state.players["1"].alive, true, "the Tinker lives");
   assert.deepEqual(
@@ -11035,7 +11563,8 @@ for (const version of [
     const { state, po, tinker } = resurrectionNight(runtime);
     const at = "2030-01-01T00:00:00.000Z";
     let sent = 0;
-    const send = (type: string, payload: Record<string, unknown>) =>
+
+    const send = (type: string, payload: ExternalRecord) =>
       applyCommand(
         state,
         { id: "c" + ++sent, type, payload, at, rulesetVersion: version },
@@ -11043,21 +11572,25 @@ for (const version of [
       );
 
     const now = structuredClone(state);
+
     const refused = applyCommand(
       now,
       { id: "now", type: "completeNightStep", payload: { key: tinker, resurrectId: "4" }, at },
       runtime,
     );
+
     assert.equal(refused.status, "rejected", "a command sent now is refused");
 
     const recorded = send("completeNightStep", { key: tinker, resurrectId: "4" });
     assert.equal(recorded.status, "allowed", JSON.stringify(recorded));
     assert.equal(state.players["4"].alive, true, "the Gossip came back on the Tinker's step");
+
     const again = send("completeNightStep", {
       key: roleStep(state, "assassin").key,
       targetIds: ["4"],
       deathIds: ["4"],
     });
+
     assert.equal(again.status, "allowed", JSON.stringify(again));
     assert.equal(state.players["4"].alive, false, "the Assassin killed the Gossip");
     const outcome = send("recordBmrOutcome", { stepKey: po, options: { resurrectId: "4" } });
@@ -11066,6 +11599,7 @@ for (const version of [
 
     const replayed = replay(state.journal, runtime);
     assert.equal(replayed.ok, true, JSON.stringify(replayed));
+
     if (!replayed.ok) return;
     assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
   });
@@ -11083,7 +11617,9 @@ test("a journal recorded while any night step resurrected replays and undoes as 
       "utf8",
     ),
   );
+
   assert.equal(imported.ok, true, JSON.stringify(imported));
+
   if (!imported.ok) return;
   const saved = imported.state;
   assert.equal(saved.phase, "day");
@@ -11104,15 +11640,19 @@ test("a journal recorded while any night step resurrected replays and undoes as 
 
   const replayed = replay(saved.journal);
   assert.equal(replayed.ok, true, JSON.stringify(replayed));
+
   if (!replayed.ok) return;
   assert.deepEqual(canonicalState(replayed.state), canonicalState(saved));
 
   const entries = saved.journal.entries;
+
   const tinkerAt = entries.findIndex(
     (entry) =>
       entry.type === "completeNightStep" &&
-      (entry.payload as { resurrectId?: string } | undefined)?.resurrectId === "4",
+      isExternalRecord(entry.payload) &&
+      entry.payload.resurrectId === "4",
   );
+
   const outcomeAt = entries.findIndex((entry) => entry.type === "recordBmrOutcome");
   assert.ok(tinkerAt > 0 && outcomeAt > tinkerAt);
 
@@ -11124,14 +11664,17 @@ test("a journal recorded while any night step resurrected replays and undoes as 
   ] as const) {
     const before = replay({ ...saved.journal, entries: entries.slice(0, index) });
     assert.equal(before.ok, true, JSON.stringify(before));
+
     if (!before.ok) return;
     assert.equal(before.state.players[playerId].alive, false, label);
     const entry = entries[index]!;
+
     const now = applyCommand(structuredClone(before.state), {
       id: "now-" + index,
       type: entry.type,
       payload: entry.payload ?? {},
     });
+
     assert.equal(now.status, "rejected", label + " " + JSON.stringify(now));
     assert.equal(rejectionCode(now), "error.51", label);
     const recorded = applyCommand(before.state, { ...entry, payload: entry.payload ?? {} });
@@ -11154,30 +11697,36 @@ test("the Klutz public choice runs through the command surface", () => {
     ended: false,
     open: false,
   };
+
   const result = applyCommand(state, {
     id: "klutz-choice",
     type: "recordKlutzChoice",
     payload: { targetId: "2" },
   });
+
   assert.equal(result.status, "allowed", JSON.stringify(result));
   assert.equal(state.players["1"].used.klutz, true);
   assert.equal(state.players["1"].used.klutzTarget, "2");
+
   const missing = applyCommand(state, {
     id: "klutz-missing",
     type: "recordKlutzChoice",
     payload: {},
   });
+
   assert.equal(missing.status, "rejected");
 });
 
 test("a Juggler with zero guesses still answers on the night after their first day", () => {
   const state = makeSnv({ 1: "juggler", 2: "clockmaker", 3: "witch", 7: "fanggu" }, { count: 7 });
   toDay(state);
+
   const empty = applyCommand(state, {
     id: "juggler-empty",
     type: "jugglerGuess",
     payload: { guesses: [] },
   });
+
   assert.equal(empty.status, "allowed", JSON.stringify(empty));
   assert.equal(state.juggler?.day, 1);
   assert.deepEqual(state.juggler?.guesses, []);
@@ -11193,6 +11742,7 @@ test("a Juggler with zero guesses still answers on the night after their first d
     { 1: "juggler", 2: "clockmaker", 3: "witch", 7: "fanggu" },
     { count: 7 },
   );
+
   toDay(noGuesses);
   assert.equal(endDay(noGuesses).ok, true);
   assert.deepEqual(noGuesses.juggler, { day: 1, guesses: [] });
@@ -11214,6 +11764,7 @@ test("a nomination execution of the Demon arms the Mastermind", () => {
     },
     { count: 8 },
   );
+
   startNight(state);
   skipNight(state);
   openNominations(state);

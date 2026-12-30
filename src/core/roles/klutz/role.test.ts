@@ -3,6 +3,7 @@ import test from "node:test";
 import { createGame } from "../../model/state.ts";
 import { deathStepOf, nightStepFor } from "../night-step.ts";
 import { role } from "./role.ts";
+import { isFunction } from "../../model/external.ts";
 
 test("the Klutz declares its death step on the death-step capability (SNV-KLUTZ-01)", () => {
   assert.equal(nightStepFor(role, 1), undefined, "the Klutz does not wake on a night");
@@ -15,7 +16,7 @@ test("the Klutz declares its death step on the death-step capability (SNV-KLUTZ-
       infoKind: "note",
     },
   );
-  assert.equal(typeof step.actor, "function");
+  assert.equal(isFunction(step.actor), true);
 });
 
 test("the Klutz death step offers no living candidate (SNV-KLUTZ-01)", () => {

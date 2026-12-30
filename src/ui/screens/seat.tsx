@@ -15,13 +15,17 @@ import { TableFelt, useTableLayout } from "./table/surface.tsx";
 
 // The seat label carries the role badge and the role name in the sheet team
 // ink, so the host places the seats with the roles in view.
-const TEAM_TEXT: Record<string, string> = {
+const TEAM_TEXT = {
   townsfolk: "text-townsfolk",
   outsider: "text-outsider",
   minion: "text-minion",
   demon: "text-demon",
   traveller: "text-traveller",
-};
+} satisfies Record<string, string>;
+
+type TeamKey = keyof typeof TEAM_TEXT;
+
+const isTeamKey = (team: string): team is TeamKey => team in TEAM_TEXT;
 
 function orderOf(state: GameSnapshot["state"]): string[] {
   return state.order.filter((id) => state.players[id]);
@@ -38,6 +42,7 @@ interface Drag {
 export function SeatScreen() {
   const ports = useShellPorts();
   const snapshot = useGame(ports.game);
+
   return <SeatEditor key={handoffSession(snapshot.state)} snapshot={snapshot} />;
 }
 
@@ -51,15 +56,18 @@ function SeatEditor({ snapshot }: { snapshot: GameSnapshot }) {
   const { order: draft, conflict } = seatOrderDraft(orderOf(state), edited, history[0]);
   const [selected, setSelected] = useState<string | null>(null);
   const selectedRef = useRef<string | null>(null);
+
   const pick = (value: number | null) => {
     const id = value === null ? null : (draft[value] ?? null);
     selectedRef.current = id;
     setSelected(id);
   };
+
   const [status, setStatus] = useState<{
     key: string;
     vars?: Record<string, string | number> | undefined;
   }>({ key: "ui.seatEmptyNote" });
+
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dragTarget, setDragTarget] = useState<number | null>(null);
   const [ghost, setGhost] = useState<{ x: number; y: number } | null>(null);
@@ -87,10 +95,13 @@ function SeatEditor({ snapshot }: { snapshot: GameSnapshot }) {
     if (from === to) {
       pick(null);
       announce("ui.seatCancelled");
+
       return;
     }
+
     const held = draft[from];
     const other = draft[to];
+
     if (held === undefined || other === undefined) return;
     const next = draft.slice();
     setHistory((past) => [...past, draft.slice()]);
@@ -99,27 +110,34 @@ function SeatEditor({ snapshot }: { snapshot: GameSnapshot }) {
     pick(null);
     setDraft(next);
     const arriving = nameOf(held);
+
     if (arriving) announce("ui.seatMoved", { name: arriving, seat: to + 1 });
     else announce("ui.seatSwapped", { from: from + 1, to: to + 1 });
   };
 
   const activate = (index: number) => {
     const current = selectedRef.current === null ? -1 : draft.indexOf(selectedRef.current);
+
     if (current < 0) {
       pick(index);
       announce("ui.seatPicked", { seat: index + 1 });
+
       return;
     }
+
     if (current === index) {
       pick(null);
       announce("ui.seatCancelled");
+
       return;
     }
+
     swap(current, index);
   };
 
   const undo = () => {
     const last = history[history.length - 1];
+
     if (!last) return;
     setHistory((past) => past.slice(0, -1));
     setDraft(last);
@@ -130,14 +148,17 @@ function SeatEditor({ snapshot }: { snapshot: GameSnapshot }) {
   const shuffleSeats = () => {
     const next = draft.slice();
     setHistory((past) => [...past, draft.slice()]);
+
     for (let i = next.length - 1; i > 0; i -= 1) {
       const j = Math.floor(Math.random() * (i + 1));
       const held = next[i];
       const other = next[j];
+
       if (held === undefined || other === undefined) continue;
       next[i] = other;
       next[j] = held;
     }
+
     setDraft(next);
     pick(null);
     announce("ui.seatShuffled");
@@ -145,12 +166,16 @@ function SeatEditor({ snapshot }: { snapshot: GameSnapshot }) {
 
   const useOrder = () => {
     const current = seatOrderDraft(orderOf(ports.game.getSnapshot().state), edited, history[0]);
+
     if (current.conflict) return;
     const result = ports.commands.setOrder(current.order.slice());
+
     if (result.status !== "allowed") {
       window.alert(commandRejectionText(result) || t("ui.seatReorderFailed"));
+
       return;
     }
+
     const dealt = draft.some((id) => state.players[id]?.roleId);
     const needsSecrets = state.phase === "seat";
     ports.router.go(dealt && needsSecrets ? "/secrets" : "/table");
@@ -159,7 +184,9 @@ function SeatEditor({ snapshot }: { snapshot: GameSnapshot }) {
   const seatIndexAt = (clientX: number, clientY: number): number | null => {
     const under = document.elementFromPoint(clientX, clientY);
     const item = under instanceof Element ? under.closest("[data-index]") : null;
+
     if (!(item instanceof HTMLElement)) return null;
+
     return Number(item.dataset.index);
   };
 
@@ -175,13 +202,16 @@ function SeatEditor({ snapshot }: { snapshot: GameSnapshot }) {
 
   const onPointerMove = (event: PointerEvent) => {
     const current = drag.current;
+
     if (!current || event.pointerId !== current.pointerId) return;
+
     if (!current.active) {
       if (Math.hypot(event.clientX - current.startX, event.clientY - current.startY) < 6) return;
       current.active = true;
       setDragIndex(current.index);
       setGhost({ x: event.clientX, y: event.clientY });
     }
+
     event.preventDefault();
     setGhost({ x: event.clientX, y: event.clientY });
     const next = seatIndexAt(event.clientX, event.clientY);
@@ -191,16 +221,19 @@ function SeatEditor({ snapshot }: { snapshot: GameSnapshot }) {
 
   const onPointerUp = (event: PointerEvent) => {
     const current = drag.current;
+
     if (!current || event.pointerId !== current.pointerId) return;
     const target = dragTargetRef.current;
     const wasActive = current.active;
     const from = current.index;
     finishDrag();
+
     if (!wasActive) return;
     suppressClick.current = true;
     setTimeout(() => {
       suppressClick.current = false;
     }, 0);
+
     if (target !== null && target !== from) swap(from, target);
     else {
       pick(null);
@@ -211,7 +244,9 @@ function SeatEditor({ snapshot }: { snapshot: GameSnapshot }) {
   const onPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
     if (!(event.target instanceof Element)) return;
     const item = event.target.closest("[data-index]");
+
     if (!(item instanceof HTMLElement)) return;
+
     if (event.pointerType === "mouse" && event.button !== 0) return;
     drag.current = {
       pointerId: event.pointerId,
@@ -244,7 +279,9 @@ function SeatEditor({ snapshot }: { snapshot: GameSnapshot }) {
       pick(null);
       announce("ui.seatCancelled");
     };
+
     document.addEventListener("keydown", onKey);
+
     return () => document.removeEventListener("keydown", onKey);
   }, [selected]);
 
@@ -324,16 +361,20 @@ function SeatEditor({ snapshot }: { snapshot: GameSnapshot }) {
             onClick={(event) => {
               if (suppressClick.current) {
                 suppressClick.current = false;
+
                 return;
               }
+
               if (!(event.target instanceof Element)) return;
               const item = event.target.closest("[data-index]");
+
               if (item instanceof HTMLElement) activate(Number(item.dataset.index));
             }}
           >
             <TableFelt layout={layout} phase={state.phase} />
             {draft.map((id, index) => {
               const placement = layout.seats[index];
+
               if (!placement) return null;
               const name = nameOf(id);
               const roleId = state.players[id]?.roleId ?? null;
@@ -341,6 +382,7 @@ function SeatEditor({ snapshot }: { snapshot: GameSnapshot }) {
               const labelSide = placement.y > 62 ? "above" : "below";
               const isSelected = selected === id;
               const isTarget = dragTarget === index;
+
               return (
                 <button
                   key={id + ":" + index}
@@ -401,7 +443,7 @@ function SeatEditor({ snapshot }: { snapshot: GameSnapshot }) {
                         />
                         <span
                           className={`truncate text-[11px] font-medium leading-tight min-[620px]:text-[12px] ${
-                            TEAM_TEXT[role.team] ?? ""
+                            isTeamKey(role.team) ? TEAM_TEXT[role.team] : ""
                           }`}
                         >
                           {role.name}

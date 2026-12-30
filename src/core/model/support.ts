@@ -56,25 +56,36 @@ const REASONS: Record<SupportLevel, string> = {
 
 const KNOWN_CHARACTERS = new Set(KNOWN_CHARACTER_IDS);
 
+const isCarouselRole = (id: RoleId): id is CarouselRoleId => Object.hasOwn(CAROUSEL_CHARACTERS, id);
+
+const isFabledRole = (id: RoleId): id is FabledRoleId => Object.hasOwn(FABLED_CHARACTERS, id);
+
 export function roleSupport(id: RoleId): SupportVerdict {
-  if (Object.hasOwn(CAROUSEL_CHARACTERS, id)) {
-    const level = CAROUSEL_CHARACTERS[id as CarouselRoleId].support;
+  if (isCarouselRole(id)) {
+    const level = CAROUSEL_CHARACTERS[id].support;
+
     return { level, status: "implemented", reason: REASONS[level] };
   }
-  if (Object.hasOwn(FABLED_CHARACTERS, id)) {
-    const level = FABLED_CHARACTERS[id as FabledRoleId].support;
+
+  if (isFabledRole(id)) {
+    const level = FABLED_CHARACTERS[id].support;
+
     return { level, status: "implemented", reason: REASONS[level] };
   }
+
   if (Object.hasOwn(ROLE_SUPPORT, id)) {
     const level = ROLE_SUPPORT[id]!;
+
     return { level, status: "implemented", reason: REASONS[level] };
   }
+
   if (KNOWN_CHARACTERS.has(id))
     return {
       level: "unsupported",
       status: "known-unsupported",
       reason: "known official character that this build does not implement",
     };
+
   return { level: "unsupported", status: "unknown", reason: "unknown character" };
 }
 
@@ -107,11 +118,12 @@ export function roleSupportEntries(roles: readonly RoleId[] = []): RoleSupportEn
   return roles.map((roleId) => {
     const level = Object.hasOwn(ROLE_SUPPORT, roleId)
       ? ROLE_SUPPORT[roleId]!
-      : Object.hasOwn(CAROUSEL_CHARACTERS, roleId)
-        ? CAROUSEL_CHARACTERS[roleId as CarouselRoleId].support
-        : Object.hasOwn(FABLED_CHARACTERS, roleId)
-          ? FABLED_CHARACTERS[roleId as FabledRoleId].support
+      : isCarouselRole(roleId)
+        ? CAROUSEL_CHARACTERS[roleId].support
+        : isFabledRole(roleId)
+          ? FABLED_CHARACTERS[roleId].support
           : "unsupported";
+
     return {
       roleId,
       status: UI_STATUS[level],
@@ -137,19 +149,24 @@ export interface ScriptSupport {
 // host must resolve is `requires-storyteller-choice`.
 export function scriptSupport(roles: readonly RoleId[]): ScriptSupport {
   const unique = [...new Set(roles)];
+
   const counts: Record<SupportLevel, number> = {
     verified: 0,
     "requires-storyteller-choice": 0,
     unsupported: 0,
   };
-  const levels = Object.create(null) as Partial<Record<RoleId, SupportLevel>>;
+
+  const levels: Partial<Record<RoleId, SupportLevel>> = Object.create(null);
+
   for (const id of unique) {
     const level = roleSupport(id).level;
     levels[id] = level;
     counts[level] += 1;
   }
+
   const jinxes = scriptJinxes(unique);
   const interactionLevel = interactionStatusOf(unique);
+
   const level: SupportLevel =
     counts.unsupported > 0 || interactionLevel === "unsupported"
       ? "unsupported"
@@ -157,6 +174,7 @@ export function scriptSupport(roles: readonly RoleId[]): ScriptSupport {
           interactionLevel === "requires-storyteller-choice"
         ? "requires-storyteller-choice"
         : "verified";
+
   return {
     level,
     counts,

@@ -29,7 +29,7 @@ import {
   startNight,
   validateCommand,
 } from "./index.ts";
-import type { GameState, NightStep, RoleId } from "../model/types.ts";
+import type { CommandResult, GameState, NightStep, RoleId } from "../model/types.ts";
 import { systemPorts } from "../model/ports.ts";
 import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
 
@@ -68,6 +68,7 @@ function makeTb(assignment: Record<string, string>): GameState {
   const result = dealGame(state, { assignment });
   assert.equal(result.ok, true, JSON.stringify(result));
   autoSecrets(state);
+
   return state;
 }
 
@@ -77,11 +78,13 @@ function makeBmr(assignment: Record<string, RoleId>, count: number): GameState {
   state.scriptId = "bmr";
   state.setup.count = count;
   const required = [...new Set(Object.values(assignment))];
-  const counts: Record<string, number> = { townsfolk: 0, outsider: 0, minion: 0, demon: 0 };
+  const counts = { townsfolk: 0, outsider: 0, minion: 0, demon: 0 };
+
   for (const id of required) counts[roleTeam(id)!] += 1;
   const target = compositionFor(count, required);
   assert.ok(target, "a legal Bad Moon Rising composition");
   const roles = [...required];
+
   for (const team of ["outsider", "townsfolk", "minion", "demon"] as const) {
     const need = target[team] - counts[team];
     assert.ok(need >= 0, "too many " + team + " in fixture");
@@ -89,18 +92,23 @@ function makeBmr(assignment: Record<string, RoleId>, count: number): GameState {
     assert.ok(pool.length >= need, "not enough " + team + " roles for fixture");
     roles.push(...pool.slice(0, need));
   }
+
   assert.equal(roles.length, count, "fixture bag size");
   state.setup.roles = roles;
   state.setup.bluffs = BMR_ALL.filter((id) => !roles.includes(id)).slice(0, count >= 7 ? 3 : 0);
   const full = { ...assignment };
   const spare = roles.filter((id) => !required.includes(id));
+
   for (const id of state.order) {
     if (full[id]) continue;
     full[id] = spare.shift()!;
   }
+
   const result = dealGame(state, { assignment: full });
   assert.equal(result.ok, true, JSON.stringify(result));
+
   for (const id of state.order) state.players[id].name = "P" + id;
+
   return state;
 }
 
@@ -110,11 +118,13 @@ function makeSnv(assignment: Record<string, RoleId>, count: number): GameState {
   state.scriptId = "snv";
   state.setup.count = count;
   const required = [...new Set(Object.values(assignment))];
-  const counts: Record<string, number> = { townsfolk: 0, outsider: 0, minion: 0, demon: 0 };
+  const counts = { townsfolk: 0, outsider: 0, minion: 0, demon: 0 };
+
   for (const id of required) counts[roleTeam(id)!] += 1;
   const target = compositionFor(count, required);
   assert.ok(target, "a legal Sects and Violets composition");
   const roles = [...required];
+
   for (const team of ["outsider", "townsfolk", "minion", "demon"] as const) {
     const need = target[team] - counts[team];
     assert.ok(need >= 0, "too many " + team + " in fixture");
@@ -122,25 +132,32 @@ function makeSnv(assignment: Record<string, RoleId>, count: number): GameState {
     assert.ok(pool.length >= need, "not enough " + team + " roles for fixture");
     roles.push(...pool.slice(0, need));
   }
+
   assert.equal(roles.length, count, "fixture bag size");
   state.setup.roles = roles;
   state.setup.bluffs = SNV_ALL.filter((id) => !roles.includes(id)).slice(0, count >= 7 ? 3 : 0);
   const full = { ...assignment };
   const spare = roles.filter((id) => !required.includes(id));
+
   for (const id of state.order) {
     if (full[id]) continue;
     full[id] = spare.shift()!;
   }
+
   const result = dealGame(state, { assignment: full });
   assert.equal(result.ok, true, JSON.stringify(result));
+
   for (const id of state.order) state.players[id].name = "P" + id;
+
   return state;
 }
 
 function skipNight(state: GameState): void {
   for (let guard = 0; guard < 40; guard += 1) {
     const step = state.night.queue.find((candidate) => !candidate.done && !candidate.skipped);
+
     if (!step) return;
+
     // Fixture setup, not a host action: skip as the recorded ruleset did.
     const result = skipStep(state, step.key, "fixture").ok
       ? { ok: true }
@@ -148,8 +165,10 @@ function skipNight(state: GameState): void {
           ...systemPorts,
           rulesetVersion: ANY_STEP_RESURRECTS_RULESET_VERSION,
         });
+
     assert.equal(result.ok, true, JSON.stringify(result));
   }
+
   throw new Error("night did not finish");
 }
 
@@ -165,7 +184,9 @@ function roleStep(state: GameState, roleId: string): NightStep {
   const step = state.night.queue.find(
     (candidate) => candidate.roleId === roleId && !candidate.done,
   );
+
   assert.ok(step, "no step for " + roleId);
+
   return step;
 }
 
@@ -177,7 +198,14 @@ function completeRole(
   const step = roleStep(state, roleId);
   const result = completeStep(state, step.key, options);
   assert.equal(result.ok, true, JSON.stringify(result));
+
+  // SAFETY: the fixture's completeStep result reports ok and a typed result view.
   return result as StepResult;
+}
+
+function commandView(result: CommandResult): CommandView {
+  // SAFETY: command results carry the status, optional choice and events this view reads.
+  return result as CommandView;
 }
 
 function nightTwoBmr(assignment: Record<string, RoleId>, count: number): GameState {
@@ -187,6 +215,7 @@ function nightTwoBmr(assignment: Record<string, RoleId>, count: number): GameSta
   skipNight(state);
   assert.equal(endNight(state).ok, true);
   assert.equal(endDay(state).ok, true);
+
   return state;
 }
 
@@ -245,6 +274,7 @@ test("the coordinator manifest covers every stage boundary with a pin", () => {
       "transformation-before-win",
     ],
   );
+
   for (const boundary of BOUNDARIES) {
     assert.match(boundary.revision, /^r\d+$/, boundary.id + " names its pinned revision");
   }
@@ -262,6 +292,7 @@ function protectionBeforeRedirect(): void {
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   assert.equal(endDay(state).ok, true);
   completeRole(state, "poisoner", { targetIds: ["5"] });
@@ -294,6 +325,7 @@ function earlierProtectionSparesTheFool(): void {
     },
     8,
   );
+
   const at = { phase: "night" as const, number: 1 };
   assert.equal(kill(tea, "1", "demon", at), null);
   assert.equal(tea.players["1"].used.fool, undefined, "the Tea Lady was the reason");
@@ -304,6 +336,7 @@ function earlierProtectionSparesTheFool(): void {
     { 1: "fool", 2: "chambermaid", 3: "courtier", 4: "gossip", 5: "devilsadvocate", 6: "po" },
     8,
   );
+
   inn.effects.push({
     id: "innkeeper-protect",
     kind: "protected",
@@ -336,6 +369,7 @@ function bypassVersusImpairment(): void {
     },
     8,
   );
+
   const assassin = roleStep(state, "assassin");
   assert.equal(completeStep(state, assassin.key, { targetIds: ["2"] }).ok, true);
   assert.equal(recordBmrOutcome(state, assassin.key, { deathIds: ["2"] }).ok, true);
@@ -354,6 +388,7 @@ function bypassVersusImpairment(): void {
     },
     8,
   );
+
   impaired.effects.push({
     id: "test-poison-assassin",
     kind: "poison",
@@ -402,6 +437,7 @@ function transformationBeforeWin(): void {
     },
     8,
   );
+
   state.phase = "day";
   state.day = {
     number: 1,
@@ -442,20 +478,23 @@ test("a Mayor redirect choice leaves every stage record unchanged", () => {
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   assert.equal(endDay(state).ok, true);
   const imp = roleStep(state, "imp");
   const before = canonicalState(state);
+
   const command = {
     id: "coordinator-mayor-choice",
     type: "completeStep",
     payload: { key: imp.key, options: { targetIds: ["1"] } },
   };
-  const validation = validateCommand(state, command) as CommandView;
+
+  const validation = commandView(validateCommand(state, command));
   assert.equal(validation.status, "requires-storyteller-choice");
   assert.equal(validation.choice?.kind, "redirect");
   assert.deepEqual(canonicalState(state), before, "validation never mutates");
-  const applied = applyCommand(state, command) as CommandView;
+  const applied = commandView(applyCommand(state, command));
   assert.equal(applied.status, "requires-storyteller-choice");
   assert.equal(state.deaths.length, 0);
   assert.equal(state.executions.length, 0);
@@ -476,20 +515,23 @@ test("a winning Slayer shot commits the death and the winner together", () => {
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
+
   const command = {
     id: "coordinator-slayer-win",
     type: "useSlayer",
     payload: { slayerId: "1", targetId: "7" },
   };
-  const preview = previewCommand(state, command) as CommandView;
+
+  const preview = commandView(previewCommand(state, command));
   assert.equal(preview.status, "allowed");
   assert.ok(preview.events.some((event) => event.type === "death.recorded"));
   assert.ok(preview.events.some((event) => event.type === "winner.declared"));
   assert.equal(Boolean(state.winner), false, "preview commits nothing");
   assert.equal(state.players["7"].alive, true, "preview commits no death");
 
-  const applied = applyCommand(state, command) as CommandView;
+  const applied = commandView(applyCommand(state, command));
   assert.equal(applied.status, "allowed");
   assert.equal(state.players["7"].alive, false);
   assert.equal(state.deaths.at(-1)?.cause, "slayer");

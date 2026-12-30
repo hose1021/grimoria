@@ -39,6 +39,7 @@ function context(
 function resolve(facts: InformationContext): InformationDecision {
   const information = informationOf(role);
   assert.ok(information, "the module owns the answer");
+
   return information.resolve(facts);
 }
 
@@ -51,6 +52,7 @@ test("the Clockmaker module declares its step on the first night only and owns i
     assert.equal(nightResolverFor(role, night), undefined, "the step applies nothing");
     assert.equal(nightArmFor(role, night)?.timing, "first");
   }
+
   for (const night of [2, 5]) assert.equal(nightStepFor(role, night), undefined);
   assert.equal(informationOf(role)?.infoKind, "clockmaker");
   assert.deepEqual(
@@ -63,6 +65,7 @@ test("the Clockmaker learns the distance from the Demon to its nearest Minion (S
   const distance = (roles: Record<string, RoleId>, seats: readonly string[] = EIGHT) => {
     const decision = resolve(context(seats, roles));
     assert.equal(decision.kind, "answer");
+
     return decision.kind === "answer" ? decision.value : null;
   };
 
@@ -78,6 +81,7 @@ test("the Clockmaker counts a Minion who is dead but in play (SNV-CLOCKMAKER-03)
   const decision = resolve(
     context(EIGHT, { 8: "fanggu", 2: "cerenovus" }, { isAlive: (playerId) => playerId !== "2" }),
   );
+
   assert.deepEqual(decision, { kind: "answer", value: 2, possible: UP_TO_EIGHT });
 });
 

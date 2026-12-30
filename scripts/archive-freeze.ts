@@ -56,43 +56,55 @@ function sha256(text: string): string {
 
 export function freezeFailures(root: string, pins: Pins = PINS): string[] {
   const failures: string[] = [];
+
   if (git(root, ["rev-parse", "--verify", `${pins.commit}^{commit}`]) === null) {
     return [`the pinned archive commit ${pins.commit} is not reachable`];
   }
+
   const tagObject = git(root, ["cat-file", "-t", `refs/tags/${pins.tag}`]);
+
   if (tagObject === null) failures.push(`the tag ${pins.tag} is missing`);
   else if (tagObject.trim() !== "tag")
     failures.push(`the tag ${pins.tag} is not annotated; its target can move`);
   const tagTarget = git(root, ["rev-list", "-n", "1", `refs/tags/${pins.tag}`]);
+
   if (tagTarget !== null && tagTarget.trim() !== pins.commit)
     failures.push(`the tag ${pins.tag} points at ${tagTarget.trim()}, not ${pins.commit}`);
 
   for (const [path, digest] of Object.entries(pins.files)) {
     const text = git(root, ["show", `${pins.commit}:${path}`]);
+
     if (text === null) failures.push(`${path} is not retrievable at ${pins.commit}`);
     else if (sha256(text) !== digest) failures.push(`${path} no longer matches its digest`);
   }
 
   const tree = git(root, ["ls-tree", "-r", pins.commit, "openspec"]);
+
   if (tree === null) failures.push(`the openspec tree is not retrievable at ${pins.commit}`);
   else {
     const entries = tree.split("\n").filter(Boolean).length;
+
     if (entries !== pins.tree.entries)
       failures.push(`the archive holds ${entries} entries, not ${pins.tree.entries}`);
+
     if (sha256(tree) !== pins.tree.sha256) failures.push("the archive file list changed");
   }
+
   return failures;
 }
 
 function main(): void {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const failures = freezeFailures(root);
+
   if (failures.length) {
     for (const failure of failures) console.error(failure);
     console.error(`Archive freeze check failed: ${failures.length} problem(s).`);
     process.exitCode = 1;
+
     return;
   }
+
   console.log(
     `Archive freeze check passed: ${PINS.tree.entries} files at ${PINS.commit} via ${PINS.tag}.`,
   );

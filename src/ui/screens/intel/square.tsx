@@ -3,6 +3,7 @@ import type { analyzeNotebook } from "../../../application/intel/analysis.ts";
 import { useShellPorts } from "../../ports.ts";
 
 type SeatStatus = ReturnType<typeof analyzeNotebook>["seats"][number]["status"];
+
 export const seatStyle = {
   good: {
     text: "text-success",
@@ -45,7 +46,9 @@ export function TownSquare({
     strings: { t },
     assets,
   } = useShellPorts();
+
   const dense = seats.length > 10;
+
   return (
     <div
       role="group"
@@ -74,6 +77,7 @@ export function TownSquare({
       {seats.map(({ status }, i) => {
         const angle = (2 * Math.PI * i) / seats.length - Math.PI / 2;
         const tone = seatStyle[status];
+
         return (
           <button
             type="button"

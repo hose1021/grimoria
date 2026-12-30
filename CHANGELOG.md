@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Enable the anti-slop Oxlint rules and clean existing findings across source, tests and scripts; add shared external value guards and pin `@oxlint/plugins` to Oxlint 1.93.0 (#1054)
+
 ## [1.5.1] - 2026-12-30
 
 ### Changed

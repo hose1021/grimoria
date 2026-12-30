@@ -13,6 +13,7 @@ function game(): GameState {
   state.setup.count = 6;
   state.setup.roles = ["washerwoman", "chef", "soldier", "saint", "spy", "imp"];
   state.setup.bluffs = [];
+
   const dealt = dealGame(state, {
     assignment: {
       1: "washerwoman",
@@ -23,7 +24,9 @@ function game(): GameState {
       6: "imp",
     },
   });
+
   assert.equal(dealt.ok, true, JSON.stringify(dealt));
+
   return state;
 }
 
@@ -47,16 +50,21 @@ function washerwoman(state: GameState) {
 test("every offered Washerwoman option with a fitting pair passes secretsErrors (TB-WASHERWOMAN-01)", () => {
   const state = game();
   state.setup.info.washerwoman = { roleId: "chef", pair: ["1", "2"] };
+
   for (const roleId of washerwoman(state)) {
     const holder = Object.values(state.players).find((player) => player.roleId === roleId);
     // The pair must fit the answer: the holder, or the Spy for an absent role.
     const pair = !holder ? ["1", "5"] : holder.id === "1" ? ["1", "2"] : ["1", holder.id];
+    // SAFETY: `pair` is always built from two seat ids.
     state.setup.info.washerwoman = { roleId, pair: pair as [string, string] };
+
     const problems = secretsErrors(state).filter(
       (problem) => problem.code === "info-washerwoman" || problem.code.endsWith("-washerwoman"),
     );
+
     assert.deepEqual(problems, [], roleId + " with the pair " + pair.join("/"));
   }
+
   // The registering Spy is one of the pair: the not-in-play Empath is offered
   // and accepted with that same pair.
   state.setup.info.washerwoman = { roleId: "chef", pair: ["1", "5"] };
@@ -86,6 +94,7 @@ test("the done mark agrees with the engine for every Washerwoman answer (TB-WASH
 
 test("no not-in-play Minion is offered without a Recluse in the pair (TB-INVESTIGATOR-01)", () => {
   const state = game();
+
   const options = infoRoleChoices({
     team: "minion",
     forDrunk: false,
@@ -93,6 +102,7 @@ test("no not-in-play Minion is offered without a Recluse in the pair (TB-INVESTI
     scriptRoles: state.script?.roles ?? [],
     pairRoles: ["chef", "spy"],
   });
+
   assert.deepEqual(options, ["spy"], "a Spy is not a Minion registration");
   state.setup.info.investigator = { roleId: "spy", pair: ["5", "2"] };
   assert.deepEqual(

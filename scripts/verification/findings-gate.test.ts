@@ -4,18 +4,19 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import { resolveBase } from "./findings-gate.ts";
+import { isExternalRecord, isString } from "../../src/core/model/external.ts";
 
-const manifest: unknown = JSON.parse(
+const manifest: ExternalValue = JSON.parse(
   readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
 );
-const scripts: Record<string, string> =
-  manifest &&
-  typeof manifest === "object" &&
-  "scripts" in manifest &&
-  manifest.scripts &&
-  typeof manifest.scripts === "object"
-    ? (manifest.scripts as Record<string, string>)
-    : {};
+
+const scripts: Record<string, string> = {};
+
+if (isExternalRecord(manifest) && isExternalRecord(manifest.scripts)) {
+  for (const [key, value] of Object.entries(manifest.scripts)) {
+    if (isString(value)) scripts[key] = value;
+  }
+}
 
 const steps = (scripts.verify ?? "").split("&&").map((step) => step.trim());
 

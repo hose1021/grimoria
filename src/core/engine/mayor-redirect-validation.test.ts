@@ -9,41 +9,52 @@ import { ACQUIRED_WIDOW_RULESET_VERSION } from "./command-versions.ts";
 function game(version?: string, monk = false) {
   const state = createGame(5),
     runtime = createRuntime();
+
   const assignment: Record<string, RoleId> = monk
     ? { "1": "mayor", "2": "chef", "3": "monk", "4": "poisoner", "5": "imp" }
     : { "1": "mayor", "2": "soldier", "3": "monk", "4": "poisoner", "5": "imp" };
+
   let n = 0;
-  const attempt = (type: Command["type"], payload: Record<string, unknown> = {}) =>
-    applyCommand(
-      state,
-      {
-        type,
-        payload,
-        id: "mayor-" + ++n,
-        at: "2030-01-01T00:00:00Z",
-        ...(version ? { rulesetVersion: version } : {}),
-      } as Command,
-      runtime,
-    );
-  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+
+  const attempt = (type: Command["type"], payload: ExternalRecord = {}) => {
+    const command: Command = {
+      id: "mayor-" + ++n,
+      type,
+      payload,
+      at: "2030-01-01T00:00:00Z",
+    };
+
+    if (version) command.rulesetVersion = version;
+
+    return applyCommand(state, command, runtime);
+  };
+
+  const run = (type: Command["type"], payload: ExternalRecord = {}) => {
     const x = attempt(type, payload);
     assert.equal(x.status, "allowed", JSON.stringify(x));
+
     return x;
   };
-  const refuse = (payload: Record<string, unknown>) => {
+
+  const refuse = (payload: ExternalRecord) => {
     const before = canonicalState(state),
       journal = JSON.stringify(state.journal);
+
     const x = attempt("completeNightStep", payload);
     assert.notEqual(x.status, "allowed", JSON.stringify(x));
     assert.deepEqual(canonicalState(state), before);
     assert.equal(JSON.stringify(state.journal), journal);
+
     return x;
   };
+
   const replays = () => {
     const x = replay(state.journal);
     assert.equal(x.ok, true, JSON.stringify(x));
+
     if (x.ok) assert.deepEqual(canonicalState(x.state), canonicalState(state));
   };
+
   run("bagUpdate", {
     patch: {
       script: troubleBrewingScript(),
@@ -56,20 +67,25 @@ function game(version?: string, monk = false) {
   });
   run("startGame", { options: { assignment } });
   run("completeNightStep", { key: currentStep(state)!.key, targetIds: ["4"] });
+
   if (monk) run("completeNightStep", { key: currentStep(state)!.key });
   run("endNight");
   run("executeByDecision", { playerId: monk ? "2" : "3" });
   run("endDay");
   run("completeNightStep", { key: currentStep(state)!.key, targetIds: ["4"] });
+
   if (monk) run("completeNightStep", { key: currentStep(state)!.key, targetIds: ["4"] });
   assert.equal(currentStep(state)?.roleId, "imp");
+
   const attack = (redirectId: string) => ({
     key: currentStep(state)!.key,
     targetIds: ["1"],
     redirectId,
   });
+
   return { state, run, refuse, replays, attack };
 }
+
 test("a lethal Mayor attack rejects its own or an unknown redirect seat without mutation (TB-MAYOR-01)", () => {
   for (const id of ["1", "nonexistent"]) {
     const g = game();
@@ -87,6 +103,7 @@ test("choosing a real alternate Mayor victim retains all official protection opt
     const g = game();
     g.run("completeNightStep", g.attack(target));
     assert.equal(g.state.players["1"]!.alive, true);
+
     if (target === "2") assert.equal(g.state.players["2"]!.alive, true, "healthy Soldier survives");
     else if (target === "3")
       assert.equal(
@@ -97,6 +114,7 @@ test("choosing a real alternate Mayor victim retains all official protection opt
     else assert.equal(g.state.players["4"]!.alive, false, "real unprotected target dies");
     g.replays();
   }
+
   const monk = game(undefined, true);
   monk.run("completeNightStep", monk.attack("4"));
   assert.equal(monk.state.players["1"]!.alive, true);

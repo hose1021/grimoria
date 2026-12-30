@@ -16,8 +16,10 @@ export const role = {
       // or a choice without a character, makes nobody mad.
       resolve({ targetIds, chosenRoleId, impaired, at, nameOf }) {
         const playerId = targetIds[0];
+
         if (!playerId || !chosenRoleId || impaired) return { kind: "no-effect" };
         const name = nameOf(playerId);
+
         return {
           kind: "effects",
           effects: [

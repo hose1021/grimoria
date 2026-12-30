@@ -4,6 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createGame, orderedPlayers, publicGameView, validateState } from "../model/state.ts";
+import { isExternalRecord, isString } from "../model/external.ts";
 import { deriveBagExtras } from "../model/presets.ts";
 import {
   ALL_ROLES,
@@ -41,10 +42,10 @@ import {
   targetBounds,
   validateCommand,
 } from "./index.ts";
-import type { GameState, NightStep, RoleId, Script } from "../model/types.ts";
+import type { GameState, NightStep, RoleId } from "../model/types.ts";
 import type { InfoResult } from "./information.ts";
 
-const EDITIONS: Record<string, { script: () => Script; table: typeof TB; all: RoleId[] }> = {
+const EDITIONS = {
   tb: { script: troubleBrewingScript, table: TB, all: ALL_ROLES },
   bmr: { script: badMoonRisingScript, table: BMR, all: BMR_ALL },
   snv: { script: sectsAndVioletsScript, table: SNV, all: SNV_ALL },
@@ -65,11 +66,13 @@ function make(
   state.scriptId = scriptId;
   state.setup.count = count;
   const required = [...new Set(Object.values(assignment))];
-  const have: Record<string, number> = { townsfolk: 0, outsider: 0, minion: 0, demon: 0 };
+  const have = { townsfolk: 0, outsider: 0, minion: 0, demon: 0 };
+
   for (const id of required) have[roleTeam(id)!] += 1;
   const target = compositionFor(count, required);
   assert.ok(target, "a composition exists for " + count);
   const roles = [...required];
+
   for (const team of ["outsider", "townsfolk", "minion", "demon"] as const) {
     const need = target[team] - have[team];
     assert.ok(need >= 0, "too many " + team + " in fixture");
@@ -77,6 +80,7 @@ function make(
     assert.ok(pool.length >= need, "not enough " + team + " roles");
     roles.push(...pool.slice(0, need));
   }
+
   assert.equal(roles.length, count);
   state.setup.roles = roles;
   const extras = deriveBagExtras(count, roles, edition.all);
@@ -89,10 +93,13 @@ function make(
   state.setup.evilTwinGoodId = extras.evilTwinGoodId;
   const full = { ...assignment };
   const spare = roles.filter((id) => !required.includes(id));
+
   for (const id of state.order) if (!full[id]) full[id] = spare.shift()!;
   const dealt = dealGame(state, { assignment: full });
   assert.equal(dealt.ok, true, JSON.stringify(dealt));
+
   for (const id of state.order) state.players[id].name = "P" + id;
+
   return state;
 }
 
@@ -100,19 +107,26 @@ function stepFor(state: GameState, roleId: RoleId): NightStep {
   const step = state.night.queue.find(
     (candidate) => candidate.roleId === roleId && !candidate.skipped && !candidate.done,
   );
+
   assert.ok(step, roleId + " has an open step");
+
   return step;
 }
 
-function givenFor(info: InfoResult): Record<string, unknown> | undefined {
+function givenFor(info: InfoResult): ExternalRecord | undefined {
   if (!info.needsChoice) return undefined;
   const first = info.options?.[0];
+
   if (info.kind === "number") return { kind: "number", value: Number(first), needsChoice: false };
+
   if (info.kind === "yes-no") return { kind: "yes-no", value: Boolean(first), needsChoice: false };
+
   if (info.kind === "role-pair" || info.kind === "player-pair")
     return { kind: info.kind, pair: String(first).split("|"), needsChoice: false };
+
   if (info.kind === "character" || info.kind === "one-of-two")
     return { kind: info.kind, roleId: String(first), needsChoice: false };
+
   return { kind: info.kind, needsChoice: false };
 }
 
@@ -121,42 +135,63 @@ function givenFor(info: InfoResult): Record<string, unknown> | undefined {
 function finishNight(state: GameState, pukkaFirst?: string): void {
   for (let guard = 0; guard < 80; guard += 1) {
     const pending = state.night.queue.find((step) => step.pending?.kind === "demon-inheritance");
+
     if (pending) {
-      const option = pending.pending!.options?.[0] as { id: string } | undefined;
+      const option = optionRecord(pending.pending!.options?.[0]);
       assert.ok(option, "the pending inheritance offers an heir");
       assert.equal(chooseDemonHeir(state, pending.key, option.id).ok, true);
       continue;
     }
+
     const step = currentStep(state);
+
     if (!step) return;
+
     if (step.kind === "system") {
       assert.equal(completeStep(state, step.key, {}).ok, true);
       continue;
     }
+
     const pool = state.order.filter(
       (id) => state.players[id].alive && id !== step.actorId && id !== step.previousTarget,
     );
+
     let targetIds = pool.slice(0, targetBounds(step).min);
+
     if (step.roleId === "pukka" && state.night.number === 1 && pukkaFirst) targetIds = [pukkaFirst];
     const info = infoForStep(state, step, { targetIds });
     const given = givenFor(info);
-    const payload: Record<string, unknown> = { targetIds };
+    const payload: ExternalRecord = { targetIds };
+
     if (given) payload.given = given;
+
     if ((step.roleId === "sailor" || step.roleId === "innkeeper") && targetIds.length)
       payload.drunkId = targetIds[0];
     const result = completeStep(state, step.key, payload);
     assert.equal(result.ok, true, step.key + ": " + JSON.stringify(result));
   }
+
   assert.fail("night did not finish");
 }
 
 const wakeSteps = (state: GameState) =>
   state.night.queue.filter((step) => step.system === "demonchange");
 
+function optionRecord(option: ExternalValue | undefined) {
+  if (!isExternalRecord(option)) return null;
+  const { id, roleId } = option;
+
+  if (!isString(id) || !isString(roleId)) return null;
+
+  return { id, roleId };
+}
+
 const pendingOptions = (step: NightStep) =>
-  ((step.pending?.options || []) as Array<{ id: string; roleId: RoleId }>).map(
-    (option) => option.id,
-  );
+  (step.pending?.options || []).flatMap((option) => {
+    const record = optionRecord(option);
+
+    return record ? [record.id] : [];
+  });
 
 // Imp r3242 and Scarlet Woman r3267: "If five or more players are alive when the
 // Imp kills themself at night, the Scarlet Woman must become the new Imp" and
@@ -179,6 +214,7 @@ test("a sober Scarlet Woman takes an Imp self-kill ahead of another living Minio
     },
     10,
   );
+
   startNight(state);
   finishNight(state);
   assert.equal(endNight(state).ok, true);
@@ -207,6 +243,7 @@ test("a sober Scarlet Woman takes an Imp self-kill ahead of another living Minio
     "the new Imp does not act again that night",
   );
   assert.deepEqual(validateState(state), []);
+
   for (const secret of ["roleId", "shownRoleId", "bluffs", "notes", "effects"]) {
     assert.equal(JSON.stringify(publicGameView(state)).includes(secret), false);
   }
@@ -232,6 +269,7 @@ test("a poisoned Scarlet Woman leaves the heir to the host, and the chosen Minio
     },
     10,
   );
+
   startNight(state);
   finishNight(state);
   assert.equal(endNight(state).ok, true);
@@ -285,9 +323,11 @@ test("a Pukka that poisons the dead Moonchild saves the Courtier (BMR-PUKKA-04, 
   const nomination = nominate(state, "4", "1");
   assert.equal(nomination.ok, true, JSON.stringify(nomination));
   const id = state.day.nominations[0]!.id;
+
   const alive = orderedPlayers(state)
     .filter((player) => player.alive)
     .map((player) => player.id);
+
   assert.equal(recordVotes(state, id, alive).ok, true);
   assert.equal(execute(state, id).ok, true);
   assert.equal(state.players["1"].alive, false, "the Moonchild is executed");
@@ -340,6 +380,7 @@ test("a living Vortox forces the Oracle's false answer and journals the reason (
       given: { kind: "number", value: 1, needsChoice: false },
     },
   });
+
   assert.notEqual(rejected.status, "allowed", "the true answer must be rejected");
 
   const falseValue = Number(info.options![0]);
@@ -347,6 +388,7 @@ test("a living Vortox forces the Oracle's false answer and journals the reason (
   const seatsBefore = JSON.stringify(state.players);
   const effectsBefore = JSON.stringify(state.effects);
   const deathsBefore = JSON.stringify(state.deaths);
+
   const applied = applyCommand(state, {
     id: "vortox-false",
     type: "completeNightStep",
@@ -356,6 +398,7 @@ test("a living Vortox forces the Oracle's false answer and journals the reason (
       given: { kind: "number", value: falseValue, needsChoice: false },
     },
   });
+
   assert.equal(applied.status, "allowed", JSON.stringify(applied));
   assert.deepEqual(state.night.queue.find((candidate) => candidate.key === step.key)!.given, {
     kind: "number",

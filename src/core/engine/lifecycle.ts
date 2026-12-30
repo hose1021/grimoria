@@ -9,7 +9,7 @@ export interface PhaseRejection {
   ok: false;
   errorCode: string;
   error: string;
-  [key: string]: unknown;
+  [key: string]: ExternalValue;
 }
 
 export interface PhasePolicy {
@@ -118,9 +118,14 @@ export function lifecycleGuard(
   if (type === "setOrder" && !restrictsSeatOrder(rulesetVersion)) {
     return state.winner ? GAME_OVER : null;
   }
+
   const policy = COMMAND_PHASES[type];
+
   if (policy.phases === "any") return null;
+
   if (state.winner) return GAME_OVER;
+
   if (policy.phases.includes(state.phase)) return null;
+
   return policy.reject;
 }

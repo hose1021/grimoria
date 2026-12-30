@@ -23,16 +23,21 @@ export const role = {
       infoKind: "balloonist",
       resolve(context) {
         const previousTeam = context.previousBalloonistType;
+
         // The character type is the token's team. A seat without a known
         // character stays offerable, as before.
         const legal = previousTeam
           ? context.seatIds.filter((id) => {
               const roleId = context.actualRoleOf(id);
+
               return roleId == null || roleTeam(roleId) !== previousTeam;
             })
           : context.seatIds.slice();
+
         const value = legal[0] ?? null;
+
         if (value == null) return { kind: "note", text: "Больше некого показать." };
+
         // A working Balloonist picks a different type; an impaired one may be
         // shown any seat, so the false answer keeps every seat possible.
         return { kind: "answer", value, legal, possible: context.seatIds.slice() };

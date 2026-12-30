@@ -6,13 +6,23 @@
 
 const CITATION = /`([^`]+\.test\.ts)`\s+"([^"]+)"/g;
 const IDENTIFIER = /\b(?:TB|BMR|SNV|CAR|SYS)-[A-Z0-9]+-\d{2}\b/g;
-const LEVELS: Record<string, true> = {
+
+interface Levels {
+  [level: string]: true | undefined;
+}
+
+const LEVELS: Levels = {
   verified: true,
   "implemented-unverified": true,
   "host-choice": true,
   unsupported: true,
 };
-const PREFIX: Record<string, string> = { tb: "TB", bmr: "BMR", snv: "SNV" };
+
+interface EditionPrefixes {
+  [edition: string]: string;
+}
+
+const PREFIX: EditionPrefixes = { tb: "TB", bmr: "BMR", snv: "SNV" };
 
 /** One test citation: the file it lives in and the test name it names. */
 export interface Citation {
@@ -66,14 +76,19 @@ export function identifiersIn(cell: string): string[] {
 export function parseRuleDoc(text: string): RuleDoc {
   const editionLine = /^Edition:\s*(\S+)\s*$/m.exec(text);
   const rules: RuleRow[] = [];
+
   for (const line of text.split("\n")) {
     const trimmed = line.trim();
+
     if (!trimmed.startsWith("|") || !trimmed.endsWith("|")) continue;
+
     const cells = trimmed
       .slice(1, -1)
       .split("|")
       .map((cell) => cell.trim());
+
     if (cells.length !== 4) continue;
+
     if (cells[0] === "Rule ID" || cells[0].startsWith("---")) continue;
     rules.push({
       id: cells[0],
@@ -82,6 +97,7 @@ export function parseRuleDoc(text: string): RuleDoc {
       citations: citationsOf(cells[3]),
     });
   }
+
   return { edition: editionLine ? editionLine[1] : null, rules };
 }
 
@@ -91,9 +107,11 @@ export function parseRuleDoc(text: string): RuleDoc {
  */
 export function matrixRuleRows(matrixRows: string[][]): MatrixRuleRow[] {
   const rows: MatrixRuleRow[] = [];
+
   for (const cells of matrixRows) {
     if (cells.length < 3) continue;
     const level = cells[cells.length - 1];
+
     if (!LEVELS[level]) continue;
     const first = cells[0];
     const role = /^`([a-z]+)`/.exec(first);
@@ -110,6 +128,7 @@ export function matrixRuleRows(matrixRows: string[][]): MatrixRuleRow[] {
       citations: citationsOf(cells[cells.length - 2]),
     });
   }
+
   return rows;
 }
 
@@ -121,22 +140,28 @@ export function matrixRuleRows(matrixRows: string[][]): MatrixRuleRow[] {
 export function matrixLevelRows(matrix: string): Array<{ id: string; level: string }> {
   const cellsOf = (line: string): string[] | null => {
     const trimmed = line.trim();
+
     if (!trimmed.startsWith("|") || !trimmed.endsWith("|")) return null;
+
     return trimmed
       .slice(1, -1)
       .split("|")
       .map((cell) => cell.trim());
   };
+
   const rows: Array<{ id: string; level: string }> = [];
+
   for (const cells of matrix
     .split("\n")
     .map(cellsOf)
     .filter((entry) => entry !== null)) {
     if (cells.length < 3) continue;
     const ids = identifiersIn(cells[0] ?? "");
+
     if (ids.length !== 1) continue;
     rows.push({ id: ids[0]!, level: cells[cells.length - 1] ?? "" });
   }
+
   return rows;
 }
 
@@ -168,11 +193,15 @@ export function traceabilityFailures({
 
   const declare = (source: string, rule: RuleRow): void => {
     const existing = declarations.get(rule.id);
+
     if (existing) {
       failures.push(`identifier ${rule.id} is declared in ${existing.source} and ${source}`);
+
       return;
     }
+
     declarations.set(rule.id, { level: rule.level, revision: rule.revision, source });
+
     if (!LEVELS[rule.level]) {
       failures.push(`${rule.id} has unknown level ${rule.level}`);
     }
@@ -180,8 +209,10 @@ export function traceabilityFailures({
 
   for (const doc of docs) {
     for (const rule of doc.rules) declare(`${doc.role}/registry`, rule);
+
     if (doc.edition !== null) {
       const edition = editionOf(doc.role);
+
       if (doc.edition !== edition) {
         failures.push(
           `${doc.role}/registry says edition ${doc.edition}, the model says ${edition}`,
@@ -194,17 +225,21 @@ export function traceabilityFailures({
         }
       }
     }
+
     const count = rows.filter((row) => row.role === doc.role).length;
+
     if (doc.rules.length !== count) {
       failures.push(
         `${doc.role}/registry lists ${doc.rules.length} rules, the matrix has ${count} rows`,
       );
     }
   }
+
   for (const rule of shared) declare("docs/rules-shared.md", rule);
 
   for (const rule of sharedDoc) {
     const declared = declarations.get(rule.id);
+
     if (!declared || declared.source !== "docs/rules-shared.md") {
       failures.push(`${rule.id} is declared in docs/rules-shared.md but not in rules/shared.json`);
     } else if (rule.revision !== declared.revision) {
@@ -221,6 +256,7 @@ export function traceabilityFailures({
   }
 
   const used = new Map<string, string>();
+
   for (const row of rows) {
     if (row.id === null) {
       failures.push(
@@ -228,8 +264,10 @@ export function traceabilityFailures({
       );
       continue;
     }
+
     const id = row.id;
     const earlier = used.get(id);
+
     if (earlier === undefined) {
       used.set(id, row.label);
     } else {
@@ -237,6 +275,7 @@ export function traceabilityFailures({
     }
 
     const declared = declarations.get(id);
+
     if (!declared) {
       failures.push(`matrix row "${row.label}" carries ${id}, which no rule document declares`);
     } else {
@@ -245,9 +284,11 @@ export function traceabilityFailures({
           `${id} is ${row.level} in the matrix and ${declared.level} in ${declared.source}`,
         );
       }
+
       if (row.role !== null) {
         const doc = docs.find((candidate) => candidate.role === row.role);
         const own = doc?.rules.find((rule) => rule.id === id);
+
         if (!own) {
           failures.push(
             `${id} in matrix row "${row.label}" is not declared in ${row.role}/registry`,
@@ -257,8 +298,10 @@ export function traceabilityFailures({
             `${id} references matrix row ${row.revision}, but ${row.role}/registry names ${own.revision}`,
           );
         }
+
         const edition = editionOf(row.role);
         const prefix = edition === null ? undefined : PREFIX[edition];
+
         if (prefix && !id.startsWith(prefix + "-")) {
           failures.push(`${id} does not start with ${prefix}-`);
         }
@@ -268,21 +311,27 @@ export function traceabilityFailures({
     }
 
     if (row.level !== "verified") continue;
+
     for (const citation of row.citations) {
       const found = identifiersIn(citation.name);
+
       const declared = (foundId: string): boolean =>
         declarations.has(foundId) || declarations.has(aliases.get(foundId) ?? "");
+
       if (found.length && !found.some(declared)) {
         failures.push(
           `${row.role ?? "the shared document"} cites "${citation.name}" with an identifier not declared in the rule documents (${found.join(", ")})`,
         );
       }
     }
+
     if (!row.citations.some((citation) => citation.name.includes(id))) {
       const names = row.citations.map((citation) => `"${citation.name}"`).join(", ");
+
       const anyIdentifier = row.citations.some(
         (citation) => identifiersIn(citation.name).length > 0,
       );
+
       if (!row.citations.length) {
         failures.push(`matrix row "${row.label}" is verified without a named test citation`);
       } else if (anyIdentifier) {
@@ -295,6 +344,7 @@ export function traceabilityFailures({
 
   for (const rule of shared) {
     if (rule.level !== "verified") continue;
+
     if (!rule.citations.some((citation) => citation.name.includes(rule.id))) {
       failures.push(
         `${rule.id} in docs/rules-shared.md is verified without a test that carries it`,

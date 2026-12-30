@@ -35,7 +35,9 @@ export const role = {
         const remaining = context.seatIds.filter((id) => !shown.includes(id));
         const legal = remaining.filter((id) => context.mayRegisterAs(id, "evil"));
         const value = legal[0] ?? remaining[0] ?? null;
+
         if (value == null) return { kind: "note", text: "Больше некого показать." };
+
         return { kind: "answer", value, legal, possible: remaining };
       },
     },

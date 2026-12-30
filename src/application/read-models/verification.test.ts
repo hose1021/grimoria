@@ -7,6 +7,7 @@ import { seatProjection, tableProjection } from "./table.ts";
 
 function withEffect(kind: "poison" | "drunk", targetId: string): GameState {
   const game = createGame(7);
+
   const effect: Effect = {
     id: "verification-" + kind,
     kind,
@@ -16,7 +17,9 @@ function withEffect(kind: "poison" | "drunk", targetId: string): GameState {
     expires: null,
     active: true,
   };
+
   game.effects.push(effect);
+
   return game;
 }
 

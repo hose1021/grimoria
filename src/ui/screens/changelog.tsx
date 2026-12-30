@@ -20,6 +20,7 @@ interface RawGlob {
   ): Record<string, string>;
 }
 
+// SAFETY: Vite's eager raw glob returns the CHANGELOG.md text keyed by its path.
 const CHANGELOG =
   (import.meta as ImportMeta & { glob: RawGlob }).glob("/CHANGELOG.md", {
     query: "?raw",
@@ -27,12 +28,16 @@ const CHANGELOG =
     eager: true,
   })["/CHANGELOG.md"] ?? "";
 
-const SECTION_KEYS: Record<string, string> = {
+const SECTION_KEYS = {
   Added: "changelogAdded",
   Changed: "changelogChanged",
   Fixed: "changelogFixed",
   Removed: "changelogRemoved",
-};
+} satisfies Record<string, string>;
+
+type SectionKey = keyof typeof SECTION_KEYS;
+
+const isSectionKey = (title: string): title is SectionKey => title in SECTION_KEYS;
 
 const ISSUE_URL = "https://github.com/hose1021/grimoria/issues/";
 
@@ -43,6 +48,7 @@ const anchor = (release: ChangelogRelease) =>
 
 function Inline({ text }: { text: string }) {
   const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g);
+
   return (
     <>
       {parts.map((part, index) => {
@@ -56,6 +62,7 @@ function Inline({ text }: { text: string }) {
             </code>
           );
         }
+
         if (part.startsWith("**") && part.endsWith("**")) {
           return (
             <strong key={index} className="font-semibold text-text">
@@ -63,7 +70,9 @@ function Inline({ text }: { text: string }) {
             </strong>
           );
         }
+
         const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
+
         if (link?.[1] && link[2]) {
           return (
             <a
@@ -77,6 +86,7 @@ function Inline({ text }: { text: string }) {
             </a>
           );
         }
+
         return <span key={index}>{part}</span>;
       })}
     </>
@@ -101,6 +111,7 @@ function Section({
       <ul className="m-0 list-none space-y-2.5 p-0">
         {section.items.map((item) => {
           const entry = splitIssueRefs(item);
+
           return (
             <li key={item} className="text-[14.5px] leading-[1.62] text-pretty text-muted">
               <Inline text={entry.text} />
@@ -133,11 +144,13 @@ export function ChangelogScreen() {
   // already tried to find the fragment in the empty shell.
   useEffect(() => {
     const id = window.location.hash.slice(1);
+
     if (id.startsWith("release-")) document.getElementById(id)?.scrollIntoView();
   }, []);
   const ports = useShellPorts();
   const t = ports.strings.t;
   const current = RELEASES.find((release) => release.version === APP_VERSION);
+
   return (
     <>
       <ArcaneAppBar current="changelog" />
@@ -229,7 +242,10 @@ export function ChangelogScreen() {
 
                   <div className="mt-5 max-w-[64ch]">
                     {release.sections.map((section) => {
-                      const key = SECTION_KEYS[section.title];
+                      const key = isSectionKey(section.title)
+                        ? SECTION_KEYS[section.title]
+                        : undefined;
+
                       return (
                         <Section
                           key={section.title}

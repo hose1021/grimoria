@@ -9,6 +9,7 @@
 // compact bag order, so a new record belongs at its edition and team, not at
 // the end.
 export type CharacterTeam = "townsfolk" | "outsider" | "minion" | "demon";
+
 export type CharacterEdition = "tb" | "bmr" | "snv" | "carousel";
 
 // One classification for every supported character, derived from the audit
@@ -240,9 +241,12 @@ export const CAROUSEL_CHARACTERS = {
 } as const satisfies Record<string, CharacterRecord>;
 
 export type CarouselRoleId = keyof typeof CAROUSEL_CHARACTERS;
+
 export type EngineRoleId = SupportedRoleId | CarouselRoleId;
 
-export const CAROUSEL_ROLE_IDS = Object.keys(CAROUSEL_CHARACTERS) as readonly CarouselRoleId[];
+export const CAROUSEL_ROLE_IDS = Object.keys(CAROUSEL_CHARACTERS).filter(
+  (id): id is keyof typeof CAROUSEL_CHARACTERS => Object.hasOwn(CAROUSEL_CHARACTERS, id),
+);
 
 /**
  * Fabled characters printed on a scenario but never seated or dealt. They
@@ -269,9 +273,13 @@ export const FABLED_CHARACTERS = {
 
 export type FabledRoleId = keyof typeof FABLED_CHARACTERS;
 
-export const FABLED_ROLE_IDS = Object.keys(FABLED_CHARACTERS) as readonly FabledRoleId[];
+export const FABLED_ROLE_IDS = Object.keys(FABLED_CHARACTERS).filter(
+  (id): id is keyof typeof FABLED_CHARACTERS => Object.hasOwn(FABLED_CHARACTERS, id),
+);
 
 export type SupportedRoleId = keyof typeof CHARACTERS;
 
 /** Every supported character id, in model order. */
-export const SUPPORTED_ROLE_IDS = Object.keys(CHARACTERS) as readonly SupportedRoleId[];
+export const SUPPORTED_ROLE_IDS = Object.keys(CHARACTERS).filter(
+  (id): id is keyof typeof CHARACTERS => Object.hasOwn(CHARACTERS, id),
+);

@@ -8,16 +8,16 @@ import type {
 import type { CommandPayloads } from "../commands/contracts.ts";
 
 interface DomainOutcome {
-  [key: string]: unknown;
+  [key: string]: ExternalValue;
   ok?: boolean;
   status?: string;
-  choice?: unknown;
+  choice?: ExternalValue;
   errorCode?: string | null;
   reason?: string;
   error?: string;
   errors?: string[] | null;
-  result?: unknown;
-  followUp?: unknown;
+  result?: ExternalValue;
+  followUp?: ExternalValue;
 }
 
 // Command API: the only path for game-state changes.
@@ -35,6 +35,7 @@ interface DomainOutcome {
 // A successful command is recorded in `state.applied` by command id, so a
 // repeated apply is a no-op. Event derivation is the domain diff used by
 // preview and by the future replay log.
+import { isExternalRecord, isObjectLike, isString } from "../model/external.ts";
 import { clone, playerById } from "../model/state.ts";
 import { createExecutionContext } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
@@ -106,9 +107,13 @@ import {
   replaceContents,
   sameValue,
 } from "./command-state.ts";
+
 export { canonicalState, checkInvariants } from "./command-state.ts";
+
 import type { CommandMeta } from "./command-journal.ts";
+
 export { startGame } from "./setup-commands.ts";
+
 import {
   bagUpdate,
   importGame,
@@ -123,12 +128,14 @@ import {
 } from "./setup-commands.ts";
 
 export { RULESET_VERSION, SUPPORTED_RULESET_VERSIONS } from "./command-versions.ts";
+
 import {
   SUPPORTED_RULESET_VERSIONS,
   enforcesSvCommandContracts,
   resolvesSvMayorRedirect,
   requiresBmrKillingOutcome,
 } from "./command-versions.ts";
+
 export const COMMAND_STATUS = {
   ALLOWED: "allowed",
   REJECTED: "rejected",
@@ -138,34 +145,36 @@ export const COMMAND_STATUS = {
 // ---------------------------------------------------------------------------
 // Command handlers
 
-const asRecordOrNull = (value: unknown): Record<string, unknown> | null =>
-  value !== null && typeof value === "object" ? (value as Record<string, unknown>) : null;
+const asRecordOrNull = (value: ExternalValue): ExternalRecord | null =>
+  isExternalRecord(value) ? value : null;
 
-const asOutcome = (value: unknown): RawOutcome => asRecordOrNull(value) || {};
+const asOutcome = (value: ExternalValue): RawOutcome => asRecordOrNull(value) || {};
 
 // Engine handlers return a loose result; these fields are the ones the wrapper reads.
 interface RawOutcome {
   ok?: boolean;
   status?: string;
-  choice?: unknown;
+  choice?: ExternalValue;
   needsChoice?: boolean;
   needsRedirect?: boolean;
   needsDeathSource?: boolean;
   needsSetup?: boolean;
-  info?: { options?: unknown[] } | null;
-  options?: unknown[];
+  info?: { options?: ExternalValue[] } | null;
+  options?: ExternalValue[];
   errorCode?: string | null;
   error?: string;
   errors?: string[] | null;
   reason?: string;
-  result?: unknown;
-  followUp?: unknown;
-  pendingInheritance?: { options?: unknown[] } | null;
+  result?: ExternalValue;
+  followUp?: ExternalValue;
+  pendingInheritance?: { options?: ExternalValue[] } | null;
 }
 
-function commandResult(raw: unknown): DomainOutcome {
+function commandResult(raw: ExternalValue): DomainOutcome {
   const view = asOutcome(raw);
-  if (!raw || typeof raw !== "object") return { ok: true, result: raw || null };
+
+  if (!raw || !isObjectLike(raw)) return { ok: true, result: raw || null };
+
   if (view.ok === false) {
     if (view.needsChoice) {
       return {
@@ -179,6 +188,7 @@ function commandResult(raw: unknown): DomainOutcome {
         reason: view.error || "Требуется решение ведущего.",
       };
     }
+
     if (view.needsDeathSource) {
       return {
         status: COMMAND_STATUS.CHOICE,
@@ -187,6 +197,7 @@ function commandResult(raw: unknown): DomainOutcome {
         reason: view.error || "Укажите причину смерти.",
       };
     }
+
     if (view.needsRedirect) {
       return {
         status: COMMAND_STATUS.CHOICE,
@@ -195,6 +206,7 @@ function commandResult(raw: unknown): DomainOutcome {
         reason: view.error || "Выберите перенаправление.",
       };
     }
+
     if (view.needsSetup) {
       return {
         status: COMMAND_STATUS.CHOICE,
@@ -207,6 +219,7 @@ function commandResult(raw: unknown): DomainOutcome {
         reason: view.error || "Сначала настройте секретную информацию.",
       };
     }
+
     return {
       ok: false,
       errorCode: view.errorCode || null,
@@ -214,15 +227,24 @@ function commandResult(raw: unknown): DomainOutcome {
       errors: Array.isArray(view.errors) ? view.errors : null,
     };
   }
+
   return { ok: true, result: raw };
 }
 
-function finish(raw: unknown): DomainOutcome {
+function asCommandResult(outcome: DomainOutcome): CommandResult {
+  // SAFETY: DomainOutcome mirrors the CommandResult union produced by commandResult/finish.
+  return outcome as CommandResult;
+}
+
+function finish(raw: ExternalValue): DomainOutcome {
   const normalized = commandResult(raw);
+
   if (normalized.status === COMMAND_STATUS.CHOICE) return normalized;
+
   if (normalized.ok === false) return normalized;
   const result = asRecordOrNull(normalized.result);
   const pending = result ? asRecordOrNull(result.pendingInheritance) : null;
+
   const followUp = pending
     ? {
         type: "chooseDemonHeir",
@@ -230,6 +252,7 @@ function finish(raw: unknown): DomainOutcome {
         context: pending,
       }
     : null;
+
   return { ok: true, result, followUp };
 }
 
@@ -239,9 +262,12 @@ function completeNightStep(
   ports: CommandExecutionContext,
 ) {
   const guard = lifecycleGuard(state, "completeNightStep");
+
   if (guard) return guard;
   const step = state.night.queue.find((candidate) => candidate.key === payload.key);
+
   if (!step) return { ok: false, errorCode: "error.36", error: "Шаг не найден." };
+
   if (payload.targetDeath !== undefined && (!step.sv || !step.arbitraryDeaths)) {
     return {
       ok: false,
@@ -249,6 +275,7 @@ function completeNightStep(
       error: "Укажите причину смерти только для отмеченной цели созданного Демона.",
     };
   }
+
   const options: Parameters<typeof completeStep>[2] = {
     targetIds: payload.targetIds || [],
     redirectId: payload.redirectId ?? null,
@@ -257,23 +284,33 @@ function completeNightStep(
     roleId: payload.roleId ?? null,
     drunkId: payload.drunkId ?? null,
     knowId: payload.knowId ?? null,
-    ...(payload.liveChoices === undefined ? {} : { liveChoices: payload.liveChoices }),
   };
+
+  if (payload.liveChoices !== undefined) options.liveChoices = payload.liveChoices;
+
   if (payload.given != null) options.given = payload.given;
+
   const regurgitationPrepared =
     Boolean(step.bmr && step.roleId === "shabaloth" && payload.resurrectId) &&
     usesOrdinaryShabalothRegurgitation(state, ports.rulesetVersion);
+
   if (regurgitationPrepared) {
     const revived = prepareShabalothRegurgitation(state, step, payload.resurrectId!, ports);
+
     if (!revived.ok) return revived;
   }
+
   const deferGoon = defersBmrGoonAttack(state, step, options.targetIds ?? [], ports);
   const result = completeStep(state, payload.key, options, ports, deferGoon);
+
   if (!result || result.ok === false) return result;
+
   if (step.bmr) {
     const deathIds = payload.deathIds || [];
+
     if (requiresBmrKillingOutcome(ports.rulesetVersion)) {
       const missing = unrecordedBmrDeath(state, step, deathIds, undefined, ports);
+
       if (missing) {
         return {
           ok: false,
@@ -283,8 +320,10 @@ function completeNightStep(
       }
     }
   }
+
   if (step.bmr || step.sv) {
     const deathIds = payload.deathIds || [];
+
     // A Sects & Violets Demon step reaches its own validator even with no
     // death marked: the contract lives there, and an empty outcome for a
     // working Demon is exactly what it must refuse.
@@ -292,8 +331,10 @@ function completeNightStep(
       Boolean(step.sv) &&
       enforcesSvCommandContracts(ports.rulesetVersion) &&
       DEMON_ROLES.has(step.roleId || "");
+
     const hasSvRedirect =
       step.sv && payload.redirectId != null && resolvesSvMayorRedirect(ports.rulesetVersion);
+
     if (
       deathIds.length ||
       deferGoon ||
@@ -304,18 +345,16 @@ function completeNightStep(
       hasSvRedirect ||
       payload.targetDeath !== undefined
     ) {
+      const svPayload: Parameters<typeof recordSvOutcome>[2] = {
+        deathIds,
+        poisonId: payload.poisonId ?? null,
+        redirectId: payload.redirectId ?? null,
+      };
+
+      if (payload.targetDeath !== undefined) svPayload.targetDeath = payload.targetDeath;
+
       const outcome = step.sv
-        ? recordSvOutcome(
-            state,
-            step.key,
-            {
-              deathIds,
-              ...(payload.targetDeath === undefined ? {} : { targetDeath: payload.targetDeath }),
-              poisonId: payload.poisonId ?? null,
-              redirectId: payload.redirectId ?? null,
-            },
-            ports,
-          )
+        ? recordSvOutcome(state, step.key, svPayload, ports)
         : recordBmrOutcome(
             state,
             step.key,
@@ -327,9 +366,11 @@ function completeNightStep(
             deferGoon,
             regurgitationPrepared,
           );
+
       if (!outcome.ok) return outcome;
     }
   }
+
   return result;
 }
 
@@ -340,9 +381,11 @@ function applyJugglerGuess(
 ) {
   if (Array.isArray(payload.guesses))
     return reportJugglerGuesses(state, payload.guesses, ports, payload.actorId);
-  if (typeof payload.playerId !== "string" || typeof payload.roleId !== "string") {
+
+  if (!isString(payload.playerId) || !isString(payload.roleId)) {
     return { ok: false, errorCode: "error.39", error: "Передайте список догадок Жонглёра." };
   }
+
   return jugglerGuess(state, payload.playerId, payload.roleId, ports, payload.actorId);
 }
 
@@ -353,7 +396,11 @@ function applyJugglerGuess(
  * rejected by `startNight` and the host records it with `setSetupInfo`.
  */
 interface CommandSpec<K extends keyof CommandPayloads> {
-  apply: (state: GameState, payload: CommandPayloads[K], ports: CommandExecutionContext) => unknown;
+  apply: (
+    state: GameState,
+    payload: CommandPayloads[K],
+    ports: CommandExecutionContext,
+  ) => ExternalValue;
   undoable?: boolean;
   resetHistory?: boolean;
 }
@@ -365,6 +412,7 @@ const COMMANDS = {
       const step = state.night.queue.find((candidate) => candidate.key === payload.key);
       const options = payload.options;
       const targetId = options?.targetIds?.[0];
+
       if (
         step?.bmr &&
         step.roleId === "shabaloth" &&
@@ -372,6 +420,7 @@ const COMMANDS = {
         usesOrdinaryShabalothRegurgitation(state, ports.rulesetVersion)
       )
         return completeNightStep(state, { ...options, key: payload.key }, ports);
+
       if (
         resolvesSvMayorRedirect(ports.rulesetVersion) &&
         step?.sv &&
@@ -383,15 +432,19 @@ const COMMANDS = {
       ) {
         return completeNightStep(state, { ...options, key: payload.key }, ports);
       }
+
       const result = completeStep(
         state,
         payload.key,
+        // SAFETY: validatePayload has validated options against the completeStep contract.
         payload.options as Parameters<typeof completeStep>[2],
         ports,
       );
+
       if (step && svDemonOutcomeMissing(state, ports.rulesetVersion) === step.roleId) {
         return { ok: false, errorCode: "error.51", error: "Демон убивает выбранную цель." };
       }
+
       return result;
     },
   },
@@ -411,6 +464,7 @@ const COMMANDS = {
         state,
         payload.nominatorId,
         payload.nomineeId,
+        // SAFETY: validatePayload has validated options against the nominate contract.
         payload.options as Parameters<typeof nominate>[3],
         ports,
       ),
@@ -421,6 +475,7 @@ const COMMANDS = {
         state,
         payload.nominatorId,
         payload.virginId,
+        // SAFETY: validatePayload has validated options against the recordVirginNomination contract.
         payload.options as Parameters<typeof recordVirginNomination>[3],
         ports,
       ),
@@ -444,13 +499,20 @@ const COMMANDS = {
   },
   execute: {
     apply: (state, payload, ports) =>
-      execute(state, payload.nominationId, payload.options as Parameters<typeof execute>[2], ports),
+      execute(
+        state,
+        payload.nominationId,
+        // SAFETY: validatePayload has validated options against the execute contract.
+        payload.options as Parameters<typeof execute>[2],
+        ports,
+      ),
   },
   executeByDecision: {
     apply: (state, payload, ports) =>
       executeByDecision(
         state,
         payload.playerId,
+        // SAFETY: validatePayload has validated options against the executeByDecision contract.
         payload.options as Parameters<typeof executeByDecision>[2],
         ports,
       ),
@@ -469,14 +531,19 @@ const COMMANDS = {
   },
   endDay: { apply: (state, _payload, ports) => endDay(state, ports) },
   useSlayer: {
-    apply: (state, payload, ports) =>
-      useSlayer(
+    apply: (state, payload, ports) => {
+      const result = useSlayer(
         state,
         payload.slayerId,
         payload.targetId,
+        // SAFETY: validatePayload has validated options against the useSlayer contract.
         payload.options as Parameters<typeof useSlayer>[3],
         ports,
-      ),
+      );
+
+      // SAFETY: useSlayer returns a plain result record whose fields are ExternalValue-compatible.
+      return result as ExternalValue;
+    },
   },
   gossipStatement: {
     apply: (state, payload, ports) => gossipStatement(state, Boolean(payload.truth), ports),
@@ -546,29 +613,37 @@ const COMMANDS = {
     apply: (state, payload, ports) => exileTraveller(state, payload, ports),
   },
   dealGame: {
-    apply: (state, payload, ports) =>
-      dealGame(state, payload.options as Parameters<typeof dealGame>[1], ports),
+    apply: (state, payload, ports) => {
+      // SAFETY: validatePayload has validated options against the dealGame contract.
+      const options = payload.options as Parameters<typeof dealGame>[1];
+
+      return dealGame(state, options, ports);
+    },
   },
   startGame: {
     apply: (state, payload, ports) => {
       const options = asRecordOrNull(payload.options) || {};
       const assignment = asRecordOrNull(options.assignment);
-      return startGame(
-        state,
-        {
-          ...(assignment ? { assignment: assignment as Record<string, string> } : {}),
-          secrets: options.secrets !== false,
-        },
-        ports,
-      );
+      const input: Parameters<typeof startGame>[1] = { secrets: options.secrets !== false };
+
+      if (assignment) {
+        // SAFETY: validatePayload has validated the assignment map as player ids to role ids.
+        input.assignment = assignment as Record<string, string>;
+      }
+
+      return startGame(state, input, ports);
     },
   },
   claimSeat: {
     apply: (state, payload, ports) => claimSeat(state, payload.playerId, payload.name, ports),
   },
   autoSecrets: {
-    apply: (state, payload) =>
-      autoSecrets(state, payload.options as Parameters<typeof autoSecrets>[1]),
+    apply: (state, payload) => {
+      // SAFETY: validatePayload has validated options against the autoSecrets contract.
+      const options = payload.options as Parameters<typeof autoSecrets>[1];
+
+      return autoSecrets(state, options);
+    },
   },
   manualCorrection: {
     apply: (state, payload, ports) => manualCorrection(state, payload.change, ports),
@@ -576,6 +651,7 @@ const COMMANDS = {
   recordBmrOutcome: {
     apply: (state, payload, ports) => {
       const step = state.night.queue.find((s) => s.key === payload.stepKey);
+
       if (
         (step?.regurgitatedGrandmotherId || step?.regurgitationResolved) &&
         usesOrdinaryShabalothRegurgitation(state, ports.rulesetVersion)
@@ -585,6 +661,7 @@ const COMMANDS = {
           errorCode: "error.51",
           error: "Исход хода Шабалота с возвращённым игроком уже записан.",
         };
+
       if (
         step?.roleId === "shabaloth" &&
         step.bmr &&
@@ -601,20 +678,24 @@ const COMMANDS = {
           )
         ) {
           const guard = lifecycleGuard(state, "recordBmrOutcome");
+
           return (
             guard ||
             prepareShabalothGrandmotherReturn(state, step, payload.options.resurrectId, ports)
           );
         }
+
         return {
           ok: false,
           errorCode: "error.51",
           error: "Выберите возвращаемого игрока до атаки Шабалота.",
         };
       }
+
       return recordBmrOutcome(
         state,
         payload.stepKey,
+        // SAFETY: validatePayload has validated options against the recordBmrOutcome contract.
         payload.options as Parameters<typeof recordBmrOutcome>[2],
         ports,
       );
@@ -627,8 +708,10 @@ const COMMANDS = {
   resurrectPlayer: {
     apply: (state, payload, ports) => {
       const guard = lifecycleGuard(state, "resurrectPlayer");
+
       if (guard) return guard;
       const player = resurrectPlayer(state, payload.playerId, {}, ports);
+
       return player
         ? { ok: true, playerId: player.id }
         : { ok: false, error: "Игрок не может вернуться." };
@@ -643,7 +726,7 @@ const COMMANDS = {
   setSetupInfo: { apply: (state, payload) => setupInfo(state, payload) },
   setSetupInfoZero: {
     apply: (state, payload) =>
-      setupInfo(state, { roleId: payload.roleId, info: { zero: true as const, pair: [] as [] } }),
+      setupInfo(state, { roleId: payload.roleId, info: { zero: true, pair: [] } }),
   },
   normalizeSecrets: { apply: (state) => normalizeSecrets(state), undoable: false },
   setNotes: { apply: (state, payload) => setNotes(state, payload), undoable: false },
@@ -654,7 +737,12 @@ const COMMANDS = {
 
 type CommandName = keyof typeof COMMANDS;
 
+function isCommandName(type: string): type is CommandName {
+  return Object.hasOwn(COMMANDS, type);
+}
+
 function commandMeta(type: string): CommandMeta {
+  // SAFETY: normalizeCommand verified that type is a key of COMMANDS before commands execute.
   return COMMANDS[type as CommandName] as CommandMeta;
 }
 
@@ -663,12 +751,14 @@ function commandMeta(type: string): CommandMeta {
 function runCommand(
   type: string,
   state: GameState,
-  payload: Record<string, unknown>,
+  payload: ExternalRecord,
   ports: CommandExecutionContext,
-): unknown {
+): ExternalValue {
+  // SAFETY: normalizeCommand verified the command type against COMMANDS and validated the payload.
   const spec = COMMANDS[type as CommandName] as {
-    apply: (s: GameState, p: Record<string, unknown>, ports: CommandExecutionContext) => unknown;
+    apply: (s: GameState, p: ExternalRecord, ports: CommandExecutionContext) => ExternalValue;
   };
+
   return spec.apply(state, payload, ports);
 }
 
@@ -677,13 +767,14 @@ interface StoredCommand {
   fingerprint: string | null;
   identity: string | null;
   at: string | null;
-  result: Record<string, unknown> | null;
-  followUp: Record<string, unknown> | null;
+  result: ExternalRecord | null;
+  followUp: ExternalRecord | null;
   undoable: boolean;
 }
 
 function storedCommand(state: GameState, id: string): StoredCommand | null {
   const applied = state.applied && Object.hasOwn(state.applied, id) ? state.applied[id] : undefined;
+
   if (applied) {
     return {
       type: applied.type,
@@ -695,11 +786,15 @@ function storedCommand(state: GameState, id: string): StoredCommand | null {
       undoable: applied.undoable !== false,
     };
   }
+
   // An older save may have a record-only id only in the journal.
   const entries =
     state.journal && Array.isArray(state.journal.entries) ? state.journal.entries : [];
+
   const entry = entries.find((candidate) => candidate.id === id);
+
   if (!entry) return null;
+
   return {
     type: entry.type,
     fingerprint: entry.fingerprint || null,
@@ -713,17 +808,21 @@ function storedCommand(state: GameState, id: string): StoredCommand | null {
 
 function matchesStored(stored: StoredCommand, type: string, fingerprint: string): boolean {
   if (stored.identity) return stored.identity === identityOf(fingerprint);
+
   if (stored.fingerprint) return stored.fingerprint === fingerprint;
+
   return stored.type === type;
 }
 
 function seededRandom(seed: number): () => number {
   let value = seed >>> 0;
+
   return function random() {
     value |= 0;
     value = (value + 0x6d2b79f5) | 0;
     let t = Math.imul(value ^ (value >>> 15), 1 | value);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
@@ -754,27 +853,35 @@ function resolveTimestamp(
   if (command.at != null) return new Date(command.at);
   const key = timestampKey(command, fingerprint, state);
   const saved = runtime.timestamps.get(key);
+
   if (saved) return new Date(saved);
   const now = runtime.now();
+
   if (capture) {
     runtime.timestamps.set(key, now.toISOString());
+
     if (runtime.timestamps.size > PREVIEW_TIMESTAMP_LIMIT) {
       const oldest = runtime.timestamps.keys().next().value;
+
       if (oldest !== undefined) runtime.timestamps.delete(oldest);
     }
   }
+
   return now;
 }
 
 // ---------------------------------------------------------------------------
 // Domain events
 
-function eventSink(
-  command: Command,
-  at: string,
-): { events: DomainEvent[]; push: (type: string, payload?: Record<string, unknown>) => void } {
+interface EventSink {
+  events: DomainEvent[];
+  push: (type: string, payload?: ExternalRecord) => void;
+}
+
+function eventSink(command: Command, at: string): EventSink {
   const events: DomainEvent[] = [];
-  const push = (type: string, payload?: Record<string, unknown>) => {
+
+  const push = (type: string, payload?: ExternalRecord) => {
     events.push({
       id: command.id + ":" + (events.length + 1),
       type,
@@ -785,6 +892,7 @@ function eventSink(
       payload: payload || {},
     });
   };
+
   return { events, push };
 }
 
@@ -796,57 +904,74 @@ function deriveEvents(
 ): DomainEvent[] {
   const sink = eventSink(command, at);
   const push = sink.push;
+
   const inPhase = (event: DomainEvent): DomainEvent => {
     event.phase = before.phase;
+
     return event;
   };
 
   const beforePlayers = before.players || {};
   const afterPlayers = after.players || {};
+
   for (const id of new Set([...Object.keys(beforePlayers), ...Object.keys(afterPlayers)])) {
     const a = beforePlayers[id];
     const b = afterPlayers[id];
+
     if (!a || !b) {
       push(a ? "player.removed" : "player.added", { playerId: id });
       continue;
     }
+
     if (a.alive !== b.alive)
       push("player.alive_changed", {
         playerId: id,
         alive: b.alive,
         cause: b.deadAt && b.deadAt.cause,
       });
+
     if (a.roleId !== b.roleId)
       push("player.role_changed", { playerId: id, from: a.roleId, to: b.roleId });
+
     if (a.shownRoleId !== b.shownRoleId)
       push("player.shown_role_changed", { playerId: id, from: a.shownRoleId, to: b.shownRoleId });
+
     if (a.team !== b.team) push("player.team_changed", { playerId: id, from: a.team, to: b.team });
+
     if (a.registeredDead !== b.registeredDead)
       push("player.registered_dead_changed", {
         playerId: id,
         registeredDead: Boolean(b.registeredDead),
       });
+
     if (a.voteToken !== b.voteToken)
       push("player.vote_token_changed", { playerId: id, voteToken: b.voteToken });
+
     if (a.butlerMasterId !== b.butlerMasterId)
       push("player.butler_master_changed", { playerId: id, masterId: b.butlerMasterId || null });
+
     if (!sameValue(a.used || {}, b.used || {}))
       push("player.used_changed", { playerId: id, used: b.used || {} });
+
     if (!sameValue(a.reminders || [], b.reminders || []))
       push("player.reminders_changed", { playerId: id, reminders: b.reminders || [] });
+
     if (!sameValue(a.deadAt || null, b.deadAt || null))
       push("player.dead_at_changed", { playerId: id, deadAt: b.deadAt || null });
   }
 
   const beforeEffects = new Map((before.effects || []).map((effect) => [effect.id, effect]));
   const afterEffects = new Map((after.effects || []).map((effect) => [effect.id, effect]));
+
   for (const id of new Set([...beforeEffects.keys(), ...afterEffects.keys()])) {
     const a = beforeEffects.get(id);
     const b = afterEffects.get(id);
+
     if (!a) push("effect.added", { effect: b });
     else if (!b) push("effect.removed", { effect: a });
     else {
       if (a.active !== b.active) push("effect.active_changed", { effectId: id, active: b.active });
+
       if (!sameValue(a.expires || null, b.expires || null) || a.kind !== b.kind) {
         push("effect.updated", { effectId: id, effect: b });
       }
@@ -854,12 +979,15 @@ function deriveEvents(
   }
 
   const beforeDeaths = new Set((before.deaths || []).map((death) => death.id));
+
   for (const death of after.deaths || []) {
     if (!beforeDeaths.has(death.id)) push("death.recorded", { death });
   }
+
   const beforeExecutions = new Set(
     (before.executions || []).map((execution) => execution.at + ":" + execution.playerId),
   );
+
   for (const execution of after.executions || []) {
     if (!beforeExecutions.has(execution.at + ":" + execution.playerId))
       push("execution.recorded", { execution });
@@ -873,12 +1001,15 @@ function deriveEvents(
   const beforeNominations = new Map(
     ((before.day && before.day.nominations) || []).map((nomination) => [nomination.id, nomination]),
   );
+
   const afterNominations = new Map(
     ((after.day && after.day.nominations) || []).map((nomination) => [nomination.id, nomination]),
   );
+
   for (const id of new Set([...beforeNominations.keys(), ...afterNominations.keys()])) {
     const a = beforeNominations.get(id);
     const b = afterNominations.get(id);
+
     if (!a) push("nomination.added", { nomination: b });
     else if (!b) push("nomination.cancelled", { nominationId: id });
     else if (!sameValue(a.votes || [], b.votes || []) || a.count !== b.count) {
@@ -894,19 +1025,24 @@ function deriveEvents(
   const beforeSteps = new Map(
     ((before.night && before.night.queue) || []).map((step) => [step.key, step]),
   );
+
   const afterSteps = new Map(
     ((after.night && after.night.queue) || []).map((step) => [step.key, step]),
   );
+
   for (const key of new Set([...beforeSteps.keys(), ...afterSteps.keys()])) {
     const a = beforeSteps.get(key);
     const b = afterSteps.get(key);
+
     if (!a) push("step.added", { step: b });
     else if (!b) push("step.removed", { stepKey: key });
     else {
       if (!a.done && b.done && !a.skipped && b.skipped)
         push("step.skipped", { stepKey: key, roleId: b.roleId || null });
+
       if (!a.done && b.done && !b.skipped)
         push("step.completed", { stepKey: key, roleId: b.roleId || null });
+
       if (
         !sameValue(a.targetIds || [], b.targetIds || []) ||
         !sameValue(a.given || null, b.given || null) ||
@@ -919,24 +1055,32 @@ function deriveEvents(
   }
 
   if (before.phase !== after.phase) push("phase.changed", { from: before.phase, to: after.phase });
+
   if (!before.winner && after.winner) push("winner.declared", { winner: after.winner });
+
   if (before.winner && !after.winner) push("winner.cleared", {});
+
   if (
     !sameValue(before.script || null, after.script || null) ||
     before.scriptId !== after.scriptId
   ) {
     push("script.changed", { scriptId: after.scriptId });
   }
+
   if (!sameValue(before.order || [], after.order || []))
     push("order.changed", { order: after.order || [] });
+
   if (!sameValue(before.setup || null, after.setup || null))
     push("setup.changed", { setup: after.setup });
+
   if (before.notes !== after.notes) push("notes.changed", { notes: after.notes });
+
   if (before.reviewOpen !== after.reviewOpen) push("review.changed", { open: after.reviewOpen });
 
   for (const event of sink.events) {
     if (event.phase === null) inPhase(event);
   }
+
   return sink.events;
 }
 
@@ -944,7 +1088,9 @@ function summarize(before: GameState, after: GameState, events: DomainEvent[]) {
   const deaths = (after.deaths || []).filter(
     (death) => !(before.deaths || []).some((old) => old.id === death.id),
   );
+
   const phase = before.phase !== after.phase ? { from: before.phase, to: after.phase } : null;
+
   return {
     events: events.length,
     deaths: deaths.map((death) => death.playerId),
@@ -992,9 +1138,10 @@ function summarize(before: GameState, after: GameState, events: DomainEvent[]) {
   };
 }
 
-function futureOf(after: GameState, followUp: Record<string, unknown> | null) {
+function futureOf(after: GameState, followUp: ExternalRecord | null) {
   const effects = (after.effects || []).filter((effect) => effect.active !== false);
   const queue = (after.night && after.night.queue) || [];
+
   return {
     phase: after.phase,
     winner: after.winner ? { team: after.winner.team, reason: after.winner.reason } : null,
@@ -1039,21 +1186,26 @@ function futureOf(after: GameState, followUp: Record<string, unknown> | null) {
 function normalizeCommand(
   command: Command,
 ): { ok: true; version: string } | { ok: false; error: string; errorCode?: string } {
-  if (!command || typeof command !== "object") return { ok: false, error: "Команда отсутствует." };
-  if (typeof command.id !== "string" || !command.id.trim()) {
+  if (!command || !isObjectLike(command)) return { ok: false, error: "Команда отсутствует." };
+
+  if (!isString(command.id) || !command.id.trim()) {
     return { ok: false, errorCode: "command-missing-id", error: "У команды нет id." };
   }
-  if (typeof command.type !== "string" || !COMMANDS[command.type as CommandName]) {
+
+  if (!isString(command.type) || !isCommandName(command.type)) {
     return {
       ok: false,
       errorCode: "command-unknown",
       error: "Неизвестная команда: " + command.type,
     };
   }
-  if (command.payload != null && typeof command.payload !== "object") {
+
+  if (command.payload != null && !isObjectLike(command.payload)) {
     return { ok: false, errorCode: "command-payload", error: "Некорректные данные команды." };
   }
+
   const version = commandVersion(command);
+
   if (!SUPPORTED_RULESET_VERSIONS.has(version)) {
     return {
       ok: false,
@@ -1061,20 +1213,19 @@ function normalizeCommand(
       error: "Версия правил не поддерживается: " + version,
     };
   }
+
   if (command.at != null) {
     const at = new Date(command.at);
+
     if (Number.isNaN(at.getTime())) {
       return { ok: false, errorCode: "command-at", error: "Некорректная отметка времени команды." };
     }
   }
+
   return { ok: true, version };
 }
 
-function rejected(
-  command: Command,
-  reason: string,
-  extra: Record<string, unknown> = {},
-): RejectedResult {
+function rejected(command: Command, reason: string, extra: ExternalRecord = {}): RejectedResult {
   return {
     status: COMMAND_STATUS.REJECTED,
     id: (command && command.id) || null,
@@ -1094,14 +1245,18 @@ function runDraft(
 ) {
   const draft = clone(state);
   const atIso = at.toISOString();
+
   const seedText =
     command.id + "|" + fingerprint + "|" + hashString(JSON.stringify(canonicalState(state)));
+
   const ports: CommandExecutionContext = {
     ...commandPorts(seedText, at, runtime),
     rulesetVersion: commandVersion(command),
     replaying: mode === "replay",
   };
+
   let outcome: DomainOutcome;
+
   try {
     outcome = finish(runCommand(command.type, draft, command.payload || {}, ports));
   } catch (error) {
@@ -1116,6 +1271,7 @@ function runDraft(
       at: atIso,
     };
   }
+
   if (!outcome.ok) {
     if (outcome.status === COMMAND_STATUS.CHOICE) {
       return {
@@ -1125,12 +1281,13 @@ function runDraft(
           type: command.type,
           choice: outcome.choice,
           errorCode: outcome.errorCode || null,
-          reason: outcome.reason,
+          reason: outcome.reason || outcome.error || "Требуется решение ведущего.",
         },
         draft,
         at: atIso,
       };
     }
+
     return {
       outcome: rejected(command, outcome.error || "Команда отклонена.", {
         errorCode: outcome.errorCode || null,
@@ -1140,8 +1297,10 @@ function runDraft(
       at: atIso,
     };
   }
+
   const gameAt = currentAt(draft);
   const graph = effectGraph(draft, gameAt);
+
   if (!graph.ok) {
     return {
       outcome: rejected(command, "Циклическая зависимость эффектов.", {
@@ -1152,8 +1311,10 @@ function runDraft(
       at: atIso,
     };
   }
+
   resolveSuspendedPukkaDeaths(draft, gameAt, ports);
   const violations = checkInvariants(draft);
+
   if (violations.length) {
     return {
       outcome: rejected(command, "Нарушены инварианты состояния.", {
@@ -1164,6 +1325,7 @@ function runDraft(
       at: atIso,
     };
   }
+
   return {
     outcome: { ok: true, result: outcome.result, followUp: asRecordOrNull(outcome.followUp) },
     draft,
@@ -1177,21 +1339,27 @@ export function validateCommand(
   runtime = defaultRuntime,
 ): CommandResult {
   const normalized = normalizeCommand(command);
+
   if (!normalized.ok)
     return rejected(command, normalized.error, { errorCode: normalized.errorCode });
   const fingerprint = fingerprintOf(command, normalized.version);
   const stored = storedCommand(state, command.id);
+
   if (stored) {
     const same = matchesStored(stored, command.type, fingerprint);
+
     if (!same) {
       return rejected(command, "Id команды уже использован для другого действия.", {
         errorCode: "command-id-conflict",
       });
     }
+
     return { status: COMMAND_STATUS.ALLOWED, id: command.id, type: command.type, idempotent: true };
   }
+
   const at = resolveTimestamp(command, fingerprint, state, false, runtime);
   const { outcome } = runDraft(state, command, fingerprint, at, runtime);
+
   if (outcome.ok) {
     return {
       status: COMMAND_STATUS.ALLOWED,
@@ -1201,8 +1369,10 @@ export function validateCommand(
       followUp: asRecordOrNull(outcome.followUp),
     };
   }
-  if (outcome.status === COMMAND_STATUS.CHOICE) return outcome as CommandResult;
-  return outcome as CommandResult;
+
+  if (outcome.status === COMMAND_STATUS.CHOICE) return asCommandResult(outcome);
+
+  return asCommandResult(outcome);
 }
 
 export function previewCommand(
@@ -1211,17 +1381,21 @@ export function previewCommand(
   runtime = defaultRuntime,
 ): CommandResult {
   const normalized = normalizeCommand(command);
+
   if (!normalized.ok)
     return rejected(command, normalized.error, { errorCode: normalized.errorCode });
   const fingerprint = fingerprintOf(command, normalized.version);
   const stored = storedCommand(state, command.id);
+
   if (stored) {
     const same = matchesStored(stored, command.type, fingerprint);
+
     if (!same) {
       return rejected(command, "Id команды уже использован для другого действия.", {
         errorCode: "command-id-conflict",
       });
     }
+
     return {
       status: COMMAND_STATUS.ALLOWED,
       id: command.id,
@@ -1233,13 +1407,18 @@ export function previewCommand(
       future: futureOf(state, asRecordOrNull(stored.followUp)),
     };
   }
+
   const at = resolveTimestamp(command, fingerprint, state, true, runtime);
   const { outcome, draft } = runDraft(state, command, fingerprint, at, runtime);
+
   if (!outcome.ok) {
-    if (outcome.status === COMMAND_STATUS.CHOICE) return outcome as CommandResult;
-    return outcome as CommandResult;
+    if (outcome.status === COMMAND_STATUS.CHOICE) return asCommandResult(outcome);
+
+    return asCommandResult(outcome);
   }
+
   const events = deriveEvents(state, draft, command, at.toISOString());
+
   return {
     status: COMMAND_STATUS.ALLOWED,
     id: command.id,
@@ -1260,17 +1439,21 @@ export function applyCommand(
   mode: "live" | "replay" = "live",
 ): CommandResult {
   const normalized = normalizeCommand(command);
+
   if (!normalized.ok)
     return rejected(command, normalized.error, { errorCode: normalized.errorCode });
   const fingerprint = fingerprintOf(command, normalized.version);
   const stored = storedCommand(state, command.id);
+
   if (stored) {
     const same = matchesStored(stored, command.type, fingerprint);
+
     if (!same) {
       return rejected(command, "Id команды уже использован для другого действия.", {
         errorCode: "command-id-conflict",
       });
     }
+
     return {
       status: COMMAND_STATUS.ALLOWED,
       id: command.id,
@@ -1286,9 +1469,11 @@ export function applyCommand(
 
   const at = resolveTimestamp(command, fingerprint, state, false, runtime);
   const { outcome, draft } = runDraft(state, command, fingerprint, at, runtime, mode);
+
   if (!outcome.ok) {
-    if (outcome.status === COMMAND_STATUS.CHOICE) return outcome as CommandResult;
-    return outcome as CommandResult;
+    if (outcome.status === COMMAND_STATUS.CHOICE) return asCommandResult(outcome);
+
+    return asCommandResult(outcome);
   }
 
   const events = deriveEvents(state, draft, command, at.toISOString());
@@ -1297,13 +1482,16 @@ export function applyCommand(
   const undoable = entry.undoable !== false;
   // The base is the state before the first recorded command of this history.
   let base: GameState | null = null;
+
   if (!state.journal || !state.journal.base) {
     base = clone(state);
     // Legacy callers may omit the ledger; the replay base needs the same
     // normalization as the accepted state below.
     base.applied = base.applied || {};
+    // SAFETY: clone(state) returns a mutable GameState copy; journal is optional on GameState.
     delete (base as Partial<GameState>).journal;
   }
+
   replaceContents(state, draft);
   state.applied = state.applied || {};
   Object.defineProperty(state.applied, command.id, {
@@ -1330,6 +1518,7 @@ export function applyCommand(
     undoable,
     base,
   );
+
   return {
     status: COMMAND_STATUS.ALLOWED,
     id: command.id,

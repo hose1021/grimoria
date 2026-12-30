@@ -16,6 +16,7 @@ const EDITIONS: readonly CharacterEdition[] = ["tb", "bmr", "snv"];
 type SnapshotRole = { id: string; edition: string; team: string };
 
 function snapshot(): SnapshotRole[] {
+  // SAFETY: the checked-in official roles snapshot has this entry shape.
   return JSON.parse(readFileSync(ROLES_SNAPSHOT, "utf8")) as SnapshotRole[];
 }
 
@@ -49,11 +50,13 @@ test("every character record is the one source of its team and edition", () => {
     assert.equal(roleTeam(id), record.team, id);
     assert.equal(roleEdition(id), record.edition, id);
   }
+
   assert.equal(SUPPORTED_ROLE_IDS.length, 72);
 });
 
 test("the official snapshot team and edition agree with the registry", () => {
   const official = new Map(supportedSnapshot().map((entry) => [entry.id, entry]));
+
   for (const id of SUPPORTED_ROLE_IDS) {
     const entry = official.get(id);
     assert.ok(entry, id + " is in the snapshot");
@@ -80,6 +83,7 @@ test("the edition pools are derived from the registry in model order", () => {
       edition + " pools preserve the record order",
     );
   }
+
   assert.deepEqual(
     TEAMS.map((team) => TB[team].length),
     [13, 4, 4, 1],

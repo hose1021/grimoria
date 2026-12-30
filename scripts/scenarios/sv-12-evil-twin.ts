@@ -40,6 +40,7 @@ const SKIPS = {
 async function nightQueue(page: Page) {
   return page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
+
     return store.state.night.queue.map((step) => ({
       roleId: step.roleId,
       actorId: step.actorId,
@@ -73,6 +74,7 @@ async function lastExecution(page: Page, playerId: string) {
     const state = store.state;
     const entry = state.executions[state.executions.length - 1] || null;
     const death = state.deaths.find((candidate) => candidate.playerId === playerId) || null;
+
     return {
       cause: entry ? entry.cause : null,
       phase: death ? death.phase : null,
@@ -87,11 +89,14 @@ async function vigormortisPoison(page: Page, deathId: string) {
   return page.evaluate(async (deathId) => {
     const { store, engine, rules } = await window.PG_MODULES();
     const state = store.state;
+
     const effect = state.effects.find(
       (candidate) => candidate.kind === "poison" && candidate.vigormortis === true,
     );
+
     const legal = effect ? engine.vigormortisPoisonChoices(state, deathId) : [];
     const target = effect && effect.targetId ? state.players[effect.targetId] : null;
+
     return {
       sourceId: effect ? effect.sourceId : null,
       neighbour: Boolean(effect && effect.targetId && legal.includes(String(effect.targetId))),
@@ -328,9 +333,11 @@ await runScenario("sv-12-evil-twin", async ({ page }) => {
     { skipUnplanned: true },
   );
   shot = await snapshot(page);
+
   const madness = shot.effects.find(
     (effect) => effect.kind === "madness" && effect.sourceId === "10",
   );
+
   assert.ok(
     madness && madness.targetId === "3",
     "Vigormortis r3015: a Minion it kills keeps its ability (dead Cerenovus wake in the queue: " +
@@ -428,9 +435,11 @@ await runScenario("sv-12-evil-twin", async ({ page }) => {
   await page.locator('[data-act="menu"]').click();
   await page.locator('[data-menu] [data-act="day-help"]').click();
   await page.waitForSelector('[data-madness-player="9"]');
+
   const answers = await page
     .locator('[data-madness-player="9"] [data-madness-action]')
     .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-madness-action")));
+
   assert.ok(
     answers.includes("none"),
     "Mutant r3006: a madness review due on a later day offers the no-penalty answer " +

@@ -18,6 +18,7 @@ function context(
   const evil = facts.evil ?? [];
   const mayBeEvil = facts.mayBeEvil ?? evil;
   const mayBeGood = facts.mayBeGood ?? seats.filter((seat) => !evil.includes(seat));
+
   return {
     actorId: seats[0] ?? "",
     infoKind: "chef",
@@ -46,6 +47,7 @@ function context(
 function resolve(facts: InformationContext): InformationDecision {
   const information = informationOf(role);
   assert.ok(information, "the module owns the answer");
+
   return information.resolve(facts);
 }
 
@@ -67,6 +69,7 @@ test("the Chef counts each pair of neighbouring players who register as evil (TB
   const count = (evil: readonly string[]) => {
     const decision = resolve(context(SEVEN, { evil }));
     assert.equal(decision.kind, "answer");
+
     return decision.kind === "answer" ? decision.value : null;
   };
 
@@ -100,7 +103,9 @@ test("the Chef counts the team a player registers as, not the character (TB-CHEF
       { actualRoleOf: (playerId) => (playerId === "1" ? "spy" : "imp") },
     ),
   );
+
   assert.equal(spyAsGood.kind === "answer" && spyAsGood.value, 0);
+
   const recluseAsEvil = resolve(
     context(
       SEVEN,
@@ -110,6 +115,7 @@ test("the Chef counts the team a player registers as, not the character (TB-CHEF
       },
     ),
   );
+
   assert.equal(recluseAsEvil.kind === "answer" && recluseAsEvil.value, 1);
 });
 
@@ -129,23 +135,27 @@ test("a player who may register either way gives the Chef a range of legal count
   const spy = resolve(
     context(eight, { evil: ["1", "2"], mayBeGood: ["1", "3", "4", "5", "6", "7", "8"] }),
   );
+
   assert.deepEqual(spy.kind === "answer" && [spy.value, spy.legal], [1, [0, 1]]);
 
   // Three evil players in a row with a Spy in the middle: both pairs may go.
   const middle = resolve(
     context(SEVEN, { evil: ["5", "6", "7"], mayBeGood: ["1", "2", "3", "4", "6"] }),
   );
+
   assert.deepEqual(middle.kind === "answer" && [middle.value, middle.legal], [2, [0, 1, 2]]);
 
   // A Spy at the end of the row frees one pair only.
   const end = resolve(
     context(SEVEN, { evil: ["5", "6", "7"], mayBeGood: ["1", "2", "3", "4", "7"] }),
   );
+
   assert.deepEqual(end.kind === "answer" && [end.value, end.legal], [2, [1, 2]]);
 });
 
 test("the Chef's count follows the host's registration and the legal range does not (TB-CHEF-02)", () => {
   const eight = ["1", "2", "3", "4", "5", "6", "7", "8"];
+
   const registered = resolve(
     context(eight, {
       evil: ["1", "2", "8"],
@@ -153,6 +163,7 @@ test("the Chef's count follows the host's registration and the legal range does 
       mayBeGood: ["1", "3", "4", "5", "6", "7"],
     }),
   );
+
   assert.deepEqual(registered.kind === "answer" && [registered.value, registered.legal], [
     2,
     [0, 1, 2],

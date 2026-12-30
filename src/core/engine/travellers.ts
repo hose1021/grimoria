@@ -14,8 +14,10 @@ export function addTraveller(
   ports: CommandExecutionContext = systemPorts,
 ) {
   const guard = lifecycleGuard(state, "addTraveller");
+
   if (guard) return guard;
   const roleId = payload.roleId;
+
   if (!isTravellerRole(state.script, roleId)) {
     return {
       ok: false,
@@ -23,6 +25,7 @@ export function addTraveller(
       error: "Неизвестная роль: " + roleId + ".",
     };
   }
+
   if (payload.alignment !== "good" && payload.alignment !== "evil") {
     return {
       ok: false,
@@ -30,10 +33,13 @@ export function addTraveller(
       error: "Выберите мировоззрение Странника.",
     };
   }
+
   if (orderedPlayers(state).some((player) => player.alive && player.roleId === roleId)) {
     return { ok: false, errorCode: "error.traveller-role", error: "Этот Странник уже в игре." };
   }
+
   let sequence = 1;
+
   while (Object.hasOwn(state.players, "t" + sequence)) sequence += 1;
   const id = "t" + sequence;
   const player = emptyPlayer(id, state.order.length);
@@ -62,5 +68,6 @@ export function addTraveller(
     },
     ports,
   );
+
   return { ok: true, playerId: id };
 }

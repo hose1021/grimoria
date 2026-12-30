@@ -2,9 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 test("the selected catalog survives out-of-order loads, failed requests, and Safari 16 startup", async (t) => {
-  const browser: { PG?: { roles: { id: string; edition: string; team: string; name: string }[] } } =
-    {};
+  interface FakeBrowser {
+    PG?: { roles: { id: string; edition: string; team: string; name: string }[] };
+  }
+
+  const browser: FakeBrowser = {};
+
   const requests: { src: string; onload(): void; onerror(): void }[] = [];
+
   const globals = {
     window: browser,
     document: {
@@ -12,6 +17,7 @@ test("the selected catalog survives out-of-order loads, failed requests, and Saf
       head: { append: (request: (typeof requests)[number]) => requests.push(request) },
     },
   };
+
   for (const [key, value] of Object.entries(globals)) {
     const descriptor = Object.getOwnPropertyDescriptor(globalThis, key);
     Object.defineProperty(globalThis, key, { configurable: true, value });
@@ -21,16 +27,19 @@ test("the selected catalog survives out-of-order loads, failed requests, and Saf
         : Reflect.deleteProperty(globalThis, key),
     );
   }
+
   const descriptor = Object.getOwnPropertyDescriptor(Promise, "withResolvers")!;
   Object.defineProperty(Promise, "withResolvers", { ...descriptor, value: undefined });
   t.after(() => Object.defineProperty(Promise, "withResolvers", descriptor));
   const catalog = await import("./role-catalog.ts");
+
   function finish(file: string, name: string) {
     const request = requests.findLast((item) => item.src.endsWith(file));
     assert.ok(request, "catalog requested: " + file);
     browser.PG = { roles: [{ id: "chef", edition: "tb", team: "townsfolk", name }] };
     request.onload();
   }
+
   const initial = catalog.loadLocale("ru");
   await Promise.race([initial, Promise.resolve()]);
   finish("ru_RU.js", "Шеф-повар");
@@ -63,6 +72,7 @@ test("the selected catalog survives out-of-order loads, failed requests, and Saf
   assert.equal(browser.PG?.roles[0]?.name, "Aşpaz");
 
   const committed = browser.PG;
+
   for (const unusable of [committed, undefined, {}, { roles: [] }, { roles: [null] }]) {
     const pending = catalog.loadLocale("ru");
     Reflect.set(browser, "PG", unusable);
@@ -72,6 +82,7 @@ test("the selected catalog survives out-of-order loads, failed requests, and Saf
     assert.equal(catalog.currentLang(), "az");
     assert.equal(catalog.roleById("chef")?.name, "Aşpaz");
   }
+
   const retry = catalog.loadLocale("ru");
   finish("ru_RU.js", "Повар");
   assert.equal(await retry, true);

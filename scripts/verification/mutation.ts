@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const copy = mkdtempSync(join(tmpdir(), "grimoria-mutation-"));
+
 const probes = [
   {
     name: "poison projection",
@@ -55,8 +56,8 @@ const probes = [
   {
     name: "phase guard disabled",
     file: "src/core/engine/lifecycle.ts",
-    from: 'const policy = COMMAND_PHASES[type];\n  if (policy.phases === "any") return null;',
-    to: 'const policy = COMMAND_PHASES[type];\n  if (policy.phases === "any") return null;\n  return null;',
+    from: 'const policy = COMMAND_PHASES[type];\n\n  if (policy.phases === "any") return null;',
+    to: 'const policy = COMMAND_PHASES[type];\n\n  if (policy.phases === "any") return null;\n\n  return null;',
     test: "src/core/engine/lifecycle.test.ts",
   },
   {
@@ -90,15 +91,19 @@ try {
   symlinkSync(join(ROOT, "node_modules"), join(copy, "node_modules"));
   let failures = 0;
   const suite = (target: string) => runMutationSuite(copy, target);
+
   for (const probe of probes) {
     const path = join(copy, probe.file);
     const before = readFileSync(path, "utf8");
+
     if (!before.includes(probe.from)) {
       console.error(`MUTATION_SETUP_FAIL ${probe.name}: pattern not found`);
       failures += 1;
       continue;
     }
+
     const baseline = suite(probe.test);
+
     // A failure caused by an already broken suite is not detection.
     if (!baseline.ok) {
       console.error(
@@ -108,10 +113,13 @@ try {
       failures += 1;
       continue;
     }
+
     console.log(`BASELINE PASS ${probe.name}: ${probe.test} (${baseline.passed} tests)`);
     writeFileSync(path, before.replace(probe.from, probe.to));
+
     try {
       const mutated = suite(probe.test);
+
       if (mutated.ok) {
         console.error(`SURVIVED ${probe.name}: ${probe.test} still passes`);
         failures += 1;
@@ -128,10 +136,12 @@ try {
       writeFileSync(path, before);
     }
   }
+
   if (failures) {
     console.error(`Mutation gate failed: ${failures} surviving/setup failure(s).`);
     process.exit(1);
   }
+
   console.log(`Mutation gate passed: ${probes.length} critical mutations detected.`);
 } finally {
   rmSync(copy, { recursive: true, force: true });

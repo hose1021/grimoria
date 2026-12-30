@@ -4,6 +4,7 @@
 // ones it can see (counts) and this module derives the role label from the
 // per-role information codes.
 import { t } from "../i18n/strings.ts";
+import { isString } from "../../core/model/external.ts";
 import { roleLabel } from "../../core/model/rules.ts";
 import type { PreviewOutcome } from "../ports.ts";
 import { rejectionOf, rejectionText } from "./table/helpers.ts";
@@ -19,7 +20,7 @@ export interface SetupProblemContext {
   /** The catalog label for an information role; `roleLabel` in Russian otherwise. */
   roleLabel?: (id: string) => string;
   /** Values the caller can see, such as the player count or a team total. */
-  vars?: Record<string, unknown>;
+  vars?: ExternalRecord;
 }
 
 // The engine suffixes the information codes with the role id. The catalog key
@@ -36,25 +37,35 @@ const INFO_PREFIXES: ReadonlyArray<readonly [string, string]> = [
   ["info-", "error.info"],
 ];
 
+interface SetupProblemKey {
+  key: string;
+  vars: ExternalRecord;
+}
+
 /** The catalog key and interpolation values for one setup problem code. */
-export function setupProblemKey(
-  code: string,
-  context: SetupProblemContext = {},
-): { key: string; vars: Record<string, unknown> } {
-  const vars: Record<string, unknown> = { ...context.vars };
+export function setupProblemKey(code: string, context: SetupProblemContext = {}): SetupProblemKey {
+  const vars: ExternalRecord = { ...context.vars };
   const label = context.roleLabel ?? roleLabel;
-  if (typeof vars.role === "string") vars.role = label(vars.role);
+
+  if (isString(vars.role)) vars.role = label(vars.role);
+
   if (code.startsWith("team-")) {
     vars.team = t(code.slice("team-".length));
+
     return { key: "error.team", vars };
   }
+
   if (code === "drunk-info-team") return { key: "error.drunk-info-team", vars };
+
   for (const [prefix, key] of INFO_PREFIXES) {
     if (!code.startsWith(prefix)) continue;
     const roleId = code.slice(prefix.length);
+
     if (roleId) vars.role = label(roleId);
+
     return { key, vars };
   }
+
   return { key: code.startsWith("error.") ? code : "error." + code, vars };
 }
 
@@ -64,7 +75,9 @@ export function setupProblemText(problem: SetupProblem, context: SetupProblemCon
     ...context,
     vars: { ...problem.vars, ...context.vars },
   });
+
   const localized = t(key, vars);
+
   // A missing key or a value the caller could not supply keeps the engine
   // message rather than printing a literal `{placeholder}`.
   return localized === key || /\{\w+\}/.test(localized) ? problem.message : localized;
@@ -77,10 +90,14 @@ export function setupProblemText(problem: SetupProblem, context: SetupProblemCon
  */
 export function commandRejectionText(result: PreviewOutcome | null | undefined): string {
   const rejection = rejectionOf(result);
+
   if (!rejection) return "";
   const localized = rejectionText(rejection, t);
+
   if (!/\{\w+\}/.test(localized)) return localized;
   const message = rejection.text || "";
+
   if (message && !/\{\w+\}/.test(message)) return message;
+
   return message.replace(/\s*\{\w+\}/g, "").trim();
 }

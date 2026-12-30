@@ -49,18 +49,22 @@ export function appBarMarkup({
 }): string {
   const context = contextForScreen(active, gamePhase);
   const labelKey = sectionLabelKey(active, gamePhase);
+
   const sections = NAV_SECTIONS.map((section) => {
     const isActive = context.section === section.id;
+
     return `<a class="${appBarNavLink(isActive)}" href="${esc(
       href(preferredRoute(section.id, gamePhase, readPref)),
     )}"${isActive ? ' aria-current="page"' : ""}>${esc(t(section.label))}</a>`;
   }).join("");
+
   const tabs =
     context.section && context.tabs.length
       ? `<div class="${APP_BAR_CONTEXT}" data-app-context>
       <nav aria-label="${esc(t(labelKey))}" class="${APP_BAR_CONTEXT_NAV}">${context.tabs
         .map((tab) => {
           const isActive = context.activeTab === tab.id;
+
           return `<a class="${appBarTabLink(isActive)}" data-tab="${esc(
             tab.id,
           )}" href="${esc(href(tab.route))}"${
@@ -70,6 +74,7 @@ export function appBarMarkup({
         .join("")}</nav>
     </div>`
       : "";
+
   return `<header class="${APP_BAR}">
     <div class="${APP_BAR_ROW}">
       <a class="${APP_BAR_BRAND}" href="${esc(href(""))}" aria-label="Grimoria" title="Grimoria">

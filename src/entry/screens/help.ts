@@ -15,6 +15,7 @@ import { state } from "../store.ts";
 
 let abort: AbortController | null = null;
 const preferences = createLocalPreferences();
+
 const STAGES: Array<readonly [string, string]> = [
   ["setup", "setup"],
   ["player", "playerHandoff"],
@@ -26,19 +27,28 @@ const STAGES: Array<readonly [string, string]> = [
   ["execution", "execution"],
   ["win", "winHelp"],
 ];
+
 function roleName(id: string): string {
   if (id === "info") return t("system.info");
+
   return roleById(id)?.name || scriptCharacterRole(state.script, id)?.name || t("system." + id);
 }
+
 function nightList(sequence: string[]): string {
+  let order = 0;
+
   return sequence
-    .filter((id) => id !== "scarletwoman")
-    .map(
-      (id, index) =>
-        `<li class="flex items-baseline gap-1.5 text-[11.5px] max-[640px]:text-[12.5px]"><span class="min-w-4 text-[9px] tabular-nums text-brass max-[640px]:text-[10px]">${index + 1}</span><b class="font-[550] text-text">${esc(roleName(id))}</b></li>`,
-    )
+    .flatMap((id) => {
+      if (id === "scarletwoman") return [];
+      order += 1;
+
+      return [
+        `<li class="flex items-baseline gap-1.5 text-[11.5px] max-[640px]:text-[12.5px]"><span class="min-w-4 text-[9px] tabular-nums text-brass max-[640px]:text-[10px]">${order}</span><b class="font-[550] text-text">${esc(roleName(id))}</b></li>`,
+      ];
+    })
     .join("");
 }
+
 export function mount(root: HTMLElement): () => void {
   unmount();
   abort = new AbortController();
@@ -47,18 +57,22 @@ export function mount(root: HTMLElement): () => void {
   const other = scriptNightOrder(state.script, 2);
   const listed: Role[] = [];
   const seen = new Set<string>();
+
   for (const role of allRoles()) {
     if (!isSupportedRole(role.id) || role.team === "traveller" || seen.has(role.id)) continue;
     seen.add(role.id);
     listed.push(role);
   }
+
   for (const id of state.script?.roles ?? []) {
     if (seen.has(id)) continue;
     const role = roleById(id) ?? scriptCharacterRole(state.script, id);
+
     if (!role) continue;
     seen.add(id);
     listed.push(role);
   }
+
   root.innerHTML = `${appBarMarkup({
     active: "help",
     scriptName: state.script?.name ?? "",
@@ -97,8 +111,10 @@ export function mount(root: HTMLElement): () => void {
     <p class="m-0 mt-4 text-center text-[10px] font-[650] uppercase tracking-[0.18em] text-muted">Grimoria v${esc(__APP_VERSION__)} · <a class="underline underline-offset-2 hover:text-text" href="${esc(path("changelog"))}">${esc(t("changelog"))}</a></p>
   </div>`;
   initAppBarMenu(root, abort.signal);
+
   return unmount;
 }
+
 export function unmount(): void {
   abort?.abort();
   abort = null;

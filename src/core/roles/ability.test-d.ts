@@ -14,6 +14,7 @@ import type { RoleModule } from "./types.ts";
 // so a role cannot mutate unrelated state from its ability.
 // @ts-expect-error -- the context exposes no game state
 export type StateAccess = AbilityContext["state"];
+
 // @ts-expect-error -- the context exposes no players map
 export type PlayersAccess = AbilityContext["players"];
 
@@ -66,7 +67,9 @@ export const selfActivatedEffect: RoleEffect = {
 
 // A night-step resolver reads the same facts as every ability: no game state.
 type NightStepArm = Extract<RoleCapability, { kind: "night-step" }>;
+
 type NightStepFacts = Parameters<NonNullable<NightStepArm["resolve"]>>[0];
+
 // @ts-expect-error -- the night-step context exposes no game state
 export type NightStepStateAccess = NightStepFacts["state"];
 
@@ -94,6 +97,7 @@ export const foreignChoice: RoleEffect = {
   // @ts-expect-error -- a role cannot name the record it writes
   roleId: "exorcist",
 };
+
 export const choiceOnAnotherSeat: RoleEffect = {
   kind: "record-choice",
   playerId: "2",
@@ -111,6 +115,7 @@ export const forgedMadness: RoleEffect = {
   // @ts-expect-error -- a role cannot choose the token id
   id: "eff-madness-cerenovus-1-2-1",
 };
+
 export const foreignMadness: RoleEffect = {
   kind: "madness",
   playerId: "2",
@@ -119,6 +124,7 @@ export const foreignMadness: RoleEffect = {
   // @ts-expect-error -- a role cannot name another ability as the token's owner
   madness: "mutant",
 };
+
 export const selfActivatedMadness: RoleEffect = {
   kind: "madness",
   playerId: "2",
@@ -127,6 +133,7 @@ export const selfActivatedMadness: RoleEffect = {
   // @ts-expect-error -- a role cannot switch the token on
   active: true,
 };
+
 export const madnessFromAnotherSeat: RoleEffect = {
   kind: "madness",
   playerId: "2",
@@ -144,24 +151,28 @@ export const foreignNoOne: RoleEffect = {
   // @ts-expect-error -- a role cannot name the record it writes
   roleId: "po",
 };
+
 export const noOneOnAnotherSeat: RoleEffect = {
   kind: "record-no-one",
   noOne: true,
   // @ts-expect-error -- a role cannot name the seat the record is written on
   actorId: "3",
 };
+
 export const foreignChoices: RoleEffect = {
   kind: "record-choices",
   playerIds: ["2", "4"],
   // @ts-expect-error -- a role cannot name the record it writes
   roleId: "shabaloth",
 };
+
 export const choicesOnAnotherSeat: RoleEffect = {
   kind: "record-choices",
   playerIds: ["2", "4"],
   // @ts-expect-error -- a role cannot name the seat the record is written on
   actorId: "3",
 };
+
 export const rewrittenLastNight: RoleEffect = {
   kind: "record-choices",
   playerIds: ["2", "4"],
@@ -177,6 +188,7 @@ export const silentBlock: RoleEffect = {
   playerId: "7",
   log: { title: "t", detail: "d" },
 };
+
 export const rewrittenDemonStep: RoleEffect = {
   kind: "block-demon",
   playerId: "7",
@@ -198,6 +210,7 @@ export const resolverBesideCapabilities: RoleModule = {
 // derives the attacker from the acting seat, takes the Mayor's redirect from
 // the host and writes the cause of death.
 type AttackDecision = Extract<AbilityDecision, { kind: "attack" }>;
+
 export const foreignAttack: AttackDecision = {
   kind: "attack",
   playerId: "2",
@@ -205,6 +218,7 @@ export const foreignAttack: AttackDecision = {
   // @ts-expect-error -- a role cannot name the attacker
   attackerId: "3",
 };
+
 export const selfRedirectedAttack: AttackDecision = {
   kind: "attack",
   playerId: "2",
@@ -212,6 +226,7 @@ export const selfRedirectedAttack: AttackDecision = {
   // @ts-expect-error -- the redirect is the host's answer, not the role's
   redirectId: "4",
 };
+
 export const renamedDeath: AttackDecision = {
   kind: "attack",
   playerId: "2",
@@ -225,18 +240,23 @@ export const renamedDeath: AttackDecision = {
 // answers and which options one step offers.
 // @ts-expect-error -- the information context exposes no game state
 export type InformationStateAccess = InformationContext["state"];
+
 // The engine applies the host's registrations behind `registersAsDemon` and
 // `registeredTeamOf`, and names the red herring by id only.
 // @ts-expect-error -- the information context exposes no host registrations
 export type InformationRegistrationAccess = InformationContext["registrations"];
+
 // @ts-expect-error -- the information context exposes no setup secrets
 export type InformationSetupAccess = InformationContext["setup"];
+
 // A role asks whether a player may register as a team. Which characters may,
 // and whether they are sober and healthy, is the engine's.
 export const characterRegistration = (context: InformationContext): boolean =>
   // @ts-expect-error -- a role asks about a team, not a character type
   context.mayRegisterAs("1", "demon");
+
 type InformationAnswer = Extract<InformationDecision, { kind: "answer" }>;
+
 export const selfFalsifiedAnswer: InformationAnswer = {
   kind: "answer",
   value: 1,
@@ -244,12 +264,14 @@ export const selfFalsifiedAnswer: InformationAnswer = {
   // @ts-expect-error -- a role cannot mark its own answer as false
   impaired: true,
 };
+
 export const selfRequiredChoice: InformationAnswer = {
   kind: "answer",
   value: 1,
   // @ts-expect-error -- a role cannot require the host's answer
   needsChoice: true,
 };
+
 export const selfOfferedOptions: InformationAnswer = {
   kind: "answer",
   value: 1,
@@ -261,6 +283,7 @@ export const selfOfferedOptions: InformationAnswer = {
 // may register as. The pair, whether it must be false and the step's options
 // stay the engine's.
 type InformationRolePair = Extract<InformationDecision, { kind: "role-pair" }>;
+
 export const namedRolePair: InformationRolePair = {
   kind: "role-pair",
   subjectId: "2",
@@ -268,6 +291,7 @@ export const namedRolePair: InformationRolePair = {
   evil: ["imp"],
   possible: ["chef"],
 };
+
 export const selfChosenPair: InformationRolePair = {
   kind: "role-pair",
   subjectId: "2",
@@ -277,6 +301,7 @@ export const selfChosenPair: InformationRolePair = {
   // @ts-expect-error -- the engine builds the legal pairs
   pair: ["chef", "imp"],
 };
+
 export const selfFalsifiedPair: InformationRolePair = {
   kind: "role-pair",
   subjectId: "2",
@@ -291,14 +316,18 @@ export const selfFalsifiedPair: InformationRolePair = {
 // record. The list of deaths, with its causes and times, stays the engine's.
 // @ts-expect-error -- the information context exposes no death records
 export type InformationDeathsAccess = InformationContext["deaths"];
+
 type ExecutedToday = NonNullable<InformationContext["executedToday"]>;
+
 // @ts-expect-error -- the fact names no cause of death
 export type ExecutedCauseAccess = ExecutedToday["cause"];
+
 export const rewrittenExecution = (context: InformationContext): void => {
   if (!context.executedToday) return;
   // @ts-expect-error -- a role cannot rewrite who was executed
   context.executedToday.playerId = "1";
 };
+
 // A role names the player its answer is about. The record of the step, with
 // its own field for the player, is the engine's.
 export const selfRecordedPlayer: InformationAnswer = {
@@ -308,15 +337,18 @@ export const selfRecordedPlayer: InformationAnswer = {
   // @ts-expect-error -- a role cannot write the field of the step's record
   playerId: "2",
 };
+
 // A note says why there is nothing to learn. It carries no answer and asks
 // nobody.
 type InformationNote = Extract<InformationDecision, { kind: "note" }>;
+
 export const answeringNote: InformationNote = {
   kind: "note",
   text: "nothing to learn",
   // @ts-expect-error -- a note carries no answer
   value: "chef",
 };
+
 export const questioningNote: InformationNote = {
   kind: "note",
   text: "nothing to learn",
@@ -327,6 +359,7 @@ export const questioningNote: InformationNote = {
 // An introduction note names the players it shows and the character each
 // other learns. Names and the sentence stay the engine's presentation.
 type ShownPlayer = NonNullable<InformationNote["shown"]>[number];
+
 export const introductionNote: InformationNote = {
   kind: "note",
   text: "point the twins at each other",
@@ -335,13 +368,16 @@ export const introductionNote: InformationNote = {
     { playerId: "1", roleId: "clockmaker" },
   ],
 };
+
 export const shownWithoutCharacter: ShownPlayer = { playerId: "1", roleId: null };
+
 export const shownWithName: ShownPlayer = {
   playerId: "1",
   roleId: "clockmaker",
   // @ts-expect-error -- the record holds ids, not presentation
   name: "P1",
 };
+
 // @ts-expect-error -- a shown player names its character, even when null
 export const shownWithoutCharacterField: ShownPlayer = { playerId: "1" };
 
@@ -349,33 +385,40 @@ export const shownWithoutCharacterField: ShownPlayer = { playerId: "1" };
 // engine. The role names the characters it can show and nothing of the answer.
 // @ts-expect-error -- the information context exposes no prepared answer
 export type InformationPreparedAccess = InformationContext["prepared"];
+
 type PreparedAnswer = Extract<InformationDecision, { kind: "prepared" }>;
+
 export const selfPreparedCharacter: PreparedAnswer = {
   kind: "prepared",
   possible: ["chef"],
   // @ts-expect-error -- a role cannot name the prepared character
   value: "chef",
 };
+
 export const selfPreparedPlayers: PreparedAnswer = {
   kind: "prepared",
   possible: ["chef"],
   // @ts-expect-error -- a role cannot name the two players
   pair: ["1", "2"],
 };
+
 export const selfPreparedZero: PreparedAnswer = {
   kind: "prepared",
   possible: ["saint"],
   // @ts-expect-error -- a role cannot declare that zero are in play
   zero: true,
 };
+
 export const selfMissingAnswer: PreparedAnswer = {
   kind: "prepared",
   possible: ["chef"],
   // @ts-expect-error -- a role cannot say whether setup is complete
   missing: true,
 };
+
 // @ts-expect-error -- a prepared answer always names what it can show
 export const silentPreparedAnswer: PreparedAnswer = { kind: "prepared" };
+
 // The zero is a form of the ability (Librarian r3256): a role may say that its
 // answer can be a zero, and nothing more about it.
 export const preparedOrZero: PreparedAnswer = {
@@ -383,12 +426,14 @@ export const preparedOrZero: PreparedAnswer = {
   possible: ["saint"],
   orZero: true,
 };
+
 export const preparedNeverZero: PreparedAnswer = {
   kind: "prepared",
   possible: ["chef"],
   // @ts-expect-error -- a role whose ability has no zero leaves the declaration out
   orZero: false,
 };
+
 export const computedOrZero: Extract<InformationDecision, { kind: "answer" }> = {
   kind: "answer",
   value: 0,
@@ -399,22 +444,27 @@ export const computedOrZero: Extract<InformationDecision, { kind: "answer" }> = 
 // The Grimoire is shown, not told: the decision has nothing a role could fill
 // in, change for an impaired owner or hand to the host.
 type GrimoireShown = Extract<InformationDecision, { kind: "grimoire" }>;
+
 export const grimoireShown: GrimoireShown = { kind: "grimoire" };
+
 export const grimoireWithValue: GrimoireShown = {
   kind: "grimoire",
   // @ts-expect-error -- the Grimoire is not a value the role computes
   value: "imp",
 };
+
 export const grimoireWithOptions: GrimoireShown = {
   kind: "grimoire",
   // @ts-expect-error -- a role cannot offer other answers in place of the Grimoire
   possible: ["chef"],
 };
+
 export const grimoireWithText: GrimoireShown = {
   kind: "grimoire",
   // @ts-expect-error -- a role cannot write the record of the step
   text: "a false Grimoire",
 };
+
 export const grimoireForImpaired: GrimoireShown = {
   kind: "grimoire",
   // @ts-expect-error -- a role cannot mark what an impaired owner is shown
@@ -432,6 +482,7 @@ export const swapWithPoisonId: TransformationDecision = {
   // @ts-expect-error -- a role cannot choose the poison's id
   id: "eff-snakecharmer-3-8",
 };
+
 export const swapFromAnotherSeat: TransformationDecision = {
   kind: "swap",
   playerId: "8",
@@ -440,12 +491,14 @@ export const swapFromAnotherSeat: TransformationDecision = {
   // @ts-expect-error -- a role cannot name the seat the swap starts from
   actorId: "4",
 };
+
 // @ts-expect-error -- a swap says whether the alignments are exchanged
 export const swapWithoutAlignments: TransformationDecision = {
   kind: "swap",
   playerId: "8",
   poisoned: true,
 };
+
 export const unknownTransformationReason: TransformationDecision = {
   kind: "no-effect",
   // @ts-expect-error -- a role cannot invent a reason for nothing happening

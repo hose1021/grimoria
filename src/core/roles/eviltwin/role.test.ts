@@ -15,6 +15,7 @@ function context(
   const unread = (fact: string) => (): never => {
     throw new Error("the Evil Twin read " + fact);
   };
+
   return {
     actorId: "8",
     infoKind: "eviltwin",
@@ -42,6 +43,7 @@ function context(
 function resolve(facts: InformationContext): InformationDecision {
   const information = informationOf(role);
   assert.ok(information, "the module owns the answer");
+
   return information.resolve(facts);
 }
 
@@ -51,6 +53,7 @@ test("the Evil Twin module declares its first-night step and owns the introducti
     assert.equal(nightResolverFor(role, night), undefined);
     assert.equal(nightArmFor(role, night)?.timing, "first");
   }
+
   for (const night of [2, 5]) assert.equal(nightStepFor(role, night), undefined);
   assert.equal(informationOf(role)?.infoKind, "eviltwin", "the module owns the answer");
 });

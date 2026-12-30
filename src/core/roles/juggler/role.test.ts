@@ -4,17 +4,19 @@ import { createGame } from "../../model/state.ts";
 import { nightResolverFor, nightStepFor } from "../night-step.ts";
 import { dayActionFor } from "../registry.ts";
 import { role } from "./role.ts";
+import { isFunction } from "../../model/external.ts";
 
 test("the Juggler declares its wake on the night-step capability for other nights (SNV-JUGGLER-01)", () => {
   assert.equal(nightStepFor(role, 1), undefined, "the Juggler does not wake on night 1");
   assert.equal(nightResolverFor(role, 2), undefined, "the engine keeps the answer path");
+
   for (const night of [2, 3]) {
     const step = nightStepFor(role, night);
     assert.deepEqual(
       { target: step?.target, infoKind: step?.infoKind },
       { target: "none", infoKind: "number" },
     );
-    assert.equal(typeof step?.actor, "function");
+    assert.equal(isFunction(step?.actor), true);
   }
 });
 
@@ -41,10 +43,12 @@ test("the Juggler day action accepts zero to five guesses and counts repeated pa
   const action = dayActionFor(role, "juggler-guess");
   assert.ok(action, "the Juggler declares a daytime guessing capability");
   const guess = { playerId: "2", roleId: "clockmaker" };
+
   const facts = {
     player: (id: string) => (id === "2" ? { id, roleId: "clockmaker" } : null),
     hasRole: (id: string) => id === "clockmaker" || id === "dreamer",
   };
+
   assert.deepEqual(action.resolve({ ...facts, guesses: [] }), {
     ok: true,
     guesses: [],
@@ -56,6 +60,7 @@ test("the Juggler day action accepts zero to five guesses and counts repeated pa
     guesses: five,
     correct: 4,
   });
+
   for (const [guesses, code] of [
     [[...five, guess], "error.39"],
     [[{ ...guess, playerId: "missing" }], "error.31"],

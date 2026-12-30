@@ -19,7 +19,9 @@ export const role = {
       // engine's; the wording stays in `sv.ts`.
       resolve(context) {
         const twins = context.twins;
+
         if (!twins) return { kind: "note", text: "Партнёр Близнеца ещё не выбран." };
+
         return {
           kind: "note",
           text: "Покажите Близнецам друг друга.",

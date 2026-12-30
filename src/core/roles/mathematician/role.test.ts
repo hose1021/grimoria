@@ -15,6 +15,7 @@ function context(
   const unread = (fact: string) => (): never => {
     throw new Error("the Mathematician read " + fact);
   };
+
   return {
     actorId: seats[0] ?? "",
     infoKind: "mathematician",
@@ -42,6 +43,7 @@ function context(
 function resolve(facts: InformationContext): InformationDecision {
   const information = informationOf(role);
   assert.ok(information, "the module owns the answer");
+
   return information.resolve(facts);
 }
 
@@ -54,6 +56,7 @@ test("the Mathematician module declares its step every night and owns its count 
     assert.equal(nightResolverFor(role, night), undefined, "the step applies nothing");
     assert.equal(nightArmFor(role, night)?.timing, "any");
   }
+
   assert.equal(informationOf(role)?.infoKind, "mathematician");
   assert.deepEqual(
     role.capabilities.map((capability) => capability.kind),

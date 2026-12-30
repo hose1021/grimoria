@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { SNV, SNV_ALL, compositionFor, roleTeam } from "../model/rules.ts";
+import { SNV, SNV_ALL, bagCounts, compositionFor, roleTeam } from "../model/rules.ts";
 import { createGame, validateState } from "../model/state.ts";
 import { sectsAndVioletsScript } from "../model/scripts.ts";
 import type { GameState, RoleId } from "../model/types.ts";
@@ -23,10 +23,10 @@ function make(assignment: Record<string, RoleId>, count: number): GameState {
   state.scriptId = "snv";
   state.setup.count = count;
   const required = [...new Set(Object.values(assignment))];
-  const counts: Record<string, number> = { townsfolk: 0, outsider: 0, minion: 0, demon: 0 };
-  for (const id of required) counts[roleTeam(id)!] += 1;
+  const counts = bagCounts(required);
   const target = compositionFor(count, required)!;
   const roles = [...required];
+
   for (const team of ["outsider", "townsfolk", "minion", "demon"] as const) {
     const need = target[team] - counts[team];
     assert.ok(need >= 0, "too many " + team);
@@ -34,6 +34,7 @@ function make(assignment: Record<string, RoleId>, count: number): GameState {
     assert.ok(pool.length >= need, "not enough " + team + " roles");
     roles.push(...pool.slice(0, need));
   }
+
   state.setup.roles = roles;
   state.setup.bluffs = SNV_ALL.filter((id) => !roles.includes(id)).slice(0, count >= 7 ? 3 : 0);
   state.setup.evilTwinGoodId = roles.includes("eviltwin")
@@ -41,9 +42,11 @@ function make(assignment: Record<string, RoleId>, count: number): GameState {
     : null;
   const full = { ...assignment };
   const spare = roles.filter((id) => !required.includes(id));
+
   for (const id of state.order) if (!full[id]) full[id] = spare.shift()!;
   const result = dealGame(state, { assignment: full });
   assert.equal(result.ok, true, JSON.stringify(result));
+
   return state;
 }
 
@@ -51,9 +54,11 @@ test("two living Evil Twins with no Demon win for evil when only two players liv
   const state = make({ 1: "clockmaker", 6: "eviltwin", 7: "fanggu" }, 7);
   const good = state.setup.evilTwinGoodPlayerId!;
   const evil = state.setup.evilTwinPlayerId!;
+
   for (const id of state.order) {
     if (id !== good && id !== evil) state.players[id].alive = false;
   }
+
   assert.equal(state.order.filter((id) => state.players[id].alive).length, 2);
   const winner = checkWin(state);
   assert.equal(winner?.team, "evil", "Rules Explanation r1310: two alive means evil wins");
@@ -99,6 +104,7 @@ test("a No Dashii neighbour that leaves and re-enters Townsfolk keeps one effect
     { 2: "clockmaker", 3: "dreamer", 4: "nodashii", 5: "artist", 6: "juggler" },
     7,
   );
+
   startNight(state);
   assert.ok(state.effects.some((effect) => effect.sourceId === "4" && effect.targetId === "3"));
   state.players["3"].roleId = "klutz";

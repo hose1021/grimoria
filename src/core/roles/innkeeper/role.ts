@@ -16,8 +16,10 @@ export const role = {
       resolve({ actorId, targetIds, drunkId, impaired, at, nameOf, truthfulNote }) {
         // The command path requires the two players.
         if (targetIds.length !== 2) return { kind: "no-effect" };
+
         // An impaired Innkeeper protects nobody and makes nobody drunk.
         if (impaired) return { kind: "suppressed" };
+
         // "At dawn, remove the SAFE reminders. At dusk, remove the DRUNK
         // reminder." The Storyteller chooses which of the two is drunk.
         const effects: RoleEffect[] = targetIds.map((playerId) => ({
@@ -26,6 +28,7 @@ export const role = {
           playerId,
           expires: { phase: "day", number: at.number },
         }));
+
         if (drunkId) {
           effects.push({
             kind: "timed-effect",
@@ -34,6 +37,7 @@ export const role = {
             expires: { phase: "night", number: at.number + 1 },
           });
         }
+
         const protectedNames = targetIds.map((id) => nameOf(id)).join(", ");
         const drunkName = drunkId ? nameOf(drunkId) : "";
         // Innkeeper r3305: "An Innkeeper that chooses themself might become
@@ -45,6 +49,7 @@ export const role = {
         // `truthfulNote` false restores the old text byte-for-byte.
         const selfDrunk = drunkId !== null && drunkId === actorId;
         const truthful = selfDrunk && truthfulNote !== false;
+
         return {
           kind: "effects",
           effects,

@@ -9,6 +9,7 @@ const MINIONS = ["poisoner", "spy", "scarletwoman", "baron"];
 
 // The module reads nothing, so the context of these tests answers nothing:
 // any fact the role reads fails the test.
+// SAFETY: the Proxy traps every property read, so no context fact is served.
 const untouchable = new Proxy({} as InformationContext, {
   get(_target, fact) {
     throw new Error("the role read " + String(fact));
@@ -18,6 +19,7 @@ const untouchable = new Proxy({} as InformationContext, {
 function resolve(facts: InformationContext = untouchable): InformationDecision {
   const information = informationOf(role);
   assert.ok(information, "the module owns the answer");
+
   return information.resolve(facts);
 }
 
@@ -43,12 +45,16 @@ test("the Investigator shows the answer prepared in setup and names every Minion
 
 test("the Investigator reads no fact, so its decision is the same whether or not its owner is drunk or poisoned (TB-INVESTIGATOR-01, SYS-EFFECTS-01)", () => {
   const read: string[] = [];
+
+  // SAFETY: the Proxy records reads and serves no context fact.
   const recording = new Proxy({} as InformationContext, {
     get(_target, fact) {
       read.push(String(fact));
+
       return undefined;
     },
   });
+
   const decision = resolve(recording);
   assert.deepEqual(read, [], "no fact is read, `impaired` included");
   assert.deepEqual(

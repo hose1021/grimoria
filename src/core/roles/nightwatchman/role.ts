@@ -25,8 +25,10 @@ export const role = {
       },
       resolve({ targetIds, impaired }) {
         const targetId = targetIds[0];
+
         if (!targetId) return { kind: "no-effect" };
         const effects: RoleEffect[] = [{ kind: "record-choice", playerId: targetId }];
+
         if (impaired) {
           return {
             kind: "suppressed",
@@ -35,6 +37,7 @@ export const role = {
             text: "Ночной сторож отравлен или пьян: способность не сработала, способность потрачена.",
           };
         }
+
         return {
           kind: "effects",
           effects,

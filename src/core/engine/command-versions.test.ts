@@ -256,10 +256,12 @@ test("every current ruleset identity enables every shared feature predicate", ()
     for (const predicate of SHARED_FEATURES) {
       assert.equal(predicate(version), true, version + " must enable " + predicate.name);
     }
+
     for (const predicate of RETIRED_FEATURES) {
       assert.equal(predicate(version), false, version + " must not enable " + predicate.name);
     }
   }
+
   assert.equal(new Set(CURRENT_IDENTITIES).size, CURRENT_IDENTITIES.length);
   assert.equal(queuesTokenReveals(REVEAL_STEPS_RULESET_VERSION), false);
   assert.equal(queuesTokenReveals(SV_DEMON_DEATH_RULESET_VERSION), false);
@@ -322,6 +324,7 @@ test(".11 keeps the #630 contracts without the #629 rules, and 2026-12-06 keeps 
       predicate.name + " must be off for the #626 identity",
     );
   }
+
   for (const predicate of [queuesTokenReveals, freezesRevealParts]) {
     assert.equal(predicate(TOKEN_REVEALS_RULESET_VERSION), true, predicate.name + " at 12-06");
     assert.equal(predicate(SV_COMMAND_CONTRACTS_RULESET_VERSION), true, predicate.name + " at .11");
@@ -353,6 +356,7 @@ test("the command-contract identity is the only one that enforces the four audit
   );
   assert.equal(refusesKlutzChoiceAtNight(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
   assert.equal(refusesKlutzChoiceAtNight(undefined), true, "a direct call uses the current rule");
+
   for (const version of [
     REVEAL_STEPS_RULESET_VERSION,
     SV_DEMON_DEATH_RULESET_VERSION,
@@ -381,6 +385,7 @@ test("the reveal writer freezes a card only under the identity that introduced t
   const player = playerById(state, "1")!;
   const frozen = revealStep(state, "youare", player, 1.05, [], TOKEN_REVEALS_RULESET_VERSION);
   assert.ok(frozen.revealParts?.length, "the current identity freezes the card");
+
   for (const version of [REVEAL_STEPS_RULESET_VERSION, SV_DEMON_DEATH_RULESET_VERSION]) {
     const legacy = revealStep(state, "youare", player, 1.05, [], version);
     assert.equal(legacy.revealParts, undefined, version + " records no frozen payload");
@@ -391,11 +396,13 @@ test("the reveal writer freezes a card only under the identity that introduced t
 test("the split identities compose: a new game gets both fixes, each older journal keeps one", () => {
   assert.equal(RULESET_VERSION, VIGORMORTIS_INSTANCE_RULESET_VERSION);
   assert.notEqual(TOKEN_REVEALS_RULESET_VERSION, SV_COMMAND_CONTRACTS_RULESET_VERSION);
+
   for (const version of [undefined, SV_COMMAND_CONTRACTS_RULESET_VERSION]) {
     assert.equal(queuesTokenReveals(version), true, "token reveals for " + version);
     assert.equal(enforcesSvCommandContracts(version), true, "command contracts for " + version);
     assert.equal(freezesRevealParts(version), true, "frozen cards for " + version);
   }
+
   assert.equal(queuesTokenReveals(TOKEN_REVEALS_RULESET_VERSION), true);
   assert.equal(freezesRevealParts(TOKEN_REVEALS_RULESET_VERSION), true);
   assert.equal(enforcesSvCommandContracts(TOKEN_REVEALS_RULESET_VERSION), false);
@@ -408,6 +415,7 @@ test("the split identities compose: a new game gets both fixes, each older journ
 test("a journal recorded under either current identity replays deterministically", () => {
   for (const version of CURRENT_IDENTITIES) {
     const state = createGame(5);
+
     const result = applyCommand(state, {
       id: "replay-" + version,
       type: "manualCorrection",
@@ -416,10 +424,12 @@ test("a journal recorded under either current identity replays deterministically
       },
       rulesetVersion: version,
     });
+
     assert.equal(result.status, "allowed", version + ": " + JSON.stringify(result));
     assert.equal(state.journal?.entries.at(-1)?.rulesetVersion, version);
     const replayed = replay(state.journal);
     assert.equal(replayed.ok, true, version + ": " + (replayed.ok ? "" : replayed.error));
+
     if (!replayed.ok) continue;
     assert.deepEqual(
       canonicalState(replayed.state),
@@ -431,6 +441,7 @@ test("a journal recorded under either current identity replays deterministically
 
 test("the full identity turns on every merged fix, and the released identities turn them off", () => {
   assert.equal(RULESET_VERSION, VIGORMORTIS_INSTANCE_RULESET_VERSION);
+
   const everyFix = [
     ...MERGED_FEATURES,
     enforcesSvCommandContracts,
@@ -444,6 +455,7 @@ test("the full identity turns on every merged fix, and the released identities t
     queuesTokenReveals,
     freezesRevealParts,
   ];
+
   for (const predicate of everyFix) {
     assert.equal(
       predicate(FULL_RULESET_VERSION),
@@ -484,6 +496,7 @@ test("safe-from-Demon protection is on only for the new identity and direct call
 test("only new commands demand a false Bounty Hunter seat under Vortox", () => {
   assert.equal(BOUNTY_HUNTER_VORTOX_RULESET_VERSION, "tb-bmr-snv-2026-12-17.1");
   assert.equal(filtersBountyHunterAnswers(undefined), true);
+
   for (const version of SUPPORTED_RULESET_VERSIONS) {
     assert.equal(
       filtersBountyHunterAnswers(version),
@@ -514,6 +527,7 @@ test("only new commands demand a false Bounty Hunter seat under Vortox", () => {
       version,
     );
   }
+
   assert.equal(reconcilesProtectedPukkaPoison(RULESET_VERSION), true);
 });
 
@@ -537,6 +551,7 @@ test("standalone rule identities never acquire another follow-up, while .16 enab
     resolvesDaySweetheart,
     queuesMidgameTwinReveals,
   ];
+
   const cases = [
     [FULL_RULESET_VERSION, [false, false, false]],
     [MATHEMATICIAN_HOLDERS_RULESET_VERSION, [true, false, false]],
@@ -545,6 +560,7 @@ test("standalone rule identities never acquire another follow-up, while .16 enab
     [RULE_FOLLOWUPS_RULESET_VERSION, [true, true, true]],
     [RULESET_VERSION, [true, true, true]],
   ] as const;
+
   for (const [version, expected] of cases) {
     assert.deepEqual(
       predicates.map((predicate) => predicate(version)),
@@ -596,11 +612,13 @@ test("the Goon alignment card is enabled from .17, but not .16 or earlier rule i
       version,
     );
   }
+
   assert.equal(queuesGoonAlignmentReveal(undefined), true);
 });
 
 test("the Moonchild limit starts at .18 and stays enabled today", () => {
   assert.equal(requiresMoonchildAnnouncementDay(undefined), true);
+
   for (const version of CURRENT_IDENTITIES) {
     assert.equal(
       requiresMoonchildAnnouncementDay(version),
@@ -645,6 +663,7 @@ test("the Moonchild limit starts at .18 and stays enabled today", () => {
 
 test("the returned Godfather card is gated to the new identity", () => {
   assert.equal(showsReturnedGodfatherCard(undefined), true);
+
   for (const version of CURRENT_IDENTITIES) {
     assert.equal(
       showsReturnedGodfatherCard(version),
@@ -690,6 +709,7 @@ test("wake-time Librarian validation is new and inherits every previous rule", (
   assert.equal(revalidatesLibrarianZero(GODFATHER_RETURN_CARD_RULESET_VERSION), false);
   assert.equal(revalidatesLibrarianZero(RULESET_VERSION), true);
   assert.equal(revalidatesLibrarianZero(undefined), true);
+
   for (const predicate of [
     showsReturnedGodfatherCard,
     requiresMoonchildAnnouncementDay,
@@ -711,6 +731,7 @@ test("the late-twin ruleset and its successors defer the no-Demon win for an unp
 
 test("the registered-dead nominator check stays enabled for later rulesets", () => {
   assert.equal(refusesRegisteredDeadNominator(undefined), true);
+
   for (const version of SUPPORTED_RULESET_VERSIONS) {
     assert.equal(
       refusesRegisteredDeadNominator(version),
@@ -792,12 +813,14 @@ test("journals retain their recorded Mayor, Minstrel, Savant and Juggler behavio
     [CORRECTED_VIGORMORTIS_RULESET_VERSION, [true, true, true, true]],
     [VIGORMORTIS_INSTANCE_RULESET_VERSION, [true, true, true, true]],
   ]);
+
   const predicates = [
     resolvesSvMayorRedirect,
     triggersBorrowedMinstrel,
     keepsLatestSavantVisit,
     perHolderJugglerDays,
   ];
+
   for (const version of SUPPORTED_RULESET_VERSIONS) {
     assert.deepEqual(
       predicates.map((predicate) => predicate(version)),
@@ -805,6 +828,7 @@ test("journals retain their recorded Mayor, Minstrel, Savant and Juggler behavio
       version,
     );
   }
+
   assert.deepEqual(
     predicates.map((predicate) => predicate(undefined)),
     [true, true, true, true],
@@ -816,6 +840,7 @@ test("Al-Hadikhia preserves both target-only and pre-impairment journals without
   assert.equal(protectsFromDemonHarm(RULESET_VERSION), true);
   assert.equal(keepsMonkProtectedVigormortisChoices(RULESET_VERSION), true);
   assert.equal(reconcilesProtectedPukkaPoison(RULESET_VERSION), true);
+
   for (const version of [...SUPPORTED_RULESET_VERSIONS, undefined]) {
     assert.equal(recordsAlHadikhiaTargetsOnly(version), version === "tb-bmr-snv-2026-12-14");
     assert.equal(
@@ -863,6 +888,7 @@ test("mixed replacement order is gated independently and retains the protection 
   assert.equal(usesMixedReplacementOrder(undefined), true);
   assert.equal(suppressesImpairedAlHadikhia(RULESET_VERSION), true);
   assert.equal(filtersBountyHunterAnswers(RULESET_VERSION), true);
+
   for (const version of SUPPORTED_RULESET_VERSIONS) {
     assert.equal(
       usesMixedReplacementOrder(version),
@@ -892,6 +918,7 @@ test("mixed replacement order is gated independently and retains the protection 
       version,
     );
   }
+
   assert.equal(protectsFromDemonHarm(RULESET_VERSION), true);
   assert.equal(keepsMonkProtectedVigormortisChoices(RULESET_VERSION), true);
   assert.equal(reconcilesProtectedPukkaPoison(RULESET_VERSION), true);
@@ -900,6 +927,7 @@ test("mixed replacement order is gated independently and retains the protection 
 test("only the new identity distinguishes additional Pit-Hag deaths, retaining earlier protections", () => {
   assert.equal(PITHAG_DEATH_SOURCE_RULESET_VERSION, "tb-bmr-snv-2026-12-17.6");
   assert.equal(attributesPitHagDeaths(undefined), true);
+
   for (const version of SUPPORTED_RULESET_VERSIONS) {
     assert.equal(
       attributesPitHagDeaths(version),
@@ -927,6 +955,7 @@ test("only the new identity distinguishes additional Pit-Hag deaths, retaining e
         version === VIGORMORTIS_INSTANCE_RULESET_VERSION,
     );
   }
+
   assert.equal(protectsFromDemonHarm(RULESET_VERSION), true);
   assert.equal(keepsMonkProtectedVigormortisChoices(RULESET_VERSION), true);
   assert.equal(reconcilesProtectedPukkaPoison(RULESET_VERSION), true);
@@ -934,6 +963,7 @@ test("only the new identity distinguishes additional Pit-Hag deaths, retaining e
 
 test("only new commands require the previous Balloonist type under a Vortox", () => {
   assert.equal(BALLOONIST_VORTOX_RULESET_VERSION, "tb-bmr-snv-2026-12-17.7");
+
   for (const version of [...SUPPORTED_RULESET_VERSIONS, undefined]) {
     assert.equal(
       filtersBalloonistAnswers(version),
@@ -966,6 +996,7 @@ test("only new commands require the previous Balloonist type under a Vortox", ()
 
 test("only current commands ask who killed a created Demon's target", () => {
   assert.equal(RULESET_VERSION, VIGORMORTIS_INSTANCE_RULESET_VERSION);
+
   for (const version of [...SUPPORTED_RULESET_VERSIONS, undefined]) {
     assert.equal(
       requiresCreatedDemonSource(version),
@@ -997,6 +1028,7 @@ test("only current commands ask who killed a created Demon's target", () => {
 
 test("only current commands refuse to skip Lil' Monsta's holder choice", () => {
   assert.equal(refusesLilMonstaHolderSkip(undefined), true);
+
   for (const version of [...SUPPORTED_RULESET_VERSIONS, undefined]) {
     assert.equal(
       refusesLilMonstaHolderSkip(version),
@@ -1060,6 +1092,7 @@ test("the cumulative Goblin ruleset preserves the Marionette gate without reusin
   assert.equal(SUPPORTED_RULESET_VERSIONS.has("tb-bmr-snv-2026-12-25.8"), false);
   const state = createGame(5);
   const before = canonicalState(state);
+
   const result = applyCommand(state, {
     id: "isolated-goblin-draft",
     type: "startNight",
@@ -1067,6 +1100,7 @@ test("the cumulative Goblin ruleset preserves the Marionette gate without reusin
     rulesetVersion: "tb-bmr-snv-2026-12-25.2",
     at: "2030-01-01T00:00:00Z",
   });
+
   assert.equal(result.status, "rejected");
   assert.equal(result.errorCode, "ruleset-version-unsupported");
   assert.deepEqual(canonicalState(state), before);
@@ -1074,6 +1108,7 @@ test("the cumulative Goblin ruleset preserves the Marionette gate without reusin
 
 test("the cumulative Widow fix preserves earlier identities and rejects the isolated .3 draft", () => {
   assert.equal(suppressesWidowSelfPoisonNotice(undefined), true);
+
   for (const version of SUPPORTED_RULESET_VERSIONS)
     assert.equal(
       suppressesWidowSelfPoisonNotice(version),
@@ -1098,6 +1133,7 @@ test("the cumulative Widow fix preserves earlier identities and rejects the isol
   assert.equal(SUPPORTED_RULESET_VERSIONS.has("tb-bmr-snv-2026-12-25.3"), false);
   const state = createGame(5);
   const before = canonicalState(state);
+
   const rejected = applyCommand(state, {
     id: "isolated-widow",
     type: "startNight",
@@ -1105,6 +1141,7 @@ test("the cumulative Widow fix preserves earlier identities and rejects the isol
     rulesetVersion: "tb-bmr-snv-2026-12-25.3",
     at: "2030-01-01T00:00:00Z",
   });
+
   assert.equal(rejected.status, "rejected");
   assert.equal(rejected.errorCode, "ruleset-version-unsupported");
   assert.deepEqual(canonicalState(state), before);
@@ -1112,6 +1149,7 @@ test("the cumulative Widow fix preserves earlier identities and rejects the isol
 
 test("the cumulative Cannibal fix preserves earlier identities and rejects the isolated .4 draft", () => {
   assert.equal(usesCannibalAlignment(undefined), true);
+
   for (const version of SUPPORTED_RULESET_VERSIONS)
     assert.equal(
       usesCannibalAlignment(version),
@@ -1135,6 +1173,7 @@ test("the cumulative Cannibal fix preserves earlier identities and rejects the i
   assert.equal(SUPPORTED_RULESET_VERSIONS.has("tb-bmr-snv-2026-12-25.4"), false);
   const state = createGame(5);
   const before = canonicalState(state);
+
   const rejected = applyCommand(state, {
     id: "isolated-cannibal",
     type: "startNight",
@@ -1142,6 +1181,7 @@ test("the cumulative Cannibal fix preserves earlier identities and rejects the i
     rulesetVersion: "tb-bmr-snv-2026-12-25.4",
     at: "2030-01-01T00:00:00Z",
   });
+
   assert.equal(rejected.status, "rejected");
   assert.equal(rejected.errorCode, "ruleset-version-unsupported");
   assert.deepEqual(canonicalState(state), before);
@@ -1149,6 +1189,7 @@ test("the cumulative Cannibal fix preserves earlier identities and rejects the i
 
 test("the cumulative Sentinel fix preserves prior identities and refuses the isolated .5 draft", () => {
   assert.equal(preservesFabled(undefined), true);
+
   for (const version of SUPPORTED_RULESET_VERSIONS)
     assert.equal(
       preservesFabled(version),
@@ -1175,6 +1216,7 @@ test("the cumulative Sentinel fix preserves prior identities and refuses the iso
   assert.equal(requiresLilMonstaMarionetteNeighbor(RULESET_VERSION), true);
   const state = createGame(5);
   const before = canonicalState(state);
+
   const result = applyCommand(state, {
     id: "isolated-sentinel",
     type: "startNight",
@@ -1182,6 +1224,7 @@ test("the cumulative Sentinel fix preserves prior identities and refuses the iso
     rulesetVersion: "tb-bmr-snv-2026-12-25.5",
     at: "2030-01-01T00:00:00Z",
   });
+
   assert.equal(result.status, "rejected");
   assert.equal(result.errorCode, "ruleset-version-unsupported");
   assert.deepEqual(canonicalState(state), before);
@@ -1207,6 +1250,7 @@ test("the cumulative Widow source-loss ruleset rejects the isolated .7, .16 and 
       version,
     );
   assert.equal(clearsWidowPoisonOnAbilityLoss(undefined), true);
+
   for (const version of [
     "tb-bmr-snv-2026-12-25.7",
     "tb-bmr-snv-2026-12-25.16",
@@ -1215,6 +1259,7 @@ test("the cumulative Widow source-loss ruleset rejects the isolated .7, .16 and 
     assert.equal(SUPPORTED_RULESET_VERSIONS.has(version), false);
     const state = createGame(5);
     const before = canonicalState(state);
+
     const result = applyCommand(state, {
       id: "isolated-widow-source-loss",
       type: "startNight",
@@ -1222,6 +1267,7 @@ test("the cumulative Widow source-loss ruleset rejects the isolated .7, .16 and 
       rulesetVersion: version,
       at: "2030-01-01T00:00:00Z",
     });
+
     assert.equal(result.status, "rejected");
     assert.equal(result.errorCode, "ruleset-version-unsupported");
     assert.deepEqual(canonicalState(state), before);
@@ -1250,8 +1296,10 @@ test("cumulative Revolutionary gate preserves every predecessor and rejects isol
   assert.equal(clearsWidowPoisonOnAbilityLoss(REVOLUTIONARY_RULESET_VERSION), true);
   assert.equal(preservesFabled(REVOLUTIONARY_RULESET_VERSION), true);
   assert.equal(SUPPORTED_RULESET_VERSIONS.has("tb-bmr-snv-2026-12-25.6"), false);
+
   const state = createGame(5),
     before = canonicalState(state);
+
   const rejected = applyCommand(state, {
     id: "isolated-revolutionary",
     type: "startNight",
@@ -1259,6 +1307,7 @@ test("cumulative Revolutionary gate preserves every predecessor and rejects isol
     rulesetVersion: "tb-bmr-snv-2026-12-25.6",
     at: "2030-01-01T00:00:00Z",
   });
+
   assert.equal(rejected.status, "rejected");
   assert.equal(rejected.errorCode, "ruleset-version-unsupported");
   assert.deepEqual(canonicalState(state), before);
@@ -1301,6 +1350,7 @@ test("only the cumulative BMR first-death ruleset resolves automatic first-death
       version,
     );
   }
+
   assert.equal(resolvesBmrFirstDeath(undefined), true);
 });
 
@@ -1325,6 +1375,7 @@ test("the cumulative information, execution and Mayor redirect contracts activat
         version,
       );
     }
+
     assert.equal(predicate(undefined), true);
   }
 });
@@ -1385,6 +1436,7 @@ test("only the cumulative ability lifecycle identity resets genuine acquisition 
     assert.equal(gate(undefined), true);
     assert.equal(gate("local-ability-lifecycle-never-publish"), false);
   }
+
   assert.equal(SUPPORTED_RULESET_VERSIONS.has("local-ability-lifecycle-never-publish"), false);
 });
 

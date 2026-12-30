@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { ALL_ROLES, isGoodRole, roleTeam } from "../model/rules.ts";
 import { clone, createGame, exportGame, importGame, validateState } from "../model/state.ts";
+import { isExternalRecord, isString } from "../model/external.ts";
 import { badMoonRisingScript } from "../model/scripts.ts";
 import { validatePayload } from "../commands/contracts.ts";
 import { autoSecrets, dealGame, endDay, endNight, skipStep, startNight } from "./index.ts";
@@ -42,7 +43,7 @@ type EngineOutcome = {
   error: string;
   idempotent: boolean;
   events: DomainEvent[];
-  changes: Record<string, unknown> | null;
+  changes: ExternalRecord | null;
   state: GameState;
   entryId: string;
   choice: { kind: string; options: Array<{ id: string }> };
@@ -55,6 +56,7 @@ type EngineOutcome = {
 };
 
 function outcome<T>(value: T): T & EngineOutcome {
+  // SAFETY: engine results carry the status, choice, events and ledger fields this view reads.
   return value as T & EngineOutcome;
 }
 
@@ -70,28 +72,34 @@ function make(
   const roles = [...new Set(Object.values(assignment))];
   state.setup.count = count;
   state.setup.roles = roles;
+
   const bluffPool = ALL_ROLES.filter(
     (id) => isGoodRole(id) && !roles.includes(id) && id !== options.drunkShownId,
   );
+
   state.setup.bluffs = count >= 7 ? bluffPool.slice(0, 3) : [];
   state.setup.drunkShownId = options.drunkShownId || null;
   const result = dealGame(state, { assignment });
   assert.equal(result.ok, true, JSON.stringify(result));
   autoSecrets(state);
+
   return state;
 }
 
 function toDay(state: GameState) {
   const result = startNight(state);
   assert.equal(result.ok, true, JSON.stringify(result));
+
   while (state.night.queue.some((step) => !step.done && !step.skipped)) {
     const step = state.night.queue.find((candidate) => !candidate.done && !candidate.skipped)!;
     // Fixture setup, not a host action: a permitted skip is the engine's, a
     // mandatory living step is skipped as the recorded ruleset did.
     assert.equal(skipFixtureStep(state, step.key), true, step.key);
   }
+
   const ended = endNight(state);
   assert.equal(ended.ok, true, JSON.stringify(ended));
+
   return state;
 }
 
@@ -104,6 +112,7 @@ const FIXTURE_PORTS: CommandExecutionContext = {
 /** Fixture setup, not a host action: skip a step as the recorded ruleset did. */
 function skipFixtureStep(state: GameState, key: string): boolean {
   if (skipStep(state, key, "fixture").ok) return true;
+
   return skipStep(state, key, "fixture", FIXTURE_PORTS).ok;
 }
 
@@ -117,8 +126,10 @@ function manualVotingGame() {
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   kill(state, "2", "test");
+
   return state;
 }
 
@@ -127,12 +138,14 @@ test("manual vote totals record zero through roster size without inventing votin
   const players = clone(state.players);
   const deaths = clone(state.deaths);
   const executions = clone(state.executions);
+
   for (const count of [5, 0, 7]) {
     const result = applyCommand(state, {
       id: "manual-total-" + count,
       type: "setVoteCount",
       payload: { playerId: "2", count },
     });
+
     assert.equal(result.status, "allowed", JSON.stringify(result));
     assert.deepEqual(state.day.voteCounts, { 2: count });
     assert.deepEqual(state.players, players, "a tally never spends a token or changes a role");
@@ -143,7 +156,9 @@ test("manual vote totals record zero through roster size without inventing votin
     assert.deepEqual(state.executions, executions);
     assert.equal(state.winner, null);
   }
+
   const log = clone(state.log);
+
   const repeat = outcome(
     applyCommand(state, {
       id: "manual-total-repeat",
@@ -151,6 +166,7 @@ test("manual vote totals record zero through roster size without inventing votin
       payload: { playerId: "2", count: 7 },
     }),
   );
+
   assert.equal(repeat.status, "allowed", JSON.stringify(repeat));
   assert.deepEqual(repeat.events, []);
   assert.deepEqual(state.log, log, "repeating the same total adds no duplicate log");
@@ -159,19 +175,23 @@ test("manual vote totals record zero through roster size without inventing votin
 test("manual dead-vote markers can be spent and corrected without changing other players", () => {
   const state = manualVotingGame();
   const alive = clone(state.players["1"]);
+
   for (const used of [false, true, false, true]) {
     const result = applyCommand(state, {
       id: "manual-token-" + state.journal.entries.length,
       type: "setDeadVoteUsed",
       payload: { playerId: "2", used },
     });
+
     assert.equal(result.status, "allowed", JSON.stringify(result));
     assert.equal(state.players["2"].voteToken, !used);
     assert.deepEqual(state.players["1"], alive);
     assert.deepEqual(state.day.voteCounts, {}, "token-only bookkeeping marks an incomplete ledger");
     assert.deepEqual(state.day.nominations, []);
   }
+
   const log = clone(state.log);
+
   const repeat = outcome(
     applyCommand(state, {
       id: "manual-token-repeat",
@@ -179,6 +199,7 @@ test("manual dead-vote markers can be spent and corrected without changing other
       payload: { playerId: "2", used: true },
     }),
   );
+
   assert.equal(repeat.status, "allowed", JSON.stringify(repeat));
   assert.deepEqual(repeat.events, []);
   assert.deepEqual(state.log, log);
@@ -202,11 +223,13 @@ test("manual dead-vote markers accept a Zombuul that registers as dead", () => {
   kill(state, "7", "execution");
   assert.equal(state.players["7"].alive, true);
   assert.equal(state.players["7"].registeredDead, true);
+
   const result = applyCommand(state, {
     id: "manual-zombuul-token",
     type: "setDeadVoteUsed",
     payload: { playerId: "7", used: true },
   });
+
   assert.equal(result.status, "allowed", JSON.stringify(result));
   assert.equal(state.players["7"].voteToken, false);
   assert.equal(state.players["7"].alive, true);
@@ -215,6 +238,7 @@ test("manual dead-vote markers accept a Zombuul that registers as dead", () => {
 
 test("manual voting rejects invalid values, players and unavailable days without mutation", () => {
   const state = manualVotingGame();
+
   const commands: Command[] = [
     ...[-1, 1.5, 8, NaN, Infinity, "2", null].map((count, index) => ({
       id: "invalid-total-" + index,
@@ -233,17 +257,23 @@ test("manual voting rejects invalid values, players and unavailable days without
     },
     { id: "malformed-token", type: "setDeadVoteUsed", payload: { playerId: "2", used: "yes" } },
   ];
+
   for (const command of commands) {
     const before = JSON.stringify(state);
     assert.equal(applyCommand(state, command).status, "rejected", command.id);
     assert.equal(JSON.stringify(state), before, command.id);
   }
+
   for (const unavailable of ["night", "ended", "winner"] as const) {
     const blocked = clone(state);
+
     if (unavailable === "night") blocked.phase = "night";
+
     if (unavailable === "ended") blocked.day.ended = true;
+
     if (unavailable === "winner")
       blocked.winner = { team: "good", reason: "test", at: "2026-01-01T00:00:00.000Z" };
+
     for (const command of [
       { id: "blocked-total", type: "setVoteCount", payload: { playerId: "1", count: 2 } },
       { id: "blocked-token", type: "setDeadVoteUsed", payload: { playerId: "2", used: true } },
@@ -258,11 +288,13 @@ test("manual voting rejects invalid values, players and unavailable days without
 test("manual voting preserves preview, events, import, replay and undo", () => {
   const state = manualVotingGame();
   const events: DomainEvent[] = [];
-  const snapshots: Array<Record<string, unknown>> = [];
+  const snapshots: Array<ExternalRecord> = [];
+
   const commands = [
     { id: "manual-replay-total", type: "setVoteCount", payload: { playerId: "3", count: 5 } },
     { id: "manual-replay-token", type: "setDeadVoteUsed", payload: { playerId: "2", used: true } },
   ];
+
   for (const command of commands) {
     const pinned = { ...command, at: "2026-11-16T10:00:00.000Z" };
     snapshots.push(canonicalState(state));
@@ -279,10 +311,12 @@ test("manual voting preserves preview, events, import, replay and undo", () => {
     assert.equal(applyCommand(state, pinned).status, "allowed");
     assert.equal(JSON.stringify(state), appliedState, "the same command ID applies once");
   }
+
   assert.ok(events.some((event) => event.type === "votes.count_changed"));
   assert.ok(events.some((event) => event.type === "player.vote_token_changed"));
   const imported = importGame(exportGame(state));
   assert.equal(imported.ok, true, JSON.stringify(imported));
+
   if (!imported.ok) return;
   assert.deepEqual(imported.state.day.voteCounts, { 3: 5 });
   assert.equal(imported.state.players["2"].voteToken, false);
@@ -290,15 +324,18 @@ test("manual voting preserves preview, events, import, replay and undo", () => {
   assert.equal(replayed.ok, true, JSON.stringify(replayed));
   assert.deepEqual(replayed.events, events);
   assert.equal(JSON.stringify(replayed.state), JSON.stringify(state));
+
   const undone = outcome(
     replay({ base: state.journal.base, entries: state.journal.entries.slice(0, -1) }),
   );
+
   assert.equal(undone.ok, true, JSON.stringify(undone));
   assert.deepEqual(canonicalState(undone.state), snapshots.at(-1));
 });
 
 test("manual vote totals clear each day while the spent dead vote persists", () => {
   const state = manualVotingGame();
+
   for (const command of [
     { id: "manual-day-total", type: "setVoteCount", payload: { playerId: "3", count: 5 } },
     { id: "manual-day-token", type: "setDeadVoteUsed", payload: { playerId: "2", used: true } },
@@ -307,12 +344,15 @@ test("manual vote totals clear each day while the spent dead vote persists", () 
     const result = applyCommand(state, command);
     assert.equal(result.status, "allowed", JSON.stringify(result));
   }
+
   assert.deepEqual(state.lastDay?.voteCounts, { 3: 5 });
   assert.equal(state.day.voteCounts, undefined);
+
   while (state.night.queue.some((step) => !step.done && !step.skipped)) {
     const step = state.night.queue.find((candidate) => !candidate.done && !candidate.skipped)!;
     assert.equal(skipFixtureStep(state, step.key), true);
   }
+
   assert.equal(endNight(state).ok, true);
   assert.equal(state.day.voteCounts, undefined);
   assert.equal(state.players["2"].voteToken, false);
@@ -321,6 +361,7 @@ test("manual vote totals clear each day while the spent dead vote persists", () 
 test("a corpse execution previews without mutation and applies once through commands", () => {
   const state = make({ 1: "chef", 2: "empath", 3: "monk", 4: "poisoner", 5: "imp" });
   toDay(state);
+
   const killed = applyCommand(state, {
     id: "prepare-corpse",
     type: "manualCorrection",
@@ -328,6 +369,7 @@ test("a corpse execution previews without mutation and applies once through comm
       change: { kind: "alive", playerId: "2", value: false, reason: "Prepare an execution target" },
     },
   });
+
   assert.equal(killed.status, "allowed", JSON.stringify(killed));
   const before = canonicalState(state);
   const command = { id: "execute-corpse", type: "executeByDecision", payload: { playerId: "2" } };
@@ -359,6 +401,7 @@ test("validate rejects an unknown command without touching the state", () => {
     6: "poisoner",
     7: "imp",
   });
+
   const before = canonicalState(state);
   const result = validateCommand(state, { id: "c1", type: "notACommand" });
   assert.equal(result.status, "rejected");
@@ -376,11 +419,13 @@ test("validate reports a Storyteller choice for a Mayor redirect", () => {
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   endDay(state);
   const imp = state.night.queue.find((step) => step.roleId === "imp");
   assert.ok(imp, "imp step exists");
   const before = canonicalState(state);
+
   const result = outcome(
     validateCommand(state, {
       id: "c2",
@@ -388,9 +433,10 @@ test("validate reports a Storyteller choice for a Mayor redirect", () => {
       payload: { key: imp.key, options: { targetIds: ["1"] } },
     }),
   );
+
   assert.equal(result.status, "requires-storyteller-choice");
   assert.equal(result.choice.kind, "redirect");
-  assert.ok((result.choice.options as Array<{ id: string }>).some((option) => option.id === "2"));
+  assert.ok(result.choice.options.some((option) => isExternalRecord(option) && option.id === "2"));
   assert.deepEqual(canonicalState(state), before, "validate must not mutate");
 });
 
@@ -404,9 +450,11 @@ test("preview reports consequences and delayed effects without mutating", () => 
     6: "poisoner",
     7: "imp",
   });
+
   startNight(state);
   const poisoner = state.night.queue.find((step) => step.roleId === "poisoner")!;
   const before = canonicalState(state);
+
   const result = outcome(
     previewCommand(state, {
       id: "c3",
@@ -414,6 +462,7 @@ test("preview reports consequences and delayed effects without mutating", () => 
       payload: { key: poisoner.key, options: { targetIds: ["2"] } },
     }),
   );
+
   assert.equal(result.status, "allowed", JSON.stringify(result));
   assert.ok(result.events.some((event) => event.type === "effect.added"));
   assert.ok(result.events.every((event) => event.commandId === "c3"));
@@ -438,13 +487,16 @@ test("apply is atomic: a rejected correction leaves no record", () => {
     6: "poisoner",
     7: "imp",
   });
+
   state.corrections = [];
   const before = canonicalState(state);
+
   const bad = applyCommand(state, {
     id: "c4",
     type: "manualCorrection",
     payload: { change: { kind: "alive", playerId: "missing", value: false, reason: "test" } },
   });
+
   assert.equal(bad.status, "rejected");
   assert.equal(state.corrections.length, 0, "the draft correction must be discarded");
   assert.deepEqual(canonicalState(state), before);
@@ -454,6 +506,7 @@ test("apply is atomic: a rejected correction leaves no record", () => {
     type: "manualCorrection",
     payload: { change: { kind: "alive", playerId: "1", value: false, reason: "test" } },
   });
+
   assert.equal(good.status, "allowed", JSON.stringify(good));
   assert.equal(state.corrections.length, 1);
   assert.equal(state.players["1"].alive, false);
@@ -469,13 +522,16 @@ test("apply is idempotent by command id and rejects id conflicts (SYS-STATE-02)"
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
   const deaths = state.deaths.length;
+
   const first = applyCommand(state, {
     id: "kill-imp",
     type: "executeByDecision",
     payload: { playerId: "7" },
   });
+
   assert.equal(first.status, "allowed", JSON.stringify(first));
   assert.equal(state.deaths.length, deaths + 1);
   const afterFirst = canonicalState(state);
@@ -485,6 +541,7 @@ test("apply is idempotent by command id and rejects id conflicts (SYS-STATE-02)"
     type: "executeByDecision",
     payload: { playerId: "7" },
   });
+
   assert.equal(second.status, "allowed");
   assert.equal(second.idempotent, true);
   assert.deepEqual(canonicalState(state), afterFirst, "a repeated command must not apply twice");
@@ -496,6 +553,7 @@ test("apply is idempotent by command id and rejects id conflicts (SYS-STATE-02)"
 
 test("prototype-named command ids are own ledger data (F-05)", () => {
   const state = createGame(5);
+
   for (const id of ["__proto__", "constructor", "toString", "valueOf"]) {
     const command = { id, type: "setNotes", payload: { notes: id } };
     const first = applyCommand(state, command);
@@ -518,6 +576,7 @@ test("invariants reject broken references and premature winners", () => {
     6: "poisoner",
     7: "imp",
   });
+
   assert.deepEqual(checkInvariants(state), []);
 
   const duplicateOrder = clone(state);
@@ -525,6 +584,7 @@ test("invariants reject broken references and premature winners", () => {
   assert.ok(checkInvariants(duplicateOrder).length > 0);
 
   const brokenEffect = clone(state);
+  // SAFETY: this effect is deliberately incomplete so checkInvariants reports its missing source.
   brokenEffect.effects.push({
     id: "eff-x",
     kind: "poison",
@@ -549,8 +609,10 @@ test("apply records command metadata but no event log in the state", () => {
     6: "poisoner",
     7: "imp",
   });
+
   startNight(state);
   const step = state.night.queue.find((candidate) => candidate.roleId === "chef")!;
+
   const result = outcome(
     applyCommand(state, {
       id: "c7",
@@ -558,12 +620,13 @@ test("apply records command metadata but no event log in the state", () => {
       payload: { key: step.key },
     }),
   );
+
   assert.equal(result.status, "allowed", JSON.stringify(result));
   assert.ok(result.events.length > 0);
   assert.ok(result.events.every((event) => event.commandId === "c7"));
   assert.equal(state.applied["c7"].type, "completeStep");
   assert.equal(state.applied["c7"].rulesetVersion, RULESET_VERSION);
-  assert.equal(typeof state.applied["c7"].identity, "string");
+  assert.ok(isString(state.applied["c7"].identity));
   assert.equal(state.applied["c7"].fingerprint, undefined);
   assert.equal(Object.hasOwn(state, "events"), false);
 });
@@ -578,10 +641,12 @@ test("canonical state compares the domain model, not serialization order", () =>
     6: "poisoner",
     7: "imp",
   });
+
   const reordered = {
     ...state,
     players: Object.fromEntries(Object.entries(state.players).reverse()),
   };
+
   assert.deepEqual(canonicalState(state), canonicalState(reordered));
   const changed = clone(state);
   changed.players["1"].alive = false;
@@ -598,13 +663,15 @@ test("a legacy state without an action ledger accepts a command", () => {
     6: "poisoner",
     7: "imp",
   });
-  delete (state as Partial<GameState>).applied;
+
+  Reflect.deleteProperty(state, "applied");
   const result = applyCommand(state, { id: "legacy-1", type: "startNight" });
   assert.equal(result.status, "allowed", JSON.stringify(result));
   assert.equal(state.applied["legacy-1"].type, "startNight");
   assert.deepEqual(validateState(state), []);
   const replayed = replay(state.journal);
   assert.equal(replayed.ok, true, JSON.stringify(replayed));
+
   if (!replayed.ok) return;
   assert.deepEqual(validateState(replayed.state), []);
   assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
@@ -620,6 +687,7 @@ test("setup commands validate order, herring and bag patches", () => {
     6: "poisoner",
     7: "imp",
   });
+
   const before = canonicalState(state);
 
   const duplicate = applyCommand(state, {
@@ -627,6 +695,7 @@ test("setup commands validate order, herring and bag patches", () => {
     type: "setOrder",
     payload: { order: [...state.order, state.order[0]] },
   });
+
   assert.equal(duplicate.status, "rejected");
   assert.deepEqual(canonicalState(state), before);
 
@@ -635,6 +704,7 @@ test("setup commands validate order, herring and bag patches", () => {
     type: "setOrder",
     payload: { order: state.order.slice().reverse() },
   });
+
   assert.equal(order.status, "allowed", JSON.stringify(order));
   assert.deepEqual(state.order, ["7", "6", "5", "4", "3", "2", "1"]);
 
@@ -643,6 +713,7 @@ test("setup commands validate order, herring and bag patches", () => {
     type: "setHerring",
     payload: { playerId: "1" },
   });
+
   assert.equal(herring.status, "allowed");
   assert.equal(state.setup.herringId, "1");
 
@@ -651,6 +722,7 @@ test("setup commands validate order, herring and bag patches", () => {
     type: "setHerring",
     payload: { playerId: "6" },
   });
+
   assert.equal(evilHerring.status, "rejected");
   assert.equal(state.setup.herringId, "1");
 
@@ -659,6 +731,7 @@ test("setup commands validate order, herring and bag patches", () => {
     type: "setHerring",
     payload: { playerId: null },
   });
+
   assert.equal(cleared.status, "allowed");
   assert.equal(state.setup.herringId, null);
 });
@@ -672,6 +745,7 @@ test("setup information keeps the chosen role when the pair is edited", () => {
     5: "poisoner",
     6: "imp",
   });
+
   const chosen = applyCommand(state, {
     id: "info-role",
     type: "setSetupInfo",
@@ -680,6 +754,7 @@ test("setup information keeps the chosen role when the pair is edited", () => {
       info: { roleId: "saint", pair: ["3", "2"] },
     },
   });
+
   assert.equal(chosen.status, "allowed", JSON.stringify(chosen));
   const stored = state.setup.info.librarian;
   assert.ok(stored && "roleId" in stored);
@@ -695,16 +770,19 @@ test("clearing the information role with an empty value drops it", () => {
     5: "poisoner",
     6: "imp",
   });
+
   applyCommand(state, {
     id: "info-pick",
     type: "setSetupInfo",
     payload: { roleId: "librarian", info: { roleId: "saint", pair: ["3", "2"] } },
   });
+
   const cleared = applyCommand(state, {
     id: "info-clear",
     type: "setSetupInfo",
     payload: { roleId: "librarian", info: { roleId: "", pair: ["", ""] } },
   });
+
   assert.equal(cleared.status, "allowed", JSON.stringify(cleared));
   const stored = state.setup.info.librarian;
   assert.ok(stored && "roleId" in stored);
@@ -721,17 +799,20 @@ test("a night step skips without a reason through the command contract", () => {
     6: "monk",
     7: "soldier",
   });
+
   startNight(state);
   // A system step has no actor, so the engine allows this skip.
   const step = state.night.queue.find((candidate) => candidate.kind === "system")!;
   assert.ok(step, "the first night has a system step");
   assert.deepEqual(validatePayload("skipStep", { key: step.key }), [], "the reason is optional");
   assert.deepEqual(validatePayload("skipStep", { key: step.key, reason: "host note" }), []);
+
   const skipped = applyCommand(state, {
     id: "skip-no-reason",
     type: "skipStep",
     payload: { key: step.key },
   });
+
   assert.equal(skipped.status, "allowed", JSON.stringify(skipped));
   const applied = state.night.queue.find((candidate) => candidate.key === step.key)!;
   assert.equal(applied.skipped, true, "the step is skipped");
@@ -740,6 +821,7 @@ test("a night step skips without a reason through the command contract", () => {
 
 test("bag updates normalize a draft and reject roles outside the script", () => {
   const state = createGame(8);
+
   const updated = applyCommand(state, {
     id: "bag-1",
     type: "bagUpdate",
@@ -751,6 +833,7 @@ test("bag updates normalize a draft and reject roles outside the script", () => 
       },
     },
   });
+
   assert.equal(updated.status, "allowed", JSON.stringify(updated));
   assert.equal(state.setup.count, 7);
   assert.equal(state.order.length, 7);
@@ -765,11 +848,13 @@ test("bag updates normalize a draft and reject roles outside the script", () => 
   ]);
 
   const before = canonicalState(state);
+
   const bad = applyCommand(state, {
     id: "bag-2",
     type: "bagUpdate",
     payload: { patch: { roles: ["pukka"] } },
   });
+
   assert.equal(bad.status, "rejected");
   assert.deepEqual(canonicalState(state), before);
 
@@ -785,6 +870,7 @@ test("bag updates normalize a draft and reject roles outside the script", () => 
       },
     },
   });
+
   assert.equal(draft.status, "allowed", JSON.stringify(draft));
   assert.equal(state.script.id, "custom-draft");
   assert.deepEqual(state.setup.roles, []);
@@ -800,11 +886,13 @@ test("claimSeat is a command and a claimed seat cannot be claimed twice", () => 
     6: "poisoner",
     7: "imp",
   });
+
   const first = applyCommand(state, {
     id: "claim-1",
     type: "claimSeat",
     payload: { playerId: "1", name: "Alice" },
   });
+
   assert.equal(first.status, "allowed", JSON.stringify(first));
   assert.equal(state.players["1"].claimed, true);
   assert.equal(state.players["1"].name, "Alice");
@@ -814,6 +902,7 @@ test("claimSeat is a command and a claimed seat cannot be claimed twice", () => 
     type: "claimSeat",
     payload: { playerId: "1", name: "Bob" },
   });
+
   assert.equal(second.status, "rejected");
   assert.equal(state.players["1"].name, "Alice");
 });
@@ -828,13 +917,16 @@ test("a repeated command id with a different payload is rejected", () => {
     6: "poisoner",
     7: "imp",
   });
+
   startNight(state);
   const step = state.night.queue.find((candidate) => candidate.roleId === "poisoner")!;
+
   const first = applyCommand(state, {
     id: "fp-1",
     type: "completeStep",
     payload: { key: step.key, options: { targetIds: ["2"] } },
   });
+
   assert.equal(first.status, "allowed", JSON.stringify(first));
   const before = canonicalState(state);
 
@@ -845,6 +937,7 @@ test("a repeated command id with a different payload is rejected", () => {
       payload: { key: step.key, options: { targetIds: ["3"] } },
     }),
   );
+
   assert.equal(conflict.status, "rejected");
   assert.equal(conflict.errorCode, "command-id-conflict");
   assert.deepEqual(canonicalState(state), before);
@@ -860,6 +953,7 @@ test("unsupported ruleset versions are rejected before any mutation (SYS-SCRIPTS
     6: "poisoner",
     7: "imp",
   });
+
   const before = canonicalState(state);
 
   const bad = validateCommand(state, {
@@ -867,6 +961,7 @@ test("unsupported ruleset versions are rejected before any mutation (SYS-SCRIPTS
     type: "startNight",
     rulesetVersion: "future-ruleset-9",
   });
+
   assert.equal(bad.status, "rejected");
   assert.equal(bad.errorCode, "ruleset-version-unsupported");
   assert.deepEqual(canonicalState(state), before);
@@ -876,6 +971,7 @@ test("unsupported ruleset versions are rejected before any mutation (SYS-SCRIPTS
     type: "startNight",
     rulesetVersion: RULESET_VERSION,
   });
+
   assert.equal(good.status, "allowed", JSON.stringify(good));
 
   const implicit = validateCommand(state, { id: "version-3", type: "startNight" });
@@ -892,8 +988,10 @@ test("preview and apply produce the same events under controlled determinism", (
     6: "poisoner",
     7: "imp",
   });
+
   startNight(state);
   const step = state.night.queue.find((candidate) => candidate.roleId === "poisoner")!;
+
   const command = {
     id: "determinism-1",
     type: "completeStep",
@@ -923,14 +1021,17 @@ test("a command keeps the global random source and its own sequence deterministi
     6: "poisoner",
     7: "imp",
   });
+
   startNight(state);
   const step = state.night.queue.find((candidate) => candidate.roleId === "poisoner")!;
+
   const command = {
     id: "rng-source-1",
     type: "completeStep",
     payload: { key: step.key, options: { targetIds: ["2"] } },
     at: "2026-01-01T00:00:00.000Z",
   };
+
   const original = Math.random;
   const first = clone(state);
   const second = clone(state);
@@ -957,8 +1058,10 @@ test("preview and apply agree without an explicit command timestamp", async () =
     6: "poisoner",
     7: "imp",
   });
+
   startNight(state);
   const step = state.night.queue.find((candidate) => candidate.roleId === "poisoner")!;
+
   const command = {
     id: "determinism-no-at",
     type: "completeStep",
@@ -978,6 +1081,7 @@ test("preview and apply agree without an explicit command timestamp", async () =
 
   const previewEffect = preview.events.find((event) => event.type === "effect.added")!.payload
     .effect;
+
   const appliedEffect = target.effects.at(-1)!;
   assert.deepEqual(previewEffect, appliedEffect, "the domain consequence must match");
 });
@@ -1045,6 +1149,7 @@ test("same-night mutual poison is rejected as a cyclic dependency", () => {
     poisonEffect("cycle-b-a", "2", "1", 1),
   );
   const before = canonicalState(state);
+
   for (const run of [validateCommand, previewCommand, applyCommand]) {
     const result = run(state, { id: "cycle-" + run.name, type: "startNight" });
     assert.equal(result.status, "rejected", JSON.stringify(result));
@@ -1192,6 +1297,7 @@ test("a permanent effect on its own source resolves beside that source's own poi
       ...drunkEffect("goon-drunk", "1", "1", 3, 4),
       permanent: true,
     });
+
     if (reversed) state.effects.reverse();
     const graph = outcome(effectGraph(state, { phase: "night", number: 3 }));
     assert.equal(graph.ok, true, JSON.stringify(graph));
@@ -1222,6 +1328,7 @@ test("a permanent effect holds while its source is already poisoned, in either v
         ...drunkEffect("goon-drunk", "1", "1", 3, 4),
         permanent: true,
       });
+
       if (reversed) state.effects.reverse();
       const graph = outcome(effectGraph(state, { phase: "night", number: 3 }));
       assert.equal(graph.ok, true, JSON.stringify(graph));
@@ -1262,10 +1369,13 @@ test("a Vigormortis poison still waits for its dead Minion, so a cycle through t
       { ...poisonEffect("minion-poison", "3", "4", 2), permanent: true, vigormortis: flagged },
       poisonEffect("neighbour-poison", "4", "3", 2),
     );
+
     return state;
   };
+
   for (const reversed of [false, true]) {
     const cyclic = vigormortis(poisonFixture(), true);
+
     if (reversed) cyclic.effects.reverse();
     const graph = outcome(effectGraph(cyclic, { phase: "night", number: 2 }));
     assert.equal(graph.ok, false);
@@ -1281,6 +1391,7 @@ test("a Vigormortis poison still waits for its dead Minion, so a cycle through t
   const resolved = outcome(
     effectGraph(vigormortis(poisonFixture(), false), { phase: "night", number: 2 }),
   );
+
   assert.equal(resolved.ok, true, JSON.stringify(resolved));
   assert.equal(resolved.activePoison.has("minion-poison"), true);
   assert.equal(resolved.activePoison.has("neighbour-poison"), false);
@@ -1330,6 +1441,7 @@ test("a cascade chain A to B to C resolves in one call", () => {
       { key: "b", kind: "on-death", after: ["a"] },
     ]),
   );
+
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.deepEqual(
     result.order.map((item) => item.key),
@@ -1343,6 +1455,7 @@ test("the cascade order does not depend on the insertion order", () => {
     { key: "death-a", kind: "death" },
     { key: "delayed-b", kind: "delayed", after: ["death-a"] },
   ];
+
   const reversed = [...forward].reverse().map((item) => ({ ...item }));
   const one = outcome(orderCascade(forward));
   const two = outcome(orderCascade(reversed));
@@ -1364,6 +1477,7 @@ test("a cyclic cascade is rejected with a typed error and leaves the input uncha
     { key: "cascade-a", kind: "impairment", after: ["cascade-c"] },
     { key: "cascade-b", kind: "impairment", after: ["cascade-a"] },
   ];
+
   const snapshot = JSON.stringify(items);
   const forward = outcome(orderCascade(items));
   const backward = outcome(orderCascade([...items].reverse()));
@@ -1418,14 +1532,17 @@ function replayFixture() {
     6: "poisoner",
     7: "imp",
   });
-  const snapshots: Array<Record<string, unknown>> = [];
+
+  const snapshots: Array<ExternalRecord> = [];
   const events: DomainEvent[] = [];
+
   const run = (command: Command) => {
     snapshots.push(canonicalState(state));
     const result = outcome(applyCommand(state, command));
     assert.equal(result.status, "allowed", JSON.stringify(result));
     events.push(...(result.events || []));
   };
+
   run({ id: "journal-night", type: "startNight", at: "2026-02-01T20:00:00.000Z" });
   const poison = state.night.queue.find((step) => step.roleId === "poisoner");
   assert.ok(poison, "the Poisoner wakes");
@@ -1435,6 +1552,7 @@ function replayFixture() {
     payload: { key: poison.key, options: { targetIds: ["2"] } },
     at: "2026-02-01T20:05:00.000Z",
   });
+
   for (const step of state.night.queue.filter(
     (candidate) => !candidate.done && !candidate.skipped,
   )) {
@@ -1446,15 +1564,19 @@ function replayFixture() {
           : step.targetMode === "two"
             ? 2
             : 1;
+
     const pool = state.order.filter(
       (id) => state.players[id].alive && id !== step.actorId && id !== step.previousTarget,
     );
+
     const targetIds = pool.slice(0, min);
     const info = infoForStep(state, step, { targetIds });
     const options = Array.isArray(info.options) ? info.options : [];
-    let given: Record<string, unknown> = { kind: "note", text: "fixture" };
+    let given: ExternalRecord = { kind: "note", text: "fixture" };
+
     if (options.length) {
       const option = options[0];
+
       if (info.kind === "number") given = { kind: "number", value: Number(option) };
       else if (info.kind === "yes-no") given = { kind: "yes-no", value: Boolean(option) };
       else if (info.kind === "role-pair")
@@ -1462,13 +1584,18 @@ function replayFixture() {
       else if (info.kind === "character" || info.kind === "one-of-two")
         given = { kind: info.kind, roleId: String(option) };
     }
+
+    const payload: ExternalRecord = { key: step.key, targetIds };
+
+    if (info.needsChoice) payload.given = given;
     run({
       id: "journal-complete-" + step.key,
       type: "completeNightStep",
-      payload: { key: step.key, targetIds, ...(info.needsChoice ? { given } : {}) },
+      payload,
       at: "2026-02-01T20:06:00.000Z",
     });
   }
+
   run({ id: "journal-dawn", type: "endNight", at: "2026-02-01T20:10:00.000Z" });
   run({
     id: "journal-execute",
@@ -1476,6 +1603,7 @@ function replayFixture() {
     payload: { playerId: "7" },
     at: "2026-02-02T12:00:00.000Z",
   });
+
   return { state, snapshots, events };
 }
 
@@ -1484,11 +1612,7 @@ test("replay rebuilds the saved state from the recorded journal (SYS-STATE-03)",
   const journal = state.journal;
   assert.ok(Array.isArray(journal.entries) && journal.entries.length > 0, "a journal is recorded");
   const poisonEntry = journal.entries.find((entry) => entry.id === "journal-poison")!;
-  assert.equal(
-    typeof poisonEntry.fingerprint,
-    "string",
-    "an entry keeps its canonical fingerprint",
-  );
+  assert.ok(isString(poisonEntry.fingerprint), "an entry keeps its canonical fingerprint");
   assert.equal(poisonEntry.at, "2026-02-01T20:05:00.000Z", "an entry pins its resolved clock");
   assert.equal(poisonEntry.rulesetVersion, RULESET_VERSION);
   assert.deepEqual(
@@ -1518,6 +1642,7 @@ test("replay rebuilds the saved state from the recorded journal (SYS-STATE-03)",
       entries: journal.entries.slice(0, -1),
     }),
   );
+
   assert.equal(undone.ok, true, JSON.stringify(undone));
   assert.deepEqual(
     canonicalState(undone.state),
@@ -1569,19 +1694,23 @@ test("a repeated command id appends no journal entry and no second effect", () =
     6: "poisoner",
     7: "imp",
   });
+
   const started = applyCommand(state, {
     id: "repeat-night",
     type: "startNight",
     at: "2026-02-03T20:00:00.000Z",
   });
+
   assert.equal(started.status, "allowed", JSON.stringify(started));
   const step = state.night.queue.find((candidate) => candidate.roleId === "poisoner")!;
+
   const command = {
     id: "repeat-poison",
     type: "completeStep",
     payload: { key: step.key, options: { targetIds: ["2"] } },
     at: "2026-02-03T20:05:00.000Z",
   };
+
   const first = applyCommand(state, command);
   assert.equal(first.status, "allowed", JSON.stringify(first));
   const effects = state.effects.length;
@@ -1603,12 +1732,15 @@ test("a rejected command never enters the journal", () => {
     6: "poisoner",
     7: "imp",
   });
+
   const before = canonicalState(state);
+
   const result = applyCommand(state, {
     id: "rejected-journal",
     type: "completeStep",
     payload: { key: "missing-step" },
   });
+
   assert.equal(result.status, "rejected");
   assert.equal(state.journal.entries.length, 0, "a rejected command records nothing");
   assert.deepEqual(canonicalState(state), before);
@@ -1624,12 +1756,14 @@ test("a bag update that resizes the roster keeps the journal base and replays", 
     6: "poisoner",
     7: "imp",
   });
+
   const first = applyCommand(state, {
     id: "bag-before",
     type: "setOrder",
     payload: { order: state.order.slice().reverse() },
     at: "2026-03-01T10:00:00.000Z",
   });
+
   assert.equal(first.status, "allowed", JSON.stringify(first));
   assert.ok(state.journal.base, "the first recorded command sets the base");
   const beforeBag = canonicalState(state);
@@ -1640,6 +1774,7 @@ test("a bag update that resizes the roster keeps the journal base and replays", 
     payload: { patch: { count: 8 } },
     at: "2026-03-01T10:05:00.000Z",
   });
+
   assert.equal(bag.status, "allowed", JSON.stringify(bag));
   assert.ok(state.journal.base, "a roster resize must not drop the journal base");
   assert.equal(state.journal.entries.length, 2, "earlier entries are kept");
@@ -1654,6 +1789,7 @@ test("a bag update that resizes the roster keeps the journal base and replays", 
       entries: state.journal.entries.slice(0, -1),
     }),
   );
+
   assert.equal(undone.ok, true, JSON.stringify(undone));
   assert.deepEqual(
     canonicalState(undone.state),
@@ -1672,6 +1808,7 @@ test("record-only commands coalesce into one replayable journal entry", () => {
     6: "poisoner",
     7: "imp",
   });
+
   for (let index = 0; index < 300; index += 1) {
     const result = applyCommand(state, {
       id: "notes-" + index,
@@ -1679,8 +1816,10 @@ test("record-only commands coalesce into one replayable journal entry", () => {
       payload: { notes: "x".repeat(index + 1) },
       at: "2026-03-02T10:00:00.000Z",
     });
+
     assert.equal(result.status, "allowed", JSON.stringify(result));
   }
+
   assert.equal(state.journal.entries.length, 1, "300 keystrokes stay one journal entry");
   assert.equal(state.journal.entries[0].type, "setNotes");
   assert.equal(state.journal.entries[0].payload!.notes, "x".repeat(300));
@@ -1699,6 +1838,7 @@ test("record-only commands coalesce into one replayable journal entry", () => {
     type: "startNight",
     at: "2026-03-02T20:00:00.000Z",
   });
+
   assert.equal(start.status, "allowed", JSON.stringify(start));
   assert.equal(state.journal.entries.length, 2, "a domain command adds its own entry");
 });
@@ -1707,17 +1847,21 @@ test("record-only command identities keep the saved state linear", () => {
   const state = createGame(7);
   const sizes = new Map<number, number>();
   let first: Command | null = null;
+
   for (let index = 1; index <= 4000; index += 1) {
     const notes = "n" + index + ":" + "x".repeat(index);
+
     const command: Command = {
       id: "notes-" + index,
       type: "setNotes",
       payload: { notes },
       at: "2026-03-02T10:00:00.000Z",
     };
+
     first ||= command;
     const result = applyCommand(state, command);
     assert.equal(result.status, "allowed", JSON.stringify(result));
+
     if (index === 1000 || index === 2000 || index === 4000) {
       sizes.set(index, JSON.stringify(state).length);
     }
@@ -1764,14 +1908,17 @@ test("two interleaved games keep their own clock, random sequence and ids", () =
       6: "poisoner",
       7: "imp",
     });
+
   const commandFor = (state: GameState): Command => {
     const step = state.night.queue.find((candidate) => candidate.roleId === "poisoner")!;
+
     return {
       id: "interleaved-poison",
       type: "completeStep",
       payload: { key: step.key, options: { targetIds: ["2"] } },
     };
   };
+
   const first = build();
   const solo = build();
   const second = build();
@@ -1827,6 +1974,7 @@ test("an imported save without a journal keeps the recorded key order", () => {
     6: "poisoner",
     7: "imp",
   });
+
   const raw = JSON.parse(JSON.stringify(state));
   delete raw.journal;
   const imported = outcome(importGame(raw));
@@ -1837,11 +1985,13 @@ test("an imported save without a journal keeps the recorded key order", () => {
     keys.indexOf("applied") + 1,
     "the journal sits right after applied",
   );
+
   const moved = applyCommand(imported.state, {
     id: "import-order",
     type: "setOrder",
     payload: { order: imported.state.order.slice().reverse() },
   });
+
   assert.equal(moved.status, "allowed", JSON.stringify(moved));
   assert.equal(
     JSON.stringify(outcome(replay(imported.state.journal)).state),
@@ -1857,6 +2007,7 @@ test("a legacy Moonchild save ignores used.moonchildImpaired when the night stat
   const state = createGame(9);
   state.script = badMoonRisingScript();
   state.scriptId = "bmr";
+
   const assignment = {
     1: "moonchild",
     2: "chambermaid",
@@ -1868,8 +2019,10 @@ test("a legacy Moonchild save ignores used.moonchildImpaired when the night stat
     8: "tinker",
     9: "minstrel",
   } as const;
+
   state.setup.roles = Object.values(assignment);
   state.setup.bluffs = ["innkeeper", "gossip", "grandmother"];
+
   for (const [id, roleId] of Object.entries(assignment)) {
     const player = state.players[id]!;
     player.roleId = roleId;
@@ -1877,6 +2030,7 @@ test("a legacy Moonchild save ignores used.moonchildImpaired when the night stat
     player.team = roleTeam(roleId) === "minion" || roleTeam(roleId) === "demon" ? "evil" : "good";
     player.name = "P" + id;
   }
+
   state.players["1"].alive = false;
   state.players["1"].deadAt = { phase: "day", number: 1 };
   state.effects.push({
@@ -1905,6 +2059,7 @@ test("a legacy Moonchild save ignores used.moonchildImpaired when the night stat
 
   const reloaded = importGame(exportGame(state));
   assert.equal(reloaded.ok, true, reloaded.ok ? "" : reloaded.error);
+
   if (!reloaded.ok) return;
   assert.equal(
     reloaded.state.players["1"].used.moonchildImpaired,
@@ -1917,6 +2072,7 @@ test("a legacy Moonchild save ignores used.moonchildImpaired when the night stat
     type: "endDay",
     payload: {},
   });
+
   assert.equal(ended.status, "allowed", JSON.stringify(ended));
   assert.equal(reloaded.state.night.number, 2);
   assert.equal(isImpaired(reloaded.state, "1"), false, "the poison expired at the night");
@@ -1930,6 +2086,7 @@ test("a legacy Moonchild save ignores used.moonchildImpaired when the night stat
     type: "completeStep",
     payload: { key: step.key },
   });
+
   assert.equal(resolved.status, "allowed", JSON.stringify(resolved));
   assert.equal(
     reloaded.state.players["2"].alive,
@@ -1950,6 +2107,7 @@ test("a legacy Moonchild save ignores used.moonchildImpaired when the night stat
     base: reloaded.state.journal.base,
     entries: reloaded.state.journal.entries.slice(0, -1),
   });
+
   assert.equal(undone.ok, true, undone.ok ? "" : undone.error);
   assert.equal(undone.state.players["2"].alive, true, "the resolution can be replayed back");
   assert.deepEqual(canonicalState(undone.state), nightCanonical);
@@ -1958,6 +2116,7 @@ test("a legacy Moonchild save ignores used.moonchildImpaired when the night stat
     base: reloaded.state.journal.base,
     entries: reloaded.state.journal.entries,
   });
+
   assert.equal(redone.ok, true, redone.ok ? "" : redone.error);
   assert.equal(redone.state.players["2"].alive, false);
 });

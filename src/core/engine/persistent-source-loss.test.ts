@@ -31,22 +31,24 @@ function fixture(
 ) {
   const state = createGame(Object.keys(assignment).length),
     runtime = createRuntime();
+
   let seq = 0;
   let version = initialVersion;
-  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
-    const r = applyCommand(
-      state,
-      {
-        type,
-        payload,
-        id: "source-" + ++seq,
-        at: "2030-01-01T00:00:00Z",
-        ...(version ? { rulesetVersion: version } : {}),
-      } as Command,
-      runtime,
-    );
+
+  const run = (type: Command["type"], payload: ExternalRecord = {}) => {
+    const command: Command = {
+      type,
+      payload,
+      id: "source-" + ++seq,
+      at: "2030-01-01T00:00:00Z",
+    };
+
+    if (version) command.rulesetVersion = version;
+    const r = applyCommand(state, command, runtime);
+
     assert.equal(r.status, "allowed", JSON.stringify({ type, payload, r }));
   };
+
   run("bagUpdate", {
     patch: {
       script,
@@ -56,37 +58,47 @@ function fixture(
       bluffs: Object.keys(assignment).length >= 7 ? ["clockmaker", "oracle", "flowergirl"] : [],
     },
   });
+
   if (script.id === "comradedemon")
     run("bagUpdate", { patch: { revolutionary: { pair: ["1", "2"], consentConfirmed: true } } });
   run("startGame", { options: { assignment } });
+
   const step = (roleId: string) =>
     state.night.queue.find((s) => s.roleId === roleId && !s.done && !s.skipped)!;
+
   const finish = () => {
     for (let i = 0; i < 30 && currentStep(state); i++) {
       const s = currentStep(state)!;
+
       if (s.optional) {
         run("skipStep", { key: s.key });
         continue;
       }
+
       const info = infoForStep(state, s);
-      run("completeNightStep", {
-        key: s.key,
-        ...(info.needsChoice ? { given: { kind: info.kind, value: info.options?.[0] } } : {}),
-      });
+      const payload: ExternalRecord = { key: s.key };
+
+      if (info.needsChoice) payload.given = { kind: info.kind, value: info.options?.[0] };
+      run("completeNightStep", payload);
     }
+
     assert.equal(currentStep(state), null);
     run("endNight");
   };
+
   const check = () => {
     const r = replay(state.journal);
     assert.ok(r.ok, JSON.stringify(r));
     assert.deepEqual(canonicalState(r.state), canonicalState(state));
   };
+
   const fresh = () => {
     version = undefined;
   };
+
   return { state, run, step, finish, check, fresh };
 }
+
 function sweetheart(version?: string, target = "7") {
   const g = fixture(
     {
@@ -101,14 +113,17 @@ function sweetheart(version?: string, target = "7") {
     sectsAndVioletsScript(),
     version,
   );
+
   g.finish();
   g.run("executeByDecision", { playerId: "1" });
   const death = g.state.deaths.find((d) => d.playerId === "1")!;
   g.run("completeStep", { key: "day-sweetheart:" + death.id, options: { targetIds: [target] } });
   assert.equal(isImpaired(g.state, target), true);
   g.run("endDay");
+
   return g;
 }
+
 test("changing a dead Sweetheart to a different role ends that source's death drunk (SNV-SWEETHEART-01)", () => {
   for (const v of [
     undefined,
@@ -124,6 +139,7 @@ test("changing a dead Sweetheart to a different role ends that source's death dr
     g.check();
   }
 });
+
 test("dead Sweetheart ongoing drunk suspends under current healthy Philosopher and resumes on recovery (SNV-SWEETHEART-01)", () => {
   for (const v of [
     undefined,
@@ -146,10 +162,13 @@ test("dead Sweetheart ongoing drunk suspends under current healthy Philosopher a
     g.check();
   }
 });
+
 test("a new healthy borrow of an older saved Sweetheart suspends only from the new command (SNV-SWEETHEART-01)", () => {
   const g = sweetheart(ACQUIRED_WIDOW_RULESET_VERSION);
+
   const old = exportGame(g.state),
     oldState = canonicalState(g.state);
+
   const loaded = importGame(old);
   assert.ok(loaded.ok);
   assert.deepEqual(canonicalState(loaded.state), oldState);
@@ -163,6 +182,7 @@ test("a new healthy borrow of an older saved Sweetheart suspends only from the n
   assert.deepEqual(canonicalState(again.state), oldState);
   g.check();
 });
+
 test("an actual role correction replacing Pukka cannot reactivate its old poison or delayed death on reacquisition (BMR-PUKKA-05)", () => {
   for (const v of [
     undefined,
@@ -175,6 +195,7 @@ test("an actual role correction replacing Pukka cannot reactivate its old poison
       badMoonRisingScript(),
       v,
     );
+
     g.run("completeNightStep", { key: g.step("pukka").key, targetIds: ["2"] });
     assert.equal(isImpaired(g.state, "2"), true);
     g.run("manualCorrection", {
@@ -204,6 +225,7 @@ test("Comrade Demon Barber swaps Pukka after an actual attack: old source's next
       comradeDemonScript(),
       v,
     );
+
     g.run("completeNightStep", { key: g.step("noble").key, targetIds: ["1", "2", "4"] });
     g.run("completeNightStep", { key: g.step("pukka").key, targetIds: ["1"] });
     g.finish();
@@ -254,10 +276,13 @@ test("a revived Sweetheart loses its old drunk at a genuine Fang Gu jump (SNV-SW
 
 test("imported old Sweetheart replays through store undo redo and reload with its source bytes untouched (SNV-SWEETHEART-01)", () => {
   const old = sweetheart(ACQUIRED_WIDOW_RULESET_VERSION);
+
   const original = exportGame(old.state),
     prior = canonicalState(old.state);
+
   let raw: string | null = null,
     seq = 0;
+
   const ports: StorePorts = {
     storage: {
       read: () => (raw === null ? null : JSON.parse(raw)),
@@ -275,15 +300,18 @@ test("imported old Sweetheart replays through store undo redo and reload with it
     ids: { next: (prefix = "cmd") => prefix + "-" + ++seq },
     random: { seed: () => 321 },
   };
+
   const store = createGameStore(ports);
   assert.ok(store.importGame(original).ok);
   assert.deepEqual(canonicalState(store.state), prior);
   const before = raw;
   const step = store.state.night.queue.find((s) => s.roleId === "philosopher")!;
+
   const prepared = store.prepare({
     type: "completeNightStep",
     payload: { key: step.key, roleId: "sweetheart" },
   });
+
   assert.ok(prepared.ok);
   assert.equal(store.dispatch(prepared.command).status, "allowed");
   const after = canonicalState(store.state);

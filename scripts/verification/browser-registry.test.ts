@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 
 import { browserCases } from "../browser-check.ts";
 import { build } from "./test-index.ts";
+import { isBoolean, isFunction } from "../../src/core/model/external.ts";
 
 test("every browser case has a unique name and an executable body", () => {
   const names = browserCases.map((entry) => entry.name);
@@ -12,13 +13,10 @@ test("every browser case has a unique name and an executable body", () => {
     new Set(names).size,
     "duplicate names: " + names.filter((name, index) => names.indexOf(name) !== index).join(", "),
   );
+
   for (const entry of browserCases) {
-    assert.equal(typeof entry.run, "function", entry.name + " has a body");
-    assert.equal(
-      typeof entry.focused,
-      "boolean",
-      entry.name + " declares whether it can run alone",
-    );
+    assert.equal(isFunction(entry.run), true, entry.name + " has a body");
+    assert.equal(isBoolean(entry.focused), true, entry.name + " declares whether it can run alone");
   }
 });
 
@@ -26,6 +24,7 @@ test("the manifest indexes exactly the executable browser cases", () => {
   const manifest = build()
     .browser.map((entry) => entry.name)
     .sort();
+
   assert.deepEqual(manifest, browserCases.map((entry) => entry.name).sort());
 });
 

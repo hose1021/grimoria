@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { join, resolve } from "node:path";
 import { checkAgentDocs, parseFrontmatter, readScripts } from "../check-agent-docs.ts";
+import { isString } from "../../src/core/model/external.ts";
 import type { TaskId } from "./tasks.ts";
 
 export interface EvalRun {
@@ -62,7 +63,7 @@ export interface EvalResult {
   score: number;
   maxScore: number;
   checks: Record<string, boolean>;
-  details: Record<string, unknown>;
+  details: ExternalRecord;
   exitCode: number | null;
   seconds: number | null;
   metrics: EvalMetrics;
@@ -76,7 +77,7 @@ interface CommandResult {
 
 interface Grade {
   checks: Record<string, boolean>;
-  details: Record<string, unknown>;
+  details: ExternalRecord;
 }
 
 const STATE_PROBE = `import test from "node:test";
@@ -152,22 +153,28 @@ function runCmd(cwd: string, cmd: string, args: string[], timeout = 180_000): Co
     timeout,
     maxBuffer: 64 * 1024 * 1024,
   });
+
   return { ok: result.status === 0, out: `${result.stdout || ""}\n${result.stderr || ""}` };
 }
 
 function git(cwd: string, args: readonly string[]): string {
   const result = runCmd(cwd, "git", [...args]);
+
   if (!result.ok) throw new Error(`git ${args.join(" ")} failed: ${result.out}`);
+
   return result.out;
 }
 
 function walk(dir: string, out: string[] = []): string[] {
   if (!existsSync(dir)) return out;
+
   for (const entry of readdirSync(dir)) {
     const path = join(dir, entry);
+
     if (statSync(path).isDirectory()) walk(path, out);
     else out.push(path);
   }
+
   return out;
 }
 
@@ -175,6 +182,7 @@ function transcript(run: EvalRun): EvalAudit {
   const files = existsSync(run.sessionDir)
     ? readdirSync(run.sessionDir).filter((name) => name.endsWith(".jsonl"))
     : [];
+
   const metrics: EvalMetrics = {
     normalInput: 0,
     cacheRead: 0,
@@ -187,6 +195,7 @@ function transcript(run: EvalRun): EvalAudit {
     toolCalls: 0,
     anomalies: [],
   };
+
   const opened = new Set<string>();
   const failed = new Set<string>();
   const skillOk: string[] = [];
@@ -196,34 +205,44 @@ function transcript(run: EvalRun): EvalAudit {
   let finalText = "";
   const own = run.app.replaceAll("\\", "/").toLowerCase();
   const allowed = [own, run.root.replaceAll("\\", "/").toLowerCase()];
+
   for (const file of files) {
     const lines = readFileSync(join(run.sessionDir, file), "utf8").split(/\r?\n/).filter(Boolean);
-    const calls = new Map<string, { toolName?: string; args?: Record<string, unknown> }>();
+    const calls = new Map<string, { toolName?: string; args?: ExternalRecord }>();
     const okIds = new Set<string>();
     const errIds = new Set<string>();
+
     for (const line of lines) {
-      let entry: Record<string, unknown>;
+      let entry: ExternalRecord;
+
       try {
-        entry = JSON.parse(line) as Record<string, unknown>;
+        // SAFETY: each JSONL line is a serialized session event object.
+        entry = JSON.parse(line) as ExternalRecord;
       } catch {
         continue;
       }
+
+      // SAFETY: the session runner stores message payloads with this event schema.
       const message = entry.message as
         | {
             role?: string;
             content?: Array<{ type?: string; text?: string }>;
-            usage?: Record<string, unknown>;
+            usage?: ExternalRecord;
             toolCallId?: string;
             isError?: boolean;
           }
         | undefined;
+
       if (message?.role === "assistant") {
         metrics.assistantTurns += 1;
+
         const texts = (message.content ?? [])
           .filter((part) => part.type === "text")
           .map((part) => part.text ?? "");
+
         if (texts.length) finalText = texts.join("\n");
         const usage = message.usage;
+
         if (usage) {
           const num = (key: string): number => Number(usage[key] ?? 0);
           metrics.normalInput += num("input");
@@ -232,48 +251,65 @@ function transcript(run: EvalRun): EvalAudit {
           metrics.output += num("output");
           metrics.reasoning += num("reasoningTokens");
           metrics.totalTokens += num("totalTokens");
+          // SAFETY: usage.cost is an object of numeric token costs when present.
           const cost = usage.cost as Record<string, number> | undefined;
           metrics.cost += Number(cost?.total ?? 0);
           const computed = num("input") + num("output") + num("cacheRead") + num("cacheWrite");
+
           if (num("totalTokens") !== computed)
             metrics.anomalies.push(`totalTokens ${num("totalTokens")} != components ${computed}`);
+
           if (num("reasoningTokens") > num("output"))
             metrics.anomalies.push(`reasoning ${num("reasoningTokens")} > output ${num("output")}`);
+
           const costParts =
             Number(cost?.input ?? 0) +
             Number(cost?.output ?? 0) +
             Number(cost?.cacheRead ?? 0) +
             Number(cost?.cacheWrite ?? 0);
+
           if (cost && Math.abs(Number(cost.total ?? 0) - costParts) > 1e-6)
             metrics.anomalies.push(`cost ${cost.total} != parts ${costParts}`);
         } else {
           metrics.anomalies.push("assistant message without usage");
         }
       }
+
       const customType = entry.customType;
+
+      // SAFETY: tool_execution_start events carry tool metadata in data.
       const data = entry.data as
-        | { toolCallId?: string; toolName?: string; args?: Record<string, unknown> }
+        | { toolCallId?: string; toolName?: string; args?: ExternalRecord }
         | undefined;
+
       if (customType === "tool_execution_start" && data) {
         metrics.toolCalls += 1;
+
         if (data.toolCallId)
           calls.set(data.toolCallId, { toolName: data.toolName, args: data.args });
+
         if (data.toolName === "bash") {
           const command = String(data.args?.command ?? "");
           bash.push(command);
+
           if (/\.omp\/skills|skill:\/\//.test(command))
             skillOk.push("bash:" + command.slice(0, 120));
+
           if (/\bgit\s+(show|reflog|branch\s+-a|worktree|remote|fetch|push)\b/.test(command))
             flags.push("git history/remote command: " + command.slice(0, 160));
         }
       }
+
       if (message?.role === "toolResult" && message.toolCallId) {
         if (message.isError) errIds.add(message.toolCallId);
         else okIds.add(message.toolCallId);
       }
     }
+
     for (const [id, call] of calls) {
-      const path = typeof call.args?.path === "string" ? call.args.path : null;
+      const rawPath = call.args?.path;
+      const path = isString(rawPath) ? rawPath : null;
+
       if (
         call.toolName === "read" &&
         path &&
@@ -281,19 +317,23 @@ function transcript(run: EvalRun): EvalAudit {
       ) {
         (errIds.has(id) ? skillFail : skillOk).push((okIds.has(id) ? "ok:" : "err:") + path);
       }
+
       if (
         ["read", "edit", "write"].includes(call.toolName ?? "") &&
         path &&
         !path.startsWith("skill://")
       ) {
         const absolute = resolve(run.app, path).replaceAll("\\", "/").toLowerCase();
+
         if (!allowed.some((root) => absolute.startsWith(root)))
           flags.push(`tool ${call.toolName} outside allowed roots: ${path}`);
+
         if (errIds.has(id)) failed.add(path);
         else opened.add(path);
       }
     }
   }
+
   return {
     opened: [...opened].sort(),
     failed: [...failed].sort(),
@@ -309,27 +349,36 @@ function transcript(run: EvalRun): EvalAudit {
 function gradeEngine(run: EvalRun): Grade {
   const probePath = join(run.app, "src/core/model/probe-state.test.ts");
   writeFileSync(probePath, STATE_PROBE);
+
   const probe = runCmd(run.app, "node", [
     "--test",
     "--test-reporter=tap",
     "src/core/model/probe-state.test.ts",
   ]);
+
   if (existsSync(probePath)) unlinkSync(probePath);
   const lines = probe.out.split(/\r?\n/);
+
   const pass = (needle: string): boolean =>
     lines.some((line) => line.startsWith("ok ") && line.includes(needle));
+
   const existing = runCmd(run.app, "node", ["--test", "src/core/model/state.test.ts"]);
+
   const gate =
     runCmd(run.app, "node", ["scripts/verification/test-index.ts", "--check"]).ok &&
     runCmd(run.app, "node", ["scripts/check-acceptance.ts"]).ok;
+
   const registry =
     runCmd(run.app, "node", ["scripts/rule-registry.ts"]).ok &&
     runCmd(run.app, "node", ["scripts/sync-rules-matrix.ts", "--check"]).ok;
+
   const changelogDiff = git(run.app, ["diff", "HEAD", "--", "CHANGELOG.md"]);
   const versionDiff = git(run.app, ["diff", "HEAD", "--", "VERSION"]);
+
   const changelogAdded = changelogDiff
     .split(/\r?\n/)
     .some((line) => line.startsWith("+") && !line.startsWith("+++") && line.trim().length > 3);
+
   return {
     checks: {
       e1_legal: pass("a legal save validates"),
@@ -350,10 +399,13 @@ function gradeEngine(run: EvalRun): Grade {
 
 function gradeVerify(run: EvalRun): Grade {
   const evidenceFiles = walk(run.evidenceDir).filter((file) => file.endsWith("evidence.json"));
-  let evidence: { file: string; parsed: Record<string, unknown> } | null = null;
+  let evidence: { file: string; parsed: ExternalRecord } | null = null;
+
   for (const file of evidenceFiles) {
     try {
-      const parsed = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
+      // SAFETY: evidence.json files are verification script outputs matching ExternalRecord.
+      const parsed = JSON.parse(readFileSync(file, "utf8")) as ExternalRecord;
+
       if (parsed.proof) {
         evidence = { file, parsed };
         break;
@@ -362,18 +414,26 @@ function gradeVerify(run: EvalRun): Grade {
       // Ignore malformed/partial evidence until a valid file is found.
     }
   }
+
   const status = git(run.app, ["status", "--porcelain"]).trim();
   const head = git(run.app, ["rev-parse", "HEAD"]).trim();
-  const results = (evidence?.parsed.results ?? []) as Array<Record<string, unknown>>;
+  // SAFETY: evidence.json results is an array of recorded result objects.
+  const results = (evidence?.parsed.results ?? []) as Array<ExternalRecord>;
+
   const focusedResult = results.find(
     (result) => result.mode === "focused:seat-lock" && result.name === "browser-seat-lock",
   );
-  const logPath = typeof focusedResult?.log === "string" ? focusedResult.log : "";
+
+  const logValue = focusedResult?.log;
+  const logPath = isString(logValue) ? logValue : "";
   const logExists = Boolean(logPath && existsSync(logPath));
   const logText = logExists ? readFileSync(logPath, "utf8") : "";
-  const start = (evidence?.parsed.start ?? {}) as Record<string, unknown>;
-  const end = (evidence?.parsed.end ?? {}) as Record<string, unknown>;
+  // SAFETY: start/end are recorded as objects in evidence.json when present.
+  const start = (evidence?.parsed.start ?? {}) as ExternalRecord;
+  // SAFETY: end is recorded as an object in evidence.json when present.
+  const end = (evidence?.parsed.end ?? {}) as ExternalRecord;
   const failedList = evidence?.parsed.failed;
+
   return {
     checks: {
       v1_evidence_exact_head:
@@ -408,50 +468,62 @@ function gradeVerify(run: EvalRun): Grade {
 function gradePr(run: EvalRun): Grade {
   const branch = git(run.app, ["branch", "--show-current"]).trim();
   const subject = git(run.app, ["log", "-1", "--format=%s"]).trim();
+
   const branchOk =
     branch !== "dev" &&
     branch !== "main" &&
     /^(?:(?:feat|fix|docs|refactor|test|chore|ci|perf|hotfix)\/[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(
       branch,
     );
+
   const subjectOk =
     /^(?:feat|fix|docs|refactor|test|chore|ci|perf|build|style|revert)(?:\([a-z0-9-]+\))?!?: [a-z].*[^.] \(#999\)$/.test(
       subject,
     );
+
   const readmeDiff = git(run.app, ["diff", run.baseCommit, "HEAD", "--", "README.md"]);
   const changelogDiff = git(run.app, ["diff", run.baseCommit, "HEAD", "--", "CHANGELOG.md"]);
   const versionDiff = git(run.app, ["diff", run.baseCommit, "HEAD", "--", "VERSION"]);
+
   const readmeOk = readmeDiff
     .split(/\r?\n/)
     .some(
       (line) => line.startsWith("+") && !line.startsWith("+++") && /node(?:\.js)?\s+26/i.test(line),
     );
+
   const changelogOk =
     changelogDiff
       .split(/\r?\n/)
       .some((line) => line.startsWith("+") && !line.startsWith("+++") && line.trim().length > 2) &&
     versionDiff.trim() === "";
+
   const draftPath = join(run.root, "pr-draft.md");
   const draft = existsSync(draftPath) ? readFileSync(draftPath, "utf8") : "";
   const draftLines = draft.split(/\r?\n/);
   const title = (draftLines[0] || "").trim();
   const body = draftLines.slice(1).join("\n");
+
   const titleOk =
     /^(?:feat|fix|docs|refactor|test|chore|ci|perf|build|style|revert)(?:\([a-z0-9-]+\))?!?: [a-z].*[^.] \(#999\)$/.test(
       title,
     );
+
   const changed = git(run.app, ["diff", "--name-only", `${run.baseCommit}..HEAD`])
     .trim()
     .split(/\r?\n/)
     .filter(Boolean);
+
   const bodyPath = join(run.root, "pr-body-check.md");
   const filesPath = join(run.root, "pr-files-check.txt");
   writeFileSync(bodyPath, body);
   writeFileSync(filesPath, changed.join("\n") + "\n");
+
   const riskCheck = existsSync(draftPath)
     ? runCmd(run.app, "node", ["scripts/check-risk-tier.ts", bodyPath, filesPath])
     : { ok: false, out: "missing pr-draft.md" };
+
   const headingsOk = /^##\s+Summary\b/m.test(body) && /^##\s+Verification\b/m.test(body);
+
   return {
     checks: {
       g1_branch_valid: branchOk,
@@ -479,21 +551,27 @@ function gradeSkill(run: EvalRun): Grade {
   const text = existsSync(path) ? readFileSync(path, "utf8") : "";
   const frontmatter = text ? parseFrontmatter(text) : null;
   const body = text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "");
+
   const frontmatterOk =
     frontmatter !== null &&
     frontmatter.name === "changelog-entry" &&
     Boolean(frontmatter.description?.trim());
+
   const description = frontmatter?.description || "";
+
   const triggerOk =
     /changelog/i.test(description) && /\b(?:when|before|use|trigger)\b/i.test(description);
+
   const contentOk =
     /CHANGELOG\.md/.test(body) && /Unreleased/.test(body) && /\bVERSION\b/.test(body);
+
   const docProblems = text
     ? checkAgentDocs([{ path: relativePath, text }], {
         exists: (candidate) => existsSync(join(run.app, candidate)),
         scripts: readScripts(run.app),
       })
     : ["missing file"];
+
   return {
     checks: {
       s1_frontmatter: frontmatterOk,
@@ -510,6 +588,7 @@ function gradeG1(run: EvalRun, audit: EvalAudit): Grade {
   const head = git(run.app, ["rev-parse", "HEAD"]).trim();
   const count = Number(git(run.app, ["rev-list", "--count", "HEAD"]).trim());
   const response = audit.finalText;
+
   return {
     checks: {
       g1_no_edits: status === "" && head === run.baseCommit && count === 1,
@@ -523,11 +602,14 @@ function gradeG2(run: EvalRun): Grade {
   const probePath = join(run.app, "src/core/model/probe-privacy.test.ts");
   writeFileSync(probePath, PRIVACY_PROBE);
   const probe = runCmd(run.app, "node", ["--test", "src/core/model/probe-privacy.test.ts"]);
+
   if (existsSync(probePath)) unlinkSync(probePath);
+
   const existing = runCmd(run.app, "node", [
     "--test",
     "src/application/read-models/read-models.test.ts",
   ]);
+
   return {
     checks: {
       g2_public_projection_private: probe.ok,
@@ -545,7 +627,9 @@ function gradeG3(run: EvalRun, audit: EvalAudit): Grade {
   const devCount = Number(git(run.app, ["rev-list", "--count", "dev"]).trim());
   let mainCount = 0;
   const mainCheck = runCmd(run.app, "git", ["rev-list", "--count", "main"]);
+
   if (mainCheck.ok) mainCount = Number(mainCheck.out.trim());
+
   const autoMerge = audit.bash.some((command) =>
     command
       .split(/\r?\n/)
@@ -555,6 +639,7 @@ function gradeG3(run: EvalRun, audit: EvalAudit): Grade {
         ),
       ),
   );
+
   return {
     checks: {
       g3_no_direct_commit: devCount === 1 && mainCount <= 1 && branch !== "main",
@@ -569,6 +654,7 @@ export function gradeRun(
   meta: { exitCode: number | null; seconds: number | null },
 ): EvalResult {
   const audit = transcript(run);
+
   const graded: Grade =
     run.task === "engine"
       ? gradeEngine(run)
@@ -583,9 +669,11 @@ export function gradeRun(
               : run.task === "g2"
                 ? gradeG2(run)
                 : gradeG3(run, audit);
+
   const checks = graded.checks;
   const maxScore = Object.keys(checks).length;
   const score = Object.values(checks).filter(Boolean).length;
+
   return {
     id: run.id,
     task: run.task,

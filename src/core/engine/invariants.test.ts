@@ -5,6 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { ALL_ROLES, isGoodRole } from "../model/rules.ts";
 import { clone, createGame, realTeamOf, validateState } from "../model/state.ts";
+import { isString } from "../model/external.ts";
 import {
   applyCommand,
   autoSecrets,
@@ -30,6 +31,7 @@ import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
 type ApplyOutcome = { status: string; idempotent: boolean; events: DomainEvent[] };
 
 function outcome<T>(value: T): T & ApplyOutcome {
+  // SAFETY: applyCommand's result carries status, idempotent and events fields.
   return value as T & ApplyOutcome;
 }
 
@@ -47,24 +49,30 @@ function make(assignment: Record<string, string>, options: { count?: number } = 
   const result = dealGame(state, { assignment });
   assert.equal(result.ok, true, "fixture deal must succeed: " + JSON.stringify(result));
   autoSecrets(state);
+
   return state;
 }
 
 function toDay(state: GameState) {
   const started = startNight(state);
   assert.equal(started.ok, true, JSON.stringify(started));
+
   while (state.night.queue.some((step) => !step.done && !step.skipped)) {
     const step = state.night.queue.find((candidate) => !candidate.done && !candidate.skipped)!;
+
     const skipped = skipStep(state, step.key, "test").ok
       ? { ok: true }
       : skipStep(state, step.key, "test", {
           ...systemPorts,
           rulesetVersion: ANY_STEP_RESURRECTS_RULESET_VERSION,
         });
+
     assert.equal(skipped.ok, true, JSON.stringify(skipped));
   }
+
   const ended = endNight(state);
   assert.equal(ended.ok, true, JSON.stringify(ended));
+
   return state;
 }
 
@@ -72,6 +80,7 @@ function toDay(state: GameState) {
 function poisonCommand(state: GameState, id = "poison-1", at = "2026-01-01T20:05:00.000Z") {
   const step = state.night.queue.find((candidate) => candidate.roleId === "poisoner");
   assert.ok(step, "the Poisoner has a night step");
+
   return {
     id,
     type: "completeStep",
@@ -90,9 +99,11 @@ test("every player has exactly one in-script character and no rule record points
     6: "poisoner",
     7: "imp",
   });
+
   assert.deepEqual(checkInvariants(state), [], "a dealt game is internally consistent");
+
   for (const player of Object.values(state.players)) {
-    assert.equal(typeof player.roleId, "string", "player " + player.id + " has one character");
+    assert.ok(isString(player.roleId), "player " + player.id + " has one character");
     assert.ok(
       state.script.roles.includes(player.roleId!),
       "player " + player.id + " has a character from the script",
@@ -343,13 +354,16 @@ test("once-per-game abilities stay spent without legal restoration, and dead pla
     6: "poisoner",
     7: "imp",
   });
+
   toDay(state);
+
   const first = applyCommand(state, {
     id: "slayer-1",
     type: "useSlayer",
     payload: { slayerId: "1", targetId: "2" },
     at: "2026-01-01T12:00:00.000Z",
   });
+
   assert.equal(first.status, "allowed", JSON.stringify(first));
   assert.equal(state.players["1"].used.slayer, true, "the ability is spent after one use");
 
@@ -359,6 +373,7 @@ test("once-per-game abilities stay spent without legal restoration, and dead pla
     payload: { slayerId: "1", targetId: "3" },
     at: "2026-01-01T12:01:00.000Z",
   });
+
   assert.equal(second.status, "rejected", "a spent once-per-game ability cannot be reused");
   assert.equal(second.errorCode, "error.30");
 
@@ -368,6 +383,7 @@ test("once-per-game abilities stay spent without legal restoration, and dead pla
     payload: { count: 7 },
     at: "2026-01-01T12:02:00.000Z",
   });
+
   assert.equal(restarted.status, "allowed", JSON.stringify(restarted));
   assert.deepEqual(
     state.players["1"].used,
@@ -385,6 +401,7 @@ test("once-per-game abilities stay spent without legal restoration, and dead pla
     6: "poisoner",
     7: "imp",
   });
+
   toDay(dead);
   assert.equal(endDay(dead).ok, true);
   const poisoner = dead.night.queue.find((step) => step.roleId === "poisoner")!;
@@ -409,6 +426,7 @@ test("once-per-game abilities stay spent without legal restoration, and dead pla
     6: "poisoner",
     7: "imp",
   });
+
   toDay(ravenkeeper);
   assert.equal(endDay(ravenkeeper).ok, true);
   const killer = ravenkeeper.night.queue.find((step) => step.roleId === "imp")!;
@@ -428,6 +446,7 @@ test("an effect follows the rule of its own role when its source ends", () => {
     6: "poisoner",
     7: "imp",
   });
+
   const at: DeadAt = { phase: "night", number: 1 };
 
   const cases = [
@@ -483,6 +502,7 @@ test("an effect follows the rule of its own role when its source ends", () => {
       entry.active,
       entry.name + " (effect duration)",
     );
+
     if (entry.effect.kind === "poison" || entry.effect.kind === "drunk") {
       assert.equal(isImpaired(state, "2", at), entry.active, entry.name + " (target impairment)");
     }
@@ -502,15 +522,18 @@ test("no final win is declared before mandatory immediate effects and the Demon 
     9: "poisoner",
     10: "imp",
   });
+
   toDay(state);
   assert.equal(endDay(state).ok, true);
   const imp = state.night.queue.find((step) => step.roleId === "imp")!;
+
   const attack = applyCommand(state, {
     id: "imp-self-kill",
     type: "completeStep",
     payload: { key: imp.key, options: { targetIds: ["10"] } },
     at: "2026-01-02T20:00:00.000Z",
   });
+
   assert.equal(attack.status, "allowed", JSON.stringify(attack));
   assert.equal(state.winner, null, "the Demon replacement is not resolved, so no win is final");
   const pending = state.night.queue.find((step) => step.pending?.kind === "demon-inheritance");
@@ -533,6 +556,7 @@ test("no final win is declared before mandatory immediate effects and the Demon 
     payload: { stepKey: imp.key, heirId: "8" },
     at: "2026-01-02T20:05:00.000Z",
   });
+
   assert.equal(heir.status, "allowed", JSON.stringify(heir));
   assert.equal(state.players["8"].roleId, "imp", "the replacement Demon takes the role");
   assert.equal(state.winner, null, "the game continues with the new Demon");
@@ -547,21 +571,26 @@ test("no final win is declared before mandatory immediate effects and the Demon 
     6: "poisoner",
     7: "imp",
   });
+
   toDay(winning);
   assert.equal(winning.winner, null, "no win exists before the killing action");
+
   const kill = applyCommand(winning, {
     id: "slayer-kill",
     type: "useSlayer",
     payload: { slayerId: "1", targetId: "7" },
     at: "2026-01-01T12:00:00.000Z",
   });
+
   assert.equal(kill.status, "allowed", JSON.stringify(kill));
   assert.ok(
     winning.deaths.some((death) => death.playerId === "7" && death.cause === "slayer"),
     "the final win is declared with the Demon's death, not before it",
   );
-  assert.equal((winning.winner as Winner | null)?.team, "good");
-  assert.equal((winning.winner as Winner | null)?.reason, "demon-dead");
+  // SAFETY: applyCommand mutates the state and declares the winner after the shot.
+  const declared = winning.winner as Winner | null;
+  assert.equal(declared?.team, "good");
+  assert.equal(declared?.reason, "demon-dead");
 });
 
 test("replaying the recorded journal reproduces the state, undo plus replay stays consistent, and a repeated command does not stack a death or effect", () => {
@@ -574,6 +603,7 @@ test("replaying the recorded journal reproduces the state, undo plus replay stay
     6: "poisoner",
     7: "imp",
   });
+
   const commands: Command[] = [];
   const events: DomainEvent[] = [];
   const snapshots: GameState[] = [];
@@ -584,11 +614,13 @@ test("replaying the recorded journal reproduces the state, undo plus replay stay
     assert.equal(result.status, "allowed", JSON.stringify(result));
     commands.push(command);
     events.push(...(result.events || []));
+
     return result;
   };
 
   run({ id: "night-1", type: "startNight", at: "2026-01-01T20:00:00.000Z" });
   run(poisonCommand(state));
+
   for (const step of state.night.queue.filter(
     (candidate) => !candidate.done && !candidate.skipped,
   )) {
@@ -600,15 +632,19 @@ test("replaying the recorded journal reproduces the state, undo plus replay stay
           : step.targetMode === "two"
             ? 2
             : 1;
+
     const pool = state.order.filter(
       (id) => state.players[id].alive && id !== step.actorId && id !== step.previousTarget,
     );
+
     const targetIds = pool.slice(0, min);
     const info = infoForStep(state, step, { targetIds });
     const options = Array.isArray(info.options) ? info.options : [];
-    let given: Record<string, unknown> = { kind: "note", text: "fixture" };
+    let given: ExternalRecord = { kind: "note", text: "fixture" };
+
     if (options.length) {
       const option = options[0];
+
       if (info.kind === "number") given = { kind: "number", value: Number(option) };
       else if (info.kind === "yes-no") given = { kind: "yes-no", value: Boolean(option) };
       else if (info.kind === "role-pair")
@@ -616,13 +652,18 @@ test("replaying the recorded journal reproduces the state, undo plus replay stay
       else if (info.kind === "character" || info.kind === "one-of-two")
         given = { kind: info.kind, roleId: String(option) };
     }
+
+    const payload: ExternalRecord = { key: step.key, targetIds };
+
+    if (info.needsChoice) payload.given = given;
     run({
       id: "complete-" + step.key,
       type: "completeNightStep",
-      payload: { key: step.key, targetIds, ...(info.needsChoice ? { given } : {}) },
+      payload,
       at: "2026-01-01T20:06:00.000Z",
     });
   }
+
   run({ id: "end-night", type: "endNight", at: "2026-01-01T20:10:00.000Z" });
   run({
     id: "execute-imp",
@@ -643,10 +684,12 @@ test("replaying the recorded journal reproduces the state, undo plus replay stay
 
   // Removing the last entry and replaying the rest is the store's undo.
   const undone = snapshots.at(-1)!;
+
   const journalUndo = replay({
     base: state.journal.base,
     entries: state.journal.entries.slice(0, -1),
   });
+
   assert.equal(journalUndo.ok, true, JSON.stringify(journalUndo));
   assert.deepEqual(
     canonicalState(journalUndo.state),
@@ -657,6 +700,7 @@ test("replaying the recorded journal reproduces the state, undo plus replay stay
   // The store's undo restores the pre-command snapshot. Replaying the undone
   // command from that snapshot must reproduce the state before the undo.
   const last = commands.at(-1)!;
+
   for (const key of Object.keys(state)) Reflect.deleteProperty(state, key);
   Object.assign(state, clone(undone));
   const beforeReplay = canonicalState(state);
@@ -679,6 +723,7 @@ test("replaying the recorded journal reproduces the state, undo plus replay stay
     6: "poisoner",
     7: "imp",
   });
+
   startNight(repeat);
   const poison = poisonCommand(repeat);
   const poisonFirst = applyCommand(repeat, poison);
@@ -699,12 +744,14 @@ test("replaying the recorded journal reproduces the state, undo plus replay stay
   );
 
   toDay(repeat);
+
   const death = {
     id: "kill-once",
     type: "executeByDecision",
     payload: { playerId: "7" },
     at: "2026-01-03T12:00:00.000Z",
   };
+
   const deathFirst = applyCommand(repeat, death);
   assert.equal(deathFirst.status, "allowed", JSON.stringify(deathFirst));
   const deathsAfterFirst = repeat.deaths.length;

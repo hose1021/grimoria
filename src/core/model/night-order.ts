@@ -125,7 +125,7 @@ export function officialNightOrder(night: number): readonly RoleId[] {
 // Old supported characters keep their pre-carousel rank so saved journals
 // keep their step order. New carousel characters use a rank between their
 // neighbours, preserving the official printed sequence.
-const FIRST_LEGACY_RANK: Record<string, number> = {
+const FIRST_LEGACY_RANK = {
   philosopher: 0,
   minioninfo: 1,
   lunatic: 2,
@@ -167,9 +167,9 @@ const FIRST_LEGACY_RANK: Record<string, number> = {
   nightwatchman: 28.5,
   highpriestess: 29.5,
   widow: 6.5,
-};
+} satisfies Record<string, number>;
 
-const OTHER_LEGACY_RANK: Record<string, number> = {
+const OTHER_LEGACY_RANK = {
   philosopher: 0,
   sailor: 1,
   poisoner: 2,
@@ -231,15 +231,20 @@ const OTHER_LEGACY_RANK: Record<string, number> = {
   amnesiac: 34.5,
   nightwatchman: 49.5,
   highpriestess: 51.5,
-};
+} satisfies Record<string, number>;
+
+const FIRST_LEGACY_RANK_BY_ROLE = new Map(Object.entries(FIRST_LEGACY_RANK));
+const OTHER_LEGACY_RANK_BY_ROLE = new Map(Object.entries(OTHER_LEGACY_RANK));
 
 /**
  * The position of a character in the official order, or -1 when the character
  * does not wake that night. A caller keeps its own fallback for -1.
  */
 export function nightOrderRank(roleId: RoleId, night: number): number {
-  const rank = (night === 1 ? FIRST_LEGACY_RANK : OTHER_LEGACY_RANK)[roleId];
+  const rank = (night === 1 ? FIRST_LEGACY_RANK_BY_ROLE : OTHER_LEGACY_RANK_BY_ROLE).get(roleId);
+
   if (rank !== undefined) return rank;
+
   return officialNightOrder(night).indexOf(roleId);
 }
 
@@ -250,6 +255,7 @@ export function nightOrderRank(roleId: RoleId, night: number): number {
  */
 export function orderedScriptRoles(roles: readonly RoleId[], night: number): RoleId[] {
   const pool = new Set(roles);
+
   return officialNightOrder(night).filter(
     (id) => pool.has(id) && id !== "minioninfo" && id !== "demoninfo",
   );

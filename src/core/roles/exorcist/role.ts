@@ -15,15 +15,19 @@ export const role = {
         // "Different to last night" is about the choice, not about whether the
         // ability worked, so the choice is recorded also when it fails.
         const choice: RoleEffect = { kind: "record-choice", playerId };
+
         // An impaired Exorcist stops nobody (States r1039).
         if (impaired) return { kind: "suppressed", effects: [choice] };
         const roleId = playerId ? actualRoleOf(playerId) : null;
+
         // "The Demon, if chosen": any other player changes nothing.
         if (!playerId || !roleId || roleTeam(roleId) !== "demon") {
           return { kind: "effects", effects: [choice] };
         }
+
         // "Learns who you are then doesn't wake tonight."
         const name = nameOf(actorId);
+
         return {
           kind: "effects",
           effects: [

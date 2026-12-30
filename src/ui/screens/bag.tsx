@@ -42,8 +42,16 @@ import {
   scriptRunsAutomatically,
 } from "../../core/model/script-definition.ts";
 import type { GameState, Role, RoleId, Script } from "../../core/model/types.ts";
+import { isString } from "../../core/model/external.ts";
 import { SetupShell } from "../components/setup-shell.tsx";
-import type { BagEntryInput, BagLibrary, LibraryBag, LibraryPool, LibraryEdit } from "../ports.ts";
+import type {
+  BagEntryInput,
+  BagLibrary,
+  LibraryBag,
+  LibraryPool,
+  LibraryEdit,
+  PoolEntryInput,
+} from "../ports.ts";
 import { useShellPorts } from "../ports.ts";
 import { useGame } from "../store/use-game.ts";
 import { chooseBluff } from "./bluff-selection.ts";
@@ -51,7 +59,8 @@ import { commandRejectionText, setupProblemText } from "./setup-messages.ts";
 
 const MIN = 5;
 const MAX = 15;
-const SCRIPT_FACTORIES: Record<string, () => Script> = {
+
+const SCRIPT_FACTORIES = {
   tb: troubleBrewingScript,
   bmr: badMoonRisingScript,
   snv: sectsAndVioletsScript,
@@ -59,9 +68,15 @@ const SCRIPT_FACTORIES: Record<string, () => Script> = {
   chatastrophe: chatastropheScript,
   comradedemon: comradeDemonScript,
   catfishing: catfishingScript,
-};
+} satisfies Record<string, () => Script>;
+
+type ScriptKey = keyof typeof SCRIPT_FACTORIES;
+
+const isScriptKey = (key: string): key is ScriptKey => key in SCRIPT_FACTORIES;
+
 const SCRIPT_IDS = Object.keys(SCRIPT_FACTORIES);
 const SCENARIO_TABS = [...SCRIPT_IDS, "custom"];
+
 const LIBRARY_ERRORS = new Map([
   ["backup-failed", "bag.libraryBackupFailed"],
   ["damaged", "bag.libraryDamaged"],
@@ -69,6 +84,7 @@ const LIBRARY_ERRORS = new Map([
   ["busy", "bag.libraryBusy"],
   ["conflict", "bag.libraryConflict"],
 ]);
+
 const SUPPORT_LEVEL_KEY = {
   verified: "scriptLevelVerified",
   "requires-storyteller-choice": "scriptLevelStoryteller",
@@ -83,21 +99,28 @@ function mixedManualOnly(script: Script): boolean {
   );
 }
 
-const TEAM_DOT: Record<string, string> = {
+const TEAM_DOT = {
   townsfolk: "bg-townsfolk",
   outsider: "bg-outsider",
   minion: "bg-minion",
   demon: "bg-demon",
   traveller: "bg-traveller",
-};
+} satisfies Record<string, string>;
 
-const TEAM_EDGE: Record<string, string> = {
+type BagTeamKey = keyof typeof TEAM_DOT;
+
+const isBagTeamKey = (team: string): team is BagTeamKey => team in TEAM_DOT;
+
+const teamStyle = (map: Record<BagTeamKey, string>, team: string, fallback = ""): string =>
+  isBagTeamKey(team) ? map[team] : fallback;
+
+const TEAM_EDGE = {
   townsfolk: "!border-l-townsfolk",
   outsider: "!border-l-outsider",
   minion: "!border-l-minion",
   demon: "!border-l-demon",
   traveller: "!border-l-traveller",
-};
+} satisfies Record<string, string>;
 
 const CloseMark = () => (
   <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
@@ -157,35 +180,36 @@ const DiceMark = () => (
 
 // A picked role card wears its team: a thick spine, a tinted fill, a ringed
 // icon and a check in the team colour.
-const TEAM_PICKED: Record<string, string> = {
+const TEAM_PICKED = {
   townsfolk: "!border-townsfolk from-townsfolk/25",
   outsider: "!border-outsider from-outsider/25",
   minion: "!border-minion from-minion/25",
   demon: "!border-demon from-demon/25",
   traveller: "!border-traveller from-traveller/25",
-};
+} satisfies Record<string, string>;
 
-const TEAM_RING: Record<string, string> = {
+const TEAM_RING = {
   townsfolk: "ring-townsfolk",
   outsider: "ring-outsider",
   minion: "ring-minion",
   demon: "ring-demon",
   traveller: "ring-traveller",
-};
+} satisfies Record<string, string>;
 
-const TEAM_CHECK: Record<string, string> = {
+const TEAM_CHECK = {
   townsfolk: "bg-townsfolk",
   outsider: "bg-outsider",
   minion: "bg-minion",
   demon: "bg-demon",
   traveller: "bg-traveller",
-};
+} satisfies Record<string, string>;
 
 const NOTE = "bag-note m-0 text-[13px] leading-relaxed text-muted";
 const LABEL = "text-[11px] font-semibold uppercase tracking-[0.16em] text-brass";
 const TEAM_GROUP = "bag-grid mt-2 grid grid-cols-1 gap-2 md:grid-cols-3";
 const TEAM_HEAD = "flex items-center gap-2 border-b border-edge pb-1.5";
 const TEAM_NAME = "m-0 font-role text-[14px] leading-tight text-parchment";
+
 const TEAM_COUNT =
   "ml-auto rounded-sm border border-edge px-1.5 text-[11px] tabular-nums text-muted";
 
@@ -210,6 +234,11 @@ interface BagEntry extends AnyBag {
   roles: string[];
 }
 
+interface RecommendedEntries {
+  entries: BagEntry[];
+  problems: Array<string | { code: string }>;
+}
+
 interface ScriptPreview {
   script: Script;
   travellers?: string[];
@@ -228,12 +257,14 @@ function balloonistShiftOf(state: { setup: { balloonistOutsider?: 0 | 1 | null }
 function restoreBag(state: GameState, changes: BagPatch = {}): BagPatch {
   const { setup, script } = state;
   const pool = changes.script?.roles ?? script?.roles ?? [];
+
   const lunaticChoices = bluffCandidates({
     pool,
     roles: changes.roles ?? setup.roles,
     recipient: "lunatic",
   });
-  return {
+
+  const patch: BagPatch = {
     resetRoster: true,
     phase: "setup",
     count: setup.count,
@@ -246,11 +277,15 @@ function restoreBag(state: GameState, changes: BagPatch = {}): BagPatch {
     godfatherOutsider: shiftOf(state),
     balloonistOutsider: balloonistShiftOf(state),
     evilTwinGoodId: setup.evilTwinGoodId,
-    ...(setup.marionetteShownId ? { marionetteShownId: setup.marionetteShownId } : {}),
-    ...(setup.bountyHunterEvilId ? { bountyHunterEvilId: setup.bountyHunterEvilId } : {}),
-    ...(script ? { script: { ...script, roles: script.roles.slice() } } : {}),
-    ...changes,
   };
+
+  if (setup.marionetteShownId) patch.marionetteShownId = setup.marionetteShownId;
+
+  if (setup.bountyHunterEvilId) patch.bountyHunterEvilId = setup.bountyHunterEvilId;
+
+  if (script) patch.script = { ...script, roles: script.roles.slice() };
+
+  return { ...patch, ...changes };
 }
 
 export function BagScreen() {
@@ -265,6 +300,7 @@ export function BagScreen() {
   const [revolutionaryStart, setRevolutionaryStart] = useState("");
   const [revolutionarySpy, setRevolutionarySpy] = useState(false);
   const [revolutionaryConsentKey, setRevolutionaryConsentKey] = useState<string | null>(null);
+
   const consentKey = JSON.stringify([
     state.createdAt,
     state.script.id,
@@ -274,6 +310,7 @@ export function BagScreen() {
     revolutionaryStart,
     revolutionarySpy,
   ]);
+
   const revolutionaryConsent = revolutionaryConsentKey === consentKey;
 
   const [bluffEdit, setBluffEdit] = useState(false);
@@ -283,14 +320,17 @@ export function BagScreen() {
   const [preview, setPreview] = useState<BagEntry | null>(null);
   const [bagError, setBagError] = useState("");
   const [armed, setArmed] = useState(false);
+
   const [undoHistory, setUndoHistory] = useState<{ head: string; entries: BagPatch[] } | null>(
     null,
   );
 
   const [pickerOpen, setPickerOpen] = useState(false);
+
   const [pickerChoice, setPickerChoice] = useState(() =>
     state.script && SCRIPT_IDS.includes(state.script.id) ? state.script.id : "custom",
   );
+
   const [pickerSection, setPickerSection] = useState("");
   const [pickerError, setPickerError] = useState("");
   const [pickerPreview, setPickerPreview] = useState<ScriptPreview | null>(null);
@@ -318,9 +358,12 @@ export function BagScreen() {
 
   const roleOf = (id: RoleId | null | undefined): Role => {
     const known = ports.roles.byId(id ?? "");
+
     if (known) return known;
     const character = scriptCharacterRole(state.script, id);
+
     if (character) return character;
+
     return {
       id: id ?? "",
       name: roleLabel(id),
@@ -332,22 +375,27 @@ export function BagScreen() {
 
   const scriptTeamOf = (id: RoleId) => {
     const team = scriptRoleTeam(state.script, id);
+
     return team === "townsfolk" || team === "outsider" || team === "minion" || team === "demon"
       ? team
       : null;
   };
+
   const countsOf = (ids: RoleId[]) => bagCounts(ids, scriptTeamOf);
 
   const catalog = (): Role[] =>
     ports.roles.all().filter((role) => isSupportedRole(role.id) && role.team !== "traveller");
+
   const characterRoles = (): Role[] =>
     Object.keys(state.script?.characters ?? {})
       .map((id) => scriptCharacterRole(state.script, id))
       .filter((role): role is Role => role !== null);
 
   const inPool = (id: RoleId) => scriptRoles.includes(id);
+
   const poolRoles = (): Role[] => {
     const order = new Map(ports.roles.all().map((role, index) => [role.id, index]));
+
     return scriptRoles
       .map((id) => roleOf(id))
       .sort(
@@ -356,35 +404,43 @@ export function BagScreen() {
           (order.get(b.id) ?? Number.MAX_SAFE_INTEGER),
       );
   };
+
   const unused = () => poolRoles().filter((role) => !state.setup.roles.includes(role.id));
   const unusedTownsfolk = () => unused().filter((role) => role.team === "townsfolk");
 
   // One journal head identifies the saved edit this window can undo.
   const savedHead = () => {
     const { state: current, gameRevision } = ports.game.getSnapshot();
+
     return JSON.stringify([current.createdAt, gameRevision, current.journal.entries.at(-1)?.id]);
   };
+
   const undoApplies = () =>
     undoHistory !== null &&
     ports.game.getSnapshot().state.phase === "setup" &&
     undoHistory.head === savedHead();
 
-  const send = (patch: BagPatch) =>
-    ports.commands.bagUpdate({
-      // Adopt the mode only on a live host edit. A pre-existing legacy mask
-      // stays explicit; an empty legacy setup follows the selected Demon.
-      ...(state.setup.lunaticShownExplicit === undefined
-        ? { lunaticShownExplicit: Boolean(state.setup.lunaticShownId) }
-        : {}),
-      ...(state.phase !== "setup" && patch.resetRoster !== true && patch.count === undefined
+  const send = (patch: BagPatch) => {
+    // Adopt the mode only on a live host edit. A pre-existing legacy mask
+    // stays explicit; an empty legacy setup follows the selected Demon.
+    const payload: BagPatch = {};
+
+    if (state.setup.lunaticShownExplicit === undefined)
+      payload.lunaticShownExplicit = Boolean(state.setup.lunaticShownId);
+
+    const base =
+      state.phase !== "setup" && patch.resetRoster !== true && patch.count === undefined
         ? restoreBag(state, patch)
-        : patch),
-    });
+        : patch;
+
+    return ports.commands.bagUpdate({ ...payload, ...base });
+  };
 
   const sendUndoable = (patch: BagPatch) => {
     const previousHead = savedHead();
     const before = restoreBag(state);
     const result = send(patch);
+
     if (result.status === "allowed") {
       const head = savedHead();
       setUndoHistory((past) => ({
@@ -392,6 +448,7 @@ export function BagScreen() {
         entries: [...(past?.head === previousHead ? past.entries.slice(-29) : []), before],
       }));
     }
+
     return result;
   };
 
@@ -400,20 +457,25 @@ export function BagScreen() {
   const fabledRoles = (): Role[] => {
     const official = ports.roles.all().filter((role) => role.team === "fabled");
     const seen = new Set(official.map((role) => role.id));
+
     const custom = Object.keys(state.script?.characters ?? {})
       .filter((id) => state.script.characters?.[id]?.team === "fabled")
       .map((id) => scriptCharacterRole(state.script, id))
       .filter((role): role is Role => role !== null && !seen.has(role.id));
+
     return [...official, ...custom];
   };
 
   const toggleFabled = (id: RoleId) => {
     if (state.phase !== "setup") return;
     const selected = state.setup.fabled ?? [];
+
     const next = selected.includes(id)
       ? selected.filter((entry) => entry !== id)
       : [...selected, id];
+
     const result = send({ fabled: next });
+
     if (result.status === "allowed") setBagError("");
     else setBagError(commandRejectionText(result) || t("illegal"));
   };
@@ -429,10 +491,13 @@ export function BagScreen() {
         balloonistOutsider: balloonistShiftOf(state),
         teamOf: scriptTeamOf,
       });
+
       setBagError("");
+
       return bag;
     } catch (error) {
       setBagError(error instanceof Error ? error.message : String(error));
+
       return null;
     }
   };
@@ -440,9 +505,12 @@ export function BagScreen() {
   const applyBag = (bag: AnyBag | null, initialSeed = false) => {
     if (!bag || bag.valid === false) {
       setBagError(t("illegal"));
+
       return;
     }
+
     if (!confirmSetupEdit()) return;
+
     const result = send({
       count: bag.roles.length,
       resetRoster: true,
@@ -457,30 +525,40 @@ export function BagScreen() {
       balloonistOutsider: bag.balloonistOutsider ?? 0,
       evilTwinGoodId: bag.evilTwinGoodId || null,
     });
+
     if (result.status !== "allowed") {
       if (initialSeed && result.errorCode === "persist-failed") {
         const published = ports.game.getSnapshot();
+
         // Another setup window may have seeded the empty game first.
         if (published.save.status === "saved" && !setupProjection(published.state).errors.length) {
           setBagError("");
+
           return;
         }
       }
+
       setBagError(commandRejectionText(result) || t("illegal"));
+
       return;
     }
+
     setArmed(false);
     setBagError("");
   };
 
   const undoBag = () => {
     const last = undoHistory?.entries.at(-1);
+
     if (!last || !undoHistory || !undoApplies()) return;
     const result = send(last);
+
     if (result.status !== "allowed") {
       setBagError(commandRejectionText(result) || t("illegal"));
+
       return;
     }
+
     const entries = undoHistory.entries.slice(0, -1);
     setUndoHistory(entries.length ? { head: savedHead(), entries } : null);
     setArmed(false);
@@ -491,12 +569,15 @@ export function BagScreen() {
   useEffect(() => {
     countRef.current = state.setup.count;
   }, [state.setup.count]);
+
   const setCount = (next: number) => {
     if (next < MIN || next > MAX || next === countRef.current) return;
+
     // Ask before moving the local counter: a cancelled confirmation must not
     // leave the ref one ahead, and a rejected command must not either.
     if (hasGame && !window.confirm(t("ui.changeCount"))) return;
     countRef.current = next;
+
     // Sandbox teams are not the engine's registry, so keep the host's picks and
     // only trim the excess instead of asking the preset module to rebalance.
     const kept = scriptHasCharacters(state.script)
@@ -508,12 +589,16 @@ export function BagScreen() {
           godfatherOutsider: shiftOf(state),
           balloonistOutsider: balloonistShiftOf(state),
         });
+
     const result = sendUndoable({ count: next, roles: kept });
+
     if (result.status !== "allowed") {
       countRef.current = state.setup.count;
       setBagError(commandRejectionText(result) || t("illegal"));
+
       return;
     }
+
     setArmed(false);
     refreshError();
   };
@@ -521,21 +606,31 @@ export function BagScreen() {
   const toggleRole = (id: RoleId) => {
     if (!confirmSetupEdit()) return;
     let script: Script | null = null;
+
     if (!inPool(id)) {
       if (!isCustom) {
         setBagError(t("bag.roleOutside"));
+
         return;
       }
+
       const pool = scriptRoles.slice();
       pool.push(id);
-      const candidate = { ...(state.script as Script), roles: pool };
+      const candidate = { ...state.script, roles: pool };
       script = { ...candidate, manualOnly: mixedManualOnly(candidate) };
     }
+
     const roles = state.setup.roles.slice();
     const at = roles.indexOf(id);
+
     if (at === -1) roles.push(id);
     else roles.splice(at, 1);
-    sendUndoable({ ...(script ? { script } : {}), roles });
+
+    const patch: BagPatch = { roles };
+
+    if (script) patch.script = script;
+
+    sendUndoable(patch);
     setArmed(false);
     refreshError();
   };
@@ -545,13 +640,16 @@ export function BagScreen() {
     const pool = scriptRoles.slice();
     const roles = state.setup.roles.slice();
     const at = pool.indexOf(id);
+
     if (at === -1) pool.push(id);
     else {
       pool.splice(at, 1);
       const bagAt = roles.indexOf(id);
+
       if (bagAt !== -1) roles.splice(bagAt, 1);
     }
-    const candidate = { ...(state.script as Script), roles: pool };
+
+    const candidate = { ...state.script, roles: pool };
     sendUndoable({
       script: { ...candidate, manualOnly: mixedManualOnly(candidate) },
       roles,
@@ -581,10 +679,12 @@ export function BagScreen() {
     setLibraryOpen(false);
     setLibraryError("");
   };
+
   useEffect(() => () => libraryImport.current?.abort(), []);
 
   const applyScript = (script: Script | null) => {
     if (!script || !Array.isArray(script.roles) || !script.roles.length) return;
+
     if (
       state.script &&
       script.id === state.script.id &&
@@ -595,8 +695,10 @@ export function BagScreen() {
           script.roles.every((id, index) => state.script.roles[index] === id)))
     ) {
       closePicker();
+
       return;
     }
+
     if (hasGame && !window.confirm(t("ui.changeScript"))) return;
     setActivePool(null);
     setActiveBag(null);
@@ -605,6 +707,7 @@ export function BagScreen() {
     setPickerPreview(null);
     setArmed(false);
     let bag: AnyBag | null = null;
+
     // A sandbox script starts empty: its characters are data, so the host
     // builds the bag by hand instead of trusting a generated composition.
     if (!scriptHasCharacters(script)) {
@@ -614,6 +717,7 @@ export function BagScreen() {
           balloonistOutsider: balloonistShiftOf(state),
           teamOf: (id) => {
             const team = scriptRoleTeam(script, id);
+
             return team === "townsfolk" ||
               team === "outsider" ||
               team === "minion" ||
@@ -629,6 +733,7 @@ export function BagScreen() {
     } else {
       setBagError("");
     }
+
     const result = send({
       script,
       count: state.setup.count,
@@ -644,12 +749,15 @@ export function BagScreen() {
       balloonistOutsider: bag?.balloonistOutsider ?? 0,
       evilTwinGoodId: null,
     });
+
     if (result.status !== "allowed") setBagError(commandRejectionText(result) || t("illegal"));
   };
 
   const applyPickerChoice = () => {
-    const factory = SCRIPT_FACTORIES[pickerChoice];
+    const factory = isScriptKey(pickerChoice) ? SCRIPT_FACTORIES[pickerChoice] : undefined;
+
     if (factory) return applyScript(factory());
+
     if (pickerPreview) return applyScript(pickerPreview.script);
     setPickerError(t("scriptNothingSelected"));
   };
@@ -659,8 +767,10 @@ export function BagScreen() {
       if (isCustom && scriptRoles.length) {
         setTab("manual");
         setPoolMode(false);
+
         return;
       }
+
       if (hasGame && !window.confirm(t("ui.changeScript"))) return;
       send({
         script: {
@@ -690,25 +800,30 @@ export function BagScreen() {
       setPoolMode(true);
       setArmed(false);
       setBagError("");
+
       return;
     }
-    const factory = SCRIPT_FACTORIES[key];
+
+    const factory = isScriptKey(key) ? SCRIPT_FACTORIES[key] : undefined;
+
     if (!factory) return;
+
     if (isOfficial && state.script?.id === key) {
       return;
     }
+
     applyScript(factory());
   };
 
-  const recommendedEntries = (): {
-    entries: BagEntry[];
-    problems: Array<string | { code: string }>;
-  } => {
+  const recommendedEntries = (): RecommendedEntries => {
     const count = state.setup.count;
+
     if (isOfficial && state.script) {
       const entries: BagEntry[] = [];
+
       for (let variant = 0; variant < 3; variant += 1) {
         const bag = ports.presets.bag(state.script.id, count, variant);
+
         if (!bag) continue;
         const labels = ports.presets.labels[state.script.id] || [];
         const notes = ports.presets.notes[state.script.id] || [];
@@ -719,9 +834,12 @@ export function BagScreen() {
           ...bag,
         });
       }
+
       return { entries, problems: [] };
     }
+
     const result = ports.presets.suggestions(count, scriptRoles);
+
     return {
       entries: result.suggestions.map((bag) => ({ ...bag, valid: true })),
       problems: result.problems,
@@ -730,6 +848,7 @@ export function BagScreen() {
 
   const applyRepair = () => {
     if (!confirmSetupEdit()) return;
+
     const bag = ports.presets.repair({
       count: state.setup.count,
       roles: state.setup.roles,
@@ -737,10 +856,13 @@ export function BagScreen() {
       godfatherOutsider: shiftOf(state),
       balloonistOutsider: balloonistShiftOf(state),
     });
+
     if (!bag) {
       setBagError(t("bag.noRepair"));
+
       return;
     }
+
     sendUndoable({
       roles: bag.roles.slice(),
       bluffs: bag.bluffs.slice(),
@@ -757,7 +879,9 @@ export function BagScreen() {
 
   const persistLibrary = async (change: LibraryEdit) => {
     const result = await ports.library.edit(library, change);
+
     if (change.type === "replace" && change.signal?.aborted) return result;
+
     if (
       result.ok ||
       result.error === "damaged" ||
@@ -765,23 +889,28 @@ export function BagScreen() {
       result.error === "capacity"
     )
       setLibrary(result.library);
+
     if (!result.ok) {
       setLibraryError(t(LIBRARY_ERRORS.get(result.error) ?? "bag.saveFailed"));
     } else {
       setLibraryError("");
     }
+
     return result;
   };
 
   const saveCurrentBag = async () => {
     const name = libraryName.trim();
+
     if (!name) {
       setLibraryError(t("bag.nameRequired"));
+
       return;
     }
+
     const existing = activeBag ?? library.bags.find((entry) => entry.name === name);
+
     const entry: BagEntryInput = {
-      ...(existing ? { id: existing.id } : {}),
       name,
       scriptId: state.script?.id ?? "",
       pool: isCustom ? scriptRoles : [],
@@ -790,61 +919,77 @@ export function BagScreen() {
       drunkShownId: state.setup.drunkShownId,
       lunaticShownId: state.setup.lunaticShownId,
       lunaticShownExplicit: state.setup.lunaticShownExplicit ?? Boolean(state.setup.lunaticShownId),
-      ...(state.setup.lunaticBluffs ? { lunaticBluffs: state.setup.lunaticBluffs } : {}),
       godfatherOutsider: shiftOf(state),
       balloonistOutsider: balloonistShiftOf(state),
       evilTwinGoodId: state.setup.evilTwinGoodId,
     };
-    const result = await persistLibrary({
-      type: "saveBag",
-      entry,
-      ...(existing ? { expected: existing } : {}),
-    });
+
+    if (existing) entry.id = existing.id;
+
+    if (state.setup.lunaticBluffs) entry.lunaticBluffs = state.setup.lunaticBluffs;
+
+    const edit: Extract<LibraryEdit, { type: "saveBag" }> = { type: "saveBag", entry };
+
+    if (existing) edit.expected = existing;
+
+    const result = await persistLibrary(edit);
+
     if (!result.ok) {
       if (
         result.error === "conflict" &&
         !result.library.bags.some((item) => item.id === activeBag?.id)
       )
         setActiveBag(null);
+
       return;
     }
+
     setLibraryName("");
     setActiveBag(result.library.bags.find((item) => item.id === result.id) ?? null);
   };
 
   const saveCurrentPool = async () => {
     const name = libraryName.trim();
+
     if (!name) {
       setLibraryError(t("bag.nameRequired"));
+
       return;
     }
+
     const existing = activePool ?? library.pools.find((entry) => entry.name === name);
-    const result = await persistLibrary({
-      type: "savePool",
-      ...(existing ? { expected: existing } : {}),
-      entry: {
-        ...(existing ? { id: existing.id } : {}),
-        name,
-        roles: scriptRoles,
-      },
-    });
+    const entry: PoolEntryInput = { name, roles: scriptRoles };
+
+    if (existing) entry.id = existing.id;
+
+    const edit: Extract<LibraryEdit, { type: "savePool" }> = { type: "savePool", entry };
+
+    if (existing) edit.expected = existing;
+
+    const result = await persistLibrary(edit);
+
     if (!result.ok) {
       if (
         result.error === "conflict" &&
         !result.library.pools.some((item) => item.id === activePool?.id)
       )
         setActivePool(null);
+
       return;
     }
+
     setLibraryName("");
     setActivePool(result.library.pools.find((item) => item.id === result.id) ?? null);
   };
 
   const loadBag = (id: string) => {
     const bag = library.bags.find((entry) => entry.id === id);
+
     if (!bag) return;
+
     if (hasGame && !window.confirm(t("ui.newBag"))) return;
     let script: Script | null = null;
+
     if (
       bag.scriptId === state.script?.id &&
       !SCRIPT_IDS.includes(bag.scriptId) &&
@@ -860,6 +1005,7 @@ export function BagScreen() {
         bmr: badMoonRisingScript,
         snv: sectsAndVioletsScript,
       }[bag.scriptId];
+
       if (factory) script = factory();
       else if (Array.isArray(bag.pool) && bag.pool.length) {
         const candidate: Script = {
@@ -870,11 +1016,12 @@ export function BagScreen() {
           author: "",
           roles: bag.pool.slice(),
         };
+
         script = { ...candidate, manualOnly: mixedManualOnly(candidate) };
       }
     }
-    const result = send({
-      ...(script ? { script } : {}),
+
+    const patch: BagPatch = {
       count: bag.roles.length,
       resetRoster: true,
       phase: "setup",
@@ -887,13 +1034,20 @@ export function BagScreen() {
       godfatherOutsider: bag.godfatherOutsider,
       balloonistOutsider: bag.balloonistOutsider ?? 0,
       evilTwinGoodId: bag.evilTwinGoodId,
-    });
+    };
+
+    if (script) patch.script = script;
+
+    const result = send(patch);
+
     if (result.status !== "allowed") {
       // The library stays open and the game stays unchanged; the reason says
       // why this saved bag cannot become the current one.
       setLibraryError(commandRejectionText(result) || t("illegal"));
+
       return;
     }
+
     closeLibrary();
     setArmed(false);
     setTab("manual");
@@ -904,8 +1058,11 @@ export function BagScreen() {
 
   const loadPool = (id: string) => {
     const pool = library.pools.find((entry) => entry.id === id);
+
     if (!pool) return;
+
     if (hasGame && !window.confirm(t("ui.changeScript"))) return;
+
     const candidate: Script = {
       id: "custom-" + pool.id,
       name: pool.name,
@@ -914,6 +1071,7 @@ export function BagScreen() {
       author: "",
       roles: pool.roles.slice(),
     };
+
     const result = send({
       script: { ...candidate, manualOnly: mixedManualOnly(candidate) },
       count: state.setup.count,
@@ -927,10 +1085,13 @@ export function BagScreen() {
       lunaticBluffs: [],
       evilTwinGoodId: null,
     });
+
     if (result.status !== "allowed") {
       setLibraryError(commandRejectionText(result) || t("illegal"));
+
       return;
     }
+
     closeLibrary();
     setArmed(false);
     setTab("manual");
@@ -942,10 +1103,13 @@ export function BagScreen() {
 
   const exportFile = () => {
     const current = ports.library.read(library);
+
     if (!current.ok) {
       setLibraryError(t("bag.saveFailed"));
+
       return;
     }
+
     const text = ports.library.export(current.library);
     const blob = new Blob([text], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -960,19 +1124,25 @@ export function BagScreen() {
     libraryImport.current?.abort();
     const request = new AbortController();
     libraryImport.current = request;
+
     try {
       const text = await file.text();
+
       if (request.signal.aborted) return;
       const parsed = ports.library.parse(text);
+
       if (!parsed.ok) {
         setLibraryError(t(parsed.error === "capacity" ? "bag.importCapacity" : "bag.importFail"));
+
         return;
       }
+
       const imported = await persistLibrary({
         type: "replace",
         library: parsed.library,
         signal: request.signal,
       });
+
       if (imported.ok && !request.signal.aborted) {
         setActiveBag(null);
         setActivePool(null);
@@ -984,6 +1154,7 @@ export function BagScreen() {
 
   const loadScriptText = (text: string, source: string) => {
     const result = parseScript(text, ports.roles.all(), source, t("scriptUntitled"));
+
     if (!result.ok) {
       // The refusal carries a catalog key so every host reads it in their own
       // language; the engine sentence stays the fallback.
@@ -1004,24 +1175,31 @@ export function BagScreen() {
     setPickerPreview(null);
     setPickerChoice("custom");
     setPickerError("");
+
     return controller;
   };
 
   const loadScriptUrl = async () => {
     const url = pickerUrl.trim();
     const request = startPickerRead();
+
     if (!/^https?:\/\//i.test(url)) {
       setPickerError(t("scriptUrlInvalid"));
+
       return;
     }
+
     const timer = setTimeout(() => request.abort(), 12000);
+
     try {
       const response = await fetch(url, {
         signal: request.signal,
         headers: { Accept: "application/json, text/plain" },
       });
+
       if (!response.ok) throw new Error("HTTP " + response.status);
       const text = await response.text();
+
       if (!request.signal.aborted && pickerRead.current === request) loadScriptText(text, "url");
     } catch {
       if (pickerRead.current === request) {
@@ -1034,8 +1212,10 @@ export function BagScreen() {
 
   const loadFile = async (file: File) => {
     const request = startPickerRead();
+
     try {
       const text = await file.text();
+
       if (!request.signal.aborted) loadScriptText(text, "file");
     } catch {
       if (!request.signal.aborted) setPickerError(t("scriptFileFailed"));
@@ -1044,8 +1224,10 @@ export function BagScreen() {
 
   const pasteClipboard = async () => {
     const request = startPickerRead();
+
     try {
       const text = await navigator.clipboard.readText();
+
       if (request.signal.aborted) return;
       setPickerText(text);
       loadScriptText(text, "clipboard");
@@ -1059,61 +1241,82 @@ export function BagScreen() {
     started.current = true;
     const loaded = ports.library.read();
     setLibrary(loaded.library);
+
     if (!loaded.ok)
       setLibraryError(t(loaded.error === "damaged" ? "bag.libraryDamaged" : "bag.importFail"));
     // Merely opening the bag must not seed over a rejected primary (#893).
     const snapshot = ports.game.getSnapshot();
+
     if (snapshot.duplicateSave || snapshot.incompatibleJournalSave) return;
+
     if (!state.setup.roles.length && scriptRoles.length >= 5) {
       const bag = tryRandomBag(state.setup.count);
+
       if (bag) applyBag(bag, true);
     }
   }, []);
 
   useEffect(() => {
     const active = pickerOpen || Boolean(preview) || libraryOpen;
+
     if (!active) return;
     const host = root.current;
     const modal = host?.querySelector(".script-modal");
+
     if (!(modal instanceof HTMLElement)) return;
+
     const selector =
       'button:not(:disabled), input, select, textarea, a[href], summary, [tabindex="0"]';
+
     const items = () =>
       [...modal.querySelectorAll<HTMLElement>(selector)].filter(
         (element) => element.getClientRects().length > 0,
       );
+
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const isolated: HTMLElement[] = [];
     let node: HTMLElement | null = modal;
+
     while (node && node !== host) {
       const parent: HTMLElement | null = node.parentElement;
+
       if (!parent) break;
+
       for (const sibling of Array.from(parent.children)) {
         if (sibling !== node && sibling instanceof HTMLElement && !sibling.inert) {
           sibling.inert = true;
           isolated.push(sibling);
         }
       }
+
       node = parent;
     }
+
     (items()[0] ?? modal).focus();
+
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
+
         if (preview) setPreview(null);
         else if (pickerOpen) {
           closePicker();
         } else if (libraryOpen) {
           closeLibrary();
         }
+
         return;
       }
+
       if (event.key !== "Tab") return;
       const list = items();
+
       if (!list.length) return;
       const first = list[0];
       const last = list[list.length - 1];
+
       if (!first || !last) return;
+
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last.focus();
@@ -1122,10 +1325,14 @@ export function BagScreen() {
         first.focus();
       }
     };
+
     document.addEventListener("keydown", onKey);
+
     return () => {
       document.removeEventListener("keydown", onKey);
+
       for (const element of isolated) element.inert = false;
+
       if (previous?.isConnected) previous.focus();
     };
   }, [pickerOpen, preview, libraryOpen]);
@@ -1133,14 +1340,17 @@ export function BagScreen() {
   const errors = setupProjection(state).errors;
   const legal = errors.length === 0;
   const count = state.setup.count;
+
   const lunaticBluffs = state.setup.lunaticBluffs?.length
     ? state.setup.lunaticBluffs
     : state.setup.bluffs;
+
   const mixed = isMixedEdition(scriptRoles);
   const compatibility = scriptCompatibility(state.script);
   const automaticMixed = mixed && compatibility.automatic;
   const manualOnly = Boolean(state.script?.manualOnly);
   const sentinel = Boolean(state.script.fabled?.includes("sentinel"));
+
   const composition = bagCompositionFor({
     count,
     roles: state.setup.roles,
@@ -1160,6 +1370,7 @@ export function BagScreen() {
     id?: string,
   ) => {
     const Heading = level;
+
     return (
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex min-w-0 items-baseline gap-3">
@@ -1187,11 +1398,13 @@ export function BagScreen() {
     const selected = state.setup.roles.includes(role.id);
     const allowed = inPool(role.id) || isCustom || poolMode;
     const pressed = poolMode ? inPool(role.id) : selected;
+
     const tone = pressed
-      ? `border-l-[6px] bg-gradient-to-r to-crypt-3 to-70% text-parchment ${TEAM_PICKED[role.team] ?? ""}`
+      ? `border-l-[6px] bg-gradient-to-r to-crypt-3 to-70% text-parchment ${teamStyle(TEAM_PICKED, role.team)}`
       : allowed
-        ? `border-l-2 border-edge bg-crypt-3 text-text hover:border-edge-2 ${TEAM_EDGE[role.team] ?? ""}`
-        : `border-l-2 border-edge/60 bg-transparent text-muted opacity-40 ${TEAM_EDGE[role.team] ?? ""}`;
+        ? `border-l-2 border-edge bg-crypt-3 text-text hover:border-edge-2 ${teamStyle(TEAM_EDGE, role.team)}`
+        : `border-l-2 border-edge/60 bg-transparent text-muted opacity-40 ${teamStyle(TEAM_EDGE, role.team)}`;
+
     return (
       <button
         key={role.id}
@@ -1215,7 +1428,7 @@ export function BagScreen() {
         <img
           className={
             pressed
-              ? `size-10 rounded-full bg-crypt object-contain ring-2 ring-offset-2 ring-offset-crypt-3 ${TEAM_RING[role.team] ?? ""}`
+              ? `size-10 rounded-full bg-crypt object-contain ring-2 ring-offset-2 ring-offset-crypt-3 ${teamStyle(TEAM_RING, role.team)}`
               : "size-10 object-contain"
           }
           src={ports.roles.image(role)}
@@ -1236,7 +1449,7 @@ export function BagScreen() {
         </span>
         {pressed ? (
           <span
-            className={`bag-role-check absolute right-2 top-2 grid size-6 place-items-center rounded-full text-crypt ${TEAM_CHECK[role.team] ?? "bg-accent-text"}`}
+            className={`bag-role-check absolute right-2 top-2 grid size-6 place-items-center rounded-full text-crypt ${teamStyle(TEAM_CHECK, role.team, "bg-accent-text")}`}
           >
             <CheckMark />
           </span>
@@ -1254,18 +1467,26 @@ export function BagScreen() {
       minion: 0,
       demon: 0,
     };
+
     const got = countsOf(state.setup.roles);
-    const icon: Record<string, string> = {
+
+    const icon = {
       townsfolk: "chef",
       outsider: "butler",
       minion: "poisoner",
       demon: "imp",
-    };
+    } satisfies Record<string, string>;
+
+    type IconTeam = keyof typeof icon;
+
+    const isIconTeam = (team: string): team is IconTeam => team in icon;
+
     return (
       <div className="grid grid-cols-2 gap-[5px]">
         {TEAMS.map((team) => {
           const ok = got[team] === req[team];
-          const role = roleOf(icon[team] ?? "");
+          const role = roleOf(isIconTeam(team) ? icon[team] : "");
+
           return (
             <div
               key={team}
@@ -1305,7 +1526,8 @@ export function BagScreen() {
   // The engine problem carries only a code and a Russian message. The screen
   // supplies the totals it already computes and the catalog role label.
   const problemContext = (code: string) => {
-    const vars: Record<string, unknown> = {};
+    const vars: ExternalRecord = {};
+
     if (code === "size") {
       vars.count = state.setup.roles.length;
       vars.required = count;
@@ -1319,12 +1541,19 @@ export function BagScreen() {
     ) {
       vars.count = count;
     } else if (code.startsWith("team-")) {
-      const team = code.slice("team-".length) as (typeof TEAMS)[number];
-      const required = composition;
-      const got = countsOf(state.setup.roles);
-      vars.count = got[team];
-      vars.required = required ? required[team] : 0;
+      const team = code.slice("team-".length);
+
+      const isTeam = (value: string): value is (typeof TEAMS)[number] =>
+        TEAMS.some((item) => item === value);
+
+      if (isTeam(team)) {
+        const required = composition;
+        const got = countsOf(state.setup.roles);
+        vars.count = got[team];
+        vars.required = required ? required[team] : 0;
+      }
     }
+
     return { roleLabel: (id: string) => roleOf(id).name, vars };
   };
 
@@ -1360,11 +1589,13 @@ export function BagScreen() {
   const bluffsMarkup = (recipient: "demon" | "lunatic" = "demon") => {
     const lunatic = recipient === "lunatic";
     const needed = lunatic ? 3 : requiredBluffs(count);
+
     if (!needed) return <p className={NOTE}>{t("noBluffs")}</p>;
     const selected = lunatic ? lunaticBluffs : state.setup.bluffs;
     const editing = lunatic ? lunaticBluffEdit : bluffEdit;
     const setEditing = lunatic ? setLunaticBluffEdit : setBluffEdit;
     const label = t(lunatic ? "lunaticBluffs" : "bluffs");
+
     const candidates = bluffCandidates({
       pool: scriptRoles,
       roles: state.setup.roles,
@@ -1372,16 +1603,20 @@ export function BagScreen() {
       recipient,
       teamOf: scriptTeamOf,
     });
+
     const options = candidates.filter((id) => !selected.includes(id)).map(roleOf);
+
     const update = (bluffs: string[]) => {
       const result = sendUndoable(lunatic ? { lunaticBluffs: bluffs } : { bluffs });
       setBagError(result.status === "allowed" ? "" : commandRejectionText(result) || t("illegal"));
     };
+
     return (
       <div className="grid gap-2">
         <div className="bag-bluff-slots grid max-w-[440px] grid-cols-3 gap-2" aria-label={label}>
           {[0, 1, 2].map((index) => {
             const role = selected[index] ? roleOf(selected[index]) : null;
+
             return (
               <button
                 key={index}
@@ -1517,11 +1752,13 @@ export function BagScreen() {
 
   const drunkMarkup = () => {
     if (!state.setup.roles.includes("drunk")) return null;
+
     return (
       <div className="bag-secret-row grid gap-1.5">
         <div className="grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-1.5">
           {unusedTownsfolk().map((role) => {
             const on = state.setup.drunkShownId === role.id;
+
             return secretToken(
               on,
               { key: role.id, "data-drunk-role": role.id },
@@ -1544,17 +1781,20 @@ export function BagScreen() {
 
   const marionetteMarkup = () => {
     if (!state.setup.roles.includes("marionette")) return null;
+
     const good = scriptRoles.filter(
       (id) =>
         (roleTeam(id) === "townsfolk" || roleTeam(id) === "outsider") &&
         !state.setup.roles.includes(id),
     );
+
     return (
       <div className="bag-secret-row grid gap-1.5">
         <div className="grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-1.5">
           {good.map((id) => {
             const role = roleOf(id);
             const on = state.setup.marionetteShownId === id;
+
             return secretToken(
               on,
               { key: id, "data-marionette-role": id },
@@ -1577,12 +1817,14 @@ export function BagScreen() {
 
   const godfatherMarkup = () => {
     if (!state.setup.roles.includes("godfather")) return null;
+
     return (
       <div className="bag-secret-row grid gap-1.5">
         <span className={LABEL}>{t("godfatherSetup")}</span>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-1.5">
           {([1, -1] as const).map((value) => {
             const on = state.setup.godfatherOutsider === value;
+
             return secretToken(
               on,
               { key: value, "data-godfather": value },
@@ -1602,12 +1844,14 @@ export function BagScreen() {
   const balloonistMarkup = () => {
     if (!state.setup.roles.includes("balloonist") && state.setup.marionetteShownId !== "balloonist")
       return null;
+
     return (
       <div className="bag-secret-row grid gap-1.5">
         <span className={LABEL}>{t("balloonistSetup")}</span>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-1.5">
           {([0, 1] as const).map((value) => {
             const on = (state.setup.balloonistOutsider ?? 0) === value;
+
             return secretToken(
               on,
               { key: value, "data-balloonist": value },
@@ -1626,9 +1870,11 @@ export function BagScreen() {
 
   const evilTwinMarkup = () => {
     if (!state.setup.roles.includes("eviltwin")) return null;
+
     const good = state.setup.roles.filter(
       (id) => id !== "eviltwin" && (roleTeam(id) === "townsfolk" || roleTeam(id) === "outsider"),
     );
+
     return (
       <div className="bag-secret-row grid gap-1.5">
         <span className={LABEL}>{t("evilTwinGood")}</span>
@@ -1636,6 +1882,7 @@ export function BagScreen() {
           {good.map((id) => {
             const role = roleOf(id);
             const on = state.setup.evilTwinGoodId === id;
+
             return secretToken(
               on,
               { key: id, "data-evil-twin": id },
@@ -1660,6 +1907,7 @@ export function BagScreen() {
   const bountyHunterMarkup = () => {
     if (!state.setup.roles.includes("bountyhunter")) return null;
     const townsfolk = state.setup.roles.filter((id) => roleTeam(id) === "townsfolk");
+
     return (
       <div className="bag-secret-row grid gap-1.5">
         <span className={LABEL}>{t("bountyHunterEvil")}</span>
@@ -1667,6 +1915,7 @@ export function BagScreen() {
           {townsfolk.map((id) => {
             const role = roleOf(id);
             const on = state.setup.bountyHunterEvilId === id;
+
             return secretToken(
               on,
               { key: id, "data-bounty-hunter": id },
@@ -1690,6 +1939,7 @@ export function BagScreen() {
 
   const lunaticMarkup = () => {
     if (!state.setup.roles.includes("lunatic")) return null;
+
     return (
       <div className="bag-secret-row grid gap-1.5">
         <span className={LABEL}>{t("lunaticShown")}</span>
@@ -1710,6 +1960,7 @@ export function BagScreen() {
             .filter((role) => role.team === "demon")
             .map((role) => {
               const on = state.setup.lunaticShownId === role.id;
+
               return secretToken(
                 on,
                 { key: role.id, "data-lunatic-role": role.id },
@@ -1733,23 +1984,38 @@ export function BagScreen() {
 
   const noteFor = (bag: { roles: string[] } | null, noteKey: string) => {
     const parts = [t(noteKey)];
+
     if (!bag) return parts.join(" ");
     const facts = ports.presets.mechanics(bag.roles);
+
     if (facts.information) parts.push(t("bag.fact.info", { n: facts.information }));
+
     if (facts.protection.length) parts.push(t("bag.fact.protection"));
+
     if (facts.poison) parts.push(t("bag.fact.poison"));
+
     if (facts.risk) parts.push(t("bag.fact.risk", { n: facts.risk }));
+
     if (facts.baron) parts.push(t("bag.fact.baron"));
+
     if (facts.godfather) parts.push(t("bag.fact.godfather"));
+
     if (facts.fanggu) parts.push(t("bag.fact.fanggu"));
+
     if (facts.vigormortis) parts.push(t("bag.fact.vigormortis"));
+
     if (facts.drunk) parts.push(t("bag.fact.drunk"));
+
     if (facts.lunatic) parts.push(t("bag.fact.lunatic"));
+
     if (facts.evilTwin) parts.push(t("bag.fact.evilTwin"));
+
     if (facts.vortox) parts.push(t("bag.fact.vortox"));
+
     if (facts.risk >= 2 || facts.poison || facts.lunatic || facts.evilTwin) {
       parts.push(t("bag.fact.complex"));
     }
+
     return parts.join(" ");
   };
 
@@ -1757,6 +2023,7 @@ export function BagScreen() {
     if (!preview) return null;
     const bag = preview;
     const facts = ports.presets.mechanics(bag.roles);
+
     return (
       <div
         className="script-modal fixed inset-0 z-[120] grid place-items-center overflow-y-auto bg-crypt/95 p-4 backdrop-blur-sm"
@@ -1784,13 +2051,16 @@ export function BagScreen() {
           </div>
           {TEAMS.map((team) => {
             const roles = bag.roles.filter((id) => roleTeam(id) === team);
+
             if (!roles.length) return null;
+
             return (
               <div className="mt-4" key={team}>
                 <h3 className={LABEL}>{teamName(team)}</h3>
                 <div className="bag-token-row mt-1.5 flex flex-wrap gap-1.5">
                   {roles.map((id) => {
                     const role = roleOf(id);
+
                     return (
                       <span
                         key={id}
@@ -1817,6 +2087,7 @@ export function BagScreen() {
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {(bag.bluffs || []).map((id) => {
                   const role = roleOf(id);
+
                   return (
                     <span
                       key={id}
@@ -1882,6 +2153,7 @@ export function BagScreen() {
       entry.roles.every((id) => state.setup.roles.includes(id)) &&
       (entry.bluffs ?? []).length === state.setup.bluffs.length &&
       (entry.bluffs ?? []).every((id) => state.setup.bluffs.includes(id));
+
     return (
       <article
         className={`bag-preset-card flex min-w-0 flex-col overflow-hidden border-2 bg-crypt-2 ${
@@ -1911,7 +2183,9 @@ export function BagScreen() {
         <div className="grid flex-1 content-start">
           {TEAMS.map((team) => {
             const ids = entry.roles.filter((id) => roleTeam(id) === team);
+
             if (!ids.length) return null;
+
             return (
               <div
                 className="grid grid-cols-[86px_minmax(0,1fr)_12px] items-start gap-2 border-t border-edge/60 px-3 py-1.5 first:border-t-0"
@@ -1920,7 +2194,7 @@ export function BagScreen() {
               >
                 <span className="flex items-start gap-1.5 pt-1.5 text-[8.5px] uppercase leading-tight tracking-[0.1em] text-muted">
                   <i
-                    className={`mt-0.5 inline-block size-1 shrink-0 rounded-full ${TEAM_DOT[team] ?? "bg-muted"}`}
+                    className={`mt-0.5 inline-block size-1 shrink-0 rounded-full ${teamStyle(TEAM_DOT, team, "bg-muted")}`}
                     aria-hidden="true"
                   />
                   {teamName(team)}
@@ -1928,6 +2202,7 @@ export function BagScreen() {
                 <div className="flex min-h-[58px] flex-wrap gap-[3px]">
                   {ids.map((id) => {
                     const role = roleOf(id);
+
                     return (
                       <figure
                         key={id}
@@ -2003,6 +2278,7 @@ export function BagScreen() {
         </div>
       );
     }
+
     if (isCustom && scriptRoles.length < 5) {
       return (
         <div className="bag-empty flex flex-col items-start gap-3 rounded-md border border-dashed border-edge p-5">
@@ -2021,7 +2297,9 @@ export function BagScreen() {
         </div>
       );
     }
+
     const { entries, problems } = recommendedEntries();
+
     return (
       <div className="grid gap-2.5">
         <div className="bag-preset-grid grid gap-2 min-[720px]:grid-cols-2 min-[1180px]:grid-cols-2">
@@ -2033,7 +2311,7 @@ export function BagScreen() {
             <ul className="m-0 grid list-disc gap-0.5 pl-4">
               {problems.map((problem, index) => (
                 <li key={index}>
-                  {t("custom.problem." + (typeof problem === "string" ? problem : problem.code))}
+                  {t("custom.problem." + (isString(problem) ? problem : problem.code))}
                 </li>
               ))}
             </ul>
@@ -2048,11 +2326,13 @@ export function BagScreen() {
   const groupedRoles = (): Array<{ team: (typeof TEAMS)[number]; roles: Role[] }> => {
     const seen = new Set<RoleId>();
     const roles = isOfficial ? poolRoles() : catalog().concat(characterRoles());
+
     return TEAMS.map((team) => ({
       team,
       roles: roles.filter((role) => {
         if (role.team !== team || seen.has(role.id)) return false;
         seen.add(role.id);
+
         return true;
       }),
     })).filter((group) => group.roles.length > 0);
@@ -2061,6 +2341,7 @@ export function BagScreen() {
   const manualMarkup = () => {
     const left = count - state.setup.roles.length;
     const tool = "btn min-h-11 px-2.5 text-[11px]";
+
     return (
       <div className="grid gap-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2118,6 +2399,7 @@ export function BagScreen() {
           {state.setup.roles.length ? (
             state.setup.roles.map((id) => {
               const role = roleOf(id);
+
               return (
                 <button
                   key={id}
@@ -2155,11 +2437,12 @@ export function BagScreen() {
             const selected = countsOf(state.setup.roles)[group.team];
             const wanted = required?.[group.team] ?? 0;
             const delta = selected - wanted;
+
             return (
               <section key={group.team} data-team-group={group.team} className="bag-role-group">
                 <div className={TEAM_HEAD}>
                   <i
-                    className={`inline-block size-1.5 rounded-full ${TEAM_DOT[group.team] ?? "bg-muted"}`}
+                    className={`inline-block size-1.5 rounded-full ${teamStyle(TEAM_DOT, group.team, "bg-muted")}`}
                     aria-hidden="true"
                   />
                   <h3 className={TEAM_NAME}>{teamName(group.team)}</h3>
@@ -2214,16 +2497,22 @@ export function BagScreen() {
       Math.random,
       scriptTeamOf,
     );
+
     if (!next) {
       setBagError(t("random.noSwap"));
+
       return;
     }
+
     if (!confirmSetupEdit()) return;
     const result = sendUndoable(next);
+
     if (result.status !== "allowed") {
       setBagError(commandRejectionText(result) || t("illegal"));
+
       return;
     }
+
     setSwapFrom(null);
     setArmed(false);
     refreshError();
@@ -2231,10 +2520,13 @@ export function BagScreen() {
 
   const rerollRole = (id: RoleId) => {
     const options = swapOptions(id);
+
     if (!options.length) {
       setBagError(t("random.noSwap"));
+
       return;
     }
+
     swapRole(id, options[Math.floor(Math.random() * options.length)]!);
   };
 
@@ -2243,6 +2535,7 @@ export function BagScreen() {
       team,
       roles: state.setup.roles.filter((id) => scriptTeamOf(id) === team).map(roleOf),
     })).filter((group) => group.roles.length);
+
     return (
       <div className="bag-random grid gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2261,6 +2554,7 @@ export function BagScreen() {
             onClick={() => {
               setSwapFrom(null);
               const bag = tryRandomBag(count);
+
               if (bag) applyBag(bag);
             }}
           >
@@ -2271,11 +2565,12 @@ export function BagScreen() {
         {rolled.map((group) => {
           const target = group.roles.find((role) => role.id === swapFrom) ?? null;
           const options = target ? swapOptions(target.id) : [];
+
           return (
             <section key={group.team} className="grid gap-2" data-rolled-team={group.team}>
               <div className={TEAM_HEAD}>
                 <i
-                  className={`inline-block size-1.5 rounded-full ${TEAM_DOT[group.team] ?? "bg-muted"}`}
+                  className={`inline-block size-1.5 rounded-full ${teamStyle(TEAM_DOT, group.team, "bg-muted")}`}
                   aria-hidden="true"
                 />
                 <h4 className={TEAM_NAME}>{teamName(group.team)}</h4>
@@ -2284,6 +2579,7 @@ export function BagScreen() {
               <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
                 {group.roles.map((role) => {
                   const open = swapFrom === role.id;
+
                   return (
                     <button
                       key={role.id}
@@ -2292,7 +2588,7 @@ export function BagScreen() {
                       aria-expanded={open}
                       aria-label={`${t("random.swap")}: ${role.name}`}
                       onClick={() => setSwapFrom(open ? null : role.id)}
-                      className={`group relative grid grid-cols-[44px_minmax(0,1fr)] items-start gap-2.5 rounded-md border border-l-[3px] p-2.5 text-left transition-colors ${TEAM_EDGE[role.team] ?? ""} ${
+                      className={`group relative grid grid-cols-[44px_minmax(0,1fr)] items-start gap-2.5 rounded-md border border-l-[3px] p-2.5 text-left transition-colors ${teamStyle(TEAM_EDGE, role.team)} ${
                         open
                           ? "border-amber-2 bg-amber-dim/50"
                           : "border-edge bg-crypt-3 hover:border-edge-2"
@@ -2357,6 +2653,7 @@ export function BagScreen() {
                     <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
                       {options.map((id) => {
                         const role = roleOf(id);
+
                         return (
                           <button
                             key={id}
@@ -2396,9 +2693,11 @@ export function BagScreen() {
 
   const supportMarkup = (roles: readonly RoleId[], script?: Script) => {
     const support = scriptSupport(roles);
+
     const compatibility = scriptCompatibility(
       script ?? { id: "draft", name: "", edition: "custom", roles: [...roles] },
     );
+
     return (
       <div
         className={`script-support flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] text-muted`}
@@ -2440,6 +2739,7 @@ export function BagScreen() {
           .filter((entry) => entry.status !== "verified")
           .map((entry) => {
             const pair = entry.roles.map((id) => roleOf(id).name).join(" + ");
+
             return (
               <span
                 className="text-amber"
@@ -2464,13 +2764,17 @@ export function BagScreen() {
   const scriptPreviewMarkup = () => {
     if (!pickerPreview || pickerChoice !== "custom") return null;
     const script = pickerPreview.script;
+
     const counts = bagCounts(script.roles, (id) => {
       const team = scriptRoleTeam(script, id);
+
       return team === "townsfolk" || team === "outsider" || team === "minion" || team === "demon"
         ? team
         : null;
     });
+
     const teamText = TEAMS.map((team) => `${teamName(team)} ${counts[team]}`).join(" · ");
+
     return (
       <div
         className="script-preview mt-3 grid gap-0.5 rounded-md border border-amber/45 bg-amber-dim/40 p-3 text-[12px]"
@@ -2539,6 +2843,7 @@ export function BagScreen() {
               <div className="script-choices mt-2 grid gap-1.5">
                 {OFFICIAL_SCRIPTS.map((entry) => {
                   const picked = pickerChoice === entry.id;
+
                   return (
                     <label
                       key={entry.id}
@@ -2602,6 +2907,7 @@ export function BagScreen() {
                 onChange={(event) => {
                   const input = event.currentTarget;
                   const file = input.files?.[0];
+
                   if (!file) return;
                   input.value = "";
                   void loadFile(file);
@@ -2871,6 +3177,7 @@ export function BagScreen() {
                 onChange={(event) => {
                   const input = event.currentTarget;
                   const file = input.files?.[0];
+
                   if (!file) return;
                   input.value = "";
                   void importFile(file);
@@ -2886,15 +3193,21 @@ export function BagScreen() {
 
   const deal = () => {
     if (!legal || redealBlocked) return;
+
     if (!armed && hasGame) {
       setArmed(true);
+
       return;
     }
+
     const result = ports.commands.dealGame();
+
     if (result.status !== "allowed") {
       window.alert(commandRejectionText(result) || t("illegal"));
+
       return;
     }
+
     ports.router.go("/player");
   };
 
@@ -3007,7 +3320,7 @@ export function BagScreen() {
                   onChange={(event) => {
                     if (!confirmSetupEdit()) return;
                     send({
-                      script: { ...(state.script as Script), manualOnly: event.target.checked },
+                      script: { ...state.script, manualOnly: event.target.checked },
                     });
                   }}
                 />
@@ -3077,6 +3390,7 @@ export function BagScreen() {
                           <option value="">{t("ui.choosePlayer")}</option>
                           {state.order.map((id, index) => {
                             const next = state.order[(index + 1) % state.order.length]!;
+
                             return (
                               <option value={id} key={id}>
                                 {state.players[id]?.name || index + 1} +{" "}
@@ -3125,19 +3439,18 @@ export function BagScreen() {
                         }
                         onClick={() => {
                           const i = state.order.indexOf(revolutionaryStart);
+
                           if (i < 0 || !revolutionaryConsent) return;
-                          send({
-                            revolutionary: {
-                              pair: [
-                                revolutionaryStart,
-                                state.order[(i + 1) % state.order.length]!,
-                              ],
-                              consentConfirmed: true,
-                              ...(state.script.id === "comradedemon" && revolutionarySpy
-                                ? { spyAsGood: true }
-                                : {}),
-                            },
-                          });
+
+                          const revolutionary: NonNullable<BagPatch["revolutionary"]> = {
+                            pair: [revolutionaryStart, state.order[(i + 1) % state.order.length]!],
+                            consentConfirmed: true,
+                          };
+
+                          if (state.script.id === "comradedemon" && revolutionarySpy)
+                            revolutionary.spyAsGood = true;
+
+                          send({ revolutionary });
                         }}
                       >
                         {t("revolutionaryConfirm")}
@@ -3308,6 +3621,7 @@ export function BagScreen() {
                 >
                   {SCENARIO_TABS.map((key) => {
                     const official = OFFICIAL_SCRIPTS.find((entry) => entry.id === key);
+
                     return (
                       <button
                         key={key}
@@ -3359,6 +3673,7 @@ export function BagScreen() {
                 <div className="mt-2 flex flex-wrap gap-1.5" data-fabled-picker>
                   {fabledRoles().map((role) => {
                     const active = (state.setup.fabled ?? []).includes(role.id);
+
                     return (
                       <button
                         key={role.id}
@@ -3456,10 +3771,11 @@ export function BagScreen() {
                   {TEAMS.map((team) => {
                     const got = countsOf(state.setup.roles)[team];
                     const wanted = composition?.[team] ?? 0;
+
                     return (
                       <span key={team} className="inline-flex items-center gap-1 tabular-nums">
                         <i
-                          className={`inline-block size-1.5 rounded-full ${TEAM_DOT[team] ?? "bg-muted"}`}
+                          className={`inline-block size-1.5 rounded-full ${teamStyle(TEAM_DOT, team, "bg-muted")}`}
                           aria-hidden="true"
                         />
                         <span className={got === wanted ? "text-text" : "text-danger"}>

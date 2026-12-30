@@ -46,6 +46,7 @@ test("the player handoff projection carries only public seat data, the shown rol
       },
     ],
   };
+
   const seats = projectSeats(game);
   assert.deepEqual(Object.keys(seats[0]!).sort(), [
     "claimed",
@@ -95,6 +96,7 @@ test("a side button picks an existing unclaimed role by shown side and keeps the
       "5": { name: "Eve", claimed: false, roleId: "imp", shownRoleId: "imp", team: "evil" },
     },
   };
+
   assert.equal(sideSeat(state, "good", () => 0)?.id, "2", "a claimed seat is skipped");
   assert.equal(
     sideSeat(state, "good", () => 0.999)?.id,
@@ -124,8 +126,10 @@ test("side candidate and availability observations do not change with hidden ide
     [seat("lunatic", "imp", "good"), seat("imp", "imp", "evil")],
     [seat("marionette", "goon", "evil"), seat("goon", "goon", "good")],
   ];
+
   for (const [masked, ordinary] of variants) {
     const state = (player: typeof masked) => ({ order: ["1"], players: { "1": player } });
+
     for (const side of ["good", "evil"] as const) {
       assert.equal(hasSideSeat(state(masked), side), hasSideSeat(state(ordinary), side));
       assert.deepEqual(sideSeat(state(masked), side), sideSeat(state(ordinary), side));
@@ -143,6 +147,7 @@ test("the actual Bounty Hunter evil Townsfolk learns their side on their own dea
       "2": seat("marionette", "chef", "evil"),
     },
   };
+
   assert.equal(sideSeat(state, "evil")?.id, "1");
   assert.equal(sideSeat(state, "evil")?.shownAlignment, "evil");
   assert.equal(sideSeat(state, "good")?.id, "2");
@@ -166,6 +171,7 @@ test("the Lunatic's mask and every non-Goon seat hide their alignment (BMR-LUNAT
     order: ["1"],
     players: { "1": seat("lunatic", "imp", "good") },
   });
+
   assert.equal(lunatic[0]!.shownRoleId, "imp");
   assert.equal(lunatic[0]!.shownAlignment, null, "the Lunatic believes the mask, not the team");
 
@@ -182,6 +188,7 @@ test("the player handoff never receives the Fortune Teller's red herring (TB-FOR
     },
     setup: { herringId: "2" },
   };
+
   const seats = projectSeats(game);
   assert.equal(seats[0]!.shownRoleId, "fortuneteller");
   assert.equal(JSON.stringify(seats).includes("herring"), false);
@@ -193,6 +200,7 @@ test("a private card and its pending claim close when the game, deal, seat or sh
     order: ["1", "2"],
     players: { "1": seat("chef", "chef", null), "2": seat("empath", "empath", null) },
   };
+
   const seats = projectSeats(source);
   const game = { createdAt: "game-a", journal: { entries: [{ type: "dealGame", id: "deal-a" }] } };
   const session = handoffSession(game);

@@ -11,6 +11,7 @@ function winResolver(
   for (const capability of module?.capabilities || []) {
     if (capability.kind === "win") return capability.resolve;
   }
+
   return null;
 }
 
@@ -25,7 +26,9 @@ export function resolveWinCapability(
   executionDeath: Death | null,
 ): WinDecision | null {
   const resolve = winResolver(module);
+
   if (!resolve) return null;
+
   return resolve({
     livingCount: orderedPlayers(state).filter((player) => player.alive).length,
     executionDeath,
@@ -35,6 +38,7 @@ export function resolveWinCapability(
     hasPlayer: (playerId) => playerById(state, playerId) != null,
     goblinClaimedToday: (playerId) => {
       const player = playerById(state, playerId);
+
       return Boolean(
         player &&
         player.used.goblinClaimDay != null &&

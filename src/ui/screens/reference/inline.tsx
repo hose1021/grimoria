@@ -7,7 +7,9 @@ export function inline(text: string): ReactNode[] {
   return text.split(MARKUP).map((part, index) => {
     if (part.startsWith("**") && part.endsWith("**"))
       return <strong key={index}>{part.slice(2, -2)}</strong>;
+
     if (part.startsWith("*") && part.endsWith("*")) return <em key={index}>{part.slice(1, -1)}</em>;
+
     if (part.startsWith("`") && part.endsWith("`"))
       return (
         <code key={index} className="rounded-[4px] bg-ref-well px-1 py-0.5 text-[0.92em]">
@@ -15,6 +17,7 @@ export function inline(text: string): ReactNode[] {
         </code>
       );
     const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
+
     if (link)
       return (
         <a
@@ -27,6 +30,7 @@ export function inline(text: string): ReactNode[] {
           {link[1]!}
         </a>
       );
+
     return part;
   });
 }

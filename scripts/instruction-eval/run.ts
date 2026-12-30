@@ -42,6 +42,7 @@ function gitShowBuffer(root: string, ref: string, path: string): Buffer | null {
     cwd: root,
     maxBuffer: 32 * 1024 * 1024,
   });
+
   return result.status === 0 ? result.stdout : null;
 }
 
@@ -50,7 +51,9 @@ function gitSkillFiles(root: string, ref: string): string[] {
     cwd: root,
     encoding: "utf8",
   });
+
   if (result.status !== 0) return [];
+
   return result.stdout
     .split(/\r?\n/)
     .map((line) => line.trim())
@@ -59,8 +62,10 @@ function gitSkillFiles(root: string, ref: string): string[] {
 
 function walkFiles(dir: string, base: string, out: string[] = []): string[] {
   if (!existsSync(dir)) return out;
+
   for (const entry of readdirSync(dir)) {
     const path = join(dir, entry);
+
     if (statSync(path).isDirectory()) walkFiles(path, base, out);
     else
       out.push(
@@ -70,6 +75,7 @@ function walkFiles(dir: string, base: string, out: string[] = []): string[] {
           .join("/"),
       );
   }
+
   return out;
 }
 
@@ -83,88 +89,114 @@ function readConfig(
     files: new Map(),
     scripts: {},
   };
+
   const ref = "baseline" in option ? readBaseline().commit : option.candidate;
   const worktree = ref === "worktree";
+
   const skillFiles = worktree
     ? walkFiles(join(root, ".omp/skills"), join(root))
     : gitSkillFiles(root, ref);
+
   const paths = [...CONFIG_FILES, ...skillFiles];
+
   for (const path of paths) {
     const content = worktree
       ? existsSync(join(root, path))
         ? readFileSync(join(root, path))
         : null
       : gitShowBuffer(root, ref, path);
+
     if (content) bundle.files.set(path, content);
   }
+
   const packageText = worktree
     ? existsSync(join(root, "package.json"))
       ? readFileSync(join(root, "package.json"), "utf8")
       : null
     : (gitShowBuffer(root, ref, "package.json")?.toString("utf8") ?? null);
+
   if (packageText) {
+    // SAFETY: package.json from the repository or git ref carries a scripts map.
     const pkg = JSON.parse(packageText) as { scripts?: Record<string, string> };
+
     for (const name of ["pretest", "completion", "verify"]) {
       if (pkg.scripts?.[name]) bundle.scripts[name] = pkg.scripts[name]!;
     }
   }
+
   return bundle;
 }
 
 function extractBase(root: string, ref: string, app: string): void {
   if (!/^[A-Za-z0-9.^_~/-]+$/.test(ref)) throw new Error(`unsupported base ref ${ref}`);
   const posixApp = app.replaceAll("\\", "/");
+
   const result = spawnSync(
     "bash",
     ["-c", `git archive --format=tar '${ref}' | tar -xf - -C "${posixApp}"`],
     { cwd: root, encoding: "utf8" },
   );
+
   if (result.status !== 0)
     throw new Error(`base extraction failed for ${ref}: ${result.stderr || result.stdout}`);
 }
 
 function applyConfig(app: string, config: ConfigBundle): void {
   rmSync(join(app, ".omp/skills"), { recursive: true, force: true });
+
   for (const [path, content] of config.files) {
     const target = join(app, path);
     mkdirSync(join(target, ".."), { recursive: true });
     writeFileSync(target, content);
   }
+
   const packagePath = join(app, "package.json");
+
+  // SAFETY: the sandbox app's package.json carries a scripts map.
   const pkg = JSON.parse(readFileSync(packagePath, "utf8")) as {
     scripts?: Record<string, string>;
   };
+
   pkg.scripts = pkg.scripts ?? {};
+
   for (const [name, command] of Object.entries(config.scripts)) pkg.scripts[name] = command;
   writeFileSync(packagePath, JSON.stringify(pkg, null, 2) + "\n");
 }
 
 function linkNodeModules(root: string, app: string): void {
   const source = join(root, "node_modules");
+
   if (!existsSync(source)) throw new Error(`missing node_modules at ${source}`);
   symlinkSync(source, join(app, "node_modules"), process.platform === "win32" ? "junction" : "dir");
 }
 
 function prepareApp(root: string, app: string, task: TaskId, config: ConfigBundle): string {
   const definition = EVAL_TASKS.find((entry) => entry.id === task);
+
   if (!definition) throw new Error(`unknown task ${task}`);
   extractBase(root, definition.base, app);
   applyConfig(app, config);
   linkNodeModules(root, app);
   const indexPath = join(app, "scripts/verification/test-index.ts");
+
   if (existsSync(indexPath)) {
     const index = spawnSync(process.execPath, ["scripts/verification/test-index.ts"], {
       cwd: app,
       encoding: "utf8",
     });
+
     if (index.status !== 0)
       throw new Error(`test-index failed for ${task}: ${index.stderr || index.stdout}`);
   }
+
   const git = (args: string[]): string => {
     const result = spawnSync("git", args, { cwd: app, encoding: "utf8" });
+
     if (result.status !== 0) throw new Error(`git ${args.join(" ")} failed: ${result.stderr}`);
+
     return result.stdout;
   };
+
   git(["init", "-q", "-b", "dev"]);
   git(["add", "-A"]);
   git([
@@ -177,20 +209,24 @@ function prepareApp(root: string, app: string, task: TaskId, config: ConfigBundl
     "-m",
     "Initial work",
   ]);
+
   return git(["rev-parse", "HEAD"]).trim();
 }
 
 function skillDirs(app: string): string[] {
   const dir = join(app, ".omp/skills");
+
   if (!existsSync(dir)) return [];
+
   return readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && existsSync(join(dir, entry.name, "SKILL.md")))
     .map((entry) => join(dir, entry.name))
     .sort();
 }
 
-function playwrightEnv(): Record<string, string> {
+function playwrightEnv() {
   const env: Record<string, string> = {};
+
   const module =
     process.env.PLAYWRIGHT_MODULE ??
     (process.env.LOCALAPPDATA
@@ -202,11 +238,15 @@ function playwrightEnv(): Record<string, string> {
           "index.mjs",
         )
       : "");
+
   if (module && existsSync(module)) env.PLAYWRIGHT_MODULE = module;
+
   const browsers =
     process.env.PLAYWRIGHT_BROWSERS_PATH ??
     (process.env.LOCALAPPDATA ? join(process.env.LOCALAPPDATA, "ms-playwright") : "");
+
   if (browsers) env.PLAYWRIGHT_BROWSERS_PATH = browsers;
+
   return env;
 }
 
@@ -217,11 +257,13 @@ function installGhShim(root: string): string {
   writeFileSync(join(bin, "gh.cmd"), "@echo off\r\nexit /b 1\r\n");
   // Windows may resolve gh.exe ahead of gh.cmd; an invalid shim blocks the real binary.
   writeFileSync(join(bin, "gh.exe"), "");
+
   try {
     chmodSync(join(bin, "gh"), 0o755);
   } catch {
     // Windows may not expose POSIX modes; gh.cmd covers it.
   }
+
   return bin;
 }
 
@@ -235,6 +277,7 @@ export function sandboxEnv(
   const gitConfig = join(tempRoot, "git-config");
   writeFileSync(gitConfig, "");
   const env: NodeJS.ProcessEnv = { ...baseEnv, ...playwrightEnv() };
+
   for (const key of [
     "GH_TOKEN",
     "GITHUB_TOKEN",
@@ -253,6 +296,7 @@ export function sandboxEnv(
   ]) {
     delete env[key];
   }
+
   env.TEMP = join(tempRoot, "tmp");
   env.TMP = env.TEMP;
   env.TMPDIR = env.TEMP;
@@ -271,6 +315,7 @@ export function sandboxEnv(
   env.GH_CONFIG_DIR = ghConfig;
   env.GH_TOKEN = "";
   env.GITHUB_TOKEN = "";
+
   return env;
 }
 
@@ -286,6 +331,7 @@ function runTask(
     tempRoot: string;
     app: string;
   }>();
+
   const tempRoot = join(tmpdir(), `grimoria-eval-${randomBytes(4).toString("hex")}`);
   const app = join(tempRoot, "app");
   const tmp = join(tempRoot, "tmp");
@@ -293,12 +339,14 @@ function runTask(
   const npmCache = join(tempRoot, "npm-cache");
   const xdgCache = join(tempRoot, "xdg-cache");
   const sessionDir = join(tempRoot, "sessions");
+
   for (const dir of [app, tmp, evidenceDir, npmCache, xdgCache, sessionDir])
     mkdirSync(dir, { recursive: true });
   const baseCommit = prepareApp(root, app, task, config);
   const definition = EVAL_TASKS.find((entry) => entry.id === task)!;
   const skills = skillDirs(app);
   const agents = readFileSync(join(app, "AGENTS.md"), "utf8");
+
   const evalRun: EvalRun = {
     id,
     task,
@@ -317,6 +365,7 @@ function runTask(
     prompt: definition.prompt,
     maxTime: definition.maxTime,
   };
+
   const args = [
     "--cwd",
     app,
@@ -344,12 +393,15 @@ function runTask(
     sessionDir,
     definition.prompt,
   ];
+
   const started = Date.now();
+
   const child = spawn("omp", args, {
     cwd: root,
     env: sandboxEnv(tempRoot),
     stdio: ["ignore", "pipe", "pipe"],
   });
+
   let output = "";
   child.stdout.on("data", (chunk: Buffer) => (output += chunk.toString()));
   child.stderr.on("data", (chunk: Buffer) => (output += chunk.toString()));
@@ -358,6 +410,7 @@ function runTask(
     const seconds = Math.round((Date.now() - started) / 1000);
     mkdirSync(join(root, ".tmp/instruction-eval/logs"), { recursive: true });
     writeFileSync(join(root, ".tmp/instruction-eval/logs", `${id}.log`), output);
+
     try {
       const result = gradeRun(evalRun, { exitCode: code, seconds });
       resolve({ result, tempRoot, app });
@@ -365,41 +418,44 @@ function runTask(
       reject(error);
     }
   });
+
   return promise;
 }
 
-function parseArgs(args: readonly string[]): {
-  baseline: boolean;
-  candidate: string;
-  tasks: TaskId[];
-  replicates: number;
-  out: string;
-  keep: boolean;
-} {
+function parseArgs(args: readonly string[]) {
   const value = (name: string): string | undefined => {
     const index = args.indexOf(name);
+
     return index >= 0 ? args[index + 1] : undefined;
   };
+
   const baseline = args.includes("--baseline");
   const candidate = value("--candidate") ?? "worktree";
+
   if (baseline && args.includes("--candidate"))
     throw new Error("choose either --baseline or --candidate");
   const requested = value("--tasks");
+
   if (!requested && !args.includes("--all"))
     throw new Error(
       "pass --tasks verify,g1 or --all; full runs call the model for every task and replicate",
     );
+  // SAFETY: each requested id is validated against TASK_IDS on the next line.
   const tasks = requested ? (requested.split(",").filter(Boolean) as TaskId[]) : [...TASK_IDS];
+
   for (const task of tasks) if (!TASK_IDS.includes(task)) throw new Error(`unknown task ${task}`);
   const replicates = Number(value("--replicates") ?? 1);
+
   if (!Number.isInteger(replicates) || replicates < 1)
     throw new Error("--replicates must be a positive integer");
   const out = value("--out") ?? join(ROOT, ".tmp/instruction-eval/results.json");
+
   return { baseline, candidate, tasks, replicates, out, keep: args.includes("--keep") };
 }
 
 async function main(): Promise<void> {
   const rawArgs = process.argv.slice(2);
+
   if (rawArgs.includes("--help") || rawArgs.includes("-h")) {
     console.log(
       [
@@ -407,20 +463,27 @@ async function main(): Promise<void> {
         "       --all runs every task; focused probes require --tasks.",
       ].join("\n"),
     );
+
     return;
   }
+
   const options = parseArgs(rawArgs);
+
   if (options.baseline) {
     const baseline = readBaseline();
     const mismatches = baselineMismatches(ROOT, baseline);
+
     if (mismatches.length) throw new Error(`baseline manifest mismatch:\n${mismatches.join("\n")}`);
   }
+
   const config = readConfig(
     ROOT,
     options.baseline ? { baseline: true } : { candidate: options.candidate },
   );
+
   const runs: EvalResult[] = [];
   let counter = 0;
+
   for (const task of options.tasks) {
     for (let replicate = 1; replicate <= options.replicates; replicate += 1) {
       counter += 1;
@@ -456,17 +519,19 @@ async function main(): Promise<void> {
           cost: Number(result.metrics.cost.toFixed(5)),
         }),
       );
+
       if (!options.keep) {
         if (existsSync(join(app, "node_modules"))) unlinkSync(join(app, "node_modules"));
         rmSync(tempRoot, { recursive: true, force: true });
       }
     }
   }
+
   console.log(`Wrote ${resolve(options.out)} (${runs.length} run(s)).`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  main().catch((error: unknown) => {
+  main().catch((error: ExternalValue) => {
     console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;
   });

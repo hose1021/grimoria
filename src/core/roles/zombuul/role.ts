@@ -15,7 +15,9 @@ export const role = {
         // Zombuul r3263: it does not wake when a player died today.
         actor(state, night) {
           const holder = roleHolder(state, "zombuul");
+
           if (!holder?.alive) return null;
+
           return anyoneDiedToday(state, night) ? null : holder;
         },
       },

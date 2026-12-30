@@ -35,16 +35,20 @@ const workflow = (name: string) =>
 test("the release gate requires every exact-head check to be green", () => {
   const all = PUSH_REQUIRED_CHECKS.map(green);
   assert.equal(evaluateChecks(all, PUSH_REQUIRED_CHECKS).ok, true);
+
   const pending = evaluateChecks(
     all.map((run) => (run.name === "Type check" ? { ...run, status: "in_progress" } : run)),
     PUSH_REQUIRED_CHECKS,
   );
+
   assert.equal(pending.ok, false);
   assert.deepEqual(pending.pending, ["Type check"]);
+
   const failed = evaluateChecks(
     all.map((run) => (run.name === "Unit tests" ? { ...run, conclusion: "failure" } : run)),
     PUSH_REQUIRED_CHECKS,
   );
+
   assert.equal(failed.ok, false);
   assert.match(failed.errors.join("\n"), /Unit tests: required check concluded failure/);
 });
@@ -53,6 +57,7 @@ test("a skipped required check fails the release gate", () => {
   const runs = PUSH_REQUIRED_CHECKS.map((name) =>
     name === "Critical mutation probes" ? { ...green(name), conclusion: "skipped" } : green(name),
   );
+
   const result = evaluateChecks(runs, PUSH_REQUIRED_CHECKS);
   assert.equal(result.ok, false);
   assert.match(
@@ -66,6 +71,7 @@ test("a check run from another commit cannot satisfy the exact-head gate", () =>
     ...green(name),
     head_sha: "other",
   }));
+
   const result = evaluateChecks(runs, PUSH_REQUIRED_CHECKS, "expected");
   assert.equal(result.ok, false);
   assert.equal(result.pending.length, PUSH_REQUIRED_CHECKS.length);
@@ -88,12 +94,14 @@ test("a check run must come from GitHub Actions to satisfy the gate", () => {
 test("a check run without the exact head sha cannot satisfy the gate", () => {
   const trusted = { ...green("Type check"), head_sha: "expected" };
   assert.equal(evaluateChecks([trusted], ["Type check"], "expected").ok, true);
+
   for (const head_sha of [undefined, null, 123, "other"]) {
     const result = evaluateChecks(
       [{ ...green("Type check"), head_sha }],
       ["Type check"],
       "expected",
     );
+
     assert.deepEqual(
       result.pending,
       ["Type check"],
@@ -107,6 +115,7 @@ test("the newest check run for a name decides the result after a rerun", () => {
     { ...green("Type check"), id: 2 },
     { ...green("Type check"), id: 1, conclusion: "failure" },
   ];
+
   const result = evaluateChecks(runs, ["Type check"]);
   assert.equal(result.ok, true);
 });
@@ -123,15 +132,18 @@ const pushEvidence = (sha = "abc"): PushCheckEvidence => {
     check_suite_id: index + 101,
     run_attempt: 1,
   }));
+
   const checks = Object.values(PUSH_REQUIRED_WORKFLOWS).flatMap((names, index) =>
     names.map((name) => ({ ...green(name), head_sha: sha, check_suite: { id: index + 101 } })),
   );
+
   return { workflows, checks };
 };
 
 test("the main push gate rejects conflicting same-SHA PR evidence in both directions", () => {
   const good = pushEvidence();
   const branch = "Branch and pull request title";
+
   const pr = {
     ...good.workflows[3],
     id: 50,
@@ -139,11 +151,14 @@ test("the main push gate rejects conflicting same-SHA PR evidence in both direct
     head_branch: "chore/backmerge",
     check_suite_id: 500,
   };
+
   const prCheck = { ...green(branch), id: 100, head_sha: "abc", check_suite: { id: 500 } };
+
   const all = {
     workflows: [...good.workflows, pr],
     checks: [...good.checks, { ...prCheck, conclusion: "failure" }],
   };
+
   assert.equal(evaluatePushChecks(all, PUSH_REQUIRED_CHECKS, "abc").ok, true);
 
   const failedPush = {
@@ -155,6 +170,7 @@ test("the main push gate rejects conflicting same-SHA PR evidence in both direct
       prCheck,
     ],
   };
+
   assert.deepEqual(evaluatePushChecks(failedPush, PUSH_REQUIRED_CHECKS, "abc").errors, [
     `${branch}: required check concluded failure`,
   ]);
@@ -166,6 +182,7 @@ test("main push workflow provenance and attempt status fail closed", () => {
   const evidence = pushEvidence();
   const required = ["Type check"];
   const ci = evidence.workflows[0]!;
+
   for (const workflow of [
     { ...ci, head_branch: "dev" },
     { ...ci, head_sha: "other" },
@@ -177,10 +194,12 @@ test("main push workflow provenance and attempt status fail closed", () => {
       required,
     );
   }
+
   assert.deepEqual(
     evaluatePushChecks({ ...evidence, checks: [] }, required, "abc").pending,
     required,
   );
+
   for (const status of ["queued", "in_progress", "waiting"]) {
     assert.deepEqual(
       evaluatePushChecks(
@@ -191,6 +210,7 @@ test("main push workflow provenance and attempt status fail closed", () => {
       required,
     );
   }
+
   for (const conclusion of ["failure", "cancelled", "skipped", "neutral"]) {
     assert.match(
       evaluatePushChecks(
@@ -201,6 +221,7 @@ test("main push workflow provenance and attempt status fail closed", () => {
       /main push workflow concluded/,
     );
   }
+
   for (const invalid of [
     { ...ci, check_suite_id: undefined },
     { ...ci, run_attempt: undefined },
@@ -217,11 +238,13 @@ test("main push reruns preserve valid earlier jobs but choose the latest run and
   const ci = evidence.workflows[0]!;
   const type = evidence.checks.find((check) => check.name === "Type check")!;
   const required = ["Type check", "Unit tests"];
+
   const rerun = {
     ...evidence,
     workflows: [{ ...ci, run_attempt: 2 }],
     checks: [{ ...type, id: 2, conclusion: "cancelled" }, ...evidence.checks],
   };
+
   assert.match(
     evaluatePushChecks(rerun, required, "abc").errors.join("\n"),
     /Type check: required check concluded cancelled/,
@@ -264,12 +287,14 @@ test("the gate waits for pending checks and fails fast on a red check or timeout
   let now = 0;
   let calls = 0;
   const evidence = pushEvidence();
+
   const runsFor = (pending: boolean): PushCheckEvidence => ({
     ...evidence,
     checks: evidence.checks.map((check) =>
       pending && check.name === "Full-game scenarios" ? { ...check, status: "in_progress" } : check,
     ),
   });
+
   await waitForChecks({
     repository: "owner/repo",
     sha: "abc",
@@ -283,6 +308,7 @@ test("the gate waits for pending checks and fails fast on a red check or timeout
     },
     fetchEvidence: async () => {
       calls += 1;
+
       return runsFor(calls < 3);
     },
   });
@@ -330,6 +356,7 @@ test("the gate waits for pending checks and fails fast on a red check or timeout
 
 test("the built artifact must embed VERSION and the release handoff must agree", () => {
   const root = mkdtempSync(join(tmpdir(), "grimoria-release-gate-"));
+
   try {
     writeFileSync(join(root, "VERSION"), "9.8.7\n");
     writeFileSync(join(root, "package.json"), JSON.stringify({ version: "9.8.7" }));
@@ -393,6 +420,7 @@ test("required check names match the workflow job names", () => {
     workflow("specifications.yml"),
     workflow("git-conventions.yml"),
   ].join("\n");
+
   for (const name of PULL_REQUEST_REQUIRED_CHECKS) {
     assert.ok(workflows.includes(`    name: ${name}\n`), `${name} is not a workflow job name`);
   }
@@ -416,11 +444,13 @@ test("no required job carries a skip condition", () => {
     const text = workflow(file);
     assert.doesNotMatch(text, /^    if:/m, `${file} has a job-level skip condition`);
   }
+
   assert.doesNotMatch(workflow("specifications.yml"), /head_ref == 'dev'/);
 });
 
 test("every required push-to-main check is a job in a workflow triggered on push main", () => {
   const files = ["ci.yml", "verification.yml", "specifications.yml", "git-conventions.yml"];
+
   for (const name of PUSH_REQUIRED_CHECKS) {
     const owners = files.filter((file) => workflow(file).includes(`    name: ${name}\n`));
     assert.equal(owners.length, 1, `${name} is not a single workflow job name`);
@@ -435,9 +465,11 @@ test("every required push-to-main check is a job in a workflow triggered on push
       `${owners[0]} does not pin the exact head for ${name}`,
     );
   }
+
   const jobNames = files.flatMap((file) =>
     [...workflow(file).matchAll(/^    name: (.+)$/gm)].map((match) => match[1].trim()),
   );
+
   assert.deepEqual([...PUSH_REQUIRED_CHECKS].sort(), jobNames.sort());
   assert.deepEqual([...PULL_REQUEST_REQUIRED_CHECKS], [...PUSH_REQUIRED_CHECKS]);
 });
@@ -448,6 +480,7 @@ test("manual dispatch cannot mint a PR-only required check", () => {
     assert.doesNotMatch(text, /^\s*workflow_dispatch:/m, `${file} exposes workflow_dispatch`);
     assert.doesNotMatch(text, /^\s*schedule:/m, `${file} exposes schedule triggers`);
   }
+
   const specifications = workflow("specifications.yml");
   assert.match(specifications, /if: github\.event_name == 'pull_request'/);
   assert.match(specifications, /node --test scripts\/check-risk-tier\.test\.ts/);
@@ -461,12 +494,16 @@ test("required workflows only trigger on push main and pull request", () => {
     const start = lines.indexOf("on:");
     assert.ok(start >= 0, `${file} has no on: block`);
     const triggers: string[] = [];
+
     for (let index = start + 1; index < lines.length; index += 1) {
       const line = lines[index]!;
+
       if (!line.startsWith(" ")) break;
       const trigger = /^  ([a-z_]+):/.exec(line);
+
       if (trigger) triggers.push(trigger[1]!);
     }
+
     assert.deepEqual(
       triggers,
       ["push", "pull_request"],
@@ -479,6 +516,7 @@ test("required workflows only trigger on push main and pull request", () => {
 test("required jobs keep event conditionals from weakening a pull request run", () => {
   for (const file of ["ci.yml", "verification.yml", "specifications.yml", "git-conventions.yml"]) {
     const text = workflow(file);
+
     for (const match of text.matchAll(/^\s*if:\s*(.+)$/gm)) {
       assert.equal(
         match[1]!.trim(),
@@ -487,6 +525,7 @@ test("required jobs keep event conditionals from weakening a pull request run", 
       );
     }
   }
+
   for (const file of ["ci.yml", "verification.yml"]) {
     const text = workflow(file);
     assert.doesNotMatch(text, /^\s*if:/m, `${file} has an event-conditional step`);
@@ -556,6 +595,7 @@ test("a PR #868-like push that keeps VERSION cannot publish other changed files"
     baseVersion: "0.22.4",
     changedFiles: ["RELEASE_STATE.md", "scripts/check-release-gate.ts", "src/engine/game.ts"],
   });
+
   assert.equal(problems.length, 1);
   assert.match(problems[0]!, /keeps VERSION 0\.22\.4 from 8fad996d/);
   assert.match(problems[0]!, /src\/engine\/game\.ts/);
@@ -569,9 +609,11 @@ test("a main push with a missing or unreadable base fails closed", () => {
       baseVersion: "0.22.4",
       changedFiles: ["RELEASE_STATE.md"],
     });
+
     assert.equal(problems.length, 1, `baseSha ${String(baseSha)} was accepted`);
     assert.match(problems[0]!, /base commit is missing or all zeros/);
   }
+
   assert.match(
     pushVersionProblems({
       version: "0.22.4",
@@ -581,20 +623,24 @@ test("a main push with a missing or unreadable base fails closed", () => {
     })[0]!,
     /is not a commit SHA/,
   );
+
   const unreadable = pushVersionProblems({
     version: "0.22.4",
     baseSha: "8fad996d",
     baseVersion: null,
     changedFiles: [],
   });
+
   assert.equal(unreadable.length, 1);
   assert.match(unreadable[0]!, /cannot read VERSION from base commit 8fad996d/);
 });
 
 test("the push guard reads VERSION and changed files from git history", () => {
   const root = mkdtempSync(join(tmpdir(), "grimoria-push-guard-"));
+
   const git = (...args: string[]): string =>
     execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+
   try {
     git("init", "-q");
     git("config", "user.email", "test@example.com");
@@ -646,10 +692,12 @@ test("the push guard reads VERSION and changed files from git history", () => {
 
 test("the push guard command fails closed without a base commit", () => {
   const script = fileURLToPath(new URL("./check-release-gate.ts", import.meta.url));
+
   const result = spawnSync(process.execPath, [script, "push"], {
     env: { ...process.env, GITHUB_EVENT_BEFORE: "" },
     encoding: "utf8",
   });
+
   assert.equal(result.status, 1);
   assert.match(result.stderr, /base commit is missing or all zeros/);
 });

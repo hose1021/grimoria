@@ -3,6 +3,7 @@ export async function copyBackup(
 ): Promise<"copied" | "manual"> {
   try {
     await navigator.clipboard.writeText(field.value);
+
     return "copied";
   } catch {
     // A permission prompt can outlive the dialog that requested it.
@@ -10,6 +11,7 @@ export async function copyBackup(
       field.focus();
       field.select();
     }
+
     return "manual";
   }
 }

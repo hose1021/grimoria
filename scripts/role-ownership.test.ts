@@ -39,6 +39,7 @@ test("the owner classifier separates a capability from an engine branch", () => 
 
 test("a migrated night step is owned by its module with no engine reference", () => {
   const facts = roleModules();
+
   for (const id of ["poisoner", "monk"]) {
     const module = facts.find((candidate) => candidate.id === id);
     assert.ok(module, id);
@@ -144,6 +145,7 @@ test("the Tinker, the Po and the Shabaloth resolve on the night-step capability,
 
 test("the four Sects & Violets Demons resolve on the night-step capability, not in the step completion", () => {
   const facts = roleModules();
+
   // The Demon set, the outcome of the step where the host marks the death,
   // the killer-binding flag on that death, and the shared mechanics each Demon
   // keeps: the Fang Gu's once-per-game jump, the No Dashii's and the
@@ -156,6 +158,7 @@ test("the four Sects & Violets Demons resolve on the night-step capability, not 
     vigormortis: ["model/state.ts×1", "death.ts×1", "sv.ts×5"],
     vortox: ["death.ts×2", "sv.ts×2"],
   };
+
   for (const [id, locations] of Object.entries(expected)) {
     const module = facts.find((candidate) => candidate.id === id);
     assert.ok(module, id);
@@ -183,6 +186,7 @@ test("the Cerenovus resolves on the night-step capability, not in the step compl
 
 test("the Sects & Violets information roles declare their step on the night-step capability and keep their presentation in the engine", () => {
   const facts = roleModules();
+
   // The wording and the win in svInfoForStep, the Mathematician's ledger and
   // the Dreamer's bar on choosing themself, and what each role's other rules
   // keep: the Evil Twin's pair and win, the day's yes-or-no questions.
@@ -220,6 +224,7 @@ test("the Sects & Violets information roles declare their step on the night-step
       locations: ["sv.ts×1", "host-choice.ts×1"],
     },
   };
+
   for (const [id, expectedRole] of Object.entries(expected)) {
     const module = facts.find((candidate) => candidate.id === id);
     assert.ok(module, id);
@@ -236,6 +241,7 @@ test("the Snake Charmer and the Pit-Hag declare their step and resolve their cha
   // character list and both console notes, locates the step that created
   // a Demon and identifies the source of extra deaths (Pit-Hag r3326).
   const expected = { snakecharmer: ["sv.ts×4"], pithag: ["sv.ts×11"] };
+
   for (const [id, locations] of Object.entries(expected)) {
     const module = facts.find((candidate) => candidate.id === id);
     assert.ok(module, id);
@@ -319,6 +325,7 @@ test("a role woken by its own death keeps the references of that wake, not of th
 
 test("a role whose answer is prepared in setup keeps the references of setup, not of the night step", () => {
   const facts = roleModules();
+
   for (const [id, locations] of [
     ["washerwoman", ["setup.ts×3"]],
     ["librarian", ["setup.ts×4"]],
@@ -370,6 +377,7 @@ test("only the arms of the capabilities array are reported, not the kinds a reso
       ],
       other: [{ kind: "ignored" }],
     };`;
+
   assert.deepEqual(capabilityKinds(source), ["night-step", "win"]);
   assert.deepEqual(capabilityKinds('export const role = { id: "plain" };'), []);
 });

@@ -17,9 +17,11 @@ export const role = {
       cause: "pithag",
       resolve(context) {
         if (context.impaired) return { kind: "no-effect", reason: "impaired" };
+
         if (context.roleInPlay(context.newRoleId)) {
           return { kind: "no-effect", reason: "in-play" };
         }
+
         return {
           kind: "replace",
           playerId: context.targetId,

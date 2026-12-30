@@ -29,7 +29,13 @@ interface NightStep {
 /** The night queue with the answers the console recorded: given, executed id, wake facts. */
 async function nightSteps(page: Page): Promise<NightStep[]> {
   return page.evaluate(async (): Promise<NightStep[]> => {
+    function isStringValue(value: unknown): value is string {
+      return typeof value === "string";
+    }
+
     const { store } = await window.PG_MODULES();
+
+    // SAFETY: the console records each step's own answers in given; checks only read NightStep fields.
     return store.state.night.queue.map((step) => ({
       key: step.key,
       roleId: step.roleId,
@@ -40,8 +46,8 @@ async function nightSteps(page: Page): Promise<NightStep[]> {
       // The model types `given` as an opaque record; the console writes the
       // step's own answers there, which is the shape the checks read.
       given: (step.given ?? null) as NightStep["given"],
-      executedId: typeof step.executedId === "string" ? step.executedId : null,
-      executedRoleId: typeof step.executedRoleId === "string" ? step.executedRoleId : null,
+      executedId: isStringValue(step.executedId) ? step.executedId : null,
+      executedRoleId: isStringValue(step.executedRoleId) ? step.executedRoleId : null,
     }));
   });
 }
@@ -55,8 +61,10 @@ async function spyRegistrations(page: Page) {
   return page.evaluate(async () => {
     const { engine, rules, store } = await window.PG_MODULES();
     const spy = Object.values(store.state.players).find((player) => player.roleId === "spy");
+
     if (!spy) return null;
     const options = engine.characterChoices(store.state, spy.id, false);
+
     return {
       id: spy.id,
       options,
@@ -69,6 +77,7 @@ async function spyRegistrations(page: Page) {
 async function herringId(page: Page) {
   return page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
+
     return store.state.setup.herringId || store.state.herringId || null;
   });
 }
@@ -128,9 +137,11 @@ await runScenario("tb-15-demon-chain", async ({ page }) => {
   fortuneAnswers.push(stepOf(steps, "fortuneteller")?.given?.value);
   const mayor = shot.players.find((player) => player.id === "9");
   assert.ok(mayor, "the Mayor seat exists");
+
   const redirected = shot.deaths.filter(
     (death) => death.playerId === "3" && death.phase === "night" && death.number === 2,
   );
+
   assert.ok(
     mayor.alive && redirected.length === 1,
     `the Mayor redirect: the Mayor lives and the redirected player dies (mayor.alive=${mayor.alive}, deaths=${shot.deaths.map((death) => death.playerId + ":" + death.cause).join(",")})`,
@@ -215,10 +226,12 @@ await runScenario("tb-15-demon-chain", async ({ page }) => {
 
   const choices = await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
+
     return store.state.log
       .filter((entry) => entry.case)
       .map((entry) => `${entry.case}=${entry.detail}`);
   });
+
   return [
     `good win on day ${shot.day}`,
     `herring=seat ${herring}`,

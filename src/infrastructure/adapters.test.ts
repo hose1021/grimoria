@@ -1,11 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { isFunction, isString } from "../core/model/external.ts";
 import { createLocalGameStorage } from "./storage/local-game-storage.ts";
 import { createLocalPreferences } from "./preferences/local-preferences.ts";
 import { createSystemPorts } from "./platform/system-ports.ts";
 
 function fakeStorage(initial: Record<string, string> = {}) {
   const values = new Map(Object.entries(initial));
+
   return {
     values,
     get length() {
@@ -38,7 +40,9 @@ test("the storage adapter backs up a corrupt value under a timestamped key", () 
   const adapter = createLocalGameStorage(store);
   const key = adapter.backup("{broken");
   assert.ok(key);
+  // SAFETY: the assertion above proves backup returned the key string, not null.
   assert.match(key as string, /^pg\.game\.broken\.\d+$/);
+  // SAFETY: the assertion above proves backup returned the key string, not null.
   assert.equal(store.getItem(key as string), "{broken");
 });
 
@@ -78,6 +82,7 @@ test("overlapping backup writes in separate windows keep both originals", (t) =>
     if (text === "first") secondKey = secondWindow.backup("second");
     write(key, text);
   };
+
   const firstKey = firstWindow.backup("first");
   assert.ok(firstKey && secondKey);
   assert.notEqual(firstKey, secondKey);
@@ -93,9 +98,11 @@ test("the storage adapter reports a legacy key once", () => {
 });
 
 test("the storage adapter does not require a window", () => {
-  assert.equal(typeof window, "undefined");
+  const hasNoWindow = typeof window === "undefined";
+
+  assert.equal(hasNoWindow, true);
   const adapter = createLocalGameStorage(fakeStorage());
-  assert.equal(typeof adapter.watch(() => {}), "function");
+  assert.equal(isFunction(adapter.watch(() => {})), true);
 });
 
 test("the preference adapter tolerates an unavailable store", () => {
@@ -107,6 +114,7 @@ test("the preference adapter tolerates an unavailable store", () => {
       throw new Error("blocked");
     },
   });
+
   assert.equal(adapter.get("pg.lang"), null);
   assert.doesNotThrow(() => adapter.set("pg.lang", "en"));
 });
@@ -120,7 +128,7 @@ test("the preference adapter reads and writes one key", () => {
 
 test("platform ports provide a clock, unique ids and a stable seed", () => {
   const ports = createSystemPorts();
-  assert.equal(typeof ports.clock.now().toISOString(), "string");
+  assert.equal(isString(ports.clock.now().toISOString()), true);
   assert.notEqual(ports.ids.next(), ports.ids.next());
   assert.equal(ports.random.seed("same"), ports.random.seed("same"));
   assert.notEqual(ports.random.seed("same"), ports.random.seed("other"));
@@ -134,14 +142,17 @@ test("denying access to the localStorage getter still permits store initializati
       throw new DOMException("Storage access is denied", "SecurityError");
     },
   });
+
   try {
     const { createGameStore } = await import("../application/store/create-game-store.ts");
     const preferences = createLocalPreferences();
+
     const game = createGameStore({
       ...createSystemPorts(),
       storage: createLocalGameStorage(),
       preferences,
     });
+
     assert.equal(game.state.phase, "setup");
     assert.equal(game.loadStatus.ok, false);
     assert.doesNotThrow(() => preferences.set("pg.lang", "en"));

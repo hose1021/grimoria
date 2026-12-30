@@ -7,10 +7,12 @@ const PANEL = "[data-app-bar-menu]";
 export function initAppBarMenu(root: HTMLElement, signal: AbortSignal): () => void {
   const close = (restoreFocus = false): void => {
     const host = root.querySelector<HTMLElement>(PANEL);
+
     if (!host) return;
     host.removeAttribute("data-open");
     const trigger = root.querySelector<HTMLElement>(TOGGLE);
     trigger?.setAttribute("aria-expanded", "false");
+
     if (restoreFocus) trigger?.focus();
   };
 
@@ -25,14 +27,19 @@ export function initAppBarMenu(root: HTMLElement, signal: AbortSignal): () => vo
     "click",
     (event) => {
       const target = event.target;
+
       if (!(target instanceof Element)) return;
       const trigger = target.closest(TOGGLE);
+
       if (trigger) {
         const host = root.querySelector<HTMLElement>(PANEL);
+
         if (!host) return;
         trigger.setAttribute("aria-expanded", String(host.toggleAttribute("data-open")));
+
         return;
       }
+
       if (target.closest("a") && target.closest(PANEL)) close();
     },
     { signal },
@@ -42,6 +49,7 @@ export function initAppBarMenu(root: HTMLElement, signal: AbortSignal): () => vo
     "keydown",
     (event) => {
       const host = root.querySelector<HTMLElement>(PANEL);
+
       if (event.key !== "Escape" || !host?.hasAttribute("data-open")) return;
       event.preventDefault();
       close(true);
@@ -53,8 +61,10 @@ export function initAppBarMenu(root: HTMLElement, signal: AbortSignal): () => vo
     "pointerdown",
     (event) => {
       const host = root.querySelector<HTMLElement>(PANEL);
+
       if (!host?.hasAttribute("data-open")) return;
       const target = event.target;
+
       if (
         !(target instanceof Node) ||
         host.contains(target) ||

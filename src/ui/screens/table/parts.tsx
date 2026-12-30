@@ -50,6 +50,7 @@ export function PlayerCardShell({
   useEffect(() => {
     closeRef.current?.focus();
   }, []);
+
   return (
     <div
       className="fixed inset-0 z-[200] grid min-h-dvh place-items-center overflow-y-auto bg-crypt p-5"
@@ -99,6 +100,7 @@ export function ConsequenceList({
   const lines = consequencesOf(outcome, targets).slice(0, 4);
   const rejection = rejectionOf(outcome);
   const reason = rejectionCopy || rejectionText(rejection, t);
+
   return (
     <div className="grid gap-0.5" data-preview>
       <span className="text-[11px] font-semibold uppercase tracking-[.14em] text-muted">
@@ -151,14 +153,18 @@ export function RoleToken({
   onOpen?: () => void;
 }) {
   const role = ports.roles.byId(id);
+
   if (!role) return null;
+
   const content = (
     <>
       <img className={mini ? TOKEN_MINI_IMG : TOKEN_IMG} src={ports.roles.image(role)} alt="" />
       <b className={mini ? TOKEN_MINI_NAME : TOKEN_NAME}>{role.name}</b>
     </>
   );
+
   const classes = mini ? `${TOKEN_MINI}` : `${TOKEN}${onOpen ? ` ${TOKEN_BUTTON}` : ""}`;
+
   if (!onOpen) {
     return (
       <span className={classes} data-role-token={id}>
@@ -166,6 +172,7 @@ export function RoleToken({
       </span>
     );
   }
+
   return (
     <button className={classes} type="button" data-role-card={id} onClick={onOpen}>
       {content}
@@ -184,7 +191,9 @@ export function EffectBadges({
 }) {
   const t = ports.strings.t;
   const badges = grimoireBadges(state, player, ports.roles.byId, t);
+
   if (!badges.length) return null;
+
   return (
     <span className={CHIPS}>
       {badges.map((badge, index) => (

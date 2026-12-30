@@ -6,13 +6,17 @@ import { Dialog } from "../../components/dialog.tsx";
 import { useShellPorts } from "../../ports.ts";
 import { loadReference } from "../reference/data.ts";
 
-const TARGET_KEYS: Readonly<Record<string, string>> = {
+const TARGET_KEYS = {
   none: "referenceNoTarget",
   "one-any": "referenceAnyPlayer",
   "one-other": "referenceOneOther",
   two: "referenceTwoPlayers",
   po: "referenceOneOrNobody",
-};
+} satisfies Record<string, string>;
+
+type TargetKey = keyof typeof TARGET_KEYS;
+
+const isTargetKey = (mode: string): mode is TargetKey => mode in TARGET_KEYS;
 
 export function TableRuleButton({ role, step }: { role: Role; step?: NightStep }) {
   const ports = useShellPorts();
@@ -24,13 +28,16 @@ export function TableRuleButton({ role, step }: { role: Role; step?: NightStep }
   // while this layer is open so it cannot close the step or player sheet.
   useLayoutEffect(() => {
     if (!open) return;
+
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
       event.stopPropagation();
       setOpen(false);
     };
+
     window.addEventListener("keydown", onKey, true);
+
     return () => window.removeEventListener("keydown", onKey, true);
   }, [open]);
 
@@ -41,11 +48,13 @@ export function TableRuleButton({ role, step }: { role: Role; step?: NightStep }
     loadReference(ports.assets.url("assets/data/reference.json"))
       .then((data) => {
         const entry = data.roles[role.id];
+
         if (active && entry) setSource({ roleId: role.id, url: entry.url });
       })
       .catch(() => {
         // The printed role text and the full local reference are still usable.
       });
+
     return () => {
       active = false;
     };
@@ -59,12 +68,14 @@ export function TableRuleButton({ role, step }: { role: Role; step?: NightStep }
         : role.firstNight != null && role.otherNight != null
           ? "referenceEachNight"
           : null;
+
   const target =
     step?.targetMode === "po" && step.minTargets === 3 && step.maxTargets === 3
       ? "referenceThreePlayers"
-      : step?.targetMode && Object.hasOwn(TARGET_KEYS, step.targetMode)
+      : step?.targetMode && isTargetKey(step.targetMode)
         ? TARGET_KEYS[step.targetMode]
         : null;
+
   const sourceUrl = source?.roleId === role.id ? source.url : null;
 
   return (

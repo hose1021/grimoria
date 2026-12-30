@@ -21,6 +21,8 @@ import {
 } from "./sheet-scenarios.ts";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
+
+// SAFETY: The committed docs/official/roles.json fixture is an array of role records with these fields.
 const official = JSON.parse(readFileSync(ROOT + "docs/official/roles.json", "utf8")) as Array<{
   id: string;
   team: string;
@@ -80,6 +82,7 @@ test("each scenario tab shows its printed or roster night order", () => {
     for (const edition of ["tb", "bmr", "snv"] as const) {
       assert.deepEqual(scenarioNightOrder(edition, night), nightSequence(night, edition), edition);
     }
+
     assert.deepEqual(
       scenarioNightOrder("alvsal", night),
       orderedScriptRoles(AL_VS_AL_ROLES, night),
@@ -89,8 +92,10 @@ test("each scenario tab shows its printed or roster night order", () => {
       orderedScriptRoles(SCENARIO_ROLES.all, night),
     );
   }
+
   for (const scenario of ["alvsal", "chatastrophe", "comradedemon", "catfishing"] as const) {
     const roster = new Set(SCENARIO_ROLES[scenario]);
+
     for (const night of [1, 2]) {
       for (const id of scenarioNightOrder(scenario, night)) {
         assert.equal(roster.has(id), true, `${scenario} night ${night}: ${id}`);

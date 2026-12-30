@@ -3,6 +3,7 @@ import {
   usesNativeCatfishingAcquisition,
   nativeCatfishingHolderHas,
 } from "./catfishing-acquired.ts";
+import { isString } from "../model/external.ts";
 import type {
   Alignment,
   DeadAt,
@@ -88,12 +89,15 @@ export function kill(
   ports: CommandExecutionContext = systemPorts,
 ): Death | null {
   const player = playerById(state, playerId);
+
   if (!player || !player.alive) return null;
+
   // Lleech r3642: "You die if & only if they [the host] are dead." While the
   // host lives and the Lleech's ability works, no death reaches the Lleech.
   if (!extra.bypassProtection && player.roleId === "lleech" && !isImpaired(state, playerId, at)) {
     const hostId = player.used.lleechTarget;
-    const host = typeof hostId === "string" ? playerById(state, hostId) : null;
+    const host = isString(hostId) ? playerById(state, hostId) : null;
+
     if (host && host.alive) {
       addLog(
         state,
@@ -107,9 +111,11 @@ export function kill(
         },
         ports,
       );
+
       return null;
     }
   }
+
   // The Fool, Tea Lady, Sailor and Zombuul must still stop the kill in any
   // script that carries them.
   if (!isManualScript(state.script)) {
@@ -127,11 +133,13 @@ export function kill(
       },
       ports,
     );
+
     if (prevented) {
       if (prevented === "fool") {
         player.used = player.used || {};
         player.used.fool = true;
       }
+
       if (prevented === "zombuul") {
         player.used = player.used || {};
         player.used.zombuul = true;
@@ -164,8 +172,10 @@ export function kill(
           ports,
         );
         checkWin(state, {}, ports);
+
         return null;
       }
+
       addLog(
         state,
         {
@@ -178,9 +188,11 @@ export function kill(
         },
         ports,
       );
+
       return null;
     }
   }
+
   // Catfishing holds independent grandchild links, captured at the actual
   // Demon death before any effects are deactivated. The ordinary BMR event
   // remains owned by its existing single-holder resolver below.
@@ -198,15 +210,19 @@ export function kill(
               (holder.roleId === "grandmother" ? state.setup.grandmotherId : null)) === playerId,
         )
       : [];
+
   const livingBefore = livingPlayers(state).length;
   const impaired = isImpaired(state, playerId, at);
+
   const grandmother =
     extra.demon === true || cause === "demon"
       ? grandmotherAtDemonDeath(state, playerId, at, ports.rulesetVersion)
       : null;
+
   player.alive = false;
   player.deadAt = { phase: at.phase, number: at.number, cause };
   player.voteToken = true;
+
   const death = {
     id: "death-" + (state.deaths.length + 1) + "-" + idSuffix(ports, 4),
     playerId,
@@ -219,9 +235,12 @@ export function kill(
     livingBefore,
     ...extra,
   };
+
   state.deaths.push(death);
+
   if (player.roleId === "vigormortis")
     endVigormortisRetention(state, player.id, ports.rulesetVersion);
+
   // Widow r3616: poison ends with the ability on death. The
   // Vigormortis-retained Minion is not losing that ability.
   if (!widowAbilityRetainedAtDeath(death)) clearWidowPoison(state, player.id, ports.rulesetVersion);
@@ -237,11 +256,14 @@ export function kill(
     },
     ports,
   );
+
   if (grandmother) resolveGrandmotherDeathEvent(state, grandmother, at, ports);
+
   for (const holder of catGrandmothers) {
     if (!holder.alive) continue;
     kill(state, holder.id, "ability", at, { ability: "grandmother", bmr: true }, ports);
   }
+
   // Lleech r3642: the host's death kills the Lleech through the same path.
   for (const candidate of orderedPlayers(state)) {
     if (
@@ -254,7 +276,9 @@ export function kill(
       continue;
     kill(state, candidate.id, "lleech-host", at, { ability: "lleech" }, ports);
   }
+
   recordCannibalExecution(state, death, at, ports);
+
   return death;
 }
 
@@ -270,6 +294,7 @@ export function resolveDemonDeath(
   ports: CommandExecutionContext = systemPorts,
 ): DeathOutcome {
   const event = { playerId, roleId, cause, at, livingBefore };
+
   // A role with its own death capability owns succession; every other Demon
   // falls back to the Imp's shared rule.
   return (
@@ -285,12 +310,16 @@ export function chooseDemonHeir(
   ports: CommandExecutionContext = systemPorts,
 ) {
   const guard = lifecycleGuard(state, "chooseDemonHeir");
+
   if (guard) return guard;
   const step = state.night.queue.find((candidate) => candidate.key === stepKey);
+
   if (!step || !step.pending || step.pending.kind !== "demon-inheritance") {
     return { ok: false, errorCode: "error.32", error: "Здесь нет выбора наследника." };
   }
+
   const heir = playerById(state, heirId);
+
   if (!heir || !heir.alive || roleTeam(heir.roleId || "") !== "minion") {
     return {
       ok: false,
@@ -298,8 +327,10 @@ export function chooseDemonHeir(
       error: "Наследником может стать только живой Приспешник.",
     };
   }
+
   becomeDemon(state, heir, "imp", currentAt(state), ports);
   step.pending = null;
+
   // Imp r3242, How to Run: the Storyteller chooses the Minion, then wakes the
   // new Imp. The wake is queued with the choice, so the night cannot end
   // before it even when the Imp's step was the last one.
@@ -317,6 +348,7 @@ export function chooseDemonHeir(
     },
     ports,
   );
+
   return { ok: true, heir };
 }
 
@@ -328,12 +360,18 @@ export function attackBlockReason(
 ): string | null {
   const attacker = playerById(state, attackerId);
   const target = playerById(state, targetId);
+
   if (!attacker || !target) return "Цель не найдена.";
+
   if (!isLilMonstaHolder(state, attacker) && isImpaired(state, attackerId, at))
     return "Демон отравлен или пьян: смерти нет.";
+
   if (!target.alive) return "Игрок уже мёртв: повторной смерти нет.";
+
   if (protectionFor(state, targetId, at)) return "Цель защищена Монахом.";
+
   if (soldierSafe(state, targetId, at)) return "Солдат не может умереть от Демона.";
+
   return null;
 }
 
@@ -347,7 +385,9 @@ export function attackNeedsRedirect(
   }: { attackerId: string; targetId: string; at?: DeadAt },
 ): boolean {
   if (!targetId) return false;
+
   if (attackBlockReason(state, { attackerId, targetId, at })) return false;
+
   return mayorRedirects(state, targetId, at);
 }
 
@@ -368,10 +408,12 @@ export function resolveAttack(
   ports: CommandExecutionContext = systemPorts,
 ) {
   const blocked = attackBlockReason(state, { attackerId, targetId, at });
+
   if (blocked) return { noDeath: true, reason: blocked };
 
   let victimId = targetId;
   let redirected = false;
+
   if (mayorRedirects(state, targetId, at)) {
     if (!redirectId) {
       return {
@@ -379,8 +421,10 @@ export function resolveAttack(
         options: mayorRedirectChoices(state, targetId),
       };
     }
+
     if (redirectId !== "none") {
       const victim = playerById(state, redirectId);
+
       if (!victim || victim.id === targetId) {
         if (validatesMayorRedirectTarget(ports.rulesetVersion)) {
           // Mayor r3261: only another actual player can receive the attack.
@@ -391,8 +435,10 @@ export function resolveAttack(
             options: mayorRedirectChoices(state, targetId),
           };
         }
+
         return { noDeath: true, reason: "Перенаправление отменено." };
       }
+
       // The Storyteller may pick a dead player, a healthy Soldier, or a
       // Monk-protected player. The attack then kills nobody and the Mayor
       // stays alive (official Mayor examples).
@@ -402,14 +448,17 @@ export function resolveAttack(
           reason: "Перенаправленная цель уже мертва: дополнительной смерти нет.",
         };
       }
+
       if (protectionFor(state, victim.id, at) || soldierSafe(state, victim.id, at)) {
         return { noDeath: true, reason: "Перенаправленная смерть предотвращена защитой." };
       }
+
       victimId = victim.id;
       redirected = true;
     }
   }
 
+  // SAFETY: victimId was validated as a seated player before the attack resolves.
   const victim = playerById(state, victimId) as Player;
   const wasDemon = roleTeam(victim.roleId || "") === "demon";
   // Sage r3346 and Banshee read the attack source: a typed Demon attack must
@@ -417,27 +466,27 @@ export function resolveAttack(
   // replay stays byte-identical.
   const attacker = playerById(state, attackerId);
   const demonAttack = isDemonPlayer(state, attacker);
+
   // Scarlet Woman r3267: "5 or more players alive" excludes a player other
   // abilities see as dead, such as a registered-dead Zombuul, and Travellers.
   const livingBefore = livingPlayers(state)
     .filter(registersAlive)
     .filter((player) => !isTravellerPlayer(state, player)).length;
+
   const selfKill = !redirected && victimId === attackerId && !isLilMonstaHolder(state, victim);
-  const death = kill(
-    state,
-    victimId,
-    selfKill ? "imp-self-kill" : "demon",
-    at,
-    recordsAttackSource(ports.rulesetVersion)
-      ? {
-          attackerId,
-          ...(recordsDemonAttackSource(ports.rulesetVersion) ? { demon: demonAttack } : {}),
-        }
-      : {},
-    ports,
-  );
+
+  const killExtra: Parameters<typeof kill>[4] = {};
+
+  if (recordsAttackSource(ports.rulesetVersion)) {
+    killExtra.attackerId = attackerId;
+
+    if (recordsDemonAttackSource(ports.rulesetVersion)) killExtra.demon = demonAttack;
+  }
+
+  const death = kill(state, victimId, selfKill ? "imp-self-kill" : "demon", at, killExtra, ports);
 
   let inheritance = null;
+
   if (wasDemon && death) {
     inheritance = resolveDemonDeath(
       state,
@@ -475,17 +524,19 @@ export function evilTwinPair(
   state: GameState,
   { executingId = null }: { executingId?: string | null } = {},
 ): { good: Player; evil: Player } | null {
-  const good =
-    typeof state.setup.evilTwinGoodPlayerId === "string"
-      ? playerById(state, state.setup.evilTwinGoodPlayerId)
-      : null;
-  const evil =
-    typeof state.setup.evilTwinPlayerId === "string"
-      ? playerById(state, state.setup.evilTwinPlayerId)
-      : null;
+  const good = isString(state.setup.evilTwinGoodPlayerId)
+    ? playerById(state, state.setup.evilTwinGoodPlayerId)
+    : null;
+
+  const evil = isString(state.setup.evilTwinPlayerId)
+    ? playerById(state, state.setup.evilTwinPlayerId)
+    : null;
+
   if (!good || !evil || good.id === evil.id) return null;
+
   if (realTeamOf(good) !== "good" || realTeamOf(evil) !== "evil") return null;
   const holder = orderedPlayers(state).find((player) => player.roleId === "eviltwin") || null;
+
   // A Minion killed by the Vigormortis keeps its ability, including the Evil
   // Twin's execution win (r3015).
   if (
@@ -494,8 +545,11 @@ export function evilTwinPair(
   ) {
     return null;
   }
+
   if (holder.id !== good.id && holder.id !== evil.id) return null;
+
   if (isImpaired(state, holder.id, currentAt(state))) return null;
+
   return { good, evil };
 }
 
@@ -513,17 +567,21 @@ export function evilTwinHolder(state: GameState): Player | null {
 
 export function evilTwinPartnerMissing(state: GameState): boolean {
   const holder = evilTwinHolder(state);
+
   if (!holder) return false;
-  const good =
-    typeof state.setup.evilTwinGoodPlayerId === "string"
-      ? playerById(state, state.setup.evilTwinGoodPlayerId)
-      : null;
-  const evil =
-    typeof state.setup.evilTwinPlayerId === "string"
-      ? playerById(state, state.setup.evilTwinPlayerId)
-      : null;
+
+  const good = isString(state.setup.evilTwinGoodPlayerId)
+    ? playerById(state, state.setup.evilTwinGoodPlayerId)
+    : null;
+
+  const evil = isString(state.setup.evilTwinPlayerId)
+    ? playerById(state, state.setup.evilTwinPlayerId)
+    : null;
+
   if (!good || !evil || good.id === evil.id) return true;
+
   if (realTeamOf(good) !== "good" || realTeamOf(evil) !== "evil") return true;
+
   return holder.id !== good.id && holder.id !== evil.id;
 }
 
@@ -536,11 +594,15 @@ export function checkWin(
   ports: CommandExecutionContext = systemPorts,
 ): Winner | null {
   if (state.winner) return state.winner;
+
   // Manual-only games never claim an automatic rule outcome. The host declares
   // the winner after resolving the roles at the table.
   if (isManualScript(state.script)) return null;
+
   if (demonChangePending(state)) return null;
+
   if (state.mastermind?.active && state.script.roles.includes("mastermind")) return null;
+
   // "If the good player is executed, evil wins." A Cerenovus or Mutant
   // madness execution can happen at night, outside the day's single
   // execution; the death record carries the phase.
@@ -553,6 +615,7 @@ export function checkWin(
           ? death.number === (state.day?.number ?? -1)
           : death.number === state.night.number),
     );
+
   // A night execution from before the pair was chosen cannot trigger the
   // new pair's win on a later wake. The execution command supplies its target
   // directly; replay of older commands keeps the historical lookup.
@@ -560,12 +623,16 @@ export function checkWin(
     state.phase === "night" && defersUnpairedTwinWin(ports.rulesetVersion)
       ? executedNowId
       : (executionDeath?.playerId ?? state.day?.execution?.playerId ?? null);
+
   const twins = evilTwinPair(state, { executingId: executedId });
+
   if (executedId && twins && realTeamOf(twins.good) === "good" && executedId === twins.good.id) {
     return setWinner(state, "evil", "evil-twin", ports);
   }
+
   if (endOfDay && state.day && !state.day.execution) {
     const livingNow = livingPlayers(state);
+
     if (
       livingNow.some(
         (player) => player.roleId === "vortox" && !isImpaired(state, player.id, dayAt(state)),
@@ -574,11 +641,14 @@ export function checkWin(
       return setWinner(state, "evil", "vortox", ports);
     }
   }
+
   if (state.day && state.day.execution) {
     const execution = state.day.execution;
+
     const death = execution.deathId
       ? state.deaths.find((candidate) => candidate.id === execution.deathId)
       : null;
+
     if (death && !death.fake && isDemonPlayer(state, playerById(state, death.playerId))) {
       const mastermind = orderedPlayers(state).find(
         (player) =>
@@ -586,6 +656,7 @@ export function checkWin(
           (player.alive || mastermindRetainsAbility(state, player.id)) &&
           !isImpaired(state, player.id, dayAt(state)),
       );
+
       if (mastermind) {
         state.mastermind = {
           active: true,
@@ -603,6 +674,7 @@ export function checkWin(
           },
           ports,
         );
+
         return null;
       }
     }
@@ -615,25 +687,31 @@ export function checkWin(
         death.phase === "day" &&
         (!state.day || death.number === state.day.number),
     ) || null;
+
   const win = resolveWinCapability(state, roleModule(dayExecution?.roleId ?? ""), dayExecution);
+
   if (win && win.kind === "win") return setWinner(state, win.team, win.reason, ports);
 
   const living = livingPlayers(state);
   const countedLiving = living.filter((player) => !isTravellerPlayer(state, player));
+
   // States r1039 and Mayor r3261: execution is distinct from death, including
   // an execution of an already dead player.
   if (endOfDay && state.day && !state.day.execution && living.length === 3) {
     const mayor = living.find((player) => mayorRedirects(state, player.id, dayAt(state)));
+
     if (mayor) return setWinner(state, "good", "mayor", ports);
   }
 
   const lilMonsta = lilMonstaInPlay(state);
   const holder = lilMonsta ? lilMonstaHolder(state) : null;
+
   const demon = lilMonsta
     ? holder && holder.alive
       ? holder
       : null
     : living.find((player) => roleTeam(player.roleId || "") === "demon");
+
   if (!demon) {
     if (lilMonsta) {
       // Before the first-night choice there is no holder yet; the game has not
@@ -662,17 +740,23 @@ export function checkWin(
       ) {
         return null;
       }
+
       const twins = evilTwinPair(state);
+
       if (twins && twins.evil.alive && twins.good.alive) {
         // Evil Twin r3323 removes the good win while both twins live; it does
         // not suspend the separate two-alive evil win (Rules Explanation r1310).
         if (countedLiving.length <= 2) return setWinner(state, "evil", "two-alive", ports);
+
         return null;
       }
     }
+
     return setWinner(state, "good", "demon-dead", ports);
   }
+
   if (countedLiving.length <= 2) return setWinner(state, "evil", "two-alive", ports);
+
   return null;
 }
 
@@ -686,7 +770,7 @@ export function setWinner(
     team,
     reason,
     title: team === "good" ? "Победа добра" : "Победа зла",
-    detail: (DEMON_REASONS as Record<string, string>)[reason] || "",
+    detail: Object.entries(DEMON_REASONS).find(([key]) => key === reason)?.[1] || "",
     at: nowIso(ports),
   };
   state.phase = "over";
@@ -700,6 +784,7 @@ export function setWinner(
     },
     ports,
   );
+
   return state.winner;
 }
 

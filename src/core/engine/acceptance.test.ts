@@ -10,6 +10,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createGame, orderedPlayers, publicGameView, validateState } from "../model/state.ts";
 import {
+  isBoolean,
+  isExternalArray,
+  isExternalRecord,
+  isNumber,
+  isString,
+} from "../model/external.ts";
+import {
   validateCommand,
   applyCommand,
   canonicalState,
@@ -27,12 +34,8 @@ import type { Command, CommandResult, GameState, NightStep, Script } from "../mo
 import type { InfoResult } from "./index.ts";
 
 type Host = {
-  attempt: (type: string, payload?: Record<string, unknown>) => ValidationResult;
-  run: (
-    type: string,
-    payload?: Record<string, unknown>,
-    options?: { journal?: boolean },
-  ) => HostResult;
+  attempt: (type: string, payload?: ExternalRecord) => ValidationResult;
+  run: (type: string, payload?: ExternalRecord, options?: { journal?: boolean }) => HostResult;
   trace: string[];
 };
 
@@ -40,18 +43,19 @@ type ValidationResult = {
   status: string;
   errorCode?: string | null;
   reason?: string;
-  choice?: { kind: string; options: unknown[]; context: Record<string, unknown> };
+  choice?: { kind: string; options: ExternalValue[]; context: ExternalRecord };
 };
 
 type HostResult = {
   status: string;
-  followUp?: { type?: string; options?: unknown[] } | null;
+  followUp?: { type?: string; options?: ExternalValue[] } | null;
 };
 
 function normalizeValidation(result: CommandResult): ValidationResult {
   if (result.status === "rejected") {
     return { status: result.status, errorCode: result.errorCode, reason: result.reason };
   }
+
   if (result.status === "requires-storyteller-choice") {
     return {
       status: result.status,
@@ -59,10 +63,11 @@ function normalizeValidation(result: CommandResult): ValidationResult {
       choice: {
         kind: result.choice.kind,
         options: result.choice.options,
-        context: (result.choice.context as Record<string, unknown> | null) ?? {},
+        context: isExternalRecord(result.choice.context) ? result.choice.context : {},
       },
     };
   }
+
   return { status: result.status };
 }
 
@@ -82,21 +87,25 @@ let hostSequence = 0;
 // same seed on every run.
 function mulberry32(seed: number) {
   let a = seed >>> 0;
+
   return function () {
     a |= 0;
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
 
 function shuffled<T>(list: T[], rng: () => number): T[] {
   const out = list.slice();
+
   for (let i = out.length - 1; i > 0; i -= 1) {
     const j = Math.floor(rng() * (i + 1));
     [out[i], out[j]] = [out[j], out[i]];
   }
+
   return out;
 }
 
@@ -107,13 +116,15 @@ function living(state: GameState) {
 /** The host: it only validates and applies commands, and records the journal. */
 function makeHost(state: GameState): Host {
   const trace: string[] = [];
-  const attempt = (type: string, payload: Record<string, unknown> = {}): ValidationResult =>
+
+  const attempt = (type: string, payload: ExternalRecord = {}): ValidationResult =>
     normalizeValidation(
       validateCommand(state, { id: "acceptance-" + ++hostSequence, type, payload }),
     );
+
   const run = (
     type: string,
-    payload: Record<string, unknown> = {},
+    payload: ExternalRecord = {},
     { journal = false }: { journal?: boolean } = {},
   ) => {
     const command: Command = { id: "acceptance-" + ++hostSequence, type, payload };
@@ -128,25 +139,69 @@ function makeHost(state: GameState): Host {
     assert.equal(result.status, "allowed", type + " must apply");
     assert.deepEqual(validateState(state), [], type + " must leave a valid state");
     const added = state.log.length - before;
+
     if (journal) assert.ok(added > 0, type + " must be explained in the journal");
     trace.push(type);
+
     return normalizeHostResult(result);
   };
+
   return { attempt, run, trace };
 }
 
+function isExternalValue(value: unknown): value is ExternalValue {
+  return (
+    value === null ||
+    value === undefined ||
+    isString(value) ||
+    isNumber(value) ||
+    isBoolean(value) ||
+    isExternalArray(value) ||
+    isExternalRecord(value)
+  );
+}
+
+function infoRecord(info: InfoResult): ExternalRecord {
+  const record: ExternalRecord = {};
+
+  for (const [key, value] of Object.entries(info)) {
+    if (isExternalValue(value)) record[key] = value;
+  }
+
+  return record;
+}
+
 /** A false-information answer taken from the engine's own option list. */
-function givenFrom(info: InfoResult, rng: () => number): InfoResult | undefined {
+function givenFrom(info: InfoResult, rng: () => number): ExternalRecord | undefined {
   if (!info || !info.needsChoice) return undefined;
   const options = Array.isArray(info.options) && info.options.length ? info.options : [undefined];
   const option = options[Math.floor(rng() * options.length)];
-  if (info.kind === "number") return { ...info, value: option ?? 0, needsChoice: false };
-  if (info.kind === "yes-no") return { ...info, value: option ?? false, needsChoice: false };
+  const answer = infoRecord(info);
+
+  if (info.kind === "number")
+    return { ...answer, value: isExternalValue(option) ? (option ?? 0) : 0, needsChoice: false };
+
+  if (info.kind === "yes-no")
+    return {
+      ...answer,
+      value: isExternalValue(option) ? (option ?? false) : false,
+      needsChoice: false,
+    };
+
   if (info.kind === "character" || info.kind === "one-of-two")
-    return { ...info, roleId: (option as string | null) ?? null, needsChoice: false };
+    return { ...answer, roleId: isString(option) ? option : null, needsChoice: false };
+
   if (info.kind === "role-pair" || info.kind === "player-pair")
-    return { ...info, pair: String(option).split("|"), needsChoice: false };
-  return { ...info, needsChoice: false };
+    return { ...answer, pair: String(option).split("|"), needsChoice: false };
+
+  return { ...answer, needsChoice: false };
+}
+
+function ownerId(option: ExternalValue | undefined): string | undefined {
+  if (!isExternalRecord(option)) return undefined;
+  const id = option.id;
+
+  return isString(id) ? id : undefined;
 }
 
 /** Every legal target set for one step, in the engine's declared target mode. */
@@ -154,41 +209,54 @@ function targetCandidates(state: GameState, step: NightStep, rng: () => number):
   const alive = living(state);
   const all = orderedPlayers(state);
   const others = alive.filter((player) => player.id !== step.actorId);
+
   if (step.targetMode === "one-other") {
     return others.length ? shuffled(others, rng).map((player) => [player.id]) : [[]];
   }
+
   if (step.targetMode === "one-any") {
     const pool = shuffled(alive.length ? alive : all, rng);
     // Bad Moon Rising steps may ask for several targets (the first-night
     // Lunatic's Minion tips take one per Minion in play).
     const need = Math.max(1, step.minTargets || 1);
+
     if (need > 1) {
       const out: string[][] = [];
+
       for (let index = 0; index + need <= pool.length; index += 1)
         out.push(pool.slice(index, index + need).map((player) => player.id));
+
       return out;
     }
+
     return pool.map((player) => [player.id]);
   }
+
   if (step.targetMode === "two") {
     // The Fortune Teller may name themself or a dead player, so every distinct
     // pair of existing players is legal; two living players are preferred.
     const pool = others.length >= 2 ? others : all;
     const order = shuffled(pool, rng);
     const out = [];
+
     for (let i = 0; i < order.length; i += 1) {
       for (let j = i + 1; j < order.length; j += 1) out.push([order[i].id, order[j].id]);
     }
+
     return out;
   }
+
   return [[]];
 }
 
 function chooseHeir(state: GameState, host: Host, step: NightStep, rng: () => number) {
   const options = (step.pending && step.pending.options) || [];
+
   if (!options.length) return false;
-  const pick = options[Math.floor(rng() * options.length)] as { id: string };
-  host.run("chooseDemonHeir", { stepKey: step.key, heirId: pick.id }, { journal: true });
+  const pick = ownerId(options[Math.floor(rng() * options.length)]);
+  assert.ok(pick, "the pending inheritance offers an heir");
+  host.run("chooseDemonHeir", { stepKey: step.key, heirId: pick }, { journal: true });
+
   return true;
 }
 
@@ -197,12 +265,16 @@ function playNight(state: GameState, host: Host, rng: () => number) {
   for (let guard = 0; guard < 200; guard += 1) {
     if (state.winner) return;
     const pending = demonChangePending(state);
+
     if (pending) {
       chooseHeir(state, host, pending, rng);
       continue;
     }
+
     const step = currentStep(state);
+
     if (!step) return;
+
     if (step.kind === "system") {
       host.run("completeNightStep", { key: step.key }, { journal: true });
       continue;
@@ -210,61 +282,71 @@ function playNight(state: GameState, host: Host, rng: () => number) {
 
     let completed = false;
     let lastReason = "no candidates";
+
     for (const targetIds of targetCandidates(state, step, rng)) {
       const info = infoForStep(state, step, { targetIds });
-      const payload: {
-        key: string;
-        targetIds: string[];
-        deathIds?: string[];
-        drunkId?: string;
-        roleId?: string;
-        given?: InfoResult;
-      } = { key: step.key, targetIds };
+
+      const payload: ExternalRecord = { key: step.key, targetIds };
+
       // Cerenovus r3329: the step needs a player and a good character.
       if (step.roleId === "cerenovus" && step.roleChoices && step.roleChoices.length) {
         payload.roleId = step.roleChoices[0];
       }
+
       // The Sailor and the Innkeeper must name one of their choices as drunk.
       if ((step.roleId === "sailor" || step.roleId === "innkeeper") && targetIds.length) {
         payload.drunkId = targetIds[0];
       }
+
       // A step that declares characters takes the first offered one. The
       // Gambler's guess is mandatory; the Courtier's is optional and stays
       // empty only when no character is offered.
       if (step.roleChoices?.length) payload.roleId = step.roleChoices[0];
+
       // A killing step records the chosen deaths the same way the console does.
       if (step.canKill && targetIds.length) payload.deathIds = targetIds.slice();
       const given = givenFrom(info, rng);
+
       if (given) payload.given = given;
       const validation = host.attempt("completeNightStep", payload);
       lastReason = validation.errorCode || validation.reason || validation.status;
+
       if (validation.status === "allowed") {
         const result = host.run("completeNightStep", payload, { journal: true });
+
         if (result.followUp && result.followUp.type === "chooseDemonHeir") {
           const options = result.followUp.options || [];
-          const pick = options[Math.floor(rng() * options.length)] as { id: string } | undefined;
+          const pick = ownerId(options[Math.floor(rng() * options.length)]);
+
           if (pick)
-            host.run("chooseDemonHeir", { stepKey: step.key, heirId: pick.id }, { journal: true });
+            host.run("chooseDemonHeir", { stepKey: step.key, heirId: pick }, { journal: true });
         }
+
         completed = true;
         break;
       }
+
       if (validation.status !== "requires-storyteller-choice") continue;
+
       if (validation.choice!.kind === "redirect") {
         const options = validation.choice!.options || [];
-        const pick = options[Math.floor(rng() * options.length)] as { id: string };
-        host.run("completeNightStep", { ...payload, redirectId: pick.id }, { journal: true });
+        const pick = ownerId(options[Math.floor(rng() * options.length)]);
+        assert.ok(pick, "the redirect offers a player");
+        host.run("completeNightStep", { ...payload, redirectId: pick }, { journal: true });
         completed = true;
         break;
       }
+
       if (validation.choice!.kind === "info") {
         const options = validation.choice!.options || [];
         const option = options[Math.floor(rng() * options.length)];
+
         const answer = {
           ...validation.choice!.context,
           roleId: option,
           needsChoice: false,
         };
+
         if (host.attempt("completeNightStep", { ...payload, given: answer }).status === "allowed") {
           host.run("completeNightStep", { ...payload, given: answer }, { journal: true });
           completed = true;
@@ -272,12 +354,14 @@ function playNight(state: GameState, host: Host, rng: () => number) {
         }
       }
     }
+
     assert.ok(
       completed ||
         host.attempt("skipStep", { key: step.key, reason: "actor unavailable" }).status ===
           "allowed",
       "no legal completion for " + (step.roleId || step.system) + ": " + lastReason,
     );
+
     if (!completed) {
       const actor = step.actorId ? state.players[step.actorId] : null;
       assert.ok(
@@ -291,6 +375,7 @@ function playNight(state: GameState, host: Host, rng: () => number) {
       );
     }
   }
+
   assert.fail("the night queue did not finish");
 }
 
@@ -301,12 +386,16 @@ function playDay(state: GameState, host: Host) {
   const alive = living(state);
   let nomination = null;
   let ballot: Ballot | undefined;
+
   for (const nominee of alive) {
     if (state.day.nominations.some((candidate) => candidate.nomineeId === nominee.id)) continue;
+
     for (const nominator of alive) {
       if (nominator.id === nominee.id) continue;
+
       if (state.day.nominations.some((candidate) => candidate.nominatorId === nominator.id))
         continue;
+
       if (
         host.attempt("nominate", { nominatorId: nominator.id, nomineeId: nominee.id }).status !==
         "allowed"
@@ -321,8 +410,10 @@ function playDay(state: GameState, host: Host) {
       nomination = state.day.nominations[state.day.nominations.length - 1] || null;
       break;
     }
+
     if (nomination) break;
   }
+
   if (nomination) {
     assert.ok(ballot);
     host.run(
@@ -330,9 +421,11 @@ function playDay(state: GameState, host: Host) {
       { nominationId: nomination.id, voterIds: ballot.voterIds },
       { journal: true },
     );
+
     if (state.scriptId === "tb") assertVotingBlock(state, [ballot], alive.length);
     host.run("execute", { nominationId: nomination.id }, { journal: true });
   }
+
   if (state.phase !== "over") {
     for (const effect of madnessReviewsDue(state)) {
       host.run(
@@ -346,6 +439,7 @@ function playDay(state: GameState, host: Host) {
         { journal: true },
       );
     }
+
     host.run("endDay", {}, { journal: true });
   }
 }
@@ -353,6 +447,7 @@ function playDay(state: GameState, host: Host) {
 /** Drive the game to a finale with the engine's own command flow. */
 function playToFinale(state: GameState, rng: () => number) {
   const host = makeHost(state);
+
   for (let guard = 0; guard < 400 && state.phase !== "over"; guard += 1) {
     if (state.phase === "setup" || state.phase === "deal" || state.phase === "seat") {
       const check = host.attempt("startGame", { options: {} });
@@ -360,17 +455,21 @@ function playToFinale(state: GameState, rng: () => number) {
       host.run("startGame", { options: {} }, { journal: true });
       continue;
     }
+
     if (state.phase === "night") {
       if (currentStep(state)) playNight(state, host, rng);
       else host.run("endNight", {}, { journal: true });
       continue;
     }
+
     if (state.phase === "day") {
       playDay(state, host);
       continue;
     }
+
     assert.fail("unknown phase " + state.phase);
   }
+
   assert.equal(state.phase, "over", "the pipeline must reach a finale");
   assert.ok(state.winner, "the finale must declare a winner");
   assert.ok(
@@ -390,6 +489,7 @@ function playToFinale(state: GameState, rng: () => number) {
     state.corrections,
     "the replay keeps the secret corrections",
   );
+
   return host;
 }
 
@@ -415,6 +515,7 @@ test("a game that only ran setup reaches a Trouble Brewing finale through the co
   const trace = [...host.trace, ...driver.trace];
 
   assert.ok(["two-alive", "demon-dead"].includes(state.winner!.reason));
+
   // The path used the public command surface at every phase.
   for (const type of [
     "startGame",
@@ -428,6 +529,7 @@ test("a game that only ran setup reaches a Trouble Brewing finale through the co
     assert.ok(trace.includes(type), "the path must include " + type);
   // The journal names every phase and every completed night step.
   const entries = state.log.map((entry) => entry.kind);
+
   for (const kind of ["setup", "phase", "night", "nomination", "vote", "execution", "winner"])
     assert.ok(entries.includes(kind), "the journal must explain every " + kind + " step");
 });
@@ -463,20 +565,25 @@ test("a seeded sample of 33 Trouble Brewing games reaches a finale through the c
     host.run("dealGame", { options: { assignment } }, { journal: true });
     const drunk = orderedPlayers(state).find((player) => player.roleId === "drunk");
     const mask = drunk && drunk.shownRoleId;
+
     if (mask && INFO_ROLES.includes(mask) && !state.setup.info[mask]) {
       const team =
         mask === "washerwoman" ? "townsfolk" : mask === "librarian" ? "outsider" : "minion";
+
       const falseRole =
         ALL_ROLES.find((id) => roleTeam(id) === team && !state.setup.roles.includes(id)) ||
         ALL_ROLES.find((id) => roleTeam(id) === team);
+
       const others = orderedPlayers(state).filter((player) => player.id !== drunk!.id);
       host.run("setSetupInfo", {
         roleId: mask,
         info: { roleId: falseRole, forDrunk: true, pair: [others[0].id, others[1].id] },
       });
     }
+
     host.run("startGame", { options: {} }, { journal: true });
     let driver: Host;
+
     try {
       driver = playToFinale(state, rng);
     } catch (cause) {
@@ -486,7 +593,9 @@ test("a seeded sample of 33 Trouble Brewing games reaches a finale through the c
         { cause },
       );
     }
+
     const trace = [...host.trace, ...driver.trace];
+
     return {
       count,
       seed,
@@ -528,6 +637,7 @@ function assertVotingBlock(state: GameState, ballots: Ballot[], livingCount: num
       2 * ballot.voterIds.length >= livingCount &&
       ballots.every((other) => other === ballot || other.voterIds.length < ballot.voterIds.length),
   );
+
   const current = leader(state);
   const onBlock = current.belowThreshold ? null : (current.nomination?.nomineeId ?? null);
   assert.equal(onBlock, winner?.nomineeId ?? null, "nominee on the block");
@@ -545,12 +655,14 @@ function assertVotingBlock(state: GameState, ballots: Ballot[], livingCount: num
     })),
     "recorded ballot totals and thresholds",
   );
+
   for (const nomination of state.day.nominations) {
     const result = validateCommand(state, {
       id: "probe-execute-" + nomination.id,
       type: "execute",
       payload: { nominationId: nomination.id },
     });
+
     assert.equal(
       result.status,
       nomination.nomineeId === winner?.nomineeId ? "allowed" : "rejected",
@@ -571,9 +683,11 @@ test("seeded Trouble Brewing ballots allow execution only for a unique leader wi
       host.run("bagUpdate", {
         patch: { count, resetRoster: true, roles: bag.roles, bluffs: bag.bluffs },
       });
+
       const assignment = Object.fromEntries(
         shuffled(bag.roles, rng).map((role, i) => [state.order[i], role]),
       );
+
       host.run("startGame", { options: { assignment } });
       playNight(state, host, rng);
       host.run("endNight");
@@ -588,10 +702,12 @@ test("seeded Trouble Brewing ballots allow execution only for a unique leader wi
       const middle = seed % 2 ? [lower, half] : [half, lower];
       const totals = [half - 1, half, ...middle, half + 1, Math.floor(rng() * (count + 1))];
       const ballots: Ballot[] = [];
+
       for (const [index, nomineeId] of nominees.entries()) {
         const nominatorId = nominators[index]!;
         const voterIds = shuffled(state.order, rng).slice(0, totals[index]);
         ballots.push({ nominatorId, nomineeId, voterIds });
+
         try {
           host.run("nominate", { nominatorId, nomineeId });
           const nominationId = state.day.activeNominationId;
@@ -644,13 +760,14 @@ function playScript(scriptId: string, script: () => Script, count: number, seed:
   });
   host.run("startGame", { options: { assignment } }, { journal: true });
   const driver = playToFinale(state, mulberry32(count * 7919 + seed));
+
   return { state, trace: [...host.trace, ...driver.trace] };
 }
 
 for (const [scriptId, script, counts] of [
   ["bmr", badMoonRisingScript, [7, 9, 11]],
   ["snv", sectsAndVioletsScript, [7, 9, 11]],
-] as Array<[string, () => Script, number[]]>) {
+] as const) {
   test("a prepared " + scriptId + " game reaches a finale through the command flow", () => {
     for (const count of counts) {
       const first = playScript(scriptId, script, count, count);
@@ -661,6 +778,7 @@ for (const [scriptId, script, counts] of [
         ),
         scriptId + " " + count + " ended with " + first.state.winner.reason,
       );
+
       for (const type of ["bagUpdate", "startGame", "completeNightStep", "endNight"])
         assert.ok(first.trace.includes(type), scriptId + " " + count + " must include " + type);
       assert.ok(
@@ -668,6 +786,7 @@ for (const [scriptId, script, counts] of [
         scriptId + " " + count + " must visit a day",
       );
       const kinds = first.state.log.map((entry) => entry.kind);
+
       for (const kind of ["setup", "phase", "night", "winner"])
         assert.ok(kinds.includes(kind), scriptId + " " + count + " journal needs " + kind);
 
@@ -699,7 +818,8 @@ test("a seeded sample of malformed commands never mutates the state", () => {
 
   const rng = mulberry32(424242);
   const junk = [null, 0, -1, 1e9, true, [], {}, { a: 1 }];
-  const specs: Array<[string, (value: unknown) => Record<string, unknown>]> = [
+
+  const specs: Array<[string, (value: ExternalValue) => ExternalRecord]> = [
     ["completeNightStep", (value) => ({ key: value, targetIds: value })],
     ["skipStep", (value) => ({ key: value })],
     ["nominate", (value) => ({ nominatorId: value, nomineeId: value })],
@@ -717,17 +837,21 @@ test("a seeded sample of malformed commands never mutates the state", () => {
     ["jugglerGuess", (value) => ({ playerId: value, roleId: value })],
     ["madnessPenalty", (value) => ({ playerId: value, penalty: value, reason: value })],
   ];
+
   let rejected = 0;
   let allowed = 0;
+
   for (let index = 0; index < 400; index += 1) {
     const [type, makePayload] = specs[Math.floor(rng() * specs.length)];
     const payload = makePayload(junk[Math.floor(rng() * junk.length)]);
     const command = { id: "bad-" + index, type, payload };
     const validation = validateCommand(state, command);
+
     if (validation.status === "allowed") {
       allowed += 1;
       continue;
     }
+
     rejected += 1;
     const result = applyCommand(state, command);
     assert.notEqual(result.status, "allowed", type + " must not apply a malformed payload");
@@ -735,6 +859,7 @@ test("a seeded sample of malformed commands never mutates the state", () => {
     assert.equal(JSON.stringify(state.journal), journalBefore, type + " must not record");
     assert.equal(JSON.stringify(state.log), logBefore, type + " must not log");
   }
+
   assert.equal(rejected + allowed, 400);
   assert.equal(rejected, 400, "every sampled command was malformed and rejected");
   assert.equal(allowed, 0, "no malformed command applied");
@@ -746,6 +871,7 @@ test("a played finale replays to the same state and exposes no secrets", () => {
   const recorded = JSON.stringify(journal);
   const replayed = replay(journal);
   assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+
   if (!replayed.ok) return;
   assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
   assert.equal(JSON.stringify(journal), recorded, "replay must not rewrite its journal");

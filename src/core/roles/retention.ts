@@ -1,4 +1,5 @@
 import type { DeadAt, GameState } from "../model/types.ts";
+import { isString } from "../model/external.ts";
 import { effectGraph } from "../model/effect-graph.ts";
 import { roleTeam } from "../model/rules.ts";
 import { orderedPlayers, playerById } from "../model/state.ts";
@@ -15,11 +16,13 @@ function currentAt(state: GameState): DeadAt {
 
 function impaired(state: GameState, playerId: string, at: DeadAt): boolean {
   const graph = effectGraph(state, at);
+
   return graph.ok && graph.impaired.has(String(playerId));
 }
 
 export function vigormortisActive(state: GameState): boolean {
   const at = currentAt(state);
+
   return orderedPlayers(state).some(
     (player) => player.roleId === "vigormortis" && player.alive && !impaired(state, player.id, at),
   );
@@ -41,10 +44,13 @@ export function vigormortisRetainsFor(state: GameState, minionId: string): boole
         entry.demon === true &&
         entry.ability === "vigormortis",
     );
+
   if (!death || death.vigormortisRetentionEnded === true) return false;
+
   if (death.killerBinding === true) {
-    const killerId = typeof death.attackerId === "string" ? death.attackerId : null;
+    const killerId = isString(death.attackerId) ? death.attackerId : null;
     const killer = killerId ? playerById(state, killerId) : null;
+
     return Boolean(
       killer &&
       killer.roleId === "vigormortis" &&
@@ -52,14 +58,19 @@ export function vigormortisRetainsFor(state: GameState, minionId: string): boole
       !impaired(state, killer.id, currentAt(state)),
     );
   }
+
   return vigormortisActive(state);
 }
 
 export function minionRetainsAbility(state: GameState, playerId: string): boolean {
   const player = playerById(state, playerId);
+
   if (!player || player.alive) return false;
+
   if (roleTeam(player.roleId || "") !== "minion") return false;
+
   if (impaired(state, playerId, currentAt(state))) return false;
+
   return vigormortisRetainsFor(state, playerId);
 }
 
@@ -71,8 +82,11 @@ export function minionRetainsAbility(state: GameState, playerId: string): boolea
  */
 export function mastermindRetainsAbility(state: GameState, playerId: string): boolean {
   const player = playerById(state, playerId);
+
   if (!player || player.alive || player.roleId !== "mastermind") return false;
+
   if (impaired(state, playerId, currentAt(state))) return false;
+
   return state.deaths.some(
     (death) =>
       !death.fake &&

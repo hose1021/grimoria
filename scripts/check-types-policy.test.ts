@@ -59,6 +59,7 @@ test("an assertion outside the boundary is reported", () => {
     "const state = value as ValidatedState;",
     "src/core/commands/prepare.ts",
   );
+
   assert.equal(violations.length, 1);
   assert.match(violations[0], /as ValidatedState/);
 });
@@ -68,6 +69,7 @@ test("a double assertion outside the boundary is reported", () => {
     "const state = value as unknown as Thing;",
     "src/core/commands/prepare.ts",
   );
+
   assert.equal(violations.length, 1);
   assert.match(violations[0], /as unknown as/);
 });
@@ -85,9 +87,11 @@ test("maintained source must not use a JavaScript extension", () => {
 async function policyFixture(t: TestContext) {
   const root = await mkdtemp(join(tmpdir(), "pg-source-policy-"));
   t.after(() => rm(root, { recursive: true, force: true }));
+
   for (const folder of ["scripts", "src", "css", "public/assets/data"]) {
     await mkdir(join(root, folder), { recursive: true });
   }
+
   await copyFile(
     new URL("./check-types-policy.ts", import.meta.url),
     join(root, "scripts/check-types-policy.ts"),
@@ -98,6 +102,7 @@ async function policyFixture(t: TestContext) {
     '<main class="bg-panel rounded-[var(--radius)]"></main>',
   );
   await writeFile(join(root, "public/assets/data/ru_RU.js"), "");
+
   return root;
 }
 
@@ -106,7 +111,9 @@ function policyErrors(root: string): string[] {
     cwd: root,
     encoding: "utf8",
   });
+
   assert.equal(result.status, 1, result.stdout + result.stderr);
+
   return result.stderr.trim().split("\n").sort();
 }
 
@@ -185,6 +192,7 @@ test("a core test may not import infrastructure", () => {
     'import { x } from "../infrastructure/x.ts";',
     "src/core/a.test.ts",
   );
+
   assert.equal(violations.length, 1);
   assert.match(violations[0], /core test must not import infrastructure/);
 });
@@ -217,6 +225,7 @@ test("a type-only legacy import is rejected in core", () => {
     'import type { GameState } from "../../js/types.js";',
     "src/core/a.ts",
   );
+
   assert.equal(violations.length, 1);
   assert.match(violations[0], /legacy tree/);
 });
@@ -226,6 +235,7 @@ test("a value import from the legacy tree is rejected in core", () => {
     'import { createGame } from "../../js/model.js";',
     "src/core/a.ts",
   );
+
   assert.equal(violations.length, 1);
   assert.match(violations[0], /legacy tree/);
 });
@@ -235,6 +245,7 @@ test("a legacy import is rejected in the composition root", () => {
     'import { state } from "../../js/store.js";',
     "src/entry/main.ts",
   );
+
   assert.equal(violations.length, 1);
   assert.match(violations[0], /legacy tree is retired/);
 });
@@ -244,6 +255,7 @@ test("a legacy import is rejected in a test file", () => {
     'import { createGame } from "../../js/model.js";',
     "src/entry/store.test.ts",
   );
+
   assert.equal(violations.length, 1);
   assert.match(violations[0], /legacy tree is retired/);
 });
@@ -261,6 +273,7 @@ test("every static specifier form is extracted", () => {
     'export * from "./d.ts";',
     'import("./e.ts");',
   ].join("\n");
+
   const specifiers = extractSpecifiers(source).map((entry) => entry.specifier);
   assert.deepEqual(
     specifiers.sort(),
@@ -273,6 +286,7 @@ test("browser globals are rejected in the pure layers", () => {
     "const x = localStorage.getItem('a');",
     "src/application/a.ts",
   );
+
   assert.equal(violations.length, 1);
   assert.deepEqual(
     checkNoBrowserGlobals(
@@ -340,6 +354,7 @@ test("used tokens pass", () => {
     css: ENTRY_CSS,
     usage: [{ file: "src/ui/a.tsx", text: '<div className="bg-panel rounded-[var(--radius)]" />' }],
   });
+
   assert.deepEqual(violations, []);
 });
 
@@ -351,6 +366,7 @@ test("a reference to an undeclared token names the file", () => {
       { file: "src/ui/b.tsx", text: '<div className="bg-[var(--color-nope)]" />' },
     ],
   }).filter((line) => /--color-nope/.test(line));
+
   assert.equal(violations.length, 1);
   assert.match(violations[0], /src\/ui\/b\.tsx/);
 });
@@ -366,5 +382,6 @@ test("a locally declared custom property is a valid reference", () => {
       },
     ],
   }).filter((line) => /--x\b/.test(line));
+
   assert.deepEqual(violations, []);
 });

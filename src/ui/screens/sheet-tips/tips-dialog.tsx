@@ -35,6 +35,7 @@ export function TipsDialog({ role, open, onOpenChange }: TipsDialogProps) {
       .catch(() => {
         if (alive) setFailed(true);
       });
+
     return () => {
       alive = false;
     };

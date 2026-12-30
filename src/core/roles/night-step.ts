@@ -8,7 +8,9 @@ import type { NightStepSpec, RoleModule } from "./types.ts";
 // resolver has one form only: the `resolve` of a `night-step` capability.
 
 export type NightStepArm = Extract<RoleCapability, { kind: "night-step" }>;
+
 type InformationArm = Extract<RoleCapability, { kind: "information" }>;
+
 type Declared = RoleModule | null | undefined;
 
 /** The resolver of a completed night step. */
@@ -22,6 +24,7 @@ function armFor(module: RoleModule, timing: NightTiming): NightStepArm | undefin
   const arms = (module.capabilities ?? []).filter(
     (capability): capability is NightStepArm => capability.kind === "night-step",
   );
+
   return (
     arms.find((capability) => capability.timing === timing) ??
     arms.find((capability) => capability.timing === "any")
@@ -31,14 +34,18 @@ function armFor(module: RoleModule, timing: NightTiming): NightStepArm | undefin
 /** The step a module declares for the first night. */
 export function firstNightStepOf(module: Declared): NightStepSpec | undefined {
   if (!module) return undefined;
+
   if (hasArms(module)) return armFor(module, "first")?.step;
+
   return module.firstNightStep ?? module.nightStep;
 }
 
 /** The step a module declares for every night after the first. */
 export function otherNightStepOf(module: Declared): NightStepSpec | undefined {
   if (!module) return undefined;
+
   if (hasArms(module)) return armFor(module, "other")?.step;
+
   return module.nightStep;
 }
 
@@ -50,10 +57,12 @@ export function nightStepFor(module: Declared, night: number): NightStepSpec | u
 /** The step a module declares when it dies outside the printed order. */
 export function deathStepOf(module: Declared): NightStepSpec | undefined {
   if (!module) return undefined;
+
   const arm = (module.capabilities ?? []).find(
     (capability): capability is Extract<RoleCapability, { kind: "death-step" }> =>
       capability.kind === "death-step",
   );
+
   return arm?.step ?? module.deathStep;
 }
 
@@ -69,6 +78,7 @@ export function nightResolverFor(module: Declared, night: number): NightStepReso
 /** The `night-step` capability that covers one night, if the module has moved. */
 export function nightArmFor(module: Declared, night: number): NightStepArm | undefined {
   if (!module) return undefined;
+
   return armFor(module, night === 1 ? "first" : "other");
 }
 

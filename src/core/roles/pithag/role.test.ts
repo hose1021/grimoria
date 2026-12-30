@@ -7,6 +7,7 @@ import { role } from "./role.ts";
 function changeOf(overrides: Partial<TransformationContext> = {}): TransformationDecision {
   const capability = role.capabilities.find((candidate) => candidate.kind === "transformation");
   assert.ok(capability && capability.kind === "transformation");
+
   return capability.resolve({
     actorId: "7",
     targetId: "6",
@@ -24,6 +25,7 @@ function changeOf(overrides: Partial<TransformationContext> = {}): Transformatio
 
 test("the Pit-Hag module declares its step from the second night, without a death control, and owns no night-step resolution (SNV-PITHAG-01)", () => {
   assert.equal(nightStepFor(role, 1), undefined);
+
   for (const night of [2, 5]) {
     assert.deepEqual(nightStepFor(role, night), {
       target: "one-any",

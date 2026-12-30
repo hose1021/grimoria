@@ -29,36 +29,48 @@ export function parseChangelog(markdown: string): ChangelogRelease[] {
   const urls = new Map<string, string>();
   let release: ChangelogRelease | null = null;
   let section: ChangelogSection | null = null;
+
   for (const line of markdown.split("\n")) {
     const definition = LINK_DEFINITION.exec(line);
+
     if (definition?.[1] && definition[2]) {
       urls.set(definition[1], definition[2]);
       continue;
     }
+
     const heading = RELEASE.exec(line);
+
     if (heading?.[1]) {
       release = { version: heading[1], date: heading[2] ?? null, url: null, sections: [] };
       releases.push(release);
       section = null;
       continue;
     }
+
     if (!release) continue;
     const group = SECTION.exec(line);
+
     if (group?.[1]) {
       section = { title: group[1].trim(), items: [] };
       release.sections.push(section);
       continue;
     }
+
     const item = ITEM.exec(line);
+
     if (item?.[1] && section) section.items.push(item[1].trim());
   }
+
   for (const entry of releases) entry.url = urls.get(entry.version) ?? null;
+
   return releases;
 }
 
 export function splitIssueRefs(item: string): ChangelogEntry {
   const match = ISSUE_LIST.exec(item);
+
   if (!match?.[1] || !match[2]) return { text: item, issues: [] };
+
   return {
     text: match[1] + (match[3] ?? ""),
     issues: [...match[2].matchAll(/#(\d+)/g)].map((ref) => Number(ref[1])),

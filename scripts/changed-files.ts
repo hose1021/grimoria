@@ -3,5 +3,6 @@
 // is newline-separated.
 export function parseChangedFiles(text: string): string[] {
   const separator = text.includes("\0") ? "\0" : "\n";
+
   return text.split(separator).filter((entry) => entry.length > 0);
 }

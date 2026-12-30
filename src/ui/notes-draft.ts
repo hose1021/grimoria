@@ -7,7 +7,9 @@ export function createNotesDraft(readGame: () => Pick<GameState, "createdAt" | "
 
   function read(): string {
     const { createdAt, notes } = readGame();
+
     if (pending && (pending.game !== createdAt || pending.original !== notes)) pending = null;
+
     return pending?.text ?? notes;
   }
 
@@ -16,6 +18,7 @@ export function createNotesDraft(readGame: () => Pick<GameState, "createdAt" | "
     canAdoptExternal(next: Pick<GameState, "createdAt" | "notes"> | null): boolean {
       if (!pending) return true;
       read(); // A local import or reset may already have superseded the editor.
+
       return (
         !pending ||
         (next !== null &&
@@ -29,9 +32,12 @@ export function createNotesDraft(readGame: () => Pick<GameState, "createdAt" | "
     },
     flush(commit: (text: string) => boolean): boolean {
       const text = read();
+
       if (!pending) return true;
+
       if (!commit(text)) return false;
       pending = null;
+
       return true;
     },
   };

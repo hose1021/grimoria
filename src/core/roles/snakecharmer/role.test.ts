@@ -4,11 +4,16 @@ import type { TransformationContext, TransformationDecision } from "../ability.t
 import { nightArmFor, nightResolverFor, nightStepFor } from "../night-step.ts";
 import { role } from "./role.ts";
 
-const ROLES: Record<string, string> = { "3": "snakecharmer", "7": "pithag", "8": "nodashii" };
+interface SeatRoles {
+  readonly [seatId: string]: string;
+}
+
+const ROLES: SeatRoles = { "3": "snakecharmer", "7": "pithag", "8": "nodashii" };
 
 function swapOf(overrides: Partial<TransformationContext> = {}): TransformationDecision {
   const capability = role.capabilities.find((candidate) => candidate.kind === "transformation");
   assert.ok(capability && capability.kind === "transformation");
+
   return capability.resolve({
     actorId: "3",
     targetId: "8",

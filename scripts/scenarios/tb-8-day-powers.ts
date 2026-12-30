@@ -83,15 +83,18 @@ await runScenario("tb-8-day-powers", async ({ page }) => {
   await page.locator('[data-virgin="1"]').click();
   await page.keyboard.press("Escape");
   shot = await snapshot(page);
+
   // The trigger is not a vote: the execution names the Virgin and no
   // nomination was recorded for the day.
   const virginDay = await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
+
     return {
       cause: store.state.day.execution ? store.state.day.execution.cause : null,
       nominations: store.state.day.nominations.length,
     };
   });
+
   assert.deepEqual(
     { executedId: shot.execution?.playerId, cause: virginDay.cause, votes: virginDay.nominations },
     { executedId: "2", cause: "virgin", votes: 0 },
@@ -167,10 +170,12 @@ await runScenario("tb-8-day-powers", async ({ page }) => {
   await playDay(page, { execute: "7" });
   await playDay(page, {});
   shot = await snapshot(page);
+
   const living = shot.players
     .filter((player) => player.alive)
     .map((player) => player.id)
     .sort();
+
   assert.deepEqual(
     living,
     ["1", "3", "8"],
@@ -198,5 +203,6 @@ await runScenario("tb-8-day-powers", async ({ page }) => {
     { team: "good", reason: "mayor" },
     "Mayor: a day that ends without an execution at three living wins for good",
   );
+
   return `Slayer day-2 win, Virgin execution, Saint loss, Mayor win on day ${shot.day}`;
 });

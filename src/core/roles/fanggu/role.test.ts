@@ -24,12 +24,14 @@ function resolve(overrides: Partial<AbilityContext> = {}): AbilityDecision {
   const facts = context(overrides);
   const resolver = nightResolverFor(role, facts.at.number);
   assert.ok(resolver, "the module owns the resolution");
+
   return resolver(facts);
 }
 
 test("the Fang Gu module declares a step from the second night and ends nothing on use (SNV-FANGGU-01)", () => {
   assert.equal(nightStepFor(role, 1), undefined);
   assert.equal(nightResolverFor(role, 1), undefined);
+
   for (const night of [2, 5]) {
     assert.deepEqual(nightStepFor(role, night), { target: "one-any", canKill: true });
     assert.equal(nightArmFor(role, night)?.endsOnUse, undefined);

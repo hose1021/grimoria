@@ -19,6 +19,7 @@ export const role = {
       // the real one, as the engine counted it.
       resolve(context: InformationContext): InformationDecision {
         const seats = context.seatIds;
+
         return {
           kind: "answer",
           value: seats.filter(

@@ -14,6 +14,7 @@ export const role = {
         noteKey: "note.bmr.assassin",
         actor(state) {
           const holder = roleHolder(state, "assassin");
+
           return holder && holder.alive && !holder.used?.assassin ? holder : null;
         },
       },

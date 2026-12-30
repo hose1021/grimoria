@@ -13,7 +13,9 @@ test("a hidden or departing page commits a pending note once and can retry a fai
   watchNotesLifecycle(page, doc, () =>
     draft.flush((text) => {
       attempts.push(text);
+
       if (writable) game.notes = text;
+
       return writable;
     }),
   );

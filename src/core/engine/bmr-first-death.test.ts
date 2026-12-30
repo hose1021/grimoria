@@ -11,28 +11,33 @@ function game(assignment: Record<string, RoleId>, version?: string) {
   const state = createGame(Object.keys(assignment).length);
   const runtime = createRuntime();
   let sequence = 0;
-  const attempt = (type: Command["type"], payload: Record<string, unknown> = {}) =>
-    applyCommand(
-      state,
-      {
-        type,
-        payload,
-        id: "first-death-" + ++sequence,
-        at: "2030-01-01T00:00:00.000Z",
-        ...(version ? { rulesetVersion: version } : {}),
-      } as Command,
-      runtime,
-    );
-  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+
+  const attempt = (type: Command["type"], payload: ExternalRecord = {}) => {
+    const command: Command = {
+      id: "first-death-" + ++sequence,
+      type,
+      payload,
+      at: "2030-01-01T00:00:00.000Z",
+    };
+
+    if (version) command.rulesetVersion = version;
+
+    return applyCommand(state, command, runtime);
+  };
+
+  const run = (type: Command["type"], payload: ExternalRecord = {}) => {
     const result = attempt(type, payload);
     assert.equal(result.status, "allowed", JSON.stringify({ type, payload, result }));
   };
+
   const step = (roleId: string) => {
     const found = state.night.queue.find((s) => s.roleId === roleId && !s.done && !s.skipped);
     assert.ok(found, roleId);
+
     return found;
   };
-  const choose = (roleId: string, targetIds: string[], options: Record<string, unknown> = {}) => {
+
+  const choose = (roleId: string, targetIds: string[], options: ExternalRecord = {}) => {
     const active = step(roleId);
     const projection = stepProjection(state, active, { targetIds });
     run("completeNightStep", {
@@ -41,24 +46,30 @@ function game(assignment: Record<string, RoleId>, version?: string) {
       deathIds: projection.defaultDeaths,
       ...options,
     });
+
     return projection;
   };
+
   const finish = () => {
     for (let i = 0; i < 30; i++) {
       const pending = state.night.queue.find((candidate) => !candidate.done && !candidate.skipped);
+
       if (!pending) break;
       // No mandatory role step is bypassed. Optional Professor and Courtier
       // may decline; first-night setup information is explicitly completed.
       run(pending.optional ? "skipStep" : "completeNightStep", { key: pending.key });
     }
+
     run("endNight");
     run("endDay");
   };
+
   const checkReplay = () => {
     const restored = replay(state.journal);
     assert.equal(restored.ok, true, JSON.stringify(restored));
     assert.deepEqual(canonicalState(restored.state), canonicalState(state));
   };
+
   run("bagUpdate", {
     patch: {
       script: badMoonRisingScript(),
@@ -72,6 +83,7 @@ function game(assignment: Record<string, RoleId>, version?: string) {
   });
   run("startGame", { options: { assignment } });
   finish();
+
   return { state, run, attempt, step, choose, finish, checkReplay };
 }
 

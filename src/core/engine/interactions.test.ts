@@ -29,10 +29,12 @@ function make(assignment: Assignment, count: number): GameState {
   state.scriptId = "bmr";
   state.setup.count = count;
   const required = [...new Set(Object.values(assignment))];
-  const have: Record<string, number> = { townsfolk: 0, outsider: 0, minion: 0, demon: 0 };
+  const have = { townsfolk: 0, outsider: 0, minion: 0, demon: 0 };
+
   for (const id of required) have[roleTeam(id)!] += 1;
   const target = compositionFor(count, required)!;
   const roles = [...required];
+
   for (const team of ["outsider", "townsfolk", "minion", "demon"] as const) {
     const need = target[team] - have[team];
     assert.ok(need >= 0, "too many " + team + " in fixture");
@@ -40,18 +42,22 @@ function make(assignment: Assignment, count: number): GameState {
     assert.ok(pool.length >= need, "not enough " + team + " roles");
     roles.push(...pool.slice(0, need));
   }
+
   assert.equal(roles.length, count);
   state.setup.roles = roles;
   state.setup.bluffs = BMR_ALL.filter((id) => !roles.includes(id)).slice(0, count >= 7 ? 3 : 0);
   state.setup.lunaticShownId = roles.includes("lunatic")
     ? roles.find((id) => roleTeam(id) === "demon") || null
     : null;
-  const full: Assignment = { ...assignment };
+  const full = { ...assignment };
   const spare = roles.filter((id) => !required.includes(id));
+
   for (const id of state.order) if (!full[id]) full[id] = spare.shift()!;
   const dealt = dealGame(state, { assignment: full });
   assert.equal(dealt.ok, true, JSON.stringify(dealt));
+
   for (const id of state.order) state.players[id].name = "P" + id;
+
   return state;
 }
 
@@ -59,7 +65,9 @@ function stepFor(state: GameState, roleId: RoleId): NightStep {
   const step = state.night.queue.find(
     (candidate) => candidate.roleId === roleId && !candidate.skipped,
   );
+
   assert.ok(step, roleId + " has a step");
+
   return step;
 }
 
@@ -72,35 +80,46 @@ function livingOthers(state: GameState, actorId: string | null): string[] {
 function finishNight(state: GameState): void {
   for (let guard = 0; guard < 60; guard += 1) {
     const step = currentStep(state);
+
     if (!step) return;
+
     const pool = state.order.filter(
       (id) => state.players[id].alive && id !== step.actorId && id !== step.previousTarget,
     );
+
     const targets = pool.slice(0, step.minTargets || 0);
     const info = infoForStep(state, step, { targetIds: targets });
     const options = Array.isArray(info.options) ? info.options : [];
-    let given: Record<string, unknown> | undefined;
+    let given: ExternalRecord | undefined;
     const first = options[0];
+
     if (first !== undefined) {
       if (info.kind === "number") given = { kind: "number", value: Number(first) };
       else if (info.kind === "yes-no") given = { kind: "yes-no", value: Boolean(first) };
       else if (info.kind === "character" || info.kind === "one-of-two")
         given = { kind: info.kind, roleId: String(first) };
     }
-    const payload: Record<string, unknown> = { targetIds: targets };
+
+    const payload: ExternalRecord = { targetIds: targets };
+
     if (given) payload.given = given;
+
     if ((step.roleId === "sailor" || step.roleId === "innkeeper") && targets.length) {
       payload.drunkId = targets[0];
     }
+
     // The Gambler must name a character; the target's real character keeps
     // this fixture's advance of the night harmless (BMR-GAMBLER-01).
     if (step.roleId === "gambler") {
       const guess = state.players[targets[0]!]?.roleId;
+
       if (guess) payload.roleId = guess;
     }
+
     const result = completeStep(state, step.key, payload);
     assert.equal(result.ok, true, JSON.stringify(result));
   }
+
   assert.fail("night did not finish");
 }
 
@@ -133,6 +152,7 @@ test("a skipped Po night does not consume the three-attack charge (BMR-PO-01, BM
     },
     10,
   );
+
   startNight(state);
   nextNight(state); // night 2
   const po = stepFor(state, "po");
@@ -172,6 +192,7 @@ test("a Tinker who dies during the day lets the Godfather kill that night (BMR-G
     },
     11,
   );
+
   toDay(state);
   const tinker = tinkerDeath(state, "2");
   assert.equal(tinker.ok, true, JSON.stringify(tinker));
@@ -197,6 +218,7 @@ test("the Assassin kills a Tea Lady-protected good neighbour (BMR-ASSASSIN-01, B
     },
     10,
   );
+
   startNight(state);
   nextNight(state); // night 2
   const assassin = stepFor(state, "assassin");

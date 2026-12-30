@@ -36,6 +36,7 @@ function NotesField({
   useEffect(() => {
     if (draft === value) return;
     const id = setTimeout(flush, 600);
+
     return () => clearTimeout(id);
   }, [draft, value, flush]);
   useEffect(
@@ -44,6 +45,7 @@ function NotesField({
     },
     [flush],
   );
+
   return (
     <textarea
       className="host-notes field mt-1 min-h-[84px] resize-y"
@@ -63,6 +65,7 @@ function NotesField({
 export function SidePanel({ view, className = "" }: { view: TableView; className?: string }) {
   const { state, ports, actions } = view;
   const t = ports.strings.t;
+
   return (
     <div className={`${className} grid gap-2`}>
       {state.storageError ? (
@@ -125,12 +128,14 @@ export function QueuePanel({ view }: { view: TableView }) {
   const [open, setOpen] = useState(false);
   const { step: current, progress } = tableProjection(state);
   const { done, total } = progress;
+
   const stepLabel = (step: (typeof state.night.queue)[number]) =>
     step.roleId
       ? roleNameOf(step.roleId, ports.roles.byId)
       : step.system
         ? t("system." + step.system)
         : t("step");
+
   const next = state.night.queue
     .filter((step) => !step.done && !step.skipped && step.key !== current?.key)
     .slice(0, 3)
@@ -168,6 +173,7 @@ export function QueuePanel({ view }: { view: TableView }) {
         <ol className="mt-1 grid list-none gap-[3px] p-0">
           {state.night.queue.map((step) => {
             const active = current?.key === step.key && !step.done;
+
             return (
               <li
                 key={step.key}
@@ -207,6 +213,7 @@ export function DayPanel({ view }: { view: TableView }) {
   const { state, ports, drafts, actions } = view;
   const t = ports.strings.t;
   const executed = state.day.execution ? playerById(state, state.day.execution.playerId) : null;
+
   return (
     <section className={PANEL} data-panel="day-result">
       <PanelHead label={t("ui.dayResult")} />

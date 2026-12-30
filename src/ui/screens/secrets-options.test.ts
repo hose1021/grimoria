@@ -48,6 +48,7 @@ test("a registering Spy adds the not-in-play Townsfolk and Outsider characters",
     scriptRoles,
     pairRoles: ["spy"],
   });
+
   assert.ok(choices.includes("chef"), "the not-in-play Chef is offered through the Spy");
   assert.ok(choices.includes("washerwoman"));
   assert.equal(choices.includes("poisoner"), false);
@@ -61,6 +62,7 @@ test("without a registering character only held characters are offered", () => {
     scriptRoles,
     pairRoles: [],
   });
+
   assert.deepEqual(choices, ["washerwoman", "chef"]);
 });
 
@@ -72,6 +74,7 @@ test("a registering Recluse adds the not-in-play Minion characters", () => {
     scriptRoles,
     pairRoles: ["recluse"],
   });
+
   assert.deepEqual(choices, ["spy", "poisoner"]);
 });
 
@@ -83,12 +86,14 @@ test("a Drunk shown an information role may be told any role of that team", () =
     scriptRoles,
     pairRoles: [],
   });
+
   assert.ok(choices.includes("poisoner"));
   assert.equal(choices.includes("chef"), false);
 });
 
 test("the same Spy offers no not-in-play character without being one of the pair", () => {
   const held = ["washerwoman", "spy"];
+
   const withoutPair = infoRoleChoices({
     team: "townsfolk",
     forDrunk: false,
@@ -96,7 +101,9 @@ test("the same Spy offers no not-in-play character without being one of the pair
     scriptRoles,
     pairRoles: [],
   });
+
   assert.equal(withoutPair.includes("chef"), false, "no pair yet, so no registration");
+
   const withPair = infoRoleChoices({
     team: "townsfolk",
     forDrunk: false,
@@ -104,6 +111,7 @@ test("the same Spy offers no not-in-play character without being one of the pair
     scriptRoles,
     pairRoles: ["spy", null],
   });
+
   assert.ok(withPair.includes("chef"), "the Spy in the pair makes the registration legal");
 });
 
@@ -128,6 +136,7 @@ test("the reminder checklist lists every role in play once and skips empty token
     },
     (id) => id.toUpperCase(),
   );
+
   assert.deepEqual(rows, [
     { roleId: "washerwoman", name: "WASHERWOMAN", tokens: ["Горожанин", "Не тот"] },
     { roleId: "imp", name: "IMP", tokens: ["Мёртв"] },

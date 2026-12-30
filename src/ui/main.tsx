@@ -20,5 +20,6 @@ export function mountShell(element: HTMLElement, ports: ShellPorts, route: Route
       </Suspense>
     </ShellProvider>,
   );
+
   return () => root.unmount();
 }

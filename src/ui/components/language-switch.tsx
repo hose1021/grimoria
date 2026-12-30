@@ -31,6 +31,7 @@ export function LanguageSwitch({ className }: LanguageSwitchProps) {
           } catch {
             // Keep the active locale when the catalog cannot load.
           }
+
           setValue(ports.locale.current());
         })();
       }}

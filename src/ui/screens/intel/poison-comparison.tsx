@@ -15,18 +15,23 @@ export function PoisonComparison({ book, night, actor, date, title, onEdit }: Co
   const {
     strings: { t, uiLang },
   } = useShellPorts();
+
   const current = night.candidates.find((c) => c.actor === actor);
+
   if (!current) return null;
   const list = new Intl.ListFormat(uiLang(), { type: "conjunction" });
   const names = (actors: number[]) => list.format(actors.map((id) => book.seats[id]!));
+
   const reason = (candidate: PoisonCandidate) =>
     [
       t("intelPoisonBasis_" + candidate.basis),
       ...candidate.jointSources.map((group) => t("intelPoisonJoint", { names: names(group) })),
     ].join(" ");
+
   const alternatives = night.candidates
     .filter((c) => !night.leaders.includes(c.actor))
     .map((c) => c.actor);
+
   return (
     <aside
       data-intel-poison={night.round}
@@ -70,6 +75,7 @@ export function PoisonComparison({ book, night, actor, date, title, onEdit }: Co
               <ul className="grid">
                 {candidate.evidenceIds.map((id) => {
                   const e = book.entries.find((item) => item.id === id);
+
                   return (
                     e && (
                       <li key={id}>

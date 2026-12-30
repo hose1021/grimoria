@@ -15,9 +15,12 @@ export interface PlayerSnapshot {
 /** @param seat 0-based position in `state.order`. */
 export function playerSnapshot(state: GameState, seat: number): PlayerSnapshot | null {
   const id = (state.order || [])[seat];
+
   if (!id) return null;
   const player = state.players[id];
+
   if (!player) return null;
+
   return {
     id,
     seat: seat + 1,

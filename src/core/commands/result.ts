@@ -4,9 +4,12 @@ import type { Alignment, CommandType, Phase } from "./contracts.ts";
 import type { DomainEvent } from "./events.ts";
 
 export type ChoiceKind = "info" | "redirect" | "setup";
-export type ChoiceOption = Record<string, unknown>;
-export type ChoiceContext = Record<string, unknown>;
-export type CommandResultPayload = Record<string, unknown> | null;
+
+export type ChoiceOption = ExternalRecord;
+
+export type ChoiceContext = ExternalRecord;
+
+export type CommandResultPayload = ExternalRecord | null;
 
 export interface FollowUp {
   type: "chooseDemonHeir";

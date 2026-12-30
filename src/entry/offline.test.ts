@@ -24,6 +24,7 @@ test("an update cannot write a pending note over a replacement game or an extern
 // tab replaced the save.
 const storageValues = new Map<string, string>();
 let storageWritable = true;
+
 const testStorage = {
   getItem: (key: string) => storageValues.get(key) ?? null,
   setItem(key: string, value: string) {
@@ -39,9 +40,11 @@ function mockPage(
   reload: () => void,
 ) {
   const element = () => Object.assign(new EventTarget(), { dataset: { state: "" }, hidden: false });
+
   const elements = new Map(
     ["update-banner", "update-message", "update-now", "update-later"].map((id) => [id, element()]),
   );
+
   const globals = {
     document: Object.assign(new EventTarget(), {
       documentElement: {},
@@ -55,6 +58,7 @@ function mockPage(
     window: new EventTarget(),
     localStorage,
   };
+
   for (const [key, value] of Object.entries(globals)) {
     const before = Object.getOwnPropertyDescriptor(globalThis, key);
     Object.defineProperty(globalThis, key, { value, configurable: true });
@@ -63,6 +67,7 @@ function mockPage(
       else Reflect.deleteProperty(globalThis, key);
     });
   }
+
   return elements;
 }
 
@@ -70,31 +75,39 @@ test("an active window confirms an opening update and can retry a failed save be
   storageWritable = true;
   let activations = 0;
   let reloads = 0;
+
   const worker = Object.assign(new EventTarget(), {
     state: "installed",
     postMessage() {
       activations++;
     },
   });
+
   const openingCheck = Promise.withResolvers<void>();
   const nextCheck = Promise.withResolvers<void>();
   let check = openingCheck.promise;
   let checkStarted = false;
+
+  // SAFETY: worker is the fake registration worker this test assigns as the waiting one.
   const registration = Object.assign(new EventTarget(), {
     installing: null,
     waiting: worker as typeof worker | null,
     update() {
       checkStarted = true;
+
       return check;
     },
   });
+
   const serviceWorker = Object.assign(new EventTarget(), {
     controller: {},
     register: async () => registration,
   });
+
   const elements = mockPage(t, serviceWorker, testStorage, () => {
     reloads++;
   });
+
   // The production browser target includes Safari versions without Promise.withResolvers.
   const resolver = Object.getOwnPropertyDescriptor(Promise, "withResolvers")!;
   Reflect.deleteProperty(Promise, "withResolvers");
@@ -105,11 +118,14 @@ test("an active window confirms an opening update and can retry a failed save be
   state.phase = "night";
   assert.ok(save());
   const notesDraft = createNotesDraft(() => state);
+
   const flushNotes = () =>
     notesDraft.flush(
       (notes) => dispatch({ type: "setNotes", payload: { notes } }).status === "allowed",
     );
+
   const banner = elements.get("update-banner")!;
+
   const pressUpdate = async () => {
     elements.get("update-now")!.dispatchEvent(new Event("click"));
     t.mock.timers.tick(0);
@@ -177,34 +193,42 @@ async function phaseUpdatePreflight(t: TestContext, phase: "setup" | "over" | "n
   storageWritable = true;
   let activations = 0;
   let reloads = 0;
+
   const worker = Object.assign(new EventTarget(), {
     state: "installed",
     postMessage() {
       activations++;
     },
   });
+
+  // SAFETY: installing and waiting start null and accept this fake worker's type.
   const registration = Object.assign(new EventTarget(), {
     installing: null as typeof worker | null,
     waiting: null as typeof worker | null,
     update: () => Promise.resolve(),
   });
+
   const serviceWorker = Object.assign(new EventTarget(), {
     controller: {},
     register: async () => registration,
   });
+
   const elements = mockPage(t, serviceWorker, testStorage, () => {
     reloads++;
   });
+
   t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
   const { state, dispatch, save } = await import("./store.ts");
   const { prepareOffline } = await import("./offline.ts");
   state.phase = phase;
   assert.ok(save());
   const notesDraft = createNotesDraft(() => state);
+
   const flushNotes = () =>
     notesDraft.flush(
       (notes) => dispatch({ type: "setNotes", payload: { notes } }).status === "allowed",
     );
+
   const banner = elements.get("update-banner")!;
   await prepareOffline(flushNotes);
   t.mock.timers.tick(250);
@@ -214,11 +238,13 @@ async function phaseUpdatePreflight(t: TestContext, phase: "setup" | "over" | "n
   const beforeNotes = state.notes;
   storageWritable = false;
   notesDraft.edit("Pending " + phase);
+
   const pressUpdate = async () => {
     elements.get("update-now")!.dispatchEvent(new Event("click"));
     t.mock.timers.tick(0);
     await Promise.resolve();
   };
+
   await pressUpdate();
   assert.equal(activations, 0, "a failed save keeps the worker waiting");
   assert.equal(reloads, 0, "a failed save keeps the page open");
@@ -252,18 +278,23 @@ test("a failed save cancels update activation and reload in day", (t) =>
 test("deferring a worker during the opening check keeps it hidden while a different update can still be offered", async (t) => {
   const opening = Promise.withResolvers<void>();
   const worker = Object.assign(new EventTarget(), { state: "installing" });
+
+  // SAFETY: worker is this test's fake installing worker; waiting starts null.
   const registration = Object.assign(new EventTarget(), {
     installing: worker as typeof worker | null,
     waiting: null as typeof worker | null,
     update: () => opening.promise,
   });
+
   const serviceWorker = Object.assign(new EventTarget(), {
     controller: {},
     register: async () => registration,
   });
+
   const elements = mockPage(t, serviceWorker, { getItem: () => null, setItem() {} }, () =>
     assert.fail("deferred update reloaded"),
   );
+
   t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
   const { state } = await import("./store.ts");
   const { prepareOffline } = await import("./offline.ts");

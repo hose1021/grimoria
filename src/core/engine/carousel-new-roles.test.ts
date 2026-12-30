@@ -20,46 +20,43 @@ import { isDemonPlayer, lilMonstaHolder } from "../model/lilmonsta.ts";
 import { chatastropheScript, comradeDemonScript } from "../model/scripts.ts";
 import { bagCounts, swapCandidates, swapBagRole } from "../model/rules.ts";
 import type { Command, GameState, NightStep, RoleId, Script } from "../model/types.ts";
-import type { Runtime } from "./runtime.ts";
 
 const AT = "2030-01-01T00:00:00.000Z";
 
-function startGameWith(
-  script: Script,
-  assignment: Record<string, RoleId>,
-): {
-  state: GameState;
-  run: (type: Command["type"], payload?: Record<string, unknown>) => void;
-  runtime: Runtime;
-} {
+function startGameWith(script: Script, assignment: Record<string, RoleId>) {
   const state = createGame(Object.keys(assignment).length);
   const runtime = createRuntime();
   let sent = 0;
-  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+
+  const run = (type: Command["type"], payload: ExternalRecord = {}) => {
     const result = applyCommand(
       state,
-      { id: "new-carousel-" + ++sent, type, payload, at: AT } as Command,
+      { id: "new-carousel-" + ++sent, type, payload, at: AT },
       runtime,
     );
+
     assert.equal(result.status, "allowed", type + ": " + JSON.stringify(result));
   };
-  run("bagUpdate", {
-    patch: {
-      script,
-      count: Object.keys(assignment).length,
-      resetRoster: true,
-      roles: Object.values(assignment),
-      bluffs: [],
-      ...(script.id === "comradedemon" ? { revolutionaryManual: true } : {}),
-    },
-  });
+
+  const patch: ExternalRecord = {
+    script,
+    count: Object.keys(assignment).length,
+    resetRoster: true,
+    roles: Object.values(assignment),
+    bluffs: [],
+  };
+
+  if (script.id === "comradedemon") patch.revolutionaryManual = true;
+  run("bagUpdate", { patch });
   run("startGame", { options: { assignment } });
+
   return { state, run, runtime };
 }
 
 function stepFor(state: GameState, roleId: string): NightStep {
   const step = state.night.queue.find((candidate) => candidate.roleId === roleId);
   assert.ok(step, roleId + " has no step");
+
   return step;
 }
 
@@ -75,6 +72,7 @@ test("bundled scenarios build automatic queues for the new carousel roles", () =
     "4": "goblin",
     "5": "lleech",
   });
+
   assert.equal(stepFor(chat.state, "highpriestess").targetMode, "one-any");
   assert.equal(stepFor(chat.state, "amnesiac").targetMode, "none");
   assert.equal(stepFor(chat.state, "lleech").targetMode, "one-any");
@@ -91,6 +89,7 @@ test("bundled scenarios build automatic queues for the new carousel roles", () =
     "4": "spy",
     "5": "marionette",
   });
+
   assert.equal(stepFor(comrade.state, "noble").targetMode, "po");
   assert.equal(stepFor(comrade.state, "nightwatchman").optional, true);
   assert.equal(stepFor(comrade.state, "lilmonsta").targetMode, "one-any");
@@ -109,6 +108,7 @@ test("Lil' Monsta is a token passed by Minions and the holder is the Demon (CAR-
     "4": "spy",
     "5": "marionette",
   });
+
   const holderStep = stepFor(state, "lilmonsta");
   assert.equal(holderStep.lilmonstaStep, "holder");
   assert.equal(holderStep.actorId, "4", "a Minion wakes; the Marionette does not");
@@ -140,6 +140,7 @@ test("Lil' Monsta moves each night and the Storyteller chooses the night death (
     "4": "spy",
     "5": "marionette",
   });
+
   const first = stepFor(state, "lilmonsta");
   run("completeNightStep", { key: first.key, targetIds: ["1"] });
   finishNight(state);
@@ -160,12 +161,15 @@ test("Lil' Monsta moves each night and the Storyteller chooses the night death (
   run("endNight");
   run("endDay");
   run("startNight");
+
   const nextHolder = state.night.queue.find(
     (step) => step.roleId === "lilmonsta" && step.lilmonstaStep === "holder",
   )!;
+
   const nextDeath = state.night.queue.find(
     (step) => step.roleId === "lilmonsta" && step.lilmonstaStep === "death",
   )!;
+
   run("completeNightStep", { key: nextHolder.key, targetIds: ["2"] });
   run("completeNightStep", { key: nextDeath.key, targetIds: ["3"] });
   assert.equal(state.players["3"].alive, false, "the Storyteller's chosen player dies");
@@ -180,8 +184,10 @@ test("the first-night Lil' Monsta holder choice cannot be skipped (CAR-LILMONSTA
     "4": "spy",
     "5": "marionette",
   });
+
   const holderStep = stepFor(state, "lilmonsta");
   assert.equal(holderStep.lilmonstaStep, "holder");
+
   const skipped = applyCommand(
     state,
     {
@@ -192,17 +198,20 @@ test("the first-night Lil' Monsta holder choice cannot be skipped (CAR-LILMONSTA
     },
     runtime,
   );
+
   assert.equal(skipped.status, "rejected", JSON.stringify(skipped));
   assert.equal(skipped.errorCode, "error.80");
   assert.equal(holderStep.skipped, false, "the holder choice stays open");
   assert.equal(lilMonstaHolder(state), null);
   assert.equal(state.winner, null, "the missing holder has not lost the game");
   finishNight(state);
+
   const ended = applyCommand(
     state,
     { id: "lilmonsta-holder-end-night", type: "endNight", payload: {}, at: AT },
     runtime,
   );
+
   assert.equal(ended.status, "allowed", JSON.stringify(ended));
   assert.equal(state.winner, null, "an unchosen holder is not a dead Demon");
 });
@@ -215,7 +224,9 @@ test("a journal recorded before the Lil' Monsta holder-skip fix keeps its old sk
     "4": "spy",
     "5": "marionette",
   });
+
   const holderStep = stepFor(state, "lilmonsta");
+
   const skipped = applyCommand(
     state,
     {
@@ -227,8 +238,10 @@ test("a journal recorded before the Lil' Monsta holder-skip fix keeps its old sk
     },
     runtime,
   );
+
   assert.equal(skipped.status, "allowed", JSON.stringify(skipped));
   finishNight(state);
+
   const ended = applyCommand(
     state,
     {
@@ -240,6 +253,7 @@ test("a journal recorded before the Lil' Monsta holder-skip fix keeps its old sk
     },
     runtime,
   );
+
   assert.equal(ended.status, "allowed", JSON.stringify(ended));
   assert.equal(state.winner?.team, "good", "the old journal keeps its recorded result");
   assert.equal(state.winner?.reason, "demon-dead");
@@ -253,6 +267,7 @@ test("Noble requires three distinct players and records them", () => {
     source: "file",
     roles: ["noble", "chef", "empath", "goblin", "lleech"],
   };
+
   const { state, run } = startGameWith(script, {
     "1": "noble",
     "2": "chef",
@@ -260,7 +275,9 @@ test("Noble requires three distinct players and records them", () => {
     "4": "goblin",
     "5": "lleech",
   });
+
   const step = stepFor(state, "noble");
+
   const short = applyCommand(
     state,
     {
@@ -268,9 +285,10 @@ test("Noble requires three distinct players and records them", () => {
       type: "completeNightStep",
       payload: { key: step.key, targetIds: ["2", "3"] },
       at: AT,
-    } as Command,
+    },
     createRuntime(),
   );
+
   assert.equal(short.status, "rejected");
   run("completeNightStep", { key: step.key, targetIds: ["2", "3", "4"] });
   assert.deepEqual(stepFor(state, "noble").targetIds, ["2", "3", "4"]);
@@ -284,6 +302,7 @@ test("Nightwatchman wakes once and then loses the wake", () => {
     source: "file",
     roles: ["nightwatchman", "noble", "amnesiac", "goblin", "lleech"],
   };
+
   const { state, run } = startGameWith(script, {
     "1": "nightwatchman",
     "2": "noble",
@@ -291,6 +310,7 @@ test("Nightwatchman wakes once and then loses the wake", () => {
     "4": "goblin",
     "5": "lleech",
   });
+
   const first = stepFor(state, "nightwatchman");
   run("completeNightStep", { key: first.key, targetIds: ["2"] });
   assert.equal(state.players["1"].used.nightwatchmanTarget, "2");
@@ -313,6 +333,7 @@ test("Lleech poisons its host, cannot die while the host lives, and dies with th
     source: "file",
     roles: ["lleech", "chef", "empath", "poisoner", "soldier"],
   };
+
   const { state, run } = startGameWith(script, {
     "1": "lleech",
     "2": "poisoner",
@@ -320,6 +341,7 @@ test("Lleech poisons its host, cannot die while the host lives, and dies with th
     "4": "empath",
     "5": "soldier",
   });
+
   const step = stepFor(state, "lleech");
   run("completeNightStep", { key: step.key, targetIds: ["2"] });
   assert.equal(state.players["1"].used.lleechTarget, "2");
@@ -338,6 +360,7 @@ test("Goblin claim followed by that day's execution wins for evil", () => {
     source: "file",
     roles: ["goblin", "chef", "empath", "soldier", "imp"],
   };
+
   const { state, run, runtime } = startGameWith(script, {
     "1": "goblin",
     "2": "chef",
@@ -345,20 +368,23 @@ test("Goblin claim followed by that day's execution wins for evil", () => {
     "4": "soldier",
     "5": "imp",
   });
+
   finishNight(state);
   run("endNight");
-  const attemptClaim = (version?: string) =>
-    applyCommand(
-      state,
-      {
-        id: "claim-probe-" + state.day.nominations.length + "-" + (version ?? "current"),
-        type: "goblinClaim",
-        payload: { playerId: "1" },
-        at: AT,
-        ...(version ? { rulesetVersion: version } : {}),
-      },
-      runtime,
-    );
+
+  const attemptClaim = (version?: string) => {
+    const command: Command = {
+      id: "claim-probe-" + state.day.nominations.length + "-" + (version ?? "current"),
+      type: "goblinClaim",
+      payload: { playerId: "1" },
+      at: AT,
+    };
+
+    if (version) command.rulesetVersion = version;
+
+    return applyCommand(state, command, runtime);
+  };
+
   assert.equal(attemptClaim().status, "rejected", "no nomination");
   run("openNominations");
   run("nominate", { nominatorId: "2", nomineeId: "3" });
@@ -387,6 +413,7 @@ test("Goblin cannot claim after recording or resetting votes, and old journals k
     source: "file",
     roles: ["goblin", "chef", "empath", "soldier", "imp"],
   };
+
   const { state, run, runtime } = startGameWith(script, {
     "1": "goblin",
     "2": "chef",
@@ -394,24 +421,27 @@ test("Goblin cannot claim after recording or resetting votes, and old journals k
     "4": "soldier",
     "5": "imp",
   });
+
   finishNight(state);
   run("endNight");
   run("openNominations");
   run("nominate", { nominatorId: "2", nomineeId: "1" });
   const nominationId = state.day.activeNominationId!;
   run("recordVotes", { nominationId: state.day.activeNominationId!, voterIds: ["2", "3", "4"] });
-  const claim = (id: string, rulesetVersion?: string) =>
-    applyCommand(
-      state,
-      {
-        id,
-        type: "goblinClaim",
-        payload: { playerId: "1" },
-        at: AT,
-        ...(rulesetVersion ? { rulesetVersion } : {}),
-      },
-      runtime,
-    );
+
+  const claim = (id: string, rulesetVersion?: string) => {
+    const command: Command = {
+      id,
+      type: "goblinClaim",
+      payload: { playerId: "1" },
+      at: AT,
+    };
+
+    if (rulesetVersion) command.rulesetVersion = rulesetVersion;
+
+    return applyCommand(state, command, runtime);
+  };
+
   assert.equal(claim("late").status, "rejected");
   run("resetVotes", { nominationId, reason: "recount" });
   assert.equal(claim("late-reset").status, "rejected");
@@ -430,6 +460,7 @@ test("Goblin external nomination claim must be explicitly attested before record
     source: "file",
     roles: ["goblin", "chef", "empath", "soldier", "imp"],
   };
+
   const { state, run, runtime } = startGameWith(script, {
     "1": "goblin",
     "2": "chef",
@@ -437,8 +468,10 @@ test("Goblin external nomination claim must be explicitly attested before record
     "4": "soldier",
     "5": "imp",
   });
+
   finishNight(state);
   run("endNight");
+
   const attested = (id: string, confirmed: boolean) =>
     applyCommand(
       state,
@@ -450,6 +483,7 @@ test("Goblin external nomination claim must be explicitly attested before record
       },
       runtime,
     );
+
   assert.equal(attested("unconfirmed", false).status, "rejected");
   assert.equal(attested("confirmed", true).status, "allowed");
   assert.equal(state.day.nominations.length, 0, "no invented nomination");
@@ -466,6 +500,7 @@ test("Goblin external nomination claim is unavailable after a recorded tally", (
     source: "file",
     roles: ["goblin", "chef", "empath", "soldier", "imp"],
   };
+
   const { state, run, runtime } = startGameWith(script, {
     "1": "goblin",
     "2": "chef",
@@ -473,8 +508,10 @@ test("Goblin external nomination claim is unavailable after a recorded tally", (
     "4": "soldier",
     "5": "imp",
   });
+
   finishNight(state);
   run("endNight");
+
   const attested = (id: string, confirmed: boolean) =>
     applyCommand(
       state,
@@ -486,6 +523,7 @@ test("Goblin external nomination claim is unavailable after a recorded tally", (
       },
       runtime,
     );
+
   run("setVoteCount", { playerId: "1", count: 0 });
   assert.equal(attested("late", true).status, "rejected");
   run("executeByDecision", { playerId: "1" });
@@ -500,6 +538,7 @@ test("Goblin active nomination cannot claim after host tally or cancelled recoun
     source: "file",
     roles: ["goblin", "chef", "empath", "soldier", "imp"],
   };
+
   const { state, run, runtime } = startGameWith(script, {
     "1": "goblin",
     "2": "chef",
@@ -507,8 +546,10 @@ test("Goblin active nomination cannot claim after host tally or cancelled recoun
     "4": "soldier",
     "5": "imp",
   });
+
   finishNight(state);
   run("endNight");
+
   const attested = (id: string, confirmed: boolean) =>
     applyCommand(
       state,
@@ -520,6 +561,7 @@ test("Goblin active nomination cannot claim after host tally or cancelled recoun
       },
       runtime,
     );
+
   run("openNominations");
   run("nominate", { nominatorId: "2", nomineeId: "1" });
   const nominationId = state.day.activeNominationId!;
@@ -538,6 +580,7 @@ test("Goblin recount cancellation retains voting day, but the next day allows a 
     source: "file",
     roles: ["goblin", "chef", "empath", "soldier", "imp"],
   };
+
   const { state, run, runtime } = startGameWith(script, {
     "1": "goblin",
     "2": "chef",
@@ -545,10 +588,12 @@ test("Goblin recount cancellation retains voting day, but the next day allows a 
     "4": "soldier",
     "5": "imp",
   });
+
   finishNight(state);
   run("endNight");
   state.journal = { base: null, entries: [] };
   state.applied = {};
+
   const attested = (id: string, confirmed: boolean) =>
     applyCommand(
       state,
@@ -560,6 +605,7 @@ test("Goblin recount cancellation retains voting day, but the next day allows a 
       },
       runtime,
     );
+
   run("openNominations");
   run("nominate", { nominatorId: "2", nomineeId: "1" });
   const nominationId = state.day.activeNominationId!;
@@ -573,6 +619,7 @@ test("Goblin recount cancellation retains voting day, but the next day allows a 
   assert.equal(attested("external-late", true).status, "rejected");
   const replayed = replay(state.journal);
   assert.equal(replayed.ok, true);
+
   if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
   run("endDay");
   run("startNight");
@@ -590,6 +637,7 @@ test("Cancelling a tracked nomination does not erase an external Goblin claim", 
     source: "file",
     roles: ["goblin", "chef", "empath", "soldier", "imp"],
   };
+
   const { state, run, runtime } = startGameWith(script, {
     "1": "goblin",
     "2": "chef",
@@ -597,8 +645,10 @@ test("Cancelling a tracked nomination does not erase an external Goblin claim", 
     "4": "soldier",
     "5": "imp",
   });
+
   finishNight(state);
   run("endNight");
+
   const attested = (id: string, confirmed: boolean) =>
     applyCommand(
       state,
@@ -610,6 +660,7 @@ test("Cancelling a tracked nomination does not erase an external Goblin claim", 
       },
       runtime,
     );
+
   assert.equal(attested("external-claim", true).status, "allowed");
   run("openNominations");
   run("nominate", { nominatorId: "2", nomineeId: "1" });
@@ -627,6 +678,7 @@ test("A legacy recount and cancellation cannot reopen a current Goblin claim win
     source: "file",
     roles: ["goblin", "chef", "empath", "soldier", "imp"],
   };
+
   const { state, run, runtime } = startGameWith(script, {
     "1": "goblin",
     "2": "chef",
@@ -634,8 +686,10 @@ test("A legacy recount and cancellation cannot reopen a current Goblin claim win
     "4": "soldier",
     "5": "imp",
   });
+
   finishNight(state);
   run("endNight");
+
   const attested = (id: string, confirmed: boolean) =>
     applyCommand(
       state,
@@ -647,17 +701,21 @@ test("A legacy recount and cancellation cannot reopen a current Goblin claim win
       },
       runtime,
     );
+
   run("openNominations");
   run("nominate", { nominatorId: "2", nomineeId: "1" });
   const nominationId = state.day.activeNominationId!;
-  const legacy = (type: Command["type"], payload: Record<string, unknown>) => {
+
+  const legacy = (type: Command["type"], payload: ExternalRecord) => {
     const result = applyCommand(
       state,
       { id: "legacy-" + type, type, payload, at: AT, rulesetVersion: "tb-bmr-snv-2026-12-25.1" },
       runtime,
     );
+
     assert.equal(result.status, "allowed");
   };
+
   legacy("recordVotes", { nominationId, voterIds: ["2", "3", "4"] });
   legacy("resetVotes", { nominationId, reason: "old recount" });
   legacy("cancelNomination", { nominationId });
@@ -674,6 +732,7 @@ test("Yaggababble kills the players named on a later night", () => {
     source: "file",
     roles: ["yaggababble", "chef", "empath", "poisoner", "soldier"],
   };
+
   const { state, run } = startGameWith(script, {
     "1": "yaggababble",
     "2": "poisoner",
@@ -681,6 +740,7 @@ test("Yaggababble kills the players named on a later night", () => {
     "4": "empath",
     "5": "soldier",
   });
+
   const first = stepFor(state, "yaggababble");
   assert.equal(first.targetMode, "none");
   finishNight(state);
@@ -702,9 +762,11 @@ test("initial Lil' Monsta holder neighbors the Marionette but later holders are 
     "4": "spy",
     "5": "marionette",
   } as const;
+
   for (const validId of ["1", "4"]) {
     const { state, runtime, run } = startGameWith(comradeDemonScript(), assignment);
     const holderStep = stepFor(state, "lilmonsta");
+
     for (const invalidId of ["2", "3", "5"]) {
       const rejected = applyCommand(
         state,
@@ -716,14 +778,18 @@ test("initial Lil' Monsta holder neighbors the Marionette but later holders are 
         },
         runtime,
       );
+
       assert.equal(rejected.status, "rejected");
       assert.equal(rejected.errorCode, "error.marionette-neighbor");
       assert.equal(lilMonstaHolder(state), null);
     }
+
     run("completeNightStep", { key: holderStep.key, targetIds: [validId] });
     assert.equal(lilMonstaHolder(state)?.id, validId);
   }
+
   const { state, runtime } = startGameWith(comradeDemonScript(), assignment);
+
   const result = applyCommand(
     state,
     {
@@ -735,6 +801,7 @@ test("initial Lil' Monsta holder neighbors the Marionette but later holders are 
     },
     runtime,
   );
+
   assert.equal(result.status, "allowed");
   assert.equal(lilMonstaHolder(state)?.id, "2");
 });
@@ -745,38 +812,34 @@ test("Sentinel permits one extra or one fewer Outsider, never two", () => {
     const state = createGame(count);
     const runtime = createRuntime();
     let id = 0;
-    const run = (
-      type: Command["type"],
-      payload: Record<string, unknown>,
-      rulesetVersion?: string,
-    ) =>
-      applyCommand(
-        state,
-        {
-          id: "sentinel-" + ++id,
-          type,
-          payload,
-          at: AT,
-          ...(rulesetVersion ? { rulesetVersion } : {}),
-        } as Command,
-        runtime,
-      );
-    assert.equal(
-      run("bagUpdate", {
-        patch: {
-          script,
-          count,
-          resetRoster: true,
-          roles,
-          bluffs: [],
-          ...(script.fabled?.includes("revolutionary") ? { revolutionaryManual: true } : {}),
-          drunkShownId: roles.includes("drunk") ? "fisherman" : null,
-          lunaticShownId: roles.includes("lunatic") ? "lleech" : null,
-        },
-      }).status,
-      "allowed",
-    );
+
+    const run = (type: Command["type"], payload: ExternalRecord, rulesetVersion?: string) => {
+      const command: Command = {
+        id: "sentinel-" + ++id,
+        type,
+        payload,
+        at: AT,
+      };
+
+      if (rulesetVersion) command.rulesetVersion = rulesetVersion;
+
+      return applyCommand(state, command, runtime);
+    };
+
+    const patch: ExternalRecord = {
+      script,
+      count,
+      resetRoster: true,
+      roles,
+      bluffs: [],
+      drunkShownId: roles.includes("drunk") ? "fisherman" : null,
+      lunaticShownId: roles.includes("lunatic") ? "lleech" : null,
+    };
+
+    if (script.fabled?.includes("revolutionary")) patch.revolutionaryManual = true;
+    assert.equal(run("bagUpdate", { patch }).status, "allowed");
     assert.deepEqual(state.script.fabled, script.fabled);
+
     if (expected) {
       assert.deepEqual(
         bagSummary(state).required,
@@ -784,6 +847,7 @@ test("Sentinel permits one extra or one fewer Outsider, never two", () => {
         "read model agrees with legal bag",
       );
       const swapFrom = roles[0]!;
+
       const swaps = swapCandidates({
         count,
         roles,
@@ -791,7 +855,9 @@ test("Sentinel permits one extra or one fewer Outsider, never two", () => {
         from: swapFrom,
         sentinel: true,
       });
+
       assert.ok(swaps.length, "a legal shifted bag allows a same-team swap");
+
       const swapped = swapBagRole(
         {
           ...state.setup,
@@ -806,6 +872,7 @@ test("Sentinel permits one extra or one fewer Outsider, never two", () => {
         script.roles,
         () => 0.5,
       );
+
       assert.ok(swapped);
       assert.deepEqual(
         bagCounts(swapped.roles),
@@ -813,15 +880,18 @@ test("Sentinel permits one extra or one fewer Outsider, never two", () => {
         "swap preserves effective team counts",
       );
     }
+
     const assignment = Object.fromEntries(roles.map((role, i) => [String(i + 1), role]));
     const started = run("startGame", { options: { assignment } });
     assert.equal(started.status === "allowed", expected, JSON.stringify(started));
+
     if (expected) {
       const restored = replay(state.journal);
       assert.equal(restored.ok, true, JSON.stringify(restored));
       assert.deepEqual(canonicalState(restored.state), canonicalState(state));
     }
   };
+
   testBag(["highpriestess", "amnesiac", "drunk", "goblin", "lleech"], true);
   testBag(["highpriestess", "amnesiac", "fisherman", "goblin", "lleech"], true);
   testBag(["highpriestess", "drunk", "lunatic", "goblin", "lleech"], false);
@@ -836,6 +906,7 @@ test("Sentinel permits one extra or one fewer Outsider, never two", () => {
 test("old bag journal still drops Fabled exactly as before", () => {
   const state = createGame(5);
   const runtime = createRuntime();
+
   const result = applyCommand(
     state,
     {
@@ -854,6 +925,7 @@ test("old bag journal still drops Fabled exactly as before", () => {
     },
     runtime,
   );
+
   assert.equal(result.status, "allowed");
   assert.equal(state.script.fabled, undefined);
   const restored = replay(state.journal);

@@ -26,7 +26,9 @@ import {
 import type { RoleId, Script } from "./types.ts";
 
 export type RoleTeam = "townsfolk" | "outsider" | "minion" | "demon";
+
 export type BagError = { code: string; message: string };
+
 export type CustomProfile = {
   key: string;
   townsfolk: string[];
@@ -34,7 +36,9 @@ export type CustomProfile = {
   minion: string[];
   demon: string[];
 };
+
 type BagFailure = { ok: false; code: string };
+
 export type BagSuccess = {
   ok: true;
   roles: RoleId[];
@@ -48,6 +52,7 @@ export type BagSuccess = {
   evilTwinGoodId: RoleId | null;
   errors: BagError[];
 };
+
 export type BagExtras = {
   bluffs: RoleId[];
   drunkShownId: RoleId | null;
@@ -59,13 +64,18 @@ export type BagExtras = {
   balloonistOutsider?: 0 | 1;
   evilTwinGoodId: RoleId | null;
 };
+
 export type PresetBag = BagExtras & {
   roles: RoleId[];
   errors: BagError[];
   valid: boolean;
 };
 
-export const PRESET_POOLS: Record<string, RoleId[]> = {
+interface PresetPoolTable {
+  readonly [scriptId: string]: RoleId[];
+}
+
+export const PRESET_POOLS: PresetPoolTable = {
   tb: ALL_ROLES,
   bmr: BMR_ALL,
   snv: SNV_ALL,
@@ -75,7 +85,11 @@ export const PRESET_POOLS: Record<string, RoleId[]> = {
   catfishing: CATFISHING_ROLES.slice(),
 };
 
-export const PRESET_LABELS: Record<string, string[]> = {
+interface PresetStringListTable {
+  readonly [scriptId: string]: string[];
+}
+
+export const PRESET_LABELS: PresetStringListTable = {
   tb: ["preset.tb.0.label", "preset.tb.1.label", "preset.tb.2.label"],
   bmr: ["preset.bmr.0.label", "preset.bmr.1.label", "preset.bmr.2.label"],
   snv: ["preset.snv.0.label", "preset.snv.1.label", "preset.snv.2.label"],
@@ -97,7 +111,7 @@ export const PRESET_LABELS: Record<string, string[]> = {
   ],
 };
 
-export const PRESET_NOTES: Record<string, string[]> = {
+export const PRESET_NOTES: PresetStringListTable = {
   tb: ["preset.tb.0.note", "preset.tb.1.note", "preset.tb.2.note"],
   bmr: ["preset.bmr.0.note", "preset.bmr.1.note", "preset.bmr.2.note"],
   snv: ["preset.snv.0.note", "preset.snv.1.note", "preset.snv.2.note"],
@@ -117,7 +131,15 @@ export const PRESET_NOTES: Record<string, string[]> = {
 
 // Player count -> three rosters. Strings keep the table readable; each roster
 // is split once at module load.
-const ROSTER_TEXT: Record<string, Record<number, string[]>> = {
+interface RosterCounts {
+  readonly [count: number]: string[];
+}
+
+interface RosterTextTable {
+  readonly [scriptId: string]: RosterCounts;
+}
+
+const ROSTER_TEXT: RosterTextTable = {
   tb: {
     5: [
       "chef empath fortuneteller poisoner imp",
@@ -462,12 +484,15 @@ export const PRESETS = Object.fromEntries(
 export function presetPool(script: Script | null | undefined): RoleId[] {
   if (!script) return [];
   const pool = Object.hasOwn(PRESET_POOLS, script.id) ? PRESET_POOLS[script.id] : undefined;
+
   if (pool) return pool.slice();
+
   return Array.isArray(script.roles) ? script.roles.slice() : [];
 }
 
 function unusedGood(pool: RoleId[], used: Set<RoleId>, drunkenMask: RoleId | null): RoleId[] {
   const good = pool.filter((id) => !used.has(id) && id !== drunkenMask && isGoodRole(id));
+
   return good
     .filter((id) => roleTeam(id) === "townsfolk")
     .concat(good.filter((id) => roleTeam(id) === "outsider"));
@@ -478,21 +503,27 @@ function unusedGood(pool: RoleId[], used: Set<RoleId>, drunkenMask: RoleId | nul
 // choices.
 export function deriveBagExtras(count: number, roles: RoleId[], pool: RoleId[] = []): BagExtras {
   const used = new Set(roles);
+
   const drunkShownId = used.has("drunk")
     ? pool.find((id) => roleTeam(id) === "townsfolk" && !used.has(id)) || null
     : null;
+
   const lilMonsta = pool.includes("lilmonsta") && !roles.some((id) => roleTeam(id) === "demon");
+
   const bluffs =
     !lilMonsta && requiredBluffs(count) === 3
       ? unusedGood(pool, used, drunkShownId).slice(0, 3)
       : [];
+
   const demon =
     roles.find((id) => roleTeam(id) === "demon") ||
     pool.find((id) => roleTeam(id) === "demon") ||
     null;
+
   const marionetteShownId = used.has("marionette")
     ? pool.find((id) => !used.has(id) && isGoodRole(id)) || null
     : null;
+
   return {
     bluffs,
     drunkShownId,
@@ -509,10 +540,12 @@ export function deriveBagExtras(count: number, roles: RoleId[], pool: RoleId[] =
 export function presetBag(scriptId: string, count: number, variant = 0): PresetBag | null {
   const table = Object.hasOwn(PRESETS, scriptId) ? PRESETS[scriptId] : undefined;
   const roster = table && table[count] && table[count][variant];
+
   if (!roster) return null;
   const pool = Object.hasOwn(PRESET_POOLS, scriptId) ? PRESET_POOLS[scriptId]! : [];
   const roles = /** @type {RoleId[]} */ (roster.slice());
   const bag = { roles, ...deriveBagExtras(count, roles, pool) };
+
   const errors = bagErrors({
     count,
     roles: bag.roles,
@@ -522,6 +555,7 @@ export function presetBag(scriptId: string, count: number, variant = 0): PresetB
     lunaticShownId: bag.lunaticShownId,
     pool,
   });
+
   return { ...bag, valid: errors.length === 0, errors };
 }
 
@@ -529,10 +563,9 @@ export function officialPreset(scriptId: string, count: number, variant = 0): Pr
   return presetBag(scriptId, count, variant);
 }
 
-export function presetCardKeys(
-  scriptId: string,
-  variant: number,
-): { labelKey: string; noteKey: string } {
+const REQUIRED_TEAMS: readonly RoleTeam[] = ["townsfolk", "outsider", "minion"];
+
+export function presetCardKeys(scriptId: string, variant: number) {
   return {
     labelKey: PRESET_LABELS[scriptId]![variant]!,
     noteKey: PRESET_NOTES[scriptId]![variant]!,
@@ -655,13 +688,17 @@ const CUSTOM_PROFILES: CustomProfile[] = [
   },
 ];
 
-export const CUSTOM_LABELS: Record<string, string> = {
+interface StringTable {
+  readonly [key: string]: string;
+}
+
+export const CUSTOM_LABELS: StringTable = {
   info: "custom.info.label",
   balanced: "custom.balanced.label",
   chaos: "custom.chaos.label",
 };
 
-export const CUSTOM_NOTES: Record<string, string> = {
+export const CUSTOM_NOTES: StringTable = {
   info: "custom.info.note",
   balanced: "custom.balanced.note",
   chaos: "custom.chaos.note",
@@ -669,31 +706,37 @@ export const CUSTOM_NOTES: Record<string, string> = {
 
 function seedOf(text: string): number {
   let hash = 2166136261;
+
   for (let index = 0; index < text.length; index += 1) {
     hash ^= text.charCodeAt(index);
     hash = Math.imul(hash, 16777619);
   }
+
   return hash >>> 0;
 }
 
 function rand(seed: number): () => number {
   let value = seed >>> 0;
+
   return () => {
     value = (value + 0x6d2b79f5) >>> 0;
     let mixed = Math.imul(value ^ (value >>> 15), 1 | value);
     mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed);
+
     return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
   };
 }
 
 function shuffled(list: RoleId[], rng: () => number): RoleId[] {
   const out = list.slice();
+
   for (let index = out.length - 1; index > 0; index -= 1) {
     const other = Math.floor(rng() * (index + 1));
     const temp = out[index]!;
     out[index] = out[other]!;
     out[other] = temp;
   }
+
   return out;
 }
 
@@ -702,6 +745,7 @@ function scoreOf(id: RoleId, prefs: string[] = []): number {
   prefs.forEach((tag, index) => {
     if (TAG_SETS[tag] && TAG_SETS[tag].has(id)) score += prefs.length - index;
   });
+
   return score;
 }
 
@@ -714,10 +758,13 @@ function orderedByPreference(list: RoleId[], prefs: string[], rng: () => number)
 
 function teamsIn(pool: RoleId[]): Record<RoleTeam, RoleId[]> {
   const teams: Record<RoleTeam, RoleId[]> = { townsfolk: [], outsider: [], minion: [], demon: [] };
+
   for (const id of pool) {
     const team = roleTeam(id);
+
     if (team) teams[team].push(id);
   }
+
   return teams;
 }
 
@@ -725,6 +772,7 @@ function sameSet(left: RoleId[], right: RoleId[]): boolean {
   if (left.length !== right.length) return false;
   const a = left.slice().sort().join(",");
   const b = right.slice().sort().join(",");
+
   return a === b;
 }
 
@@ -735,19 +783,24 @@ function buildCustomBag(
   rng: () => number,
 ): BagFailure | BagSuccess {
   const base = COMPOSITION[count];
+
   if (!base) return { ok: false, code: "count" };
   const teams = teamsIn(pool);
   const demons = teams.demon.filter((id) => id !== "lilmonsta");
+
   if (!demons.length) return { ok: false, code: "no-demon" };
+
   if (teams.minion.length < base[2]) return { ok: false, code: "no-minions" };
 
   const minions = orderedByPreference(teams.minion, profile.minion, rng).slice(0, base[2]);
   let demon = null;
   let shift = 0;
+
   for (const candidate of orderedByPreference(demons, profile.demon, rng)) {
     const candidateShift = outsiderShift([...minions, candidate], 1);
     const townCount = base[0] - candidateShift;
     const outsiderCount = base[1] + candidateShift;
+
     if (
       townCount >= 0 &&
       outsiderCount >= 0 &&
@@ -759,9 +812,12 @@ function buildCustomBag(
       break;
     }
   }
+
   if (!demon) {
     if (teams.outsider.length < base[1]) return { ok: false, code: "no-outsiders" };
+
     if (teams.townsfolk.length < base[0]) return { ok: false, code: "no-townsfolk" };
+
     return { ok: false, code: "no-demon" };
   }
 
@@ -769,21 +825,26 @@ function buildCustomBag(
     0,
     base[1] + shift,
   );
+
   if (outsiders.length < base[1] + shift) return { ok: false, code: "no-outsiders" };
+
   const townsfolk = orderedByPreference(teams.townsfolk, profile.townsfolk, rng).slice(
     0,
     base[0] - shift,
   );
+
   if (townsfolk.length < base[0] - shift) return { ok: false, code: "no-townsfolk" };
 
   if (outsiders.includes("drunk")) {
     const unusedTownsfolk = teams.townsfolk.filter((id) => !townsfolk.includes(id));
+
     if (!unusedTownsfolk.length) {
       const replacement = orderedByPreference(
         teams.outsider.filter((id) => !outsiders.includes(id)),
         profile.outsider,
         rng,
       )[0];
+
       if (!replacement) return { ok: false, code: "no-drunk-mask" };
       outsiders = outsiders.map((id) => (id === "drunk" ? replacement : id));
     }
@@ -792,6 +853,7 @@ function buildCustomBag(
   /** @type {RoleId[]} */
   const roles = [...townsfolk, ...outsiders, ...minions, demon];
   const bag = { roles, ...deriveBagExtras(count, roles, pool) };
+
   const errors = bagErrors({
     count,
     roles: bag.roles,
@@ -801,40 +863,53 @@ function buildCustomBag(
     lunaticShownId: bag.lunaticShownId,
     pool,
   });
+
   if (errors.length) return { ok: false, code: "invalid" };
+
   return { ok: true, ...bag, errors: [] };
 }
 
 export type CustomProblem = { key: string; code: string };
+
 export type CustomSuggestion = BagSuccess & {
   key: string;
   labelKey: string;
   noteKey: string;
 };
 
-export function customSuggestions(
-  count: number,
-  pool: RoleId[] = [],
-): { suggestions: CustomSuggestion[]; problems: Array<string | CustomProblem> } {
+export interface CustomSuggestionsResult {
+  suggestions: CustomSuggestion[];
+  problems: Array<string | CustomProblem>;
+}
+
+export function customSuggestions(count: number, pool: RoleId[] = []): CustomSuggestionsResult {
   const cleanPool = [...new Set(pool)].filter(isSupportedRole);
+
   if (isMixedEdition(cleanPool)) return { suggestions: [], problems: ["mixed-edition"] };
+
   if (!Number.isInteger(count) || count < 5 || count > 15) {
     return { suggestions: [], problems: ["count"] };
   }
+
   const seedBase = cleanPool.slice().sort().join(",");
   const suggestions: CustomSuggestion[] = [];
   const problems: Array<string | CustomProblem> = [];
+
   for (const profile of CUSTOM_PROFILES) {
     let bag = null;
     let lastCode = "invalid";
+
     for (let attempt = 0; attempt < 12 && !bag; attempt += 1) {
       const rng = rand(seedOf(seedBase + "|" + count + "|" + profile.key + "|" + attempt));
       const candidate = buildCustomBag(count, cleanPool, profile, rng);
       lastCode = candidate.ok ? "duplicate" : candidate.code;
+
       if (!candidate.ok) continue;
+
       if (suggestions.some((entry) => sameSet(entry.roles, candidate.roles))) continue;
       bag = candidate;
     }
+
     if (bag) {
       suggestions.push({
         key: profile.key,
@@ -846,6 +921,7 @@ export function customSuggestions(
       problems.push({ key: profile.key, code: lastCode });
     }
   }
+
   return { suggestions, problems };
 }
 
@@ -875,10 +951,13 @@ export function bagFixHints({
   balloonistOutsider = 0,
 }: BagOptions): BagFixHint[] {
   const hints: BagFixHint[] = [];
+
   if (isMixedEdition(pool)) hints.push({ code: "mixed-edition" });
   const required = compositionFor(count, roles, godfatherOutsider, balloonistOutsider);
+
   if (!required) return hints;
   const got = bagCounts(roles);
+
   for (const team of TEAMS) {
     if (got[team] < required[team]) {
       hints.push({ code: "need-team", team, missing: required[team] - got[team] });
@@ -886,7 +965,9 @@ export function bagFixHints({
       hints.push({ code: "remove-team", team, extra: got[team] - required[team] });
     }
   }
+
   if (got.demon === 0) hints.push({ code: "need-demon" });
+
   return hints;
 }
 
@@ -901,17 +982,24 @@ export function resizeBag({
   balloonistOutsider = 0,
 }: BagOptions): RoleId[] {
   const kept: RoleId[] = [];
+
   for (const id of roles) {
     if (pool.includes(id) && !kept.includes(id)) kept.push(id);
   }
+
   const demons = kept.filter((id) => roleTeam(id) === "demon");
+
   for (let index = kept.length - 1; index >= 0; index -= 1) {
     if (roleTeam(kept[index]!) === "demon" && kept[index] !== demons[0]) kept.splice(index, 1);
   }
+
   const required = compositionFor(count, kept, godfatherOutsider, balloonistOutsider);
+
   if (!required) return kept.slice(0, count);
-  for (const team of ["townsfolk", "outsider", "minion"] as RoleTeam[]) {
+
+  for (const team of REQUIRED_TEAMS) {
     let excess = bagCounts(kept)[team] - required[team];
+
     for (let index = kept.length - 1; index >= 0 && excess > 0; index -= 1) {
       if (roleTeam(kept[index]!) === team) {
         kept.splice(index, 1);
@@ -919,9 +1007,11 @@ export function resizeBag({
       }
     }
   }
+
   for (let index = kept.length - 1; index >= 0 && kept.length > count; index -= 1) {
     if (roleTeam(kept[index]!) !== "demon") kept.splice(index, 1);
   }
+
   return kept;
 }
 
@@ -939,21 +1029,26 @@ export function repairBag({
 }: BagOptions): RepairedBag | null {
   const allowed = new Set(pool);
   const kept: RoleId[] = [];
+
   for (const id of roles) {
     if (allowed.has(id) && !kept.includes(id)) kept.push(id);
   }
 
   const demons = kept.filter((id) => roleTeam(id) === "demon");
+
   for (let index = kept.length - 1; index >= 0; index -= 1) {
     if (roleTeam(kept[index]!) === "demon" && kept[index] !== demons[0]) kept.splice(index, 1);
   }
+
   if (!kept.some((id) => roleTeam(id) === "demon")) {
     const demon = pool.find((id) => roleTeam(id) === "demon");
+
     if (!demon) return null;
     kept.push(demon);
   }
 
   let required = compositionFor(count, kept, godfatherOutsider, balloonistOutsider);
+
   if (!required) return null;
 
   if (
@@ -962,15 +1057,18 @@ export function repairBag({
   ) {
     kept.splice(kept.indexOf("drunk"), 1);
     const replacement = pool.find((id) => roleTeam(id) === "outsider" && !kept.includes(id));
+
     if (!replacement) return null;
     kept.push(replacement);
     const nextRequired = compositionFor(count, kept, godfatherOutsider, balloonistOutsider);
+
     if (!nextRequired) return null;
     required = nextRequired;
   }
 
-  for (const team of ["townsfolk", "outsider", "minion"] as RoleTeam[]) {
+  for (const team of REQUIRED_TEAMS) {
     let excess = bagCounts(kept)[team] - required[team];
+
     for (let index = kept.length - 1; index >= 0 && excess > 0; index -= 1) {
       if (roleTeam(kept[index]!) === team) {
         kept.splice(index, 1);
@@ -979,23 +1077,28 @@ export function repairBag({
     }
   }
 
-  for (const team of ["townsfolk", "outsider", "minion"] as RoleTeam[]) {
+  for (const team of REQUIRED_TEAMS) {
     let missing = required[team] - bagCounts(kept)[team];
+
     if (missing <= 0) continue;
     const unusedTownsfolk = pool.some((id) => roleTeam(id) === "townsfolk" && !kept.includes(id));
+
     const candidates = pool.filter(
       (id) => roleTeam(id) === team && !kept.includes(id) && !(id === "drunk" && !unusedTownsfolk),
     );
+
     for (const id of candidates) {
       if (missing <= 0) break;
       kept.push(id);
       missing -= 1;
     }
+
     if (missing > 0) return null;
   }
 
   if (kept.length !== count) return null;
   const extras = deriveBagExtras(count, kept, pool);
+
   const errors = bagErrors({
     count,
     roles: kept,
@@ -1006,7 +1109,9 @@ export function repairBag({
     godfatherOutsider,
     balloonistOutsider,
   });
+
   if (errors.length) return null;
+
   return { roles: kept, ...extras, balloonistOutsider, errors: [] };
 }
 
@@ -1028,6 +1133,7 @@ export type BagMechanics = {
 
 export function bagMechanics(roles: RoleId[] = []): BagMechanics {
   const set = new Set(roles);
+
   return {
     shift: outsiderShift(roles, 1),
     baron: set.has("baron"),

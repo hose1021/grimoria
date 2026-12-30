@@ -18,6 +18,7 @@ test("the scenario runner refuses a filter that matches no scenario", async () =
     (error: Error & { code?: number; stderr?: string }) => {
       assert.equal(error.code, 2);
       assert.match(error.stderr ?? "", /nothing would run/);
+
       return true;
     },
   );

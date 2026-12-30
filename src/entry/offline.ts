@@ -4,9 +4,15 @@ import { saveIfNeeded, state } from "./store.ts";
 
 // Opportunistic checks only; the opening check is never throttled.
 const CHECK_INTERVAL = 30 * 60 * 1000;
+
 // The waiting worker activates promptly; past this the prompt asks for a retry.
 const ACTIVATION_TIMEOUT = 5000;
-const PHASE_MESSAGES: Record<string, string> = {
+
+interface PhaseMessages {
+  [phase: string]: string;
+}
+
+const PHASE_MESSAGES: PhaseMessages = {
   downloading: "updateDownloading",
   applying: "updateApplying",
   activateFailed: "updateActivateFailed",
@@ -16,7 +22,9 @@ const PHASE_MESSAGES: Record<string, string> = {
 export async function prepareOffline(flushNotes: () => boolean): Promise<void> {
   const banner = document.getElementById("update-banner");
   const message = document.getElementById("update-message");
+  // SAFETY: the update banner buttons are standard HTMLButtonElement nodes in index.html.
   const updateButton = document.getElementById("update-now") as HTMLButtonElement | null;
+  // SAFETY: the update banner buttons are standard HTMLButtonElement nodes in index.html.
   const laterButton = document.getElementById("update-later") as HTMLButtonElement | null;
 
   let phase = "idle";
@@ -40,6 +48,7 @@ export async function prepareOffline(flushNotes: () => boolean): Promise<void> {
 
   function setPhase(next: string): void {
     phase = next;
+
     if (!(banner && message && updateButton && laterButton)) return;
     const busy = next === "applying" || next === "downloading";
     banner.dataset.state = next;
@@ -57,13 +66,16 @@ export async function prepareOffline(flushNotes: () => boolean): Promise<void> {
 
   function saveForUpdate(): boolean {
     let ok = false;
+
     try {
       ok = flushNotes() && saveIfNeeded();
     } catch {
       // Treat a throwing storage adapter the same as a rejected write.
     }
+
     if (ok) return true;
     setPhase("saveFailed");
+
     return false;
   }
 
@@ -76,34 +88,48 @@ export async function prepareOffline(flushNotes: () => boolean): Promise<void> {
   async function activate(confirmed: boolean): Promise<void> {
     if (reloadPending) {
       if (confirmed) reloadUpdatedPage();
+
       return;
     }
+
     if (phase === "applying") return;
     const worker = registration?.waiting;
+
     if (!worker) {
       setPhase("idle");
+
       return;
     }
+
     setPhase("applying");
     // Let the applying state paint even when the tab is backgrounded.
     await new Promise<void>((resolve) => setTimeout(resolve, 0));
+
     if (reloadPending) return;
+
     if (activeGame() && !confirmed) {
       setPhase("available");
+
       return;
     }
+
     if (!saveForUpdate()) return;
+
     if (registration?.waiting !== worker) {
       setPhase("idle");
+
       return;
     }
+
     try {
       approvedWorker = confirmed ? worker : null;
       worker.postMessage({ type: "SKIP_WAITING" });
     } catch {
       setPhase("activateFailed");
+
       return;
     }
+
     clearTimeout(activationTimer);
     activationTimer = setTimeout(() => {
       if (phase === "applying") setPhase("activateFailed");
@@ -127,6 +153,7 @@ export async function prepareOffline(flushNotes: () => boolean): Promise<void> {
 
   if (!("serviceWorker" in navigator)) {
     paint();
+
     return;
   }
 
@@ -135,10 +162,13 @@ export async function prepareOffline(flushNotes: () => boolean): Promise<void> {
     if (reloading || !navigator.serviceWorker.controller) return;
     clearTimeout(activationTimer);
     reloadPending = true;
+
     if (activeGame() && approvedWorker !== navigator.serviceWorker.controller) {
       setPhase("available");
+
       return;
     }
+
     reloadUpdatedPage();
   });
 
@@ -146,10 +176,14 @@ export async function prepareOffline(flushNotes: () => boolean): Promise<void> {
     const reg = await navigator.serviceWorker.register(assetUrl("sw.js"), {
       updateViaCache: "none",
     });
+
     registration = reg;
+
     const installed = (worker: ServiceWorker): void => {
       if (worker.state !== "installed" || worker === deferredWorker) return;
+
       if (!navigator.serviceWorker.controller) return;
+
       if (
         reloadPending ||
         phase === "applying" ||
@@ -159,22 +193,29 @@ export async function prepareOffline(flushNotes: () => boolean): Promise<void> {
         return;
       offeredWorker = worker;
       setPhase("available");
+
       if (!activeGame() && automatic.has(worker)) void activate(false);
     };
+
     const watch = (worker: ServiceWorker | null | undefined): void => {
       if (!worker) return;
+
       const statechange = (): void => {
         if (worker.state === "installing" && phase === "idle" && navigator.serviceWorker.controller)
           setPhase("downloading");
+
         if (worker.state === "redundant" && phase === "downloading") setPhase("idle");
         installed(worker);
       };
+
       statechange();
       worker.addEventListener("statechange", statechange);
     };
+
     const adopt = (): void => {
       for (const worker of [reg.installing, reg.waiting]) if (worker) automatic.add(worker);
     };
+
     watch(reg.installing);
     // An install can finish before this event is delivered, which leaves
     // `installing` empty while the worker already waits.
@@ -183,11 +224,13 @@ export async function prepareOffline(flushNotes: () => boolean): Promise<void> {
     // The opening check runs before the throttle.
     adopt();
     const alreadyWaiting = reg.waiting;
+
     if (alreadyWaiting) installed(alreadyWaiting);
     lastCheck = Date.now();
     await reg.update().catch(() => {});
     adopt();
     watch(reg.installing);
+
     // A registration can resolve before it exposes the worker that is already
     // waiting, so the adopt() calls above can miss it. The opening check still
     // owns that worker, so re-check after the
@@ -197,8 +240,10 @@ export async function prepareOffline(flushNotes: () => boolean): Promise<void> {
       automatic.add(reg.waiting);
       installed(reg.waiting);
     };
+
     // A worker offered before the network check may have been deferred by now.
     if (reg.waiting !== alreadyWaiting) applyWaiting();
+
     if (!reg.waiting) {
       setTimeout(applyWaiting, 0);
       setTimeout(applyWaiting, 250);
@@ -209,10 +254,12 @@ export async function prepareOffline(flushNotes: () => boolean): Promise<void> {
     const checkForUpdate = (force = false): void => {
       if (!navigator.onLine || document.visibilityState !== "visible") return;
       const now = Date.now();
+
       if (!force && now - lastCheck < CHECK_INTERVAL) return;
       lastCheck = now;
       reg.update().catch(() => {});
     };
+
     window.addEventListener("online", () => checkForUpdate(true));
     window.addEventListener("pageshow", () => checkForUpdate());
     document.addEventListener("visibilitychange", () => {

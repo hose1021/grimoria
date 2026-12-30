@@ -15,7 +15,7 @@ function write(root: string, path: string, content: string): void {
   writeFileSync(join(root, path), content);
 }
 
-function json(value: unknown): string {
+function json(value: ExternalValue): string {
   return `${JSON.stringify(value, null, 2)}\n`;
 }
 
@@ -53,10 +53,12 @@ function releaseState(version: string, extra: string[] = []): string {
   ].join("\n");
 }
 
-function repository(): { root: string; base: string } {
+function repository() {
   const root = mkdtempSync(join(tmpdir(), "release-metadata-"));
+
   const git = (args: string[]): string =>
     execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+
   git(["init", "-q", "-b", "dev"]);
   git(["config", "user.email", "test@example.com"]);
   git(["config", "user.name", "Test"]);
@@ -72,12 +74,14 @@ function repository(): { root: string; base: string } {
   write(root, "src/app.ts", "export const app = true;\n");
   git(["add", "."]);
   git(["commit", "-qm", "base"]);
+
   return { root, base: git(["rev-parse", "HEAD"]) };
 }
 
 function bump(root: string, options: { lock?: boolean } = {}): void {
   write(root, "VERSION", `${NEXT_VERSION}\n`);
   write(root, "package.json", manifest(NEXT_VERSION));
+
   if (options.lock !== false) write(root, "package-lock.json", lock(NEXT_VERSION));
   write(
     root,
@@ -94,6 +98,7 @@ function commit(root: string): void {
 
 test("a version bump that touches release metadata only passes", () => {
   const { root, base } = repository();
+
   try {
     bump(root);
     commit(root);
@@ -108,6 +113,7 @@ test("a version bump that touches release metadata only passes", () => {
 
 test("a release without the lock version change passes", () => {
   const { root, base } = repository();
+
   try {
     bump(root, { lock: false });
     commit(root);
@@ -132,8 +138,10 @@ test("a dependency, script or lock dependency change fails the exemption", () =>
       write(root, "package-lock.json", lock(NEXT_VERSION, { dependency: "2.0.0" }));
     },
   ];
+
   for (const change of cases) {
     const { root, base } = repository();
+
     try {
       change(root);
       commit(root);
@@ -153,8 +161,10 @@ test("a runtime, workflow or verification change is not release metadata", () =>
     "scripts/check-risk-tier.ts",
     "docs/audits/verification-gates/test-manifest.json",
   ];
+
   for (const path of cases) {
     const { root, base } = repository();
+
     try {
       bump(root);
       write(root, path, "changed\n");
@@ -171,6 +181,7 @@ test("a runtime, workflow or verification change is not release metadata", () =>
 
 test("an empty commit range is not release metadata", () => {
   const { root, base } = repository();
+
   try {
     const result = releaseMetadataOnly(root, base);
     assert.equal(result.ok, false);
@@ -183,6 +194,7 @@ test("an empty commit range is not release metadata", () => {
 test("root paths named after Object members are not release metadata", () => {
   for (const name of ["constructor", "toString", "__proto__"]) {
     const { root, base } = repository();
+
     try {
       bump(root);
       write(root, name, "not metadata\n");
@@ -201,8 +213,10 @@ test("root paths named after Object members are not release metadata", () => {
 
 test("divergent branches compare contents at the merge base", () => {
   const { root, base } = repository();
+
   const git = (args: string[]): string =>
     execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+
   try {
     git(["checkout", "-q", "-b", "upstream"]);
     write(
@@ -256,8 +270,10 @@ test("an incomplete or inconsistent bump fails", () => {
       failure: "does not name the new version",
     },
   ];
+
   for (const { change, failure } of cases) {
     const { root, base } = repository();
+
     try {
       change(root);
       commit(root);
@@ -284,8 +300,10 @@ test("a release state that contradicts the published version fails", () => {
       failure: 'RELEASE_STATE.md still says "Nothing has been merged or published"',
     },
   ];
+
   for (const { extra, failure } of cases) {
     const { root, base } = repository();
+
     try {
       bump(root);
       write(root, "RELEASE_STATE.md", releaseState(NEXT_VERSION, extra));

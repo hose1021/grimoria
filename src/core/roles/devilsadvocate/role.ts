@@ -6,13 +6,16 @@ import type { RoleModule } from "../types.ts";
 // that the player is living and was not last night's choice.
 function resolve({ targetIds, impaired, at }: AbilityContext): AbilityDecision {
   const playerId = targetIds[0];
+
   // The command path requires the player.
   if (!playerId) return { kind: "no-effect" };
   // "Different to last night" is about the choice, not about whether the
   // ability worked, so the choice is recorded also when it fails.
   const choice: RoleEffect = { kind: "record-choice", playerId };
+
   // An impaired Devil's Advocate protects nobody (States r1039).
   if (impaired) return { kind: "suppressed", effects: [choice] };
+
   return {
     kind: "effects",
     effects: [

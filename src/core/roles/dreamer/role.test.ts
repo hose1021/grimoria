@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { SUPPORTED_ROLES, roleTeam } from "../../model/rules.ts";
-import type { DeadAt } from "../../model/types.ts";
 import type { InformationContext, InformationDecision } from "../ability.ts";
 import { informationOf, nightArmFor, nightResolverFor, nightStepFor } from "../night-step.ts";
 import { role } from "./role.ts";
@@ -9,6 +8,7 @@ import { role } from "./role.ts";
 const GOOD = SUPPORTED_ROLES.filter(
   (id) => roleTeam(id) === "townsfolk" || roleTeam(id) === "outsider",
 );
+
 const EVIL = SUPPORTED_ROLES.filter((id) => roleTeam(id) === "minion" || roleTeam(id) === "demon");
 
 // The facts a test names: the seats around the circle and what the target may
@@ -22,7 +22,7 @@ function context(
     infoKind: "dreamer",
     targetIds: [],
     impaired: false,
-    at: { phase: "night", number: 1 } as DeadAt,
+    at: { phase: "night", number: 1 },
     seatIds: seats,
     abnormalCount: 0,
     aliveNeighborIds: () => [],
@@ -45,6 +45,7 @@ function context(
 function resolve(facts: InformationContext): InformationDecision {
   const information = informationOf(role);
   assert.ok(information, "the module owns the answer");
+
   return information.resolve(facts);
 }
 
@@ -54,6 +55,7 @@ test("the Dreamer module declares its step on every night and owns the role-pair
     assert.equal(nightResolverFor(role, night), undefined);
     assert.equal(nightArmFor(role, night)?.timing, "any");
   }
+
   assert.equal(informationOf(role)?.infoKind, "dreamer");
   assert.deepEqual(
     role.capabilities.map((capability) => capability.kind),
@@ -68,6 +70,7 @@ test("the Dreamer names the target, the two pools and the registration facts, no
       mayRegisterAsCharacters: (playerId) => (playerId === "2" ? ["clockmaker"] : []),
     }),
   );
+
   assert.deepEqual(decision, {
     kind: "role-pair",
     subjectId: "2",
@@ -87,6 +90,7 @@ test("the Dreamer draws both pools from the script being played (SNV-DREAMER-01)
       scriptRoleIds: ["chef", "soldier", "poisoner", "imp"],
     }),
   );
+
   assert.deepEqual(decision, {
     kind: "role-pair",
     subjectId: "2",
@@ -102,6 +106,7 @@ test("an impaired Dreamer gives the same pools and registration facts (SNV-DREAM
     impaired: true,
     mayRegisterAsCharacters: () => ["clockmaker"],
   });
+
   assert.deepEqual(resolve({ ...facts, impaired: false }), resolve(facts));
 });
 
@@ -112,7 +117,9 @@ test("the Dreamer passes the Spy and Recluse registration facts through (SNV-DRE
       mayRegisterAsCharacters: () => ["spy", ...GOOD],
     }),
   );
+
   assert.equal(decision.kind, "role-pair");
+
   if (decision.kind !== "role-pair") return;
   assert.deepEqual(decision.possible, ["spy", ...GOOD]);
 });

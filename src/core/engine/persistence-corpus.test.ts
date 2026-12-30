@@ -8,27 +8,37 @@ import { canonicalState, fingerprintOf, identityOf } from "./command-state.ts";
 import { SUPPORTED_RULESET_VERSIONS } from "./command-versions.ts";
 import { replay } from "./replay.ts";
 import type { GameState } from "../model/types.ts";
+import { isString } from "../model/external.ts";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
-const MANIFEST = JSON.parse(
-  readFileSync(ROOT + "fixtures/persistence/released-saves.json", "utf8"),
-) as {
-  released: {
-    id: string;
-    path: string;
-    blob: string;
-    firstRelease: string;
-    releases: string[];
-    script: string;
-  }[];
-  totals: Record<string, number>;
-};
-const VERSIONS = JSON.parse(
-  readFileSync(ROOT + "fixtures/persistence/ruleset-versions.json", "utf8"),
-) as { versions: { version: string; releasedSave: boolean }[] };
 
-function gameOf(raw: unknown): GameState {
+const MANIFEST = (() => {
+  // SAFETY: released-saves.json is the committed corpus manifest with these exact fields.
+  return JSON.parse(readFileSync(ROOT + "fixtures/persistence/released-saves.json", "utf8")) as {
+    released: {
+      id: string;
+      path: string;
+      blob: string;
+      firstRelease: string;
+      releases: string[];
+      script: string;
+    }[];
+    totals: Record<string, number>;
+  };
+})();
+
+const VERSIONS = (() => {
+  // SAFETY: ruleset-versions.json is the committed version ledger with these exact fields.
+  return JSON.parse(readFileSync(ROOT + "fixtures/persistence/ruleset-versions.json", "utf8")) as {
+    versions: { version: string; releasedSave: boolean }[];
+  };
+})();
+
+function gameOf(raw: ExternalValue): GameState {
+  // SAFETY: committed corpus fixtures are either a wrapper with `game` or a bare GameState.
   const value = raw as { game?: GameState };
+
+  // SAFETY: the same trusted fixture format; without a `game` wrapper the value is the GameState.
   return value.game ?? (raw as GameState);
 }
 
@@ -39,11 +49,16 @@ function gitBlob(text: string): string {
     .digest("hex");
 }
 
-function assertLedger(entry: { fingerprint?: unknown; identity?: unknown }, where: string): void {
-  const fingerprint = typeof entry.fingerprint === "string" ? entry.fingerprint : null;
-  const identity = typeof entry.identity === "string" ? entry.identity : null;
+function assertLedger(
+  entry: { fingerprint?: ExternalValue; identity?: ExternalValue },
+  where: string,
+): void {
+  const fingerprint = isString(entry.fingerprint) ? entry.fingerprint : null;
+  const identity = isString(entry.identity) ? entry.identity : null;
   assert.ok(fingerprint || identity, where + " has a fingerprint or identity");
+
   if (identity) assert.match(identity, /^[0-9a-f]{32}$/, where + " identity");
+
   if (fingerprint && identity) {
     assert.equal(identity, identityOf(fingerprint), where + " identity matches fingerprint");
   }
@@ -51,12 +66,14 @@ function assertLedger(entry: { fingerprint?: unknown; identity?: unknown }, wher
 
 test("every committed released save has exact provenance and a valid ledger", () => {
   assert.equal(MANIFEST.released.length, MANIFEST.totals.releasedSaves);
+
   for (const script of ["tb", "bmr", "snv"])
     assert.equal(
       MANIFEST.released.filter((item) => item.script === script).length,
       MANIFEST.totals[script],
       script + " saves",
     );
+
   for (const item of MANIFEST.released) {
     const text = readFileSync(ROOT + item.path, "utf8");
     assert.equal(gitBlob(text), item.blob, item.id + " blob");
@@ -65,12 +82,14 @@ test("every committed released save has exact provenance and a valid ledger", ()
     assert.ok(item.releases.includes("v0.14.0"), item.id + " released through v0.14.0");
     const game = gameOf(JSON.parse(text));
     assert.equal(game.v, 4, item.id + " schema");
+
     for (const [id, record] of Object.entries(game.applied || {})) {
       assertLedger(
         { fingerprint: record.fingerprint, identity: record.identity },
         item.id + " applied " + id,
       );
     }
+
     for (const entry of game.journal?.entries || []) {
       assertLedger({ fingerprint: entry.fingerprint }, item.id + " entry " + entry.id);
       assert.equal(
@@ -96,6 +115,7 @@ test("every committed released save replays to its canonical state", () => {
     const game = gameOf(JSON.parse(readFileSync(ROOT + item.path, "utf8")));
     const result = replay(game.journal);
     assert.equal(result.ok, true, item.id + ": " + (result.ok ? "" : result.error));
+
     if (!result.ok) continue;
     assert.deepEqual(canonicalState(result.state), canonicalState(game), item.id);
   }
@@ -131,6 +151,7 @@ test("a Tea Lady night recorded before the good-neighbours fix still replays its
       ),
     ),
   );
+
   assert.equal(game.night.number, 2);
   assert.equal(game.players["1"].alive, true, "the recorded neighbour survived");
   assert.equal(game.deaths.length, 1, "only the Zombuul's first death is recorded");
@@ -141,6 +162,7 @@ test("a Tea Lady night recorded before the good-neighbours fix still replays its
   );
   const result = replay(game.journal);
   assert.equal(result.ok, true, result.ok ? "" : result.error);
+
   if (!result.ok) return;
   assert.deepEqual(canonicalState(result.state), canonicalState(game));
   assert.equal(result.state.players["1"].alive, true, "replay keeps the recorded survivor");
@@ -159,6 +181,7 @@ test("a Chambermaid night recorded before the declined-wake fix still replays on
       ),
     ),
   );
+
   const chambermaid = game.night.queue.find((step) => step.roleId === "chambermaid")!;
   assert.deepEqual(
     chambermaid.given,
@@ -170,6 +193,7 @@ test("a Chambermaid night recorded before the declined-wake fix still replays on
   assert.equal(assassin.optional, true);
   const result = replay(game.journal);
   assert.equal(result.ok, true, result.ok ? "" : result.error);
+
   if (!result.ok) return;
   assert.deepEqual(canonicalState(result.state), canonicalState(game));
   const again = result.state.night.queue.find((step) => step.roleId === "chambermaid")!;
@@ -186,6 +210,7 @@ test("a Shabaloth night recorded before the attack-order fix still replays its m
       readFileSync(ROOT + "src/core/engine/fixtures/legacy-attack-order-game.json", "utf8"),
     ),
   );
+
   const step = game.night.queue.find((candidate) => candidate.roleId === "shabaloth")!;
   assert.deepEqual(step.targetIds, ["2", "3"], "the chosen order is 2 then 3");
   assert.deepEqual(
@@ -195,6 +220,7 @@ test("a Shabaloth night recorded before the attack-order fix still replays its m
   );
   const result = replay(game.journal);
   assert.equal(result.ok, true, result.ok ? "" : result.error);
+
   if (!result.ok) return;
   assert.deepEqual(canonicalState(result.state), canonicalState(game));
   assert.deepEqual(
@@ -218,11 +244,13 @@ test("a Moonchild choice recorded before the registered-dead rule still replays"
       ),
     ),
   );
+
   assert.equal(game.players["6"].alive, true);
   assert.equal(game.players["6"].registeredDead, true);
   assert.equal(game.players["4"].used?.moonchildTarget, "6");
   const result = replay(game.journal);
   assert.equal(result.ok, true, result.ok ? "" : result.error);
+
   if (!result.ok) return;
   assert.deepEqual(canonicalState(result.state), canonicalState(game));
   assert.equal(result.state.players["4"].used?.moonchildTarget, "6");
@@ -243,6 +271,7 @@ test("an old Gambler step recorded without a character still replays", () => {
   assert.equal(game.deaths.length, 0, "the recorded guess cost the Gambler nothing");
   const result = replay(game.journal);
   assert.equal(result.ok, true, result.ok ? "" : result.error);
+
   if (!result.ok) return;
   assert.deepEqual(canonicalState(result.state), canonicalState(game));
   const again = result.state.night.queue.find((candidate) => candidate.roleId === "gambler")!;
@@ -264,6 +293,7 @@ test("an old Innkeeper note recorded before the truth fix still replays", () => 
   assert.deepEqual(step.noteVars, { targets: "P1, P2", drunk: "P1" });
   const result = replay(game.journal);
   assert.equal(result.ok, true, result.ok ? "" : result.error);
+
   if (!result.ok) return;
   assert.deepEqual(canonicalState(result.state), canonicalState(game));
   const again = result.state.night.queue.find((candidate) => candidate.roleId === "innkeeper")!;
@@ -284,6 +314,7 @@ test("a Professor's old journal still wakes the Grandmother at her printed slot"
   assert.equal(game.players["2"].alive, true, "the recorded resurrection landed");
   const result = replay(game.journal);
   assert.equal(result.ok, true, result.ok ? "" : result.error);
+
   if (!result.ok) return;
   assert.deepEqual(canonicalState(result.state), canonicalState(game));
   const again = result.state.night.queue.find((step) => step.roleId === "grandmother")!;
@@ -305,6 +336,7 @@ test("a first night recorded before the pretend fix still replays its Minion tip
   assert.equal(lunatic.pretend, undefined, "the old journal has no pretend flag");
   const result = replay(game.journal);
   assert.equal(result.ok, true, result.ok ? "" : result.error);
+
   if (!result.ok) return;
   assert.deepEqual(canonicalState(result.state), canonicalState(game));
   const again = result.state.night.queue.find((step) => step.roleId === "lunatic")!;
@@ -318,12 +350,14 @@ test("a Shabaloth journal with one killing death for two targets still replays b
       readFileSync(ROOT + "src/core/engine/fixtures/legacy-bmr-partial-death-game.json", "utf8"),
     ),
   );
+
   const recorded = game.journal?.entries.at(-1);
   assert.equal(recorded?.type, "completeNightStep");
   assert.deepEqual(recorded?.payload?.targetIds, ["2", "4"]);
   assert.deepEqual(recorded?.payload?.deathIds, ["2"]);
   const result = replay(game.journal!);
   assert.equal(result.ok, true, result.ok ? "" : result.error);
+
   if (!result.ok) return;
   assert.deepEqual(canonicalState(result.state), canonicalState(game));
   assert.equal(result.state.players["2"].alive, false, "the recorded death stays");
@@ -334,9 +368,11 @@ test("the 18-entry legacy journal is present and replays", () => {
   const game = gameOf(
     JSON.parse(readFileSync(ROOT + "src/core/engine/fixtures/legacy-setup-zero-game.json", "utf8")),
   );
+
   assert.equal(game.journal?.entries.length, 18);
   assert.equal(game.journal?.entries[2]?.id, "zero-3");
   const result = replay(game.journal);
   assert.equal(result.ok, true, result.ok ? "" : result.error);
+
   if (result.ok) assert.deepEqual(canonicalState(result.state), canonicalState(game));
 });

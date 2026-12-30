@@ -11,6 +11,7 @@ import { TownSquare, seatStyle } from "./square.tsx";
 function latest(book: Notebook | null) {
   return book?.entries.reduce((n, e) => Math.max(n, e.recordedRound ?? e.round), 1) ?? 1;
 }
+
 type PhonePane = "square" | "player";
 
 function phoneTop() {
@@ -26,6 +27,7 @@ export function IntelScreen() {
     assets,
     roles,
   } = useShellPorts();
+
   const [saved, setSaved] = useState<NotebookRead>(() => intel.storage.read());
   const book = saved.ok ? saved.notebook : null;
   const [seat, setSeat] = useState(book?.self ?? 0);
@@ -39,6 +41,7 @@ export function IntelScreen() {
   const [busy, setBusy] = useState(false);
   const writing = useRef(false);
   const dossier = useRef<HTMLDivElement>(null);
+
   const dated = useMemo(
     () =>
       book && {
@@ -47,12 +50,16 @@ export function IntelScreen() {
       },
     [book, round],
   );
+
   const analysis = useMemo(() => dated && analyzeNotebook(dated), [dated]);
+
   const competingNights = Object.values(analysis?.poisonNights ?? {})
     .filter((night) => night.candidates.length > 1)
     .sort((a, b) => b.round - a.round);
+
   function openPane(next: PhonePane) {
     setPane(next);
+
     if (!window.matchMedia("(max-width: 719px)").matches) return;
     requestAnimationFrame(() => {
       if (next === "player") dossier.current?.focus({ preventScroll: true });
@@ -63,14 +70,18 @@ export function IntelScreen() {
       window.scrollTo(0, 0);
     });
   }
+
   function selectPoisonLead(actor: number, night: number) {
     setSeat(actor);
     setPane("player");
+
     const entry = dated?.entries.find(
       (e) => e.actor === actor && e.round === night && analysis?.poison[e.id]?.length,
     );
+
     if (entry) requestAnimationFrame(() => document.getElementById("intel-e-" + entry.id)?.focus());
   }
+
   function reload() {
     const result = intel.storage.read();
     setSaved(result);
@@ -79,24 +90,30 @@ export function IntelScreen() {
     setEdit(null);
     setError("");
     setConfirmRepair(false);
+
     if (result.ok) {
       setSeat(result.notebook?.self ?? 0);
       setRound(latest(result.notebook));
     }
   }
+
   async function recover() {
     if (!confirmRepair) {
       setConfirmRepair(true);
+
       return;
     }
+
     if (writing.current) return;
     writing.current = true;
     setBusy(true);
+
     try {
       const result = await intel.storage.recover();
       setSaved(result);
       setError("");
       setConfirmRepair(false);
+
       if (result.ok) {
         setSeat(result.notebook?.self ?? 0);
         setRound(latest(result.notebook));
@@ -106,6 +123,7 @@ export function IntelScreen() {
       setBusy(false);
     }
   }
+
   async function persist(
     next: Notebook,
     activeSeat: number,
@@ -116,12 +134,16 @@ export function IntelScreen() {
     writing.current = true;
     setBusy(true);
     setError("");
+
     try {
       const result = await intel.storage.write(saved.revision, next);
+
       if (!result.ok) {
         setError(result.error);
+
         return;
       }
+
       setSaved({ ok: true, notebook: next, revision: result.revision });
       setSeat(activeSeat);
       setRound(activeRound);
@@ -134,6 +156,7 @@ export function IntelScreen() {
       setBusy(false);
     }
   }
+
   function openEntry(entry: IntelEntry | null) {
     setConfirmDelete(false);
     setError("");
@@ -141,19 +164,24 @@ export function IntelScreen() {
     setMode("entry");
     phoneTop();
   }
+
   function writeEntry(fields: Omit<IntelEntry, "id">) {
     if (!book) return;
     const entry = { ...fields, id: edit?.id ?? intel.newId() };
+
     const entries = edit
       ? book.entries.map((e) => (e.id === edit.id ? entry : e))
       : [...book.entries, entry];
+
     void persist(
       { ...book, entries },
       entry.actor,
       Math.max(round, entry.recordedRound ?? entry.round),
     );
   }
+
   const fail = saved.ok ? error : saved.error;
+
   return (
     <div className="min-h-dvh bg-crypt text-text">
       <header className="flex flex-wrap items-center justify-between gap-x-3 border-b border-edge bg-crypt-2 px-4">
@@ -337,6 +365,7 @@ export function IntelScreen() {
                       defaultValue={round}
                       onBlur={(e) => {
                         const n = e.currentTarget.valueAsNumber;
+
                         if (Number.isSafeInteger(n) && n > 0) setRound(n);
                         else e.currentTarget.value = String(round);
                       }}

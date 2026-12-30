@@ -14,12 +14,17 @@ import { scriptNightOrder } from "../script-night.ts";
 import { useGame } from "../store/use-game.ts";
 import { APP_VERSION } from "../version.ts";
 
-const CUSTOM_SCRIPTS_EMBLEM: Record<string, string> = {
+const CUSTOM_SCRIPTS_EMBLEM = {
   alvsal: "alhadikhia",
   chatastrophe: "cerenovus",
   comradedemon: "pukka",
   catfishing: "widow",
-};
+} satisfies Record<string, string>;
+
+type CustomScriptEmblemKey = keyof typeof CUSTOM_SCRIPTS_EMBLEM;
+
+const isCustomScriptEmblemKey = (id: string): id is CustomScriptEmblemKey =>
+  id in CUSTOM_SCRIPTS_EMBLEM;
 
 const EDITIONS = [
   { id: "tb", name: "sheetScenarioTb", emblem: "imp" },
@@ -28,12 +33,13 @@ const EDITIONS = [
 ] as const;
 
 const TEAMS = ["townsfolk", "outsider", "minion", "demon"] as const;
-const TEAM_INK: Record<string, string> = {
+
+const TEAM_INK = {
   townsfolk: "text-townsfolk",
   outsider: "text-outsider",
   minion: "text-minion",
   demon: "text-demon",
-};
+} satisfies Record<(typeof TEAMS)[number], string>;
 
 const PAGE = "mx-auto w-full max-w-[1180px] px-5 min-[780px]:px-10";
 
@@ -49,6 +55,7 @@ export function HomeScreen() {
   const threshold = tableProjection(state).threshold;
   const progress = progressProjection(state);
   const composition = bagCounts(state.setup.roles);
+
   const target =
     bagCompositionFor({
       count: state.setup.count,
@@ -58,32 +65,41 @@ export function HomeScreen() {
       balloonistOutsider: state.setup.balloonistOutsider === 1 ? 1 : 0,
       sentinel: Boolean(state.script.fabled?.includes("sentinel")),
     }) ?? composition;
+
   const scriptName = state.script?.name ?? t("sheetScenarioTb");
   const phase = phaseLabel(t, state);
   const scenarios = ports.roles.all().filter((role) => role.team !== "traveller");
+
   const edition =
     state.script?.edition === "bmr" || state.script?.edition === "snv"
       ? state.script.edition
       : "tb";
+
   const custom = state.script?.edition === "custom";
   const emblem = ports.roles.byId(EDITIONS.find((item) => item.id === edition)?.emblem ?? "imp");
+
   const cast = custom
     ? (state.script?.roles.length ?? 0)
     : scenarios.filter((role) => role.edition === edition).length;
+
   const scenarioLabel = custom
     ? state.script?.name || t("scriptUntitled")
     : t(EDITIONS.find((item) => item.id === edition)?.name ?? "sheetScenarioTb");
+
   const order = scriptNightOrder(state.script, 1)
     .map((id) => ports.roles.byId(id))
     .filter((role): role is Role => role !== null);
+
   const stats: Array<[string | number, string, string]> = custom
     ? [[cast, scenarioLabel, "custom"]]
     : [
         [cast, scenarioLabel, edition],
         [order.length, t("firstNight"), edition],
       ];
+
   const share = (done: number, total: number) => (total > 0 ? Math.round((done / total) * 100) : 0);
   const rise = (index: number) => ({ animationDelay: `${index * 45}ms` });
+
   const action = resume
     ? t("newRound")
     : t(state.setup.roles.length ? "homeResumeSetup" : "homeStart");
@@ -201,6 +217,7 @@ export function HomeScreen() {
               {EDITIONS.map((item) => {
                 const count = scenarios.filter((role) => role.edition === item.id).length;
                 const role = ports.roles.byId(item.emblem);
+
                 return (
                   <article key={item.id} className="bg-crypt">
                     <a
@@ -238,7 +255,10 @@ export function HomeScreen() {
                 );
               })}
               {OFFICIAL_SCRIPTS.filter((entry) => entry.edition === "custom").map((entry) => {
-                const role = ports.roles.byId(CUSTOM_SCRIPTS_EMBLEM[entry.id] ?? "");
+                const role = ports.roles.byId(
+                  isCustomScriptEmblemKey(entry.id) ? CUSTOM_SCRIPTS_EMBLEM[entry.id] : "",
+                );
+
                 return (
                   <article key={entry.id} className="bg-crypt">
                     <a
@@ -336,6 +356,7 @@ export function HomeScreen() {
                     const need = target[team];
                     const picked = composition[team];
                     const wrong = state.setup.roles.length > 0 && picked !== need;
+
                     return (
                       <div key={team} className="bg-crypt-2 px-4 py-5 min-[720px]:px-7">
                         <dd

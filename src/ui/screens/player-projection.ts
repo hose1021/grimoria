@@ -5,7 +5,9 @@
 // give a thumbs-up or thumbs-down indicating the new alignment. The Lunatic and every other masked role keep their mask.
 import { scriptRoleTeam } from "../../core/model/scripts.ts";
 import type { Script } from "../../core/model/types.ts";
+
 export type ShownAlignment = "good" | "evil";
+
 export type SeatSide = "good" | "evil";
 
 export interface Seat {
@@ -40,10 +42,13 @@ function shownAlignmentOf(
   player: SeatSource["players"][string],
 ): ShownAlignment | null {
   if (!player?.roleId) return null;
+
   // The Marionette may draw an Outsider token (Marionette r3474). A Goon
   // cover starts good just like a real Goon; even the card label must match.
   if (player.shownRoleId === "goon" && player.roleId !== "goon") return "good";
+
   if (player.roleId !== player.shownRoleId) return null;
+
   // States r1039: alignment changes are communicated privately at the earliest
   // opportunity. The setup-created evil Townsfolk learns their alignment on
   // their own initial private card, never on somebody else's card.
@@ -54,13 +59,16 @@ function shownAlignmentOf(
     "bountyHunterEvilId" in state.setup &&
     state.setup.bountyHunterEvilId === player.roleId &&
     player.team === "evil";
+
   if (player.roleId !== "goon" && !bountyEvil) return null;
+
   return player.team === "good" || player.team === "evil" ? player.team : null;
 }
 
 export function projectSeats(state: SeatSource): Seat[] {
   return state.order.map((id, index) => {
     const player = state.players[id];
+
     return {
       id,
       seat: index + 1,
@@ -76,12 +84,14 @@ function sideCandidates(state: SeatSource, side: SeatSide): Seat[] {
   return projectSeats(state).filter((entry) => {
     if (entry.claimed || !entry.shownRoleId) return false;
     const roleTeam = scriptRoleTeam(state.script, entry.shownRoleId);
+
     const tokenSide =
       roleTeam === "townsfolk" || roleTeam === "outsider"
         ? "good"
         : roleTeam === "minion" || roleTeam === "demon"
           ? "evil"
           : null;
+
     return (entry.shownAlignment ?? tokenSide) === side;
   });
 }
@@ -96,8 +106,10 @@ export function sideSeat(
   random: () => number = Math.random,
 ): Seat | null {
   const candidates = sideCandidates(state, side);
+
   if (!candidates.length) return null;
   const index = Math.min(candidates.length - 1, Math.floor(random() * candidates.length));
+
   return candidates[index] ?? null;
 }
 
@@ -111,6 +123,7 @@ export function handoffSession(game: {
   journal: { entries: readonly { type: string; id: string }[] };
 }): string {
   const deal = game.journal.entries.findLast((entry) => entry.type === "dealGame");
+
   return JSON.stringify([game.createdAt, deal?.id]);
 }
 
@@ -123,6 +136,7 @@ export function revealedSeat(
   if (!selection || selection.session !== session) return null;
   const original = selection.seat;
   const current = seats.find((candidate) => candidate.id === original.id);
+
   if (
     !current ||
     current.claimed ||
@@ -131,5 +145,6 @@ export function revealedSeat(
     current.shownAlignment !== original.shownAlignment
   )
     return null;
+
   return current;
 }

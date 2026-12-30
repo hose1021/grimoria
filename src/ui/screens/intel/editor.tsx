@@ -9,6 +9,7 @@ import {
 import { useShellPorts } from "../../ports.ts";
 
 type Translate = (key: string) => string;
+
 type Option = { value: string; label: string };
 
 const KINDS: Record<IntelEntry["kind"], string> = {
@@ -19,7 +20,7 @@ const KINDS: Record<IntelEntry["kind"], string> = {
   note: "intelKindNote",
 };
 
-const ANSWERS: Record<string, string> = {
+const ANSWERS = {
   yes: "yes",
   no: "no",
   zero: "intelNoOutsiders",
@@ -32,7 +33,11 @@ const ANSWERS: Record<string, string> = {
   continued: "intelContinued",
   voted: "intelVoted",
   abstained: "intelAbstained",
-};
+} satisfies Record<string, string>;
+
+type AnswerKey = keyof typeof ANSWERS;
+
+const isAnswerKey = (value: string): value is AnswerKey => value in ANSWERS;
 
 export function intelAnswerLabel(
   t: Translate,
@@ -41,8 +46,10 @@ export function intelAnswerLabel(
   ability?: string,
 ): string {
   if (ability === "execution" && result === "goodWin") return t("intelExecutedGoodWin");
-  const key = ANSWERS[result];
+  const key = isAnswerKey(result) ? ANSWERS[result] : undefined;
+
   if (key) return t(key);
+
   return /^\d+$/.test(result) ? result : roleLabel(result);
 }
 
@@ -52,11 +59,13 @@ export function intelAbilityLabel(
   roleLabel: (id: string) => string,
 ): string {
   if (role === "dawn") return t("intelDawnDeath");
+
   if (role === "execution") return t("execution");
+
   return roleLabel(role);
 }
 
-const DAY_ACTOR: Record<string, string> = {
+const DAY_ACTOR = {
   virgin: "intelNominee",
   slayer: "intelShooter",
   execution: "intelExecutedPlayer",
@@ -64,7 +73,11 @@ const DAY_ACTOR: Record<string, string> = {
   saint: "intelDiedByExecution",
   mayor: "intelMayorCandidate",
   butler: "intelVoter",
-};
+} satisfies Record<string, string>;
+
+type DayActorKey = keyof typeof DAY_ACTOR;
+
+const isDayActorKey = (role: string): role is DayActorKey => role in DAY_ACTOR;
 
 const FIELD = "field min-h-11 w-full min-w-0 text-[16px]";
 const LABEL = "grid min-w-0 content-start gap-1 text-[13px] text-muted";
@@ -116,9 +129,11 @@ interface EditorProps {
 export function IntelEditor({ book, seat, round, entry, onSave, onCancel }: EditorProps) {
   const { strings, roles } = useShellPorts();
   const t = strings.t;
+
   const [kind, setKind] = useState<IntelEntry["kind"]>(
     entry?.kind ?? (seat === book.self && NIGHT_INTEL[book.token] ? "night" : "claim"),
   );
+
   const [actor, setActor] = useState(entry?.actor ?? seat);
   const [period, setPeriod] = useState(String(entry?.round ?? round));
   const [learned, setLearned] = useState(String(entry?.recordedRound ?? entry?.round ?? round));
@@ -126,31 +141,41 @@ export function IntelEditor({ book, seat, round, entry, onSave, onCancel }: Edit
   const [targetA, setTargetA] = useState(String(entry?.targets[0] ?? ""));
   const [targetB, setTargetB] = useState(String(entry?.targets[1] ?? ""));
   const [result, setResult] = useState(entry?.result ?? "");
+
   const [source, setSource] = useState<IntelEntry["source"]>(
     entry?.source ?? (kind === "night" && actor === book.self ? "observed" : "reported"),
   );
+
   const [note, setNote] = useState(entry?.note ?? "");
   const [error, setError] = useState("");
   const roleLabel = (id: string) => roles.byId(id)?.name ?? "";
+
   const catalog = roles
     .all()
     .filter((r) => r.edition === "tb" && r.team !== "traveller")
     .sort((a, b) => a.name.localeCompare(b.name, strings.uiLang()));
+
   const roleOptions = catalog.map((r) => ({ value: r.id, label: r.name }));
+
   const seatOptions = book.seats.map((label, id) => ({
     value: String(id),
     label: id + 1 + " · " + label,
   }));
+
   const night = kind === "night" ? NIGHT_INTEL[role] : undefined;
   const isDay = kind === "day";
   const isResult = kind === "night" || isDay;
+
   const reported =
     kind === "claim" ||
     (kind === "night" && (actor !== book.self || source === "reported")) ||
     (isDay && source === "reported");
+
   const canInherit = book.token === "recluse" || roles.byId(book.token)?.team === "minion";
+
   const ownNightRole = (id: string) =>
     !book.token || id === book.token || (canInherit && id === "imp" && Number(period) > 1);
+
   const abilityOptions = isDay
     ? Object.keys(DAY_INTEL).map((id) => ({
         value: id,
@@ -159,28 +184,35 @@ export function IntelEditor({ book, seat, round, entry, onSave, onCancel }: Edit
     : roleOptions.filter(
         (o) => kind !== "night" || (NIGHT_INTEL[o.value] && (reported || ownNightRole(o.value))),
       );
+
   const targets = isDay
     ? ["virgin", "slayer", "butler"].includes(role)
       ? "one"
       : "none"
     : (night?.targets ?? "none");
+
   const showTargets = targets !== "none" && !(role === "librarian" && result === "zero");
   const pair = targets === "pair" || targets === "neighbours";
+
   const allowedTargets = seatOptions.filter(
     (o) => !(night?.excludeActor || (isDay && role === "butler")) || Number(o.value) !== actor,
   );
+
   const resultOptions: Option[] = [];
+
   if (isDay) {
     for (const value of DAY_INTEL[role] ?? [])
       resultOptions.push({ value, label: intelAnswerLabel(t, value, roleLabel, role) });
   } else if (night?.answer === "number") {
     const high = night.maxAnswer ?? book.seats.length;
+
     for (let value = 0; value <= high; value++)
       resultOptions.push({ value: String(value), label: String(value) });
   } else if (night?.answer === "yesNo") {
     resultOptions.push({ value: "yes", label: t("yes") }, { value: "no", label: t("no") });
   } else if (night && night.answer !== "none") {
     if (role === "librarian") resultOptions.push({ value: "zero", label: t("intelNoOutsiders") });
+
     for (const r of catalog)
       if (night.answer === "role" || r.team === night.answer)
         resultOptions.push({ value: r.id, label: r.name });
@@ -189,8 +221,10 @@ export function IntelEditor({ book, seat, round, entry, onSave, onCancel }: Edit
   function changePeriod(value: string) {
     setPeriod(value);
     const n = Number(value);
+
     if (Number.isSafeInteger(n) && n > Number(learned)) setLearned(value);
   }
+
   function resetAbility(id: string) {
     setRole(id);
     setTargetA("");
@@ -198,6 +232,7 @@ export function IntelEditor({ book, seat, round, entry, onSave, onCancel }: Edit
     setResult("");
     setError("");
   }
+
   function changeKind(value: string) {
     if (
       value !== "night" &&
@@ -213,58 +248,78 @@ export function IntelEditor({ book, seat, round, entry, onSave, onCancel }: Edit
     );
     setSource(value === "night" && actor === book.self && !entry ? "observed" : "reported");
   }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const n = Number(period);
+
     if (!Number.isSafeInteger(n) || n < 1) return setError("intelRoundInvalid");
     const recordedRound = reported ? Number(learned) : n;
+
     if (!Number.isSafeInteger(recordedRound) || recordedRound < n)
       return setError("intelLearnedRoundInvalid");
+
     if (kind !== "note" && !abilityOptions.some((o) => o.value === role))
       return setError("intelChooseRole");
+
     if (night?.timing === "first" && n !== 1) return setError("intelFirstNight");
+
     if (night?.timing === "later" && n === 1) return setError("intelLaterNight");
+
     if (resultOptions.length && !resultOptions.some((o) => o.value === result))
       return setError("intelChooseAnswer");
     const required = targets !== "neighbours" || targetA !== "" || targetB !== "";
     const selected: number[] = [];
+
     if (showTargets && required) {
       if (!allowedTargets.some((o) => o.value === targetA)) return setError("intelChoosePlayers");
       selected.push(Number(targetA));
+
       if (pair) {
         if (targetA === targetB || !allowedTargets.some((o) => o.value === targetB))
           return setError("intelChoosePair");
         selected.push(Number(targetB));
       }
     }
+
     if (kind === "note" && !note.trim()) return setError("intelWriteNote");
+
     const witnessed =
       kind === "night"
         ? actor === book.self && source === "observed"
         : kind === "day"
           ? source === "observed"
           : kind !== "claim";
-    onSave({
+
+    const entry: Omit<IntelEntry, "id"> = {
       kind,
       actor,
       round: n,
-      ...(recordedRound === n ? {} : { recordedRound }),
       role: kind === "note" ? "" : role,
       targets: selected,
       result: resultOptions.length ? result : "",
       note: note.trim(),
       source: witnessed ? "observed" : "reported",
-    });
+    };
+
+    if (recordedRound !== n) entry.recordedRound = recordedRound;
+
+    onSave(entry);
   }
+
   const choose = t("intelSelect");
+
   const actorLabel =
     kind === "night"
       ? "intelAbilityUser"
       : isDay
-        ? (DAY_ACTOR[role] ?? "player")
+        ? isDayActorKey(role)
+          ? DAY_ACTOR[role]
+          : "player"
         : kind === "claim"
           ? "intelClaimant"
           : "intelAboutPlayer";
+
   const firstLabel =
     isDay && role === "virgin"
       ? "intelNominator"
@@ -277,6 +332,7 @@ export function IntelEditor({ book, seat, round, entry, onSave, onCancel }: Edit
             : pair
               ? "intelFirstPlayer"
               : "target";
+
   return (
     <form
       onSubmit={submit}
@@ -323,6 +379,7 @@ export function IntelEditor({ book, seat, round, entry, onSave, onCancel }: Edit
           change={(v) => {
             const next = Number(v);
             setActor(next);
+
             if (kind === "night") {
               setSource(next === book.self && !entry ? "observed" : "reported");
               resetAbility(next === book.self && NIGHT_INTEL[book.token] ? book.token : "");
@@ -389,6 +446,7 @@ export function IntelEditor({ book, seat, round, entry, onSave, onCancel }: Edit
             value={source}
             change={(v) => {
               setSource(v === "observed" ? "observed" : "reported");
+
               if (kind === "night" && v === "observed" && !ownNightRole(role)) resetAbility("");
             }}
             options={[

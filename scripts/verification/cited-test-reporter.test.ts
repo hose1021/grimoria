@@ -8,12 +8,15 @@ import test from "node:test";
 import { runCitedTests } from "./cited-test-reporter.ts";
 import { assertUniqueTestEntries } from "./test-index.ts";
 import { testDeclarations } from "./source-text.ts";
+
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
 test("verified citations must actually run and pass, not just appear in a source file", () => {
   const dir = mkdtempSync(join(tmpdir(), "grimoria-citation-proof-"));
+
   try {
     const file = join(dir, "fixture.test.mjs");
+
     const source = `import test from "node:test"; import assert from "node:assert/strict";
       const skip = true;
       test("actual TB-CHEF-01", () => assert.ok(true));
@@ -23,6 +26,7 @@ test("verified citations must actually run and pass, not just appear in a source
       test("runtime skip TB-CHEF-01", (context) => context.skip("late"));
       test("todo TB-CHEF-01", {todo: "later"}, () => assert.fail());
     `;
+
     writeFileSync(file, source);
     const prefix = relative(root, file).replaceAll("\\", "/") + "::";
     const names = ["actual", "skipped", "dynamic skip", "unreachable", "runtime skip", "todo"];
@@ -34,10 +38,12 @@ test("verified citations must actually run and pass, not just appear in a source
     assert.equal(all.ok, false);
     assert.deepEqual(all.missing, required.slice(1));
     assert.equal(runCitedTests(root, [file], required.slice(0, 1)).ok, true);
+
     const duplicateSource = `import test from "node:test";
       test("actual TB-CHEF-01", {skip: true}, () => {});
       test("actual TB-CHEF-01", () => {});
     `;
+
     assert.throws(
       () =>
         assertUniqueTestEntries(

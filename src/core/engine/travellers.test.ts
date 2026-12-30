@@ -25,6 +25,7 @@ import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
 function makeTb(assignment: Record<string, string>): GameState {
   const count = Object.keys(assignment).length;
   const state = createGame(count);
+
   for (const id of Object.keys(assignment)) state.players[id].name = "P" + id;
   const roles = [...new Set(Object.values(assignment))];
   state.setup.count = count;
@@ -34,6 +35,7 @@ function makeTb(assignment: Record<string, string>): GameState {
   const dealt = dealGame(state, { assignment });
   assert.equal(dealt.ok, true, JSON.stringify(dealt));
   autoSecrets(state);
+
   return state;
 }
 
@@ -42,6 +44,7 @@ function makeEdition(script: "bmr" | "snv", assignment: Record<string, string>):
   const state = createGame(count);
   state.script = script === "bmr" ? badMoonRisingScript() : sectsAndVioletsScript();
   state.scriptId = state.script.id;
+
   for (const id of Object.keys(assignment)) state.players[id].name = "P" + id;
   const roles = [...new Set(Object.values(assignment))];
   state.setup.count = count;
@@ -50,6 +53,7 @@ function makeEdition(script: "bmr" | "snv", assignment: Record<string, string>):
   const dealt = dealGame(state, { assignment });
   assert.equal(dealt.ok, true, JSON.stringify(dealt));
   autoSecrets(state);
+
   return state;
 }
 
@@ -64,10 +68,11 @@ function toDay(state: GameState): GameState {
     ended: false,
     open: true,
   };
+
   return state;
 }
 
-function send(state: GameState, id: string, type: string, payload: Record<string, unknown>) {
+function send(state: GameState, id: string, type: string, payload: ExternalRecord) {
   return applyCommand(state, { id, type, payload, rulesetVersion: RULESET_VERSION });
 }
 
@@ -81,6 +86,7 @@ test("bag stores selected Fabled outside the roster and validates them", () => {
   const duplicate = send(state, "fabled-dup", "bagUpdate", {
     patch: { fabled: ["sentinel", "sentinel"] },
   });
+
   assert.equal(duplicate.status, "rejected");
 
   const good = applyCommand(state, {
@@ -89,6 +95,7 @@ test("bag stores selected Fabled outside the roster and validates them", () => {
     payload: { patch: { fabled: ["sentinel", "revolutionary"] } },
     rulesetVersion: RULESET_VERSION,
   });
+
   assert.equal(good.status, "allowed", JSON.stringify(good));
   assert.deepEqual(state.setup.fabled, ["sentinel", "revolutionary"]);
   assert.equal(state.order.length, 8);
@@ -100,6 +107,7 @@ test("bag stores selected Fabled outside the roster and validates them", () => {
     payload: { patch: { fabled: [] } },
     rulesetVersion: RULESET_VERSION,
   });
+
   assert.equal(cleared.status, "allowed");
   assert.equal(state.setup.fabled, undefined);
 });
@@ -110,12 +118,14 @@ test("a selected Sentinel lets the host choose the composition", () => {
   state.setup.roles = ["chef", "empath", "monk", "soldier", "mayor", "butler", "saint", "imp"];
   state.setup.bluffs = ["washerwoman", "librarian", "investigator"];
   assert.ok(setupErrors(state).some((problem) => problem.code.startsWith("team-")));
+
   const selected = applyCommand(state, {
     id: "fabled-sentinel",
     type: "bagUpdate",
     payload: { patch: { fabled: ["sentinel"] } },
     rulesetVersion: RULESET_VERSION,
   });
+
   assert.equal(selected.status, "allowed", JSON.stringify(selected));
   assert.equal(
     setupErrors(state).some((problem) => problem.code.startsWith("team-")),
@@ -134,6 +144,7 @@ test("a Traveller joins mid-game as an extra seat without changing the bag", () 
     alignment: "evil",
     name: "Guest",
   });
+
   assert.equal(joined.status, "allowed", JSON.stringify(joined));
   const id = state.order.at(-1)!;
   assert.equal(id, "t1");
@@ -151,6 +162,7 @@ test("a Traveller joins mid-game as an extra seat without changing the bag", () 
     alignment: "evil",
     name: "Guest",
   });
+
   assert.equal(replay.status, "allowed");
   assert.equal(replay.idempotent, true);
   assert.equal(state.order.length, 6);
@@ -159,6 +171,7 @@ test("a Traveller joins mid-game as an extra seat without changing the bag", () 
     roleId: "scapegoat",
     alignment: "good",
   });
+
   assert.equal(repeated.status, "rejected");
   assert.equal(repeated.errorCode, "error.traveller-role");
 
@@ -166,14 +179,17 @@ test("a Traveller joins mid-game as an extra seat without changing the bag", () 
     roleId: "chef",
     alignment: "good",
   });
+
   assert.equal(notTraveler.status, "rejected");
   assert.equal(notTraveler.errorCode, "error.traveller-role");
 
   const setup = createGame(5);
+
   const early = send(setup, "traveller-early", "addTraveller", {
     roleId: "scapegoat",
     alignment: "good",
   });
+
   assert.equal(early.status, "rejected");
   assert.equal(early.errorCode, "error.traveller-phase");
 });
@@ -196,6 +212,7 @@ test("exile kills a Traveller in the day without execution and allows repeats", 
     nominatorId: "1",
     nomineeId: first,
   });
+
   assert.equal(nominated.status, "rejected");
   assert.equal(nominated.errorCode, "error.traveller-execute");
   const executed = send(state, "execute-traveller", "executeByDecision", { playerId: first });
@@ -233,10 +250,12 @@ test("an exile can be survived and does not change the execution state", () => {
     alignment: "good",
   });
   const id = state.order.at(-1)!;
+
   const survived = send(state, "exile-survive", "exileTraveller", {
     playerId: id,
     survives: true,
   });
+
   assert.equal(survived.status, "allowed");
   assert.equal(state.players[id].alive, true);
   assert.equal(state.day.execution, null);
@@ -267,6 +286,7 @@ test("Scarlet Woman does not count a Traveller toward five alive", () => {
     4: "scarletwoman",
     5: "imp",
   });
+
   toDay(state);
   send(state, "traveller-s", "addTraveller", { roleId: "scapegoat", alignment: "good" });
   kill(state, "1", "test", { phase: "day", number: 1 });
@@ -285,6 +305,7 @@ test("the Minstrel does not drunk a Traveller", () => {
     4: "assassin",
     5: "zombuul",
   });
+
   toDay(state);
   send(state, "traveller-minstrel", "addTraveller", {
     roleId: "scapegoat",
@@ -311,6 +332,7 @@ test("the Dreamer cannot choose a Traveller", () => {
     4: "witch",
     5: "vortox",
   });
+
   state.phase = "night";
   state.night = { number: 2, queue: [], currentIndex: 0, demonChanged: false };
   const added = addTraveller(state, { roleId: "scapegoat", alignment: "good" });
@@ -321,6 +343,7 @@ test("the Dreamer cannot choose a Traveller", () => {
   assert.ok(step, "the Dreamer has a second-night step");
   const result = completeStep(state, step!.key, { targetIds: [traveller] });
   assert.equal(result.ok, false);
+
   if (!("errorCode" in result)) assert.fail("expected a Traveller rejection");
   assert.equal(result.errorCode, "error.traveller-dreamer");
 });
@@ -340,6 +363,7 @@ test("a survived or failed exile consumes only that Traveller's attempt for the 
     send(state, "survived", "exileTraveller", { playerId: second, survives: true }).status,
     "allowed",
   );
+
   for (const playerId of [first, second]) {
     const before = structuredClone(state);
     const result = send(state, "again-" + playerId, "exileTraveller", { playerId });
@@ -348,17 +372,22 @@ test("a survived or failed exile consumes only that Traveller's attempt for the 
     assert.deepEqual(state, before);
     assert.equal(state.players[playerId].alive, true);
   }
+
   assert.equal(state.day.execution, null);
   assert.equal(state.executions.length, 0);
   const imported = importGame(exportGame(state));
   assert.equal(imported.ok, true);
+
   if (!imported.ok) return;
   const replayed = replay(imported.state.journal!);
   assert.equal(replayed.ok, true);
+
   if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
   assert.equal(send(state, "end-first-day", "endDay", {}).status, "allowed");
+
   while (state.night.queue.some((step) => !step.done && !step.skipped)) {
     const step = state.night.queue.find((candidate) => !candidate.done && !candidate.skipped)!;
+
     // Legacy fixture skip deliberately avoids unrelated mandatory night decisions.
     const skipped = applyCommand(state, {
       id: "skip-" + step.key,
@@ -366,8 +395,10 @@ test("a survived or failed exile consumes only that Traveller's attempt for the 
       payload: { key: step.key, reason: "fixture" },
       rulesetVersion: ANY_STEP_RESURRECTS_RULESET_VERSION,
     });
+
     assert.equal(skipped.status, "allowed", JSON.stringify(skipped));
   }
+
   assert.equal(send(state, "end-next-night", "endNight", {}).status, "allowed");
   assert.equal(state.day.number, 2);
   assert.equal(send(state, "tomorrow", "exileTraveller", { playerId: first }).status, "allowed");
@@ -402,13 +433,16 @@ test("historical .7 survived exile permits the recorded repeat without changing 
   );
   assert.equal(copy.players[playerId].alive, false);
   assert.equal(send(state, "current-repeat", "exileTraveller", { playerId }).status, "rejected");
+
   for (const saved of [state, copy]) {
     const exported = exportGame(saved);
     const imported = importGame(exported);
     assert.equal(imported.ok, true);
+
     if (!imported.ok) continue;
     const played = replay(imported.state.journal!);
     assert.equal(played.ok, true);
+
     if (played.ok) assert.deepEqual(canonicalState(played.state), canonicalState(saved));
   }
 });

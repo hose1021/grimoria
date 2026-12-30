@@ -1,3 +1,4 @@
+import { isExternalRecord, isNumber, isString } from "../../core/model/external.ts";
 // #893: an isolated copy, never a relaxation of the live import validator.
 import { applyCommand, canonicalState, replay, RULESET_VERSION } from "../../core/engine/index.ts";
 import { resetUndoHistory } from "../../core/engine/command-journal.ts";
@@ -11,6 +12,7 @@ import type { IdSource } from "../../core/ports/index.ts";
 export const DUPLICATE_HOLDER = "Duplicate living character.";
 
 const unsupported = { status: "unavailable" } as const;
+
 export type DuplicateRecovery =
   | typeof unsupported
   | {
@@ -22,8 +24,8 @@ export type DuplicateRecovery =
       download(reason: string): string | null;
     };
 
-function record(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+function record(value: unknown): value is ExternalRecord {
+  return isExternalRecord(value);
 }
 
 // A normal import, including any unrelated failure, must keep its own path.
@@ -35,61 +37,75 @@ export function inspectDuplicate(
   stillCurrent: () => boolean,
 ): DuplicateRecovery | null {
   let value: unknown;
+
   try {
     value = JSON.parse(text);
   } catch {
     return null;
   }
+
   const game =
     record(value) && value.format === "pocket-grimoire" && value.version === 4 ? value.game : value;
+
   if (!record(game) || game.v !== 4) return null;
   const checked = validatedFromUnknown(game, validateState);
+
   if (checked.ok || !checked.errors.some((problem) => problem.message === DUPLICATE_HOLDER))
     return null;
+
   if (checked.errors.length !== 1) return unsupported;
+
   try {
     const journal = game.journal;
+
     if (!record(journal) || !record(journal.base)) return unsupported;
     // Validate the independent clean base and the journal's structure first.
     const source = validatedFromUnknown({ ...journal.base, journal }, validateState);
+
     if (!source.ok) return unsupported;
     const history = source.state.journal;
     const last = history.entries.at(-1);
     const change = last?.payload?.change;
+
     if (
       last?.type !== "manualCorrection" ||
       !record(change) ||
       change.kind !== "role" ||
-      typeof change.playerId !== "string" ||
-      typeof change.reason !== "string" ||
+      !isString(change.playerId) ||
+      !isString(change.reason) ||
       !change.reason.trim() ||
       Object.keys(change).some((key) => !["kind", "playerId", "value", "reason"].includes(key))
     )
       return unsupported;
     const id = change.playerId;
     const full = replay(history);
+
     if (!full.ok) return unsupported;
+
     // The store stamps revision/time at write. Compare everything else, even
     // notes, secret log, ledger, journal fingerprints and correction records.
     if (
       game.revision !== undefined &&
-      (typeof game.revision !== "number" ||
-        !Number.isSafeInteger(game.revision) ||
-        game.revision < 0)
+      (!isNumber(game.revision) || !Number.isSafeInteger(game.revision) || game.revision < 0)
     )
       return unsupported;
-    if (typeof game.updatedAt !== "string" || !Number.isFinite(Date.parse(game.updatedAt)))
+
+    if (!isString(game.updatedAt) || !Number.isFinite(Date.parse(game.updatedAt)))
       return unsupported;
     const expected = { ...full.state, updatedAt: game.updatedAt, revision: game.revision };
+
     if (JSON.stringify(expected) !== JSON.stringify(game)) return unsupported;
     const before = replay({ ...history, entries: history.entries.slice(0, -1) });
+
     if (!before.ok || !validatedFromUnknown(before.state, validateState).ok) return unsupported;
     const corrected = full.state.players[id];
     const previous = before.state.players[id]?.roleId;
     const duplicate = corrected?.roleId;
+
     const existing = Object.values(full.state.players).find(
       (other) => other.id !== id && other.alive && other.roleId === duplicate,
     );
+
     if (
       !corrected?.alive ||
       !existing ||
@@ -121,6 +137,7 @@ export function inspectDuplicate(
         try {
           if (!stillCurrent() || !reason.trim()) return null;
           const copy = clone(full.state);
+
           const result = applyCommand(copy, {
             type: "manualCorrection",
             id: ids.next("recovery"),
@@ -128,11 +145,13 @@ export function inspectDuplicate(
             rulesetVersion: RULESET_VERSION,
             payload: { change: { kind: "role", playerId: id, value: previous, reason } },
           });
+
           if (result.status !== "allowed" || result.idempotent) return null;
           // Refuse a guess if restoring a role would also change e.g. a secret
           // shown token, alignment, effect, or another player's ability.
           const check = clone(copy);
           check.players[id]!.changedFrom = before.state.players[id]!.changedFrom;
+
           if (
             JSON.stringify(canonicalState(check)) !== JSON.stringify(canonicalState(before.state))
           )
@@ -142,6 +161,7 @@ export function inspectDuplicate(
           resetUndoHistory(copy, "import");
           const file = exportGame(copy, ports);
           const parsed = importPlayableGame(file, ports);
+
           return parsed.ok && journalIntegrity(parsed.state) === null ? file : null;
         } catch {
           return null;

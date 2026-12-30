@@ -14,10 +14,12 @@ export interface SeatSourcePlayers {
 
 export function publicSeats(order: readonly string[], players: SeatSourcePlayers): PublicSeat[] {
   const seats: PublicSeat[] = [];
+
   for (const id of order) {
     if (!players[id]) continue;
     seats.push({ id, seat: seats.length + 1, name: players[id]?.name ?? "" });
   }
+
   return seats;
 }
 
@@ -27,7 +29,9 @@ export function seatOrderDraft(
   original: string[] | undefined,
 ) {
   if (!original) return { order: published, conflict: false };
+
   const conflict =
     published.length !== original.length || published.some((id, i) => original[i] !== id);
+
   return { order: edited, conflict };
 }

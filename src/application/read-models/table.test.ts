@@ -77,7 +77,11 @@ test("Juggler panels show only their holder's recorded guesses (SNV-JUGGLER-01)"
   assert.deepEqual(panels(), [["2", legacy.guesses]], "a resolved holder no longer guesses");
 });
 
-const ASSIGNMENT: Record<string, string> = {
+interface RoleAssignment {
+  [playerId: string]: string;
+}
+
+const ASSIGNMENT: RoleAssignment = {
   "1": "mayor",
   "2": "chef",
   "3": "empath",
@@ -90,33 +94,40 @@ let sequence = 0;
 
 function scene(count = 6): GameState {
   const game = createGame(count);
+
   for (const player of Object.values(game.players)) {
     player.claimed = true;
     player.name = "Player " + player.seat;
   }
+
   game.setup.count = count;
   game.setup.roles = [...new Set(Object.values(ASSIGNMENT))];
   game.setup.bluffs = [];
   dealGame(game, { assignment: ASSIGNMENT });
   autoSecrets(game);
   game.phase = "seat";
+
   return game;
 }
 
 /** Apply one command and assert the screen projection still equals the engine. */
 function play(state: GameState, command: CommandInput): void {
   sequence += 1;
+
+  // SAFETY: CommandInput payload plus the pinned id and rulesetVersion forms a Command.
   const result = applyCommand(state, {
     ...command,
     id: `projection-${sequence}`,
     rulesetVersion: RULESET_VERSION,
   } as Command);
+
   assert.equal(result.status, "allowed", `${command.type} is allowed`);
   expectProjectionEqualsEngine(state);
 }
 
 function touching(state: GameState, step: NightStep, targetIds: string[]): Effect[] {
   const ids = [step.actorId || "", ...targetIds];
+
   return activeEffects(state, null).filter(
     (effect) =>
       (effect.sourceId != null && ids.includes(String(effect.sourceId))) ||
@@ -139,6 +150,7 @@ function expectProjectionEqualsEngine(state: GameState): void {
   );
   // The threshold is the at-least-half rule, not a copy of the engine call.
   assert.equal(projection.threshold, Math.ceil(projection.living / 2));
+
   for (const player of Object.values(state.players)) {
     const seat = seatProjection(state, player.id);
     assert.equal(seat.impaired, isImpaired(state, player.id));
@@ -149,7 +161,9 @@ function expectProjectionEqualsEngine(state: GameState): void {
     );
     assert.equal(seat.butlerMasterId, butlerMaster(state, player.id));
   }
+
   const step = projection.step;
+
   if (!step) return;
   const derived = stepProjection(state, step);
   assert.deepEqual(derived.info, infoForStep(state, step));
@@ -180,12 +194,15 @@ function skipUntil(state: GameState, roleId: string): void {
 // a mandatory step is skipped under the version that allowed it.
 function fixtureSkip(state: GameState, step: NightStep): void {
   sequence += 1;
+
+  // SAFETY: skipStep payload with an explicit historical ruleset version forms a Command.
   const result = applyCommand(state, {
     id: `projection-${sequence}`,
     type: "skipStep",
     payload: { key: step.key, reason: "projection test" },
     rulesetVersion: ANY_STEP_RESURRECTS_RULESET_VERSION,
   } as Command);
+
   assert.equal(result.status, "allowed", "the fixture skip is allowed");
   expectProjectionEqualsEngine(state);
 }
@@ -270,6 +287,7 @@ const SCENARIO: Row[] = [
 test("the screen projection equals the engine state after every command", () => {
   const game = scene();
   expectProjectionEqualsEngine(game);
+
   for (const row of SCENARIO) row.play(game);
   assert.equal(tableProjection(game).living, livingPlayers(game).length);
 });
@@ -292,10 +310,13 @@ test("a step projection with registrations equals the engine's registered answer
 
 test("a step projection asks for the mayor redirect only on an Imp attack", () => {
   const game = scene();
+
   for (const row of SCENARIO) {
     row.play(game);
+
     if (tableProjection(game).step?.roleId === "imp") break;
   }
+
   const imp = tableProjection(game).step;
   assert.equal(imp?.roleId, "imp");
   const attack = stepProjection(game, imp!, { targetIds: ["1"] });
@@ -309,10 +330,12 @@ test("a step projection asks for the mayor redirect only on an Imp attack", () =
 
 function svDemonState(): GameState {
   const game = createGame(8);
+
   for (const player of Object.values(game.players)) {
     player.claimed = true;
     player.name = "Player " + player.seat;
   }
+
   const roles = [
     "clockmaker",
     "oracle",
@@ -323,6 +346,7 @@ function svDemonState(): GameState {
     "cerenovus",
     "vortox",
   ];
+
   game.setup.count = 8;
   game.setup.roles = roles.slice();
   game.order.forEach((id, index) => {
@@ -331,10 +355,12 @@ function svDemonState(): GameState {
   });
   game.phase = "night";
   game.night.number = 2;
+
   return game;
 }
 
 function svDemonStep(actorId = "8"): NightStep {
+  // SAFETY: the literal supplies every required NightStep field for this fixture.
   return {
     key: "n2-9-vortox-" + actorId,
     kind: "role",
@@ -416,6 +442,7 @@ test("a Bad Moon Rising killing step prefills only its lawful deaths (BMR-SHABAL
   const state = svDemonState();
   state.players["1"]!.roleId = "shabaloth";
   state.players["1"]!.shownRoleId = "shabaloth";
+
   const step: NightStep = {
     ...svDemonStep("1"),
     key: "n2-9-shabaloth-1",
@@ -427,6 +454,7 @@ test("a Bad Moon Rising killing step prefills only its lawful deaths (BMR-SHABAL
     minTargets: 2,
     maxTargets: 2,
   };
+
   const prefill = stepProjection(state, step, { targetIds: ["2", "3"] });
   assert.deepEqual(prefill.defaultDeaths, ["2", "3"], "both chosen living targets prefill");
   assert.equal(prefill.minDeaths, 0, "a cleared or protected draft stays legal");
@@ -468,6 +496,7 @@ test("a Bad Moon Rising prefill reads the chosen order, so a dying Tea Lady stop
   state.players["3"]!.team = "good";
   state.players["4"]!.roleId = "sailor";
   state.players["4"]!.team = "good";
+
   const step: NightStep = {
     ...svDemonStep("1"),
     key: "n2-9-shabaloth-1",
@@ -479,6 +508,7 @@ test("a Bad Moon Rising prefill reads the chosen order, so a dying Tea Lady stop
     minTargets: 2,
     maxTargets: 2,
   };
+
   const before = canonicalState(state);
   const teaFirst = stepProjection(state, step, { targetIds: ["3", "2"] });
   assert.deepEqual(
@@ -506,7 +536,8 @@ test("a seat projection reports its impairment, protection and butler master", (
 
 test("a seat projection reports a poisoned chef, a soldier and a butler master", () => {
   const game = createGame(6);
-  const assignment: Record<string, string> = {
+
+  const assignment: RoleAssignment = {
     "1": "monk",
     "2": "soldier",
     "3": "butler",
@@ -514,10 +545,12 @@ test("a seat projection reports a poisoned chef, a soldier and a butler master",
     "5": "poisoner",
     "6": "imp",
   };
+
   for (const player of Object.values(game.players)) {
     player.claimed = true;
     player.name = "Player " + player.seat;
   }
+
   game.setup.count = 6;
   game.setup.roles = [...new Set(Object.values(assignment))];
   game.setup.bluffs = [];
@@ -534,6 +567,7 @@ test("a seat projection reports a poisoned chef, a soldier and a butler master",
       fixtureSkip(game, step);
     }
   }
+
   assert.equal(seatProjection(game, "4").impaired, true);
   assert.equal(seatProjection(game, "3").butlerMasterId, "4");
   assert.equal(seatProjection(game, "2").protected, false);
@@ -618,6 +652,7 @@ test("two live madness tokens on one seat are both projected in the order they w
   game.phase = "night";
   game.night.number = 2;
   game.players["4"]!.roleId = "cerenovus";
+
   const place = (id: string, roleId: string, night: number) =>
     game.effects.push({
       id,
@@ -630,6 +665,7 @@ test("two live madness tokens on one seat are both projected in the order they w
       expires: { phase: "day", number: night + 1 },
       active: true,
     });
+
   // The Cerenovus chose the same player on consecutive nights: the older token
   // still runs, so the grimoire must not hide the newer claim behind it.
   place("madness-night-1", "clockmaker", 1);
@@ -739,6 +775,7 @@ test("the resurrect select offers only the targets the engine accepts", () => {
   game.players["3"]!.alive = false;
   game.players["4"]!.alive = false;
   game.players["1"]!.used = { shabalothTargets: ["2", "4"], shabalothTargetsNight: 2 };
+
   const shabaloth: NightStep = {
     key: "n3-shabaloth",
     kind: "role",
@@ -746,6 +783,7 @@ test("the resurrect select offers only the targets the engine accepts", () => {
     actorId: "1",
     targetIds: [],
   };
+
   assert.deepEqual(resurrectChoices(game, shabaloth, []), ["2", "4"]);
   game.players["1"]!.used.shabalothTargetsNight = 1;
   assert.deepEqual(resurrectChoices(game, shabaloth, []), [], "a skipped night clears the choice");
@@ -757,6 +795,7 @@ test("the resurrect select offers only the targets the engine accepts", () => {
     actorId: "1",
     targetIds: [],
   };
+
   assert.deepEqual(resurrectChoices(game, professor, ["3"]), ["3"]);
   assert.deepEqual(resurrectChoices(game, professor, []), []);
   assert.deepEqual(resurrectChoices(game, professor, ["3", "4"]), ["3", "4"]);
@@ -789,6 +828,7 @@ function dayAbilityState(): GameState {
   state.players["1"].shownRoleId = "artist";
   state.players["2"].roleId = "savant";
   state.players["2"].shownRoleId = "savant";
+
   return state;
 }
 
@@ -1009,9 +1049,11 @@ test("a registered-dead Zombuul is not offered as a nominator", () => {
     true,
   );
   game.players["1"].registeredDead = true;
+
   const ids = nominatorChoices(game)
     .map((player) => player.id)
     .sort();
+
   assert.deepEqual(ids, ["2", "3", "4", "5"]);
   assert.equal(game.players["1"].alive, true, "the Zombuul stays secretly alive");
 });
@@ -1069,11 +1111,13 @@ test("seatProjection keeps a drunk and a poisoned state apart (UI-074)", () => {
 
 test("the Barber host can choose either living Demon but cannot swap a different Demon (SNV-BARBER-01)", () => {
   const state = createGame(6);
+
   for (const player of Object.values(state.players)) {
     player.claimed = true;
     player.name = "Player " + player.seat;
   }
-  const roles: Record<string, string> = {
+
+  const roles: RoleAssignment = {
     "1": "clockmaker",
     "2": "barber",
     "3": "vortox",
@@ -1081,12 +1125,14 @@ test("the Barber host can choose either living Demon but cannot swap a different
     "5": "fanggu",
     "6": "klutz",
   };
+
   state.order.forEach((id) => {
     state.players[id]!.roleId = roles[id]!;
     state.players[id]!.shownRoleId = roles[id]!;
   });
   state.phase = "night";
   state.night.number = 2;
+  // SAFETY: the constructed step literal includes every required NightStep field.
   state.night.queue = [
     {
       key: "n2-barber",
@@ -1138,9 +1184,12 @@ test("the Seamstress sheet offers only healthy alignment registrations (SNV-SEAM
   state.players["2"]!.roleId = "recluse";
   state.players["3"]!.roleId = "spy";
   state.players["4"]!.roleId = "artist";
+  // SAFETY: the projection only reads roleId, which this partial fixture supplies.
   const step = { roleId: "seamstress" } as NightStep;
+
   const choices = () =>
     registrationChoicesProjection(state, step).map(({ player, value }) => [player.id, value]);
+
   assert.deepEqual(choices(), [
     ["2", "evil"],
     ["3", "good"],

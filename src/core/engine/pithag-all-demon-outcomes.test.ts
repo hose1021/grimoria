@@ -35,25 +35,30 @@ function game(oldRole: RoleId = "fanggu", version?: string) {
           "6": "pithag",
           "7": oldRole,
         };
+
   const state = createGame(7),
     runtime = createRuntime();
+
   let seq = 0;
-  const attempt = (type: Command["type"], payload: Record<string, unknown> = {}) =>
-    applyCommand(
-      state,
-      {
-        id: "pithag-night-" + ++seq,
-        type,
-        payload,
-        at: "2030-01-01T00:00:00Z",
-        ...(version ? { rulesetVersion: version } : {}),
-      } as Command,
-      runtime,
-    );
-  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+
+  const attempt = (type: Command["type"], payload: ExternalRecord = {}) => {
+    const command: Command = {
+      id: "pithag-night-" + ++seq,
+      type,
+      payload,
+      at: "2030-01-01T00:00:00Z",
+    };
+
+    if (version) command.rulesetVersion = version;
+
+    return applyCommand(state, command, runtime);
+  };
+
+  const run = (type: Command["type"], payload: ExternalRecord = {}) => {
     const r = attempt(type, payload);
     assert.equal(r.status, "allowed", JSON.stringify({ type, payload, r }));
   };
+
   run("bagUpdate", {
     patch: {
       script: sectsAndVioletsScript(),
@@ -64,37 +69,50 @@ function game(oldRole: RoleId = "fanggu", version?: string) {
     },
   });
   run("startGame", { options: { assignment } });
+
   for (let i = 0; i < 30 && currentStep(state); i++) {
     const s = currentStep(state)!;
+
     if (s.optional) {
       run("skipStep", { key: s.key });
       continue;
     }
+
     const targetIds = s.roleId === "dreamer" ? ["6"] : [];
     const info = infoForStep(state, s, { targetIds });
     const given = info.needsChoice ? { kind: info.kind, value: info.options?.[0] } : undefined;
-    run("completeNightStep", { key: s.key, targetIds, ...(given ? { given } : {}) });
+    const payload: ExternalRecord = { key: s.key, targetIds };
+
+    if (given) payload.given = given;
+    run("completeNightStep", payload);
   }
+
   run("endNight");
   run("endDay");
   const hag = state.night.queue.find((s) => s.roleId === "pithag")!;
+
   const create = (roleId: RoleId = "nodashii") =>
     run("completeNightStep", { key: hag.key, targetIds: ["3"], roleId });
+
   const old = () => state.night.queue.find((s) => s.actorId === "7" && s.roleId === oldRole)!;
   const fresh = () => state.night.queue.find((s) => s.actorId === "3" && s.roleId === "nodashii")!;
+
   const check = () => {
     const r = replay(state.journal);
     assert.ok(r.ok, JSON.stringify(r));
     assert.deepEqual(canonicalState(r.state), canonicalState(state));
   };
+
   return { state, run, attempt, create, old, fresh, check };
 }
 
 test("ordinary Pit-Hag Demon creation makes both Demon outcomes arbitrary but retains existing wake (SNV-PITHAG-01)", () => {
   const g = game();
   g.create();
+
   const old = g.old(),
     fresh = g.fresh();
+
   assert.equal(old.arbitraryDeaths, true);
   assert.equal(old.optional, false);
   assert.equal(fresh.arbitraryDeaths, true);
@@ -113,8 +131,10 @@ test("original Demon coincident marked death requires explicit source and only i
     const g = game();
     g.create();
     const payload = { key: g.old().key, targetIds: ["1"], deathIds: ["1"] };
+
     const before = canonicalState(g.state),
       journal = JSON.stringify(g.state.journal);
+
     assert.equal(g.attempt("completeNightStep", payload).status, "requires-storyteller-choice");
     assert.deepEqual(canonicalState(g.state), before);
     assert.equal(JSON.stringify(g.state.journal), journal);
@@ -171,13 +191,16 @@ test("Vigormortis only retains and poisons its actual attacked Minion, not Pit-H
   for (const source of ["attack", "discretion"] as const) {
     const g = game("vigormortis");
     g.create();
-    g.run("completeNightStep", {
+
+    const payload: ExternalRecord = {
       key: g.old().key,
       targetIds: ["6"],
       deathIds: ["6"],
       targetDeath: { playerId: "6", source },
-      ...(source === "attack" ? { poisonId: "5" } : {}),
-    });
+    };
+
+    if (source === "attack") payload.poisonId = "5";
+    g.run("completeNightStep", payload);
     const death = g.state.deaths.find((d) => d.playerId === "6");
     assert.equal(death?.demon, source === "attack");
     assert.equal(

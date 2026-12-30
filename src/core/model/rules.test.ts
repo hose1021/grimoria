@@ -13,7 +13,7 @@ import {
   roleLabel,
   roleTeam,
 } from "./rules.ts";
-import type { SetupProblem } from "./rules.ts";
+import type { Composition, SetupProblem } from "./rules.ts";
 import type { Script } from "./types.ts";
 
 function script(edition: Script["edition"], roles: string[]): Script {
@@ -28,6 +28,7 @@ function script(edition: Script["edition"], roles: string[]): Script {
 function problem(problems: SetupProblem[], code: string): SetupProblem {
   const found = problems.find((entry) => entry.code === code);
   assert.ok(found, `${code} missing from ${JSON.stringify(problems.map((entry) => entry.code))}`);
+
   return found;
 }
 
@@ -36,6 +37,7 @@ test("bag problems carry the values the localized reason interpolates", () => {
     bagErrors({ count: 7, roles: ["chef"], bluffs: [], pool: ALL_ROLES }),
     "size",
   );
+
   assert.deepEqual(size.vars, { count: 1, required: 7 });
 
   const outside = problem(
@@ -47,12 +49,14 @@ test("bag problems carry the values the localized reason interpolates", () => {
     }),
     "outside-script",
   );
+
   assert.deepEqual(outside.vars, { role: "monk" });
 
   const unknown = problem(
     bagErrors({ count: 5, roles: ["chef", "empath", "monk", "poisoner", "vanggu"], bluffs: [] }),
     "unknown",
   );
+
   assert.deepEqual(unknown.vars, { role: "vanggu" });
 
   const team = problem(
@@ -64,6 +68,7 @@ test("bag problems carry the values the localized reason interpolates", () => {
     }),
     "team-townsfolk",
   );
+
   assert.deepEqual(team.vars, { team: "townsfolk", count: 4, required: 5 });
 
   const bluffs = problem(
@@ -75,6 +80,7 @@ test("bag problems carry the values the localized reason interpolates", () => {
     }),
     "bluffs-count",
   );
+
   assert.deepEqual(bluffs.vars, { needed: 3, count: 0 });
 
   const inPlay = problem(
@@ -86,6 +92,7 @@ test("bag problems carry the values the localized reason interpolates", () => {
     }),
     "bluffs-inplay",
   );
+
   assert.deepEqual(inPlay.vars, { role: "chef" });
 });
 
@@ -108,6 +115,7 @@ test("modifier and mask problems name the count and the shown role", () => {
     }),
     "godfather-minus",
   );
+
   assert.deepEqual(godfather.vars, { count: 7 });
 
   const impossible = problem(
@@ -119,6 +127,7 @@ test("modifier and mask problems name the count and the shown role", () => {
     }),
     "composition-impossible",
   );
+
   assert.deepEqual(impossible.vars, { count: 5 });
 
   const drunk = problem(
@@ -131,6 +140,7 @@ test("modifier and mask problems name the count and the shown role", () => {
     }),
     "drunk-team",
   );
+
   assert.deepEqual(drunk.vars, { shown: "butler" });
 
   const lunatic = problem(
@@ -143,6 +153,7 @@ test("modifier and mask problems name the count and the shown role", () => {
     }),
     "lunatic-team",
   );
+
   assert.deepEqual(lunatic.vars, { shown: "chambermaid" });
 });
 
@@ -150,35 +161,42 @@ const OUTSIDER_MODIFIERS = ["baron", "godfather", "fanggu", "vigormortis"] as co
 
 function legacyShift(roles: string[], godfatherOutsider: 1 | -1): number {
   let shift = roles.includes("baron") ? 2 : 0;
+
   if (roles.includes("godfather")) shift += godfatherOutsider === -1 ? -1 : 1;
+
   if (roles.includes("fanggu")) shift += 1;
+
   if (roles.includes("vigormortis")) shift -= 1;
+
   return shift;
 }
 
-function legacyComposition(
-  count: number,
-  roles: string[],
-  godfatherOutsider: 1 | -1,
-): { townsfolk: number; outsider: number; minion: number; demon: number } {
+function legacyComposition(count: number, roles: string[], godfatherOutsider: 1 | -1): Composition {
   const [townsfolk, baseOutsider, minion, demon] = COMPOSITION[count]!;
   let outsider = baseOutsider;
+
   if (roles.includes("baron")) outsider += 2;
+
   if (roles.includes("godfather")) outsider += godfatherOutsider === -1 ? -1 : 1;
+
   if (roles.includes("fanggu")) outsider += 1;
+
   if (roles.includes("vigormortis") && outsider > 0) outsider -= 1;
   const shift = outsider - baseOutsider;
+
   return { townsfolk: townsfolk - shift, outsider, minion, demon };
 }
 
 test("the outsider-count modifiers reproduce the legacy formula", () => {
   for (let mask = 0; mask < 1 << OUTSIDER_MODIFIERS.length; mask++) {
     const roles = OUTSIDER_MODIFIERS.filter((_, index) => mask & (1 << index));
+
     for (let count = 5; count <= 15; count++) {
       for (const godfatherOutsider of [1, -1] as const) {
         const where = `count ${count}, roles ${
           roles.join("+") || "none"
         }, godfather ${godfatherOutsider}`;
+
         assert.deepEqual(
           compositionFor(count, roles, godfatherOutsider),
           legacyComposition(count, roles, godfatherOutsider),

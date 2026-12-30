@@ -18,6 +18,7 @@ function gitMergeBase(ref: string): string | null {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
     }).trim();
+
     return base || null;
   } catch {
     return null;
@@ -32,11 +33,15 @@ export function resolveBase({
   mergeBase?: (ref: string) => string | null;
 } = {}): string {
   const declared = env.VERIFICATION_BASE_REF?.trim();
+
   if (declared) return declared;
+
   for (const ref of DEFAULT_REFS) {
     const base = mergeBase(ref);
+
     if (base) return base;
   }
+
   throw new Error(
     "cannot resolve a verification base ref: fetch origin, or set VERIFICATION_BASE_REF to a commit",
   );
@@ -44,26 +49,35 @@ export function resolveBase({
 
 function main(): void {
   let base: string;
+
   try {
     base = resolveBase();
   } catch (error) {
+    // SAFETY: resolveBase only throws Error instances.
     console.error((error as Error).message);
     process.exit(1);
+
     return;
   }
+
   console.log(`findings gate base: ${base}`);
+
   const result = spawnSync(process.execPath, [GATES, "--scope=findings"], {
     cwd: ROOT,
     stdio: "inherit",
     env: { ...process.env, VERIFICATION_BASE_REF: base },
   });
+
   if (result.error) {
     console.error(result.error.message);
     process.exit(1);
+
     return;
   }
+
   process.exit(result.status ?? 1);
 }
 
 const isCli = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+
 if (isCli) main();

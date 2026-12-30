@@ -27,6 +27,7 @@ const NAV: Array<[string, string]> = [
 
 function TableNav({ active }: { active: string }) {
   const t = useShellPorts().strings.t;
+
   return (
     <nav className="hidden items-center gap-4 text-[13px] whitespace-nowrap min-[760px]:flex">
       {NAV.map(([route, key]) => (
@@ -43,6 +44,7 @@ export function TableSheet({ data }: { data: ProtoTable }) {
   const t = ports.strings.t;
   const pick = usePick(2);
   const progress = Math.round((data.stepOrder / data.stepTotal) * 100);
+
   return (
     <main className={cx(PAGE, "px-3 py-4 min-[560px]:px-5 min-[560px]:py-6")}>
       <div className="mx-auto w-full max-w-[880px]">
@@ -73,6 +75,7 @@ export function TableSheet({ data }: { data: ProtoTable }) {
             <div className="mt-3 grid gap-1 min-[520px]:grid-cols-2">
               {data.seats.map((seat) => {
                 const on = pick.has(String(seat.seat));
+
                 return (
                   <button
                     key={seat.seat}
@@ -142,6 +145,7 @@ export function TableConsole({ data }: { data: ProtoTable }) {
   const ports = useShellPorts();
   const t = ports.strings.t;
   const pick = usePick(2);
+
   return (
     <div className={cx(PAGE, "flex flex-col")}>
       <header className="border-b border-[#262626] px-4 min-[900px]:px-6">
@@ -235,6 +239,7 @@ export function TableConsole({ data }: { data: ProtoTable }) {
           <ul className="mt-2 grid list-none grid-cols-2 gap-2 p-0 min-[640px]:grid-cols-4">
             {data.seats.map((seat) => {
               const on = pick.has(String(seat.seat));
+
               return (
                 <li key={seat.seat}>
                   <button
@@ -306,6 +311,7 @@ export function TableLedger({ data }: { data: ProtoTable }) {
   const t = ports.strings.t;
   const pick = usePick(2);
   const chosen = data.seats.filter((seat) => pick.has(String(seat.seat)));
+
   return (
     <main className={cx(PAGE, "px-3 py-4 min-[560px]:px-6 min-[560px]:py-6")}>
       <div className="mx-auto w-full max-w-[1180px]">
@@ -340,6 +346,7 @@ export function TableLedger({ data }: { data: ProtoTable }) {
             <ul className="list-none p-0">
               {data.seats.map((seat) => {
                 const on = pick.has(String(seat.seat));
+
                 return (
                   <li key={seat.seat}>
                     <button

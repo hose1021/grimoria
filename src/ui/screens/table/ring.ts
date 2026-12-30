@@ -71,28 +71,39 @@ function contourPoint(
 ): ContourPoint {
   const half = straight / 2;
   const cap = Math.PI * radius;
+
   if (vertical) {
     const topCap = cy - half;
     const bottomCap = cy + half;
     const quarter = cap / 2;
+
     if (distance < quarter) return arc(cx, topCap, radius, -Math.PI / 2 + distance / radius);
     let d = distance - quarter;
+
     if (d < straight) return { x: cx + radius, y: topCap + d, nx: 1, ny: 0 };
     d -= straight;
+
     if (d < cap) return arc(cx, bottomCap, radius, d / radius);
     d -= cap;
+
     if (d < straight) return { x: cx - radius, y: bottomCap - d, nx: -1, ny: 0 };
     d -= straight;
+
     return arc(cx, topCap, radius, Math.PI + d / radius);
   }
+
   if (distance < half) return { x: cx + distance, y: cy - radius, nx: 0, ny: -1 };
   let d = distance - half;
+
   if (d < cap) return arc(cx + half, cy, radius, -Math.PI / 2 + d / radius);
   d -= cap;
+
   if (d < straight) return { x: cx + half - d, y: cy + radius, nx: 0, ny: 1 };
   d -= straight;
+
   if (d < cap) return arc(cx - half, cy, radius, Math.PI / 2 + d / radius);
   d -= cap;
+
   return { x: cx - half + d, y: cy - radius, nx: 0, ny: -1 };
 }
 
@@ -107,6 +118,7 @@ export function tableLayout(count: number, width: number, height: number): Table
   const contourHeight = Math.max(0, height - INSET_Y * 2);
   const vertical = contourHeight >= contourWidth;
   const bounds = { left: INSET_X, top: INSET_Y, width: contourWidth, height: contourHeight };
+
   if (!Number.isFinite(count) || count <= 0 || contourWidth <= 0 || contourHeight <= 0)
     return { bounds, seats: [], vertical };
   const radius = Math.min(contourWidth, contourHeight) / 2;
@@ -115,8 +127,10 @@ export function tableLayout(count: number, width: number, height: number): Table
   const offset = count % 2 === 0 ? step / 2 : 0;
   const cx = INSET_X + contourWidth / 2;
   const cy = INSET_Y + contourHeight / 2;
+
   const seats = Array.from({ length: count }, (_, index) => {
     const point = contourPoint(offset + index * step, vertical, radius, straight, cx, cy);
+
     const side: LabelSide =
       Math.abs(point.nx) >= Math.abs(point.ny)
         ? point.nx >= 0
@@ -125,6 +139,7 @@ export function tableLayout(count: number, width: number, height: number): Table
         : point.ny >= 0
           ? "below"
           : "above";
+
     return {
       index,
       x: Number(((point.x / width) * 100).toFixed(2)),
@@ -133,6 +148,7 @@ export function tableLayout(count: number, width: number, height: number): Table
       z: count - index,
     };
   });
+
   return { bounds, seats, vertical };
 }
 
@@ -147,15 +163,18 @@ export function seatLabelMaxWidth(layout: TableLayout, seat: SeatGeometry): numb
   // The scroll stage has 12px horizontal padding; leave a pixel to spare.
   const edgeWidth = Math.min(x + 12, width - x + 12) * 2 - 2;
   let neighbourWidth = 170;
+
   if (layout.seats.length >= 9) {
     for (const other of layout.seats) {
       if (other.index === seat.index || seat.y > 50 !== other.y > 50) continue;
       const dx = Math.abs(x - (other.x / 100) * width);
       const dy = Math.abs(y - (other.y / 100) * height);
+
       // Along a straight vertical rail titles are stacked, not columns.
       if (dy <= 78 && dx >= 40) neighbourWidth = Math.min(neighbourWidth, dx - 6);
     }
   }
+
   return Math.max(40, Math.floor(Math.min(170, edgeWidth, neighbourWidth)));
 }
 
@@ -221,18 +240,29 @@ export const SEAT_BADGE_TONE: Record<SeatBadge, string> = {
  */
 export function seatBadges(state: SeatState): SeatBadge[] {
   const badges: SeatBadge[] = [];
+
   if (state.acting) badges.push("acting");
+
   if (state.nominated) badges.push("nominated");
+
   if (state.scheduledDeath) badges.push("scheduled");
+
   if (!state.alive) badges.push("dead");
+
   if (!state.alive || state.registeredDead) {
     badges.push(state.voteToken === false ? "no-ghost-vote" : "ghost-vote");
   }
+
   if (state.registeredDead) badges.push("registered-dead");
+
   if (state.drunkRole) badges.push("drunk-role");
+
   if (state.drunk) badges.push("drunk");
+
   if (state.poisoned || (!state.drunk && state.impaired)) badges.push("poison");
+
   if (state.protected) badges.push("protection");
+
   return badges;
 }
 
@@ -256,10 +286,13 @@ export function dawnReport(
   morning: Array<{ playerId: string }>,
 ): DawnReport {
   const byId = new Map(players.map((player) => [player.id, player]));
+
   const deaths = morning.flatMap((entry) => {
     const player = byId.get(entry.playerId);
+
     return player ? [{ playerId: player.id, name: player.name, roleName: player.roleName }] : [];
   });
+
   return {
     deaths,
     survivors: players.filter((player) => player.alive).length,

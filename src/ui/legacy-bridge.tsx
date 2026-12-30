@@ -12,8 +12,8 @@ export interface LegacyBridgeProps {
   screen: () => Promise<LegacyScreen>;
 }
 
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+function isError(value: unknown): value is Error {
+  return value instanceof Error;
 }
 
 export function LegacyBridge({ screen }: LegacyBridgeProps) {
@@ -24,6 +24,7 @@ export function LegacyBridge({ screen }: LegacyBridgeProps) {
 
   useEffect(() => {
     const node = host.current;
+
     if (!node) return;
     let cleanup: (() => void) | undefined;
     let stopWatch: (() => void) | undefined;
@@ -41,18 +42,21 @@ export function LegacyBridge({ screen }: LegacyBridgeProps) {
         });
         setPhase("ready");
       })
-      .catch((error: unknown) => {
+      .catch((error) => {
         if (!active) return;
-        setFailure(messageOf(error));
+        setFailure(isError(error) ? error.message : String(error));
         setPhase("error");
       });
+
     return () => {
       active = false;
+
       try {
         stopWatch?.();
       } catch {
         /* the next route must still mount */
       }
+
       try {
         if (cleanup) cleanup();
         else mounted?.unmount();

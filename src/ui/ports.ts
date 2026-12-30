@@ -35,7 +35,7 @@ export interface GameSource {
 /** One typed engine event as the read-only preview surfaces it. */
 export interface PreviewEvent {
   type: string;
-  payload: Record<string, unknown>;
+  payload: ExternalRecord;
 }
 
 /** A delayed effect; only `resolve` marks a pending death. */
@@ -198,7 +198,9 @@ export interface PoolEntryInput {
 export type LibraryRead =
   | { ok: true; library: BagLibrary }
   | { ok: false; library: BagLibrary; error: string };
+
 export type LibraryParse = { ok: true; library: BagLibrary } | { ok: false; error: string };
+
 export type LibraryEdit =
   | { type: "saveBag"; entry: BagEntryInput; expected?: LibraryBag }
   | { type: "savePool"; entry: PoolEntryInput; expected?: LibraryPool }
@@ -253,11 +255,11 @@ export interface ShellPorts {
     ): { suggestions: CustomSuggestion[]; problems: Array<string | CustomProblem> };
   };
   readonly library: {
-    normalize(value: unknown): BagLibrary;
+    normalize(value: ExternalValue): BagLibrary;
     read(base?: BagLibrary): LibraryRead;
     edit(base: BagLibrary, change: LibraryEdit): Promise<LibraryRead & { id?: string }>;
     export(library: BagLibrary): string;
-    parse(input: unknown): LibraryParse;
+    parse(input: ExternalValue): LibraryParse;
   };
   /** Undo and redo are store methods, not a `CommandInput`. */
   readonly history: {
@@ -307,6 +309,8 @@ export const ShellProvider = ShellContext.Provider;
 
 export function useShellPorts(): ShellPorts {
   const ports = useContext(ShellContext);
+
   if (!ports) throw new Error("The UI shell has no ports.");
+
   return ports;
 }

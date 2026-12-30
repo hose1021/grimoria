@@ -85,11 +85,13 @@ await runScenario("alvsal-7-mixed", async ({ page }) => {
   const privacy = await page.evaluate(async () => {
     const { model, store } = await window.PG_MODULES();
     const step = store.state.night.queue.find((candidate) => candidate.roleId === "alhadikhia");
+
     return {
       view: JSON.stringify(model.publicGameView(store.state)),
       choices: step ? step.liveChoices : null,
     };
   });
+
   assert.ok(privacy.choices, "the host state keeps the Al-Hadikhia choices");
   assert.equal(privacy.view.includes("alhadikhia"), false, "the public view hides the Demon role");
   assert.equal(privacy.view.includes("harpy"), false, "the public view hides the Minion role");

@@ -13,6 +13,6 @@
     "forceConsistentCasingInFileNames": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["src/entry/**/*.ts"],
+  "include": ["src/entry/**/*.ts", "src/core/model/external.ts"],
   "exclude": ["node_modules", "public", "dist", "**/*.test.ts", "**/*.test-d.ts"]
 }

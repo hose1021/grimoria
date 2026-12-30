@@ -6,6 +6,7 @@ import { seatStyle } from "./square.tsx";
 import { PoisonComparison } from "./poison-comparison.tsx";
 
 type Analysis = ReturnType<typeof analyzeNotebook>;
+
 export function PlayerDossier({
   book,
   seat,
@@ -21,35 +22,44 @@ export function PlayerDossier({
     roles,
     strings: { t },
   } = useShellPorts();
+
   const roleName = (id: string) => roles.byId(id)?.name ?? "";
   const { status, clues, claimedRole } = analysis.seats[seat]!;
   const tone = seatStyle[status];
   const ids = new Set(clues.flatMap((clue) => clue.ids));
+
   const entries = book.entries
     .filter((e) => e.actor === seat || e.targets.includes(seat) || ids.has(e.id))
     .toReversed()
     .sort((a, b) => (b.recordedRound ?? b.round) - (a.recordedRound ?? a.round));
+
   const role = seat === book.self ? book.token : claimedRole;
   const guess = entries.find((e) => e.kind === "guess" && e.actor === seat);
   const roleData = role ? roles.byId(role) : null;
+
   const date = (entry: IntelEntry) =>
     t(entry.kind === "night" || (entry.role === "dawn" && entry.kind === "day") ? "night" : "day") +
     " " +
     entry.round;
+
   function title(entry: IntelEntry) {
     const who = book.seats[entry.actor]!;
+
     if (entry.kind === "claim" || entry.kind === "guess")
       return t(entry.kind === "claim" ? "intelClaimsRole" : "intelGuessRole", {
         who,
         role: roleName(entry.role),
       });
+
     if (entry.kind === "note") return who + " · " + entry.note;
     const action = intelAbilityLabel(t, entry.role, roleName);
     const result = intelAnswerLabel(t, entry.result, roleName, entry.role);
+
     return [who + " · " + action, entry.targets.map((id) => book.seats[id]).join(" + "), result]
       .filter(Boolean)
       .join(" → ");
   }
+
   return (
     <section
       aria-live="polite"
@@ -99,6 +109,7 @@ export function PlayerDossier({
               <div className="flex flex-wrap items-center gap-x-2">
                 {clue.ids.map((id) => {
                   const e = entries.find((item) => item.id === id);
+
                   return (
                     e && (
                       <a

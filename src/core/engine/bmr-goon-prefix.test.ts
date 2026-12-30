@@ -16,7 +16,7 @@ function game(
   version = BMR_AUDIT_COMBINED_RULESET_VERSION,
   tea = false,
 ) {
-  const assignment: Record<string, RoleId> = {
+  const assignment = {
     1: demon,
     2: "goon",
     3: tea ? "tealady" : "mastermind",
@@ -26,10 +26,13 @@ function game(
     7: preImpair ? "courtier" : "professor",
     8: "fool",
   };
+
   const state = createGame(8),
     runtime = createRuntime();
+
   let sequence = 0;
-  const attempt = (type: Command["type"], payload: Record<string, unknown> = {}) =>
+
+  const attempt = (type: Command["type"], payload: ExternalRecord = {}) =>
     applyCommand(
       state,
       {
@@ -38,27 +41,34 @@ function game(
         id: "goon-prefix-" + ++sequence,
         at: "2030-01-01T00:00:00.000Z",
         rulesetVersion: version,
-      } as Command,
+      },
       runtime,
     );
-  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+
+  const run = (type: Command["type"], payload: ExternalRecord = {}) => {
     const result = attempt(type, payload);
     assert.equal(result.status, "allowed", JSON.stringify({ type, payload, result }));
   };
+
   const step = (roleId: string) => {
     const found = state.night.queue.find((s) => s.roleId === roleId && !s.done && !s.skipped);
     assert.ok(found, roleId);
+
     return found;
   };
+
   const finish = () => {
     while (true) {
       const open = state.night.queue.find((s) => !s.done && !s.skipped);
+
       if (!open) break;
       run(open.optional ? "skipStep" : "completeNightStep", { key: open.key });
     }
+
     run("endNight");
     run("endDay");
   };
+
   run("bagUpdate", {
     patch: {
       script: badMoonRisingScript(),
@@ -70,21 +80,27 @@ function game(
   });
   run("startGame", { options: { assignment } });
   finish();
+
   if (demon === "po") {
     if (preImpair) run("skipStep", { key: step("courtier").key });
     run("completeNightStep", { key: step("po").key, targetIds: [] });
     finish();
   }
+
   if (preImpair) run("completeNightStep", { key: step("courtier").key, roleId: demon });
   const targets = demon === "po" ? ["4", "2", "5"] : ["4", "2"];
+
   const choose = (deathIds: string[]) =>
     attempt("completeNightStep", { key: step(demon).key, targetIds: targets, deathIds });
+
   const projection = () => stepProjection(state, step(demon), { targetIds: targets });
+
   const checkReplay = () => {
     const restored = replay(state.journal);
     assert.equal(restored.ok, true, JSON.stringify(restored));
     assert.deepEqual(canonicalState(restored.state), canonicalState(state));
   };
+
   return { state, choose, projection, checkReplay, attempt, step, finish };
 }
 
@@ -98,10 +114,12 @@ test("healthy Po and Shabaloth require the death before the Goon, never the Goon
     assert.deepEqual(canonicalState(g.state), before, "no partial Goon effect on rejection");
     assert.equal(g.choose(["4", "2"]).status, "rejected");
     assert.deepEqual(canonicalState(g.state), before);
+
     if (demon === "po") {
       assert.equal(g.choose(["4", "5"]).status, "rejected");
       assert.deepEqual(canonicalState(g.state), before);
     }
+
     assert.equal(g.choose(["4"]).status, "allowed");
     assert.equal(g.state.players["4"].alive, false);
     assert.equal(g.state.players["2"].alive, true);
@@ -184,10 +202,13 @@ function dynamicGoonCase(suspend: boolean) {
         "7": "professor",
         "8": "fool",
       };
+
   const state = createGame(8),
     runtime = createRuntime();
+
   let seq = 0;
-  const attempt = (type: Command["type"], payload: Record<string, unknown> = {}) =>
+
+  const attempt = (type: Command["type"], payload: ExternalRecord = {}) =>
     applyCommand(
       state,
       {
@@ -196,15 +217,18 @@ function dynamicGoonCase(suspend: boolean) {
         payload,
         at: "2030-01-01T00:00:00Z",
         rulesetVersion: BMR_AUDIT_COMBINED_RULESET_VERSION,
-      } as Command,
+      },
       runtime,
     );
-  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+
+  const run = (type: Command["type"], payload: ExternalRecord = {}) => {
     const r = attempt(type, payload);
     assert.equal(r.status, "allowed", JSON.stringify(r));
   };
+
   const step = (roleId: string) =>
     state.night.queue.find((s) => s.roleId === roleId && !s.done && !s.skipped)!;
+
   run("bagUpdate", {
     patch: {
       script: badMoonRisingScript(),
@@ -218,11 +242,14 @@ function dynamicGoonCase(suspend: boolean) {
   run("completeNightStep", { key: step("sailor").key, targetIds: ["2"], drunkId: "5" });
   run("completeNightStep", { key: step("courtier").key, roleId: "goon" });
   assert.equal(isImpaired(state, "2"), true);
+
   while (true) {
     const s = state.night.queue.find((s) => !s.done && !s.skipped);
+
     if (!s) break;
     run(s.optional ? "skipStep" : "completeNightStep", { key: s.key });
   }
+
   run("endNight");
   run("endDay");
   run("completeNightStep", {
@@ -230,12 +257,15 @@ function dynamicGoonCase(suspend: boolean) {
     targetIds: [suspend ? "7" : "6"],
     drunkId: suspend ? "7" : "6",
   });
+
   if (suspend)
     run("completeNightStep", { key: step("innkeeper").key, targetIds: ["4", "7"], drunkId: "4" });
   assert.equal(isImpaired(state, "2"), !suspend);
+
   const demon = step("shabaloth"),
     targets = [suspend ? "6" : "4", "2"],
     expected = suspend ? targets : ["4"];
+
   assert.deepEqual(stepProjection(state, demon, { targetIds: targets }).defaultDeaths, expected);
   const before = canonicalState(state);
   assert.equal(
@@ -250,19 +280,22 @@ function dynamicGoonCase(suspend: boolean) {
   run("completeNightStep", { key: demon.key, targetIds: targets, deathIds: expected });
   assert.equal(state.players["2"].alive, !suspend);
   assert.equal(isImpaired(state, "1"), !suspend);
+
   if (!suspend) assert.equal(state.players["2"].team, "evil");
   const restored = replay(state.journal);
   assert.ok(restored.ok);
   assert.deepEqual(canonicalState(restored.state), canonicalState(state));
 }
+
 test("earlier Courtier death restores the Goon before its selection (BMR-GOON-01)", () =>
   dynamicGoonCase(false));
+
 test("earlier Innkeeper death restores the Courtier's impairment of the Goon (BMR-GOON-01)", () =>
   dynamicGoonCase(true));
 
 test("Goon does not retroactively trigger after its impaired protected pick and subsequent source death (BMR-GOON-01)", () => {
   for (const mode of ["forward", "reverse", "legacy-reverse"] as const) {
-    const assignment: Record<string, RoleId> = {
+    const assignment = {
       "1": "po",
       "2": "goon",
       "3": "mastermind",
@@ -272,10 +305,13 @@ test("Goon does not retroactively trigger after its impaired protected pick and 
       "7": "gossip",
       "8": "professor",
     };
+
     const state = createGame(8),
       runtime = createRuntime();
+
     let seq = 0;
-    const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+
+    const run = (type: Command["type"], payload: ExternalRecord = {}) => {
       const r = applyCommand(
         state,
         {
@@ -287,22 +323,28 @@ test("Goon does not retroactively trigger after its impaired protected pick and 
             mode === "legacy-reverse"
               ? BMR_FIRST_DEATH_RULESET_VERSION
               : BMR_AUDIT_COMBINED_RULESET_VERSION,
-        } as Command,
+        },
         runtime,
       );
+
       assert.equal(r.status, "allowed", JSON.stringify(r));
     };
+
     const step = (roleId: string) =>
       state.night.queue.find((s) => s.roleId === roleId && !s.done && !s.skipped)!;
+
     const close = () => {
       while (true) {
         const s = state.night.queue.find((s) => !s.done && !s.skipped);
+
         if (!s) break;
         run(s.optional ? "skipStep" : "completeNightStep", { key: s.key });
       }
+
       run("endNight");
       run("endDay");
     };
+
     run("bagUpdate", {
       patch: {
         script: badMoonRisingScript(),
@@ -323,11 +365,14 @@ test("Goon does not retroactively trigger after its impaired protected pick and 
     run("completeNightStep", { key: step("sailor").key, targetIds: ["7"], drunkId: "7" });
     run("completeNightStep", { key: step("innkeeper").key, targetIds: ["2", "7"], drunkId: "7" });
     assert.equal(isImpaired(state, "2"), true);
+
     const po = step("po"),
       targets = mode === "forward" ? ["2", "4", "8"] : ["4", "2", "8"];
+
     // Current UI projection uses the current gate even when the historical
     // journal below deliberately records the previous behavior.
     const expected = mode === "reverse" ? ["4"] : ["4", "8"];
+
     if (mode !== "legacy-reverse")
       assert.deepEqual(stepProjection(state, po, { targetIds: targets }).defaultDeaths, expected);
     run("completeNightStep", { key: po.key, targetIds: targets, deathIds: expected });

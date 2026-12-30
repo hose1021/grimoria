@@ -19,6 +19,7 @@ export const role = {
       // drunk or poisoned Shabaloth records no choice.
       resolve({ targetIds, impaired }) {
         if (impaired || !targetIds.length) return { kind: "no-effect" };
+
         return {
           kind: "effects",
           effects: [{ kind: "record-choices", playerIds: targetIds.slice(0, 2) }],

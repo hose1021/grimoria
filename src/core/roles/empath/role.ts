@@ -27,6 +27,7 @@ export const role = {
         const value = context
           .aliveNeighborIds(context.actorId)
           .filter((playerId) => context.registeredTeamOf(playerId) === "evil").length;
+
         return { kind: "answer", value, possible: [0, 1, 2] };
       },
     },

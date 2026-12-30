@@ -24,12 +24,14 @@ function resolve(overrides: Partial<AbilityContext> = {}): AbilityDecision {
   const facts = context(overrides);
   const resolver = nightResolverFor(role, facts.at.number);
   assert.ok(resolver, "the module owns the resolution");
+
   return resolver(facts);
 }
 
 test("the Innkeeper module declares a step for every night except the first (BMR-INNKEEPER-01)", () => {
   assert.equal(nightStepFor(role, 1), undefined);
   assert.equal(nightResolverFor(role, 1), undefined);
+
   for (const night of [2, 5]) {
     assert.deepEqual(nightStepFor(role, night), { target: "two", noteKey: "note.bmr.innkeeper" });
     assert.deepEqual(nightArmFor(role, night)?.endsOnUse, ["safe", "drunk"]);

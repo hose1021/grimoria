@@ -46,6 +46,8 @@ import {
 } from "./index.ts";
 import type { GameState, NightStep, RoleId } from "../model/types.ts";
 import { systemPorts } from "../model/ports.ts";
+import { isExternalRecord, isString } from "../model/external.ts";
+import type { StepOptions } from "../commands/contracts.ts";
 import {
   ANY_STEP_RESURRECTS_RULESET_VERSION,
   GODFATHER_RETURN_CARD_RULESET_VERSION,
@@ -61,18 +63,22 @@ function auditGame(
 ): GameState {
   const count = options.count || Object.keys(assignment).length;
   const state = createGame(count);
+
   for (const id of Object.keys(assignment)) state.players[id]!.name = "P" + id;
-  const roles = [...new Set(Object.values(assignment))] as RoleId[];
+  const roles = [...new Set(Object.values(assignment))];
   state.setup.count = count;
   state.setup.roles = roles;
+
   const bluffPool = ALL_ROLES.filter(
     (id) => isGoodRole(id) && !roles.includes(id) && id !== options.drunkShownId,
   );
+
   state.setup.bluffs = count >= 7 ? bluffPool.slice(0, 3) : [];
   state.setup.drunkShownId = options.drunkShownId || null;
   const result = dealGame(state, { assignment });
   assert.equal(result.ok, true, JSON.stringify(result));
   autoSecrets(state);
+
   return state;
 }
 
@@ -80,29 +86,36 @@ function roleStep(state: GameState, roleId: string): NightStep {
   const step = state.night.queue.find(
     (candidate) => candidate.roleId === roleId && !candidate.done,
   );
+
   assert.ok(step, "no step for " + roleId);
+
   return step;
 }
 
 function pendingOptionIds(step: NightStep): string[] {
   const options = step.pending?.options;
+
   if (!Array.isArray(options)) return [];
+
   return options.flatMap((option) => {
-    if (!option || typeof option !== "object" || !("id" in option)) return [];
-    return typeof option.id === "string" ? [option.id] : [];
+    if (!isExternalRecord(option)) return [];
+
+    return isString(option.id) ? [option.id] : [];
   });
 }
 
-function completeRole(state: GameState, roleId: string, options: Record<string, unknown> = {}) {
+function completeRole(state: GameState, roleId: string, options: StepOptions = {}) {
   const step = roleStep(state, roleId);
-  const result = completeStep(state, step.key, options as never);
+  const result = completeStep(state, step.key, options);
   assert.equal(result.ok, true, JSON.stringify(result));
+
   return step;
 }
 
 function beginNight(state: GameState): GameState {
   const result = startNight(state);
   assert.equal(result.ok, true, JSON.stringify(result));
+
   return state;
 }
 
@@ -110,14 +123,17 @@ function skipEverything(state: GameState): void {
   while (currentStep(state)) {
     // Fixture setup, not a host action: skip as the recorded ruleset did.
     const step = currentStep(state)!;
+
     const skipped = skipStep(state, step.key, "audit").ok
       ? { ok: true }
       : skipStep(state, step.key, "audit", {
           ...systemPorts,
           rulesetVersion: ANY_STEP_RESURRECTS_RULESET_VERSION,
         });
+
     assert.equal(skipped.ok, true, step.key);
   }
+
   const result = endNight(state);
   assert.equal(result.ok, true, JSON.stringify(result));
 }
@@ -125,12 +141,14 @@ function skipEverything(state: GameState): void {
 function nightOneToDay(state: GameState): GameState {
   beginNight(state);
   skipEverything(state);
+
   return state;
 }
 
 function nextNight(state: GameState): GameState {
   const result = endDay(state);
   assert.equal(result.ok, true, JSON.stringify(result));
+
   return state;
 }
 
@@ -163,6 +181,7 @@ test("a sober Chef with no registration ambiguity learns one computed count (TB-
     5: "poisoner",
     6: "imp",
   });
+
   beginNight(state);
   const step = roleStep(state, "chef");
   const info = infoForStep(state, step, {});
@@ -265,6 +284,7 @@ test("Imp self-kill with one Minion passes the Demon role at once (TB-IMP-01)", 
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   nextNight(state);
   completeRole(state, "imp", { targetIds: ["6"] });
@@ -286,6 +306,7 @@ test("Imp self-kill with two Minions needs the host's heir choice (TB-IMP-01)", 
     9: "spy",
     10: "imp",
   });
+
   nightOneToDay(state);
   nextNight(state);
   const imp = roleStep(state, "imp");
@@ -305,6 +326,7 @@ test("Scarlet Woman inherits a Demon executed with five or more alive (TB-SCARLE
     4: "scarletwoman",
     5: "imp",
   });
+
   nightOneToDay(state);
   executeByVote(state, "1", "5");
   assert.equal(state.players["5"]!.alive, false);
@@ -320,6 +342,7 @@ test("Scarlet Woman does not inherit a Demon executed with fewer than five alive
     4: "scarletwoman",
     5: "imp",
   });
+
   nightOneToDay(state);
   nextNight(state);
   completeRole(state, "imp", { targetIds: ["1"] }); // four alive
@@ -341,6 +364,7 @@ test("a Slayer kills a Recluse that registers as the Demon without ending the ga
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   const result = useSlayer(state, "1", "4", { recluseRegistersDemon: true });
   assert.equal(result.ok, true, JSON.stringify(result));
@@ -358,6 +382,7 @@ test("a Slayer kill on the real Demon wins for good unless an heir exists (TB-SL
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   const result = useSlayer(state, "1", "6");
   assert.equal(result.ok, true, JSON.stringify(result));
@@ -374,6 +399,7 @@ test("a healthy Slayer cannot use the once-per-game ability twice (TB-SLAYER-01)
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   const first = useSlayer(state, "1", "2");
   assert.equal(first.ok, true, JSON.stringify(first));
@@ -393,6 +419,7 @@ test("a Slayer shot at a dead Demon does nothing and spends the ability (TB-SLAY
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   nextNight(state);
   completeRole(state, "imp", { targetIds: ["6"] });
@@ -411,6 +438,7 @@ test("a Drunk shown the Slayer can make one apparent shot without killing (TB-DR
     { 1: "drunk", 2: "chef", 3: "empath", 4: "soldier", 5: "poisoner", 6: "imp" },
     { drunkShownId: "slayer" },
   );
+
   nightOneToDay(state);
 
   assert.equal(useSlayer(state, "1", "missing").errorCode, "error.31");
@@ -431,6 +459,7 @@ test("a poisoned Slayer spends the once-per-game ability without killing (TB-SLA
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   nextNight(state);
   completeRole(state, "poisoner", { targetIds: ["1"] });
@@ -451,6 +480,7 @@ test("a Spy registering as a Townsfolk triggers the Virgin and dies at once (TB-
     5: "spy",
     6: "imp",
   });
+
   nightOneToDay(state);
   assert.equal(openNominations(state).ok, true);
   const result = nominate(state, "5", "1", { spyRegistersTownsfolk: true });
@@ -470,6 +500,7 @@ test("a Spy that does not register as a Townsfolk leaves the Virgin alive but sp
     5: "spy",
     6: "imp",
   });
+
   nightOneToDay(state);
   assert.equal(openNominations(state).ok, true);
   const result = nominate(state, "5", "1");
@@ -491,6 +522,7 @@ test("a Drunk nominator does not trigger the Virgin (TB-VIRGIN-01, TB-DRUNK-01)"
     },
     { drunkShownId: "undertaker" },
   );
+
   nightOneToDay(state);
   assert.equal(openNominations(state).ok, true);
   const result = nominate(state, "4", "1");
@@ -509,6 +541,7 @@ test("an executed Saint loses for good; a Saint killed at night does not (TB-SAI
     5: "scarletwoman",
     6: "imp",
   });
+
   nightOneToDay(executed);
   executeByVote(executed, "1", "4");
   assert.equal(executed.winner?.team, "evil");
@@ -522,6 +555,7 @@ test("an executed Saint loses for good; a Saint killed at night does not (TB-SAI
     5: "scarletwoman",
     6: "imp",
   });
+
   nightOneToDay(atNight);
   nextNight(atNight);
   completeRole(atNight, "imp", { targetIds: ["4"] });
@@ -538,6 +572,7 @@ test("Monk protection stops the Imp; a poisoned Monk does not (TB-MONK-01)", () 
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   nextNight(state);
   completeRole(state, "monk", { targetIds: ["2"] });
@@ -552,6 +587,7 @@ test("Monk protection stops the Imp; a poisoned Monk does not (TB-MONK-01)", () 
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(poisoned);
   nextNight(poisoned);
   completeRole(poisoned, "poisoner", { targetIds: ["1"] });
@@ -569,6 +605,7 @@ test("the Monk cannot protect themself (TB-MONK-01)", () => {
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   nextNight(state);
   const step = roleStep(state, "monk");
@@ -586,6 +623,7 @@ test("the Soldier is safe from the Imp while sober and dies while poisoned (TB-S
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(sober);
   nextNight(sober);
   completeRole(sober, "imp", { targetIds: ["1"] });
@@ -599,6 +637,7 @@ test("the Soldier is safe from the Imp while sober and dies while poisoned (TB-S
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(poisoned);
   nextNight(poisoned);
   completeRole(poisoned, "poisoner", { targetIds: ["1"] });
@@ -615,6 +654,7 @@ test("poison lasts tonight and the next day and ends at the next dusk (TB-POISON
     5: "poisoner",
     6: "imp",
   });
+
   beginNight(state);
   completeRole(state, "poisoner", { targetIds: ["1"] });
   assert.equal(isImpaired(state, "1"), true, "poisoned tonight");
@@ -635,6 +675,7 @@ test("a Baron adds two Outsiders and the Drunk keeps a false Townsfolk identity 
     },
     { drunkShownId: "empath" },
   );
+
   const composition = compositionFor(5, ["chef", "drunk", "saint", "baron", "imp"])!;
   assert.deepEqual(composition, { townsfolk: 1, outsider: 2, minion: 1, demon: 1 });
   assert.equal(state.players["2"]!.roleId, "drunk");
@@ -654,6 +695,7 @@ test("the Ravenkeeper wakes only after a night death, never after an execution (
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   nextNight(state);
   completeRole(state, "imp", { targetIds: ["1"] });
@@ -669,6 +711,7 @@ test("the Ravenkeeper wakes only after a night death, never after an execution (
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(executed);
   executeByVote(executed, "2", "1");
   nextNight(executed);
@@ -687,6 +730,7 @@ test("the Undertaker wakes after an execution death and not after a night death 
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   executeByVote(state, "2", "4");
   nextNight(state);
@@ -702,6 +746,7 @@ test("the Undertaker wakes after an execution death and not after a night death 
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(nightDeath);
   nextNight(nightDeath);
   completeRole(nightDeath, "imp", { targetIds: ["4"] });
@@ -722,6 +767,7 @@ test("the Empath counts a Spy registering good and a Recluse registering evil wi
     5: "soldier",
     6: "recluse",
   });
+
   beginNight(state);
   const step = roleStep(state, "empath");
   assert.deepEqual(infoForStep(state, step, {}).value, 1, "Spy evil + Recluse good");
@@ -744,6 +790,7 @@ test("the Chef's count is a host registration choice and alters no role (TB-CHEF
     5: "soldier",
     6: "imp",
   });
+
   beginNight(state);
   const step = roleStep(state, "chef");
   const info = infoForStep(state, step, {});
@@ -768,7 +815,9 @@ test("the public game view exposes no hidden role or setup secret (TB-SPY-01, TB
     },
     { drunkShownId: "empath" },
   );
+
   const view = JSON.stringify(publicGameView(state));
+
   for (const secret of ["empath", "baron", "imp", "saint", "roleId", "shownRoleId", "herring"]) {
     assert.equal(view.includes(secret), false, "public view leaks " + secret);
   }
@@ -783,14 +832,17 @@ test("preview, apply and replay agree on a Slayer shot with a seeded clock (TB-S
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   const runtime = createRuntime({ now: () => new Date("2030-01-01T00:00:00.000Z") });
+
   const command = {
     id: "audit-slayer",
     type: "useSlayer",
     payload: { slayerId: "1", targetId: "6" },
     at: "2030-01-01T00:00:00.000Z",
   } as const;
+
   const preview = previewCommand(state, command, runtime);
   assert.equal(preview.status, "allowed", JSON.stringify(preview));
   const applied = applyCommand(state, command, runtime);
@@ -798,6 +850,7 @@ test("preview, apply and replay agree on a Slayer shot with a seeded clock (TB-S
   assert.equal(state.players["6"]!.alive, false);
   const replayed = replay(state.journal!, runtime);
   assert.equal(replayed.ok, true, JSON.stringify(replayed));
+
   if (replayed.ok) {
     assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
   }
@@ -805,8 +858,10 @@ test("preview, apply and replay agree on a Slayer shot with a seeded clock (TB-S
 
 function seeded(seed: number): () => number {
   let value = seed >>> 0;
+
   return () => {
     value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
+
     return value / 4294967296;
   };
 }
@@ -814,15 +869,17 @@ function seeded(seed: number): () => number {
 function fillDrunkInfo(state: GameState): void {
   const drunk = orderedPlayers(state).find((player) => player.roleId === "drunk");
   const shown = drunk?.shownRoleId;
+
   if (!drunk || (shown !== "washerwoman" && shown !== "librarian" && shown !== "investigator")) {
     return;
   }
-  const pair = orderedPlayers(state)
-    .filter((player) => player.id !== drunk.id)
-    .slice(0, 2)
-    .map((player) => player.id) as [string, string];
+
+  const others = orderedPlayers(state).filter((player) => player.id !== drunk.id);
+  const pair: [string, string] = [others[0]!.id, others[1]!.id];
+
   const roleId: RoleId =
     shown === "washerwoman" ? "chef" : shown === "librarian" ? "saint" : "poisoner";
+
   if (shown === "washerwoman") {
     state.setup.info.washerwoman = { forDrunk: true, roleId, pair };
   } else if (shown === "librarian") {
@@ -880,6 +937,7 @@ test("the first-night order places the Poisoner before the information roles and
     10: "spy",
     11: "imp",
   });
+
   beginNight(state);
   assert.deepEqual(
     state.night.queue.filter((step) => step.roleId).map((step) => step.roleId),
@@ -919,6 +977,7 @@ test("the other-night order places the Monk before the Imp and the Spy last (SYS
     10: "spy",
     11: "imp",
   });
+
   nightOneToDay(state);
   nextNight(state);
   assert.deepEqual(
@@ -936,6 +995,7 @@ test("five or six players get no Minion or Demon introduction (SYS-SETUP-04)", (
     5: "poisoner",
     6: "imp",
   });
+
   beginNight(six);
   assert.equal(
     six.night.queue.some((step) => step.system === "minioninfo"),
@@ -956,6 +1016,7 @@ test("the Washerwoman learns a Townsfolk and the Drunk shown the role receives a
     5: "poisoner",
     6: "imp",
   });
+
   beginNight(state);
   const info = infoForStep(state, roleStep(state, "washerwoman"), {});
   assert.equal(info.kind, "one-of-two");
@@ -974,6 +1035,7 @@ test("the Washerwoman learns a Townsfolk and the Drunk shown the role receives a
     },
     { drunkShownId: "washerwoman" },
   );
+
   drunk.setup.info.washerwoman = { forDrunk: true, roleId: "chef", pair: ["2", "4"] };
   const started = startNight(drunk);
   assert.equal(started.ok, true, JSON.stringify(started));
@@ -997,6 +1059,7 @@ test("the Librarian may learn zero with no Outsider and a pair otherwise (TB-LIB
     4: "poisoner",
     5: "imp",
   });
+
   beginNight(zero);
   assert.deepEqual(zero.setup.info.librarian, { zero: true, pair: [] });
   const zeroInfo = infoForStep(zero, roleStep(zero, "librarian"), {});
@@ -1010,6 +1073,7 @@ test("the Librarian may learn zero with no Outsider and a pair otherwise (TB-LIB
     5: "poisoner",
     6: "imp",
   });
+
   beginNight(pair);
   const pairInfo = infoForStep(pair, roleStep(pair, "librarian"), {});
   assert.equal(pairInfo.zero, undefined);
@@ -1026,6 +1090,7 @@ test("the Investigator learns a Minion and a Recluse may be the prepared Minion 
     5: "poisoner",
     6: "imp",
   });
+
   beginNight(state);
   const info = infoForStep(state, roleStep(state, "investigator"), {});
   assert.equal(info.kind, "one-of-two");
@@ -1040,6 +1105,7 @@ test("the Investigator learns a Minion and a Recluse may be the prepared Minion 
     5: "poisoner",
     6: "imp",
   });
+
   recluse.setup.info.investigator = { roleId: "poisoner", pair: ["4", "6"], matchIndex: 0 };
   const started = startNight(recluse);
   assert.equal(started.ok, true, JSON.stringify(started));
@@ -1059,6 +1125,7 @@ test("the Fortune Teller says yes for a Demon, the red herring and a Recluse reg
     5: "spy",
     6: "imp",
   });
+
   beginNight(state);
   const step = roleStep(state, "fortuneteller");
   assert.equal(infoForStep(state, step, { targetIds: ["5", "6"] }).value, true);
@@ -1074,6 +1141,7 @@ test("the Fortune Teller says yes for a Demon, the red herring and a Recluse reg
     5: "spy",
     6: "imp",
   });
+
   beginNight(recluse);
   const recluseStep = roleStep(recluse, "fortuneteller");
   assert.equal(
@@ -1094,6 +1162,7 @@ test("the Butler restricts tomorrow's vote to a master's vote and expires at the
     5: "poisoner",
     6: "imp",
   });
+
   beginNight(state);
   completeRole(state, "butler", { targetIds: ["2"] });
   skipEverything(state);
@@ -1119,6 +1188,7 @@ test("a dead Butler votes with their vote token without a master (TB-BUTLER-01)"
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   nextNight(state);
   completeRole(state, "imp", { targetIds: ["1"] });
@@ -1146,6 +1216,7 @@ test("a Monk protecting the Imp stops its self-kill and creates no new Demon (TB
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   nextNight(state);
   completeRole(state, "monk", { targetIds: ["6"] });
@@ -1167,6 +1238,7 @@ test("a Mayor redirect to the Ravenkeeper wakes the Ravenkeeper that night (TB-M
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   nextNight(state);
   const imp = roleStep(state, "imp");
@@ -1187,6 +1259,7 @@ test("an Outsider nominator, including the Saint, does not trigger the Virgin (T
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   assert.equal(openNominations(state).ok, true);
   const result = nominate(state, "2", "1");
@@ -1257,6 +1330,7 @@ test("an Imp self-kill with no living Minion wins for good (TB-IMP-01)", () => {
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   nextNight(state);
   kill(state, "5", "audit");
@@ -1276,6 +1350,7 @@ test("a Monk-protected Mayor does not redirect the Imp attack (TB-MONK-01, TB-MA
     6: "poisoner",
     7: "imp",
   });
+
   nightOneToDay(state);
   nextNight(state);
   completeRole(state, "monk", { targetIds: ["1"] });
@@ -1294,6 +1369,7 @@ test("a poisoned Imp cannot kill itself and no new Demon is created (TB-IMP-01, 
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   nextNight(state);
   completeRole(state, "poisoner", { targetIds: ["6"] });
@@ -1313,6 +1389,7 @@ test("an Imp attack on an already dead player kills no one (TB-IMP-01)", () => {
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   nextNight(state);
   completeRole(state, "imp", { targetIds: ["2"] });
@@ -1336,6 +1413,7 @@ test("a poisoned Imp's attack kills no one (TB-IMP-01)", () => {
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   nextNight(state);
   completeRole(state, "poisoner", { targetIds: ["6"] });
@@ -1354,6 +1432,7 @@ test("a Slayer shot at five alive lets the Scarlet Woman inherit the Demon role 
     4: "scarletwoman",
     5: "imp",
   });
+
   nightOneToDay(state);
   const result = useSlayer(state, "1", "5");
   assert.equal(result.ok, true, JSON.stringify(result));
@@ -1369,6 +1448,7 @@ test("a Slayer shot below five alive ends the game when the Demon has no heir (T
     4: "scarletwoman",
     5: "imp",
   });
+
   nightOneToDay(state);
   nextNight(state);
   completeRole(state, "imp", { targetIds: ["2"] });
@@ -1415,6 +1495,7 @@ test("the Undertaker learns the Drunk character, not the shown Townsfolk (TB-UND
     },
     { drunkShownId: "virgin" },
   );
+
   nightOneToDay(state);
   executeByVote(state, "2", "4");
   nextNight(state);
@@ -1430,6 +1511,7 @@ test("the Ravenkeeper may learn a Spy's registered Townsfolk or Outsider charact
     5: "spy",
     6: "imp",
   });
+
   nightOneToDay(state);
   nextNight(state);
   completeRole(state, "imp", { targetIds: ["1"] });
@@ -1439,10 +1521,12 @@ test("the Ravenkeeper may learn a Spy's registered Townsfolk or Outsider charact
   assert.equal(info.needsChoice, true);
   assert.ok(info.options?.includes("chef"), "a Spy may register as a Townsfolk");
   assert.ok(info.options?.includes("butler"), "a Spy may register as an Outsider");
+
   const result = completeStep(state, step.key, {
     targetIds: ["5"],
     given: { kind: "character", roleId: "chef" },
   });
+
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.equal(state.players["5"]!.roleId, "spy", "the real character does not change");
 });
@@ -1455,6 +1539,7 @@ test("a daytime Scarlet Woman succession wakes the new Demon the next night (TB-
     4: "scarletwoman",
     5: "imp",
   });
+
   nightOneToDay(state);
   executeByVote(state, "1", "5");
   assert.equal(state.players["4"]!.roleId, "imp");
@@ -1478,6 +1563,7 @@ test("a night Scarlet Woman succession wakes the new Demon that night and not ag
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   nextNight(state);
   skipStep(state, roleStep(state, "poisoner").key, "audit");
@@ -1509,6 +1595,7 @@ test("an impaired Saint executed by the town does not lose the game (TB-SAINT-02
     5: "poisoner",
     6: "imp",
   });
+
   beginNight(state);
   completeRole(state, "poisoner", { targetIds: ["4"] });
   skipEverything(state);
@@ -1529,6 +1616,7 @@ test("a Drunk shown the Mayor neither redirects nor wins at three alive (TB-DRUN
     },
     { drunkShownId: "mayor" },
   );
+
   nightOneToDay(state);
   executeByVote(state, "2", "4");
   nextNight(state);
@@ -1554,6 +1642,7 @@ test("a Drunk shown the Soldier dies to the Imp (TB-DRUNK-01, TB-SOLDIER-01)", (
     },
     { drunkShownId: "soldier" },
   );
+
   nightOneToDay(state);
   nextNight(state);
   completeRole(state, "imp", { targetIds: ["1"] });
@@ -1569,6 +1658,7 @@ test("the Spy sees the Grimoire every night and stores no answer (TB-SPY-01)", (
     5: "soldier",
     6: "imp",
   });
+
   beginNight(state);
   const first = roleStep(state, "spy");
   const result = completeStep(state, first.key, {});
@@ -1592,6 +1682,7 @@ test("an executed evil Saint makes good win (TB-SAINT-01)", () => {
     5: "scarletwoman",
     6: "imp",
   });
+
   state.players["4"]!.team = "evil";
   nightOneToDay(state);
   executeByVote(state, "1", "4");
@@ -1609,6 +1700,7 @@ test("a Monk protection does not stop a day execution (TB-MONK-01)", () => {
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   nextNight(state);
   completeRole(state, "monk", { targetIds: ["2"] });
@@ -1628,6 +1720,7 @@ test("the Soldier can still die by execution (TB-SOLDIER-01)", () => {
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   executeByVote(state, "2", "1");
   assert.equal(state.players["1"]!.alive, false);
@@ -1643,6 +1736,7 @@ test("a cancelled Saint execution records no death and no winner (TB-SAINT-01)",
     5: "scarletwoman",
     6: "imp",
   });
+
   nightOneToDay(state);
   nextNight(state);
   completeRole(state, "imp", { targetIds: ["4"] });
@@ -1650,6 +1744,7 @@ test("a cancelled Saint execution records no death and no winner (TB-SAINT-01)",
   assert.equal(state.players["4"]!.alive, false, "the Saint died in the night");
   const result = executeByDecision(state, "4", { cause: "audit" });
   assert.equal(result.ok, true, JSON.stringify(result));
+
   if (result.ok) assert.equal(result.death, null, "a dead player cannot die again");
   assert.equal(state.players["4"]!.alive, false);
   assert.equal(state.winner, null);
@@ -1663,6 +1758,7 @@ test("a Scarlet Woman who becomes the Demon attacks and loses to good on executi
     4: "scarletwoman",
     5: "imp",
   });
+
   nightOneToDay(state);
   executeByVote(state, "1", "5");
   assert.equal(state.players["4"]!.roleId, "imp");
@@ -1686,6 +1782,7 @@ test("a dead player's nomination does not spend the Virgin (TB-VIRGIN-01)", () =
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   nextNight(state);
   completeRole(state, "imp", { targetIds: ["2"] });
@@ -1711,6 +1808,7 @@ test("a Spy registered as good stays evil and wins with evil (TB-SPY-01)", () =>
     4: "empath",
     5: "soldier",
   });
+
   beginNight(state);
   assert.equal(chefCount(state, {}), 1);
   assert.equal(chefCount(state, { 1: "good" }), 0, "the registration changes the query");
@@ -1736,6 +1834,7 @@ test("a Recluse registered as evil stays good and wins with good (TB-RECLUSE-02)
     5: "poisoner",
     6: "imp",
   });
+
   beginNight(state);
   assert.equal(chefCount(state, { 4: "evil" }), 2);
   assert.equal(realTeamOf(state.players["4"]), "good");
@@ -1755,6 +1854,7 @@ test("two abilities in one night read different Spy registrations (TB-SPY-01)", 
     5: "recluse",
     6: "soldier",
   });
+
   beginNight(state);
   const empath = roleStep(state, "empath");
   const chef = roleStep(state, "chef");
@@ -1774,6 +1874,7 @@ test("two abilities in one night read different Recluse registrations (TB-RECLUS
     5: "imp",
     6: "soldier",
   });
+
   beginNight(state);
   const chef = roleStep(state, "chef");
   const empath = roleStep(state, "empath");
@@ -1793,6 +1894,7 @@ test("a Recluse registered as a Minion or Demon gains no night step (TB-RECLUSE-
     5: "soldier",
     6: "poisoner",
   });
+
   nightOneToDay(state);
   nextNight(state);
   const demonStep = roleStep(state, "imp");
@@ -1815,6 +1917,7 @@ test("a Spy registered as a Townsfolk gains no ability (TB-SPY-01)", () => {
     5: "butler",
     6: "empath",
   });
+
   nightOneToDay(state);
   const shot = useSlayer(state, "1", "3");
   assert.equal(shot.ok, false);
@@ -1837,6 +1940,7 @@ test("a daytime Slayer kill gives the Undertaker nothing (TB-UNDERTAKER-01)", ()
     5: "poisoner",
     6: "imp",
   });
+
   nightOneToDay(state);
   const shot = useSlayer(state, "2", "4", { recluseRegistersDemon: true });
   assert.equal(shot.ok, true, JSON.stringify(shot));
@@ -1861,6 +1965,7 @@ test("the Baron composition change survives the Baron's death (TB-BARON-01)", ()
     },
     { drunkShownId: "empath" },
   );
+
   const roles = [...state.setup.roles].sort();
   const dealt = orderedPlayers(state).map((player) => player.id + ":" + player.roleId);
   assert.deepEqual(compositionFor(5, state.setup.roles), {
@@ -1894,6 +1999,7 @@ test("default setup gives the Fortune Teller a good herring that lasts the game 
     5: "poisoner",
     6: "imp",
   });
+
   const herringId = state.setup.herringId;
   assert.ok(herringId);
   assert.notEqual(herringId, "1");
@@ -1920,14 +2026,17 @@ test("a dead Demon still answers yes to the Fortune Teller (TB-FORTUNETELLER-01)
     4: "scarletwoman",
     5: "imp",
   });
+
   nightOneToDay(state);
   executeByVote(state, "1", "5");
   assert.equal(state.players["5"]!.alive, false);
   assert.equal(state.players["4"]!.roleId, "imp");
   nextNight(state);
+
   const info = infoForStep(state, roleStep(state, "fortuneteller"), {
     targetIds: ["5", "1"],
   });
+
   assert.equal(info.value, true);
   assert.equal(state.players["5"]!.roleId, "imp");
 });
@@ -1942,6 +2051,7 @@ test("first-night demon info names the Minions and three good bluffs (TB-IMP-01)
     6: "poisoner",
     7: "imp",
   });
+
   beginNight(state);
   const minions = state.night.queue.find((step) => step.system === "minioninfo");
   assert.ok(minions);
@@ -1950,10 +2060,12 @@ test("first-night demon info names the Minions and three good bluffs (TB-IMP-01)
   assert.ok(demon);
   const bluffs = demon!.bluffs || [];
   assert.equal(bluffs.length, 3);
+
   for (const bluff of bluffs) {
-    assert.equal(isGoodRole(bluff as RoleId), true);
-    assert.equal(state.setup.roles.includes(bluff as RoleId), false);
+    assert.equal(isGoodRole(bluff), true);
+    assert.equal(state.setup.roles.includes(bluff), false);
   }
+
   assert.deepEqual(infoForStep(state, demon!, {}).bluffs, bluffs);
 });
 
@@ -1969,10 +2081,12 @@ test("a Librarian learns the Drunk Outsider, never its Townsfolk mask (TB-LIBRAR
     },
     { drunkShownId: "mayor" },
   );
+
   assert.deepEqual(secretsErrors(state), []);
   const drunkId = orderedPlayers(state).find((player) => player.roleId === "drunk")!.id;
   const prepared = state.setup.info.librarian;
   assert.ok(prepared && "roleId" in prepared);
+
   if (prepared && "roleId" in prepared) assert.equal(prepared.roleId, "drunk");
   beginNight(state);
   const info = infoForStep(state, roleStep(state, "librarian"), {});
@@ -1990,6 +2104,7 @@ test("the Washerwoman's second player may be evil or the Demon (TB-WASHERWOMAN-0
     5: "poisoner",
     6: "imp",
   });
+
   state.setup.info.washerwoman = { roleId: "chef", pair: ["2", "5"] };
   assert.deepEqual(secretsErrors(state), []);
   beginNight(state);
@@ -2012,20 +2127,24 @@ function librarianWithPreparedZero(poisoned: string) {
     5: "poisoner",
     6: "imp",
   });
+
   state.setup.info.librarian = { zero: true, pair: [] };
   beginNight(state);
   completeRole(state, "poisoner", { targetIds: [poisoned] });
+
   return state;
 }
 
 test("the sober Librarian must repair a prepared zero after the sole Outsider loses registration (TB-LIBRARIAN-01, TB-RECLUSE-01)", () => {
   const state = librarianWithPreparedZero("2");
   const step = roleStep(state, "librarian");
+
   const command = {
     id: "librarian-zero",
     type: "completeNightStep",
     payload: { key: step.key },
   } as const;
+
   assert.equal(infoForStep(state, step).missing, true);
   const before = structuredClone(state);
   assert.notEqual(applyCommand(state, command).status, "allowed");
@@ -2049,12 +2168,14 @@ test("the Librarian keeps a prepared zero if the sole Recluse can register or th
 test("a historical journal keeps the Librarian zero it recorded before wake-time validation", () => {
   const state = librarianWithPreparedZero("2");
   const key = roleStep(state, "librarian").key;
+
   const result = applyCommand(state, {
     id: "old-journal-zero",
     type: "completeNightStep",
     rulesetVersion: GODFATHER_RETURN_CARD_RULESET_VERSION,
     payload: { key },
   });
+
   assert.equal(result.status, "allowed", JSON.stringify(result));
   assert.equal(state.night.queue.find((entry) => entry.key === key)?.given?.zero, true);
   const replayed = replay(state.journal!);

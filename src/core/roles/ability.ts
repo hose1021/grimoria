@@ -201,7 +201,7 @@ export type AbilityDecision =
       readonly effects: readonly RoleEffect[];
       readonly note?: AbilityNote;
       /** Role-facing step result; the engine adds the actual death outcome. */
-      readonly result?: Readonly<Record<string, unknown>>;
+      readonly result?: Readonly<ExternalRecord>;
     }
   /**
    * The acting ability attacks one player as the Demon. The engine resolves
@@ -227,7 +227,7 @@ export type AbilityDecision =
       readonly effects?: readonly RoleEffect[];
       readonly noteKey?: string;
       readonly text?: string;
-      readonly result?: Readonly<Record<string, unknown>>;
+      readonly result?: Readonly<ExternalRecord>;
     }
   | { readonly kind: "no-effect" };
 
@@ -393,7 +393,7 @@ export type JugglerGuessDecision =
 /** What a day capability may ask the engine to apply. */
 export type DayDecision =
   | { readonly kind: "effects"; readonly effects: readonly RoleEffect[] }
-  | { readonly kind: "record"; readonly result: Readonly<Record<string, unknown>> }
+  | { readonly kind: "record"; readonly result: Readonly<ExternalRecord> }
   | { readonly kind: "no-effect" };
 
 /** Read-only facts for a win-contribution capability. */

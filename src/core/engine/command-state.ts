@@ -1,4 +1,5 @@
 import type { Command, GameState } from "../model/types.ts";
+import { isExternalRecord, isObjectLike, isString } from "../model/external.ts";
 import { clone, copyOwnProperties } from "../model/state.ts";
 import { isFabledRole, isTravellerRole } from "../model/travellers.ts";
 import { legacyRecord } from "../model/validated.ts";
@@ -9,7 +10,8 @@ import { hashString } from "./runtime.ts";
 
 export function checkInvariants(state: GameState): string[] {
   const errors = [];
-  if (!state || typeof state !== "object") return ["Состояние отсутствует."];
+
+  if (!state || !isObjectLike(state)) return ["Состояние отсутствует."];
   const players = state.players || {};
   const order = state.order || [];
   const scriptRoles = (state.script && state.script.roles) || [];
@@ -17,12 +19,17 @@ export function checkInvariants(state: GameState): string[] {
   if (!["setup", "deal", "seat", "night", "day", "over"].includes(state.phase)) {
     errors.push("Неизвестная фаза: " + state.phase);
   }
+
   if (new Set(order).size !== order.length) errors.push("Порядок мест содержит повторы.");
+
   for (const id of order) if (!players[id]) errors.push("Место без игрока: " + id);
+
   if (Object.keys(players).length !== order.length)
     errors.push("Игроки не совпадают с порядком мест.");
+
   for (const [id, player] of Object.entries(players)) {
     if (!player || player.id !== id) errors.push("Некорректный игрок: " + id);
+
     if (
       player &&
       player.roleId != null &&
@@ -31,45 +38,57 @@ export function checkInvariants(state: GameState): string[] {
     ) {
       errors.push("Роль вне сценария: " + id);
     }
+
     if (player && player.shownRoleId != null && !scriptRoles.includes(player.shownRoleId)) {
       errors.push("Показанная роль вне сценария: " + id);
     }
+
     if (player && player.butlerMasterId != null && !players[player.butlerMasterId]) {
       errors.push("Мастер Дворецкого не найден: " + id);
     }
   }
 
   const seenEffects = new Set();
+
   for (const effect of state.effects || []) {
-    if (!effect || typeof effect.id !== "string") {
+    if (!effect || !isString(effect.id)) {
       errors.push("Эффект без id.");
       continue;
     }
+
     if (seenEffects.has(effect.id)) errors.push("Повтор эффекта: " + effect.id);
     seenEffects.add(effect.id);
+
     if (effect.sourceId != null && !players[effect.sourceId])
       errors.push("Источник эффекта не найден: " + effect.id);
+
     if (effect.targetId != null && !players[effect.targetId])
       errors.push("Цель эффекта не найдена: " + effect.id);
   }
+
   for (const death of state.deaths || []) {
     if (!death || !players[death.playerId]) errors.push("Смерть без игрока.");
   }
+
   for (const execution of state.executions || []) {
     if (!execution || !players[execution.playerId]) errors.push("Казнь без игрока.");
   }
+
   if (state.day) {
     for (const nomination of state.day.nominations || []) {
       if (!nomination || !players[nomination.nominatorId] || !players[nomination.nomineeId]) {
         errors.push("Номинация ссылается на отсутствующего игрока.");
       }
     }
+
     for (const death of state.day.morning || []) {
       if (!death || !players[death.playerId]) errors.push("Утренняя смерть без игрока.");
     }
+
     if (state.day.execution && !players[state.day.execution.playerId])
       errors.push("Казнь без игрока.");
   }
+
   if (state.setup) {
     const setupRefs = [
       state.setup.grandmotherId,
@@ -77,36 +96,44 @@ export function checkInvariants(state: GameState): string[] {
       state.setup.evilTwinPlayerId,
       state.setup.herringId,
     ];
+
     if (setupRefs.some((id) => id != null && !players[id]))
       errors.push("Ссылка настройки не найдена.");
+
     for (const id of state.setup.fabled ?? []) {
       if (!isFabledRole(state.script, id)) errors.push("Неизвестный Сказочник: " + id);
     }
+
     if (new Set(state.setup.fabled ?? []).size !== (state.setup.fabled ?? []).length)
       errors.push("Повтор Сказочника.");
   }
+
   if (
     state.mastermind &&
-    typeof state.mastermind.playerId === "string" &&
+    isString(state.mastermind.playerId) &&
     !players[state.mastermind.playerId]
   ) {
     errors.push("Кукловод не найден.");
   }
 
   const keys = new Set();
+
   for (const step of (state.night && state.night.queue) || []) {
-    if (!step || typeof step.key !== "string") {
+    if (!step || !isString(step.key)) {
       errors.push("Ночной шаг без ключа.");
       continue;
     }
+
     if (keys.has(step.key)) errors.push("Повтор ночного шага: " + step.key);
     keys.add(step.key);
+
     if (step.actorId != null && !players[step.actorId])
       errors.push("Ночной актёр не найден: " + step.actorId);
   }
 
   if (state.winner && state.phase !== "over")
     errors.push("Победитель объявлен вне фазы завершения.");
+
   if (
     state.winner &&
     ((state.night && state.night.queue) || []).some(
@@ -115,30 +142,37 @@ export function checkInvariants(state: GameState): string[] {
   ) {
     errors.push("Победитель объявлен до выбора наследника Демона.");
   }
+
   if (state.day && state.day.activeNominationId) {
     const found = (state.day.nominations || []).some(
       (nomination) => nomination.id === state.day.activeNominationId,
     );
+
     if (!found) errors.push("Активная номинация не найдена.");
   }
+
   return errors;
 }
 
-export function canonicalize(value: unknown): unknown {
+export function canonicalize(value: ExternalValue): ExternalValue {
   if (Array.isArray(value)) return value.map(canonicalize);
-  if (value && typeof value === "object") {
-    const out: Record<string, unknown> = {};
-    for (const key of Object.keys(value).sort())
-      out[key] = canonicalize((value as Record<string, unknown>)[key]);
+
+  if (isExternalRecord(value)) {
+    const out: ExternalRecord = {};
+
+    for (const key of Object.keys(value).sort()) out[key] = canonicalize(value[key]);
+
     return out;
   }
+
   return value;
 }
 
 // Domain equality ignores volatile persistence and audit fields. It keeps the
 // rule state: phase, players, effects, queue, day, deaths, winner and setup.
-export function canonicalState(state: GameState): Record<string, unknown> {
-  const copy = { ...state } as Record<string, unknown>;
+export function canonicalState(state: GameState): ExternalRecord {
+  // SAFETY: GameState carries an ExternalValue dictionary, so spreading it yields an ExternalRecord.
+  const copy = { ...state } as ExternalRecord;
   delete copy.storageError;
   delete copy.revision;
   delete copy.updatedAt;
@@ -148,10 +182,12 @@ export function canonicalState(state: GameState): Record<string, unknown> {
   delete copy.migratedFrom;
   delete copy.log;
   delete copy.corrections;
-  return canonicalize(copy) as Record<string, unknown>;
+
+  // SAFETY: canonicalize preserves object keys and values, so an object input yields an ExternalRecord.
+  return canonicalize(copy) as ExternalRecord;
 }
 
-export function sameValue(a: unknown, b: unknown): boolean {
+export function sameValue(a: ExternalValue, b: ExternalValue): boolean {
   return JSON.stringify(canonicalize(a)) === JSON.stringify(canonicalize(b));
 }
 
@@ -162,9 +198,11 @@ export function sameValue(a: unknown, b: unknown): boolean {
  */
 export function identityOf(fingerprint: string): string {
   let identity = "";
+
   for (let salt = 0; salt < 4; salt += 1) {
     identity += (hashString(salt + "|" + fingerprint) >>> 0).toString(16).padStart(8, "0");
   }
+
   return identity;
 }
 
@@ -178,7 +216,8 @@ export function fingerprintOf(command: Command, version: string): string {
   );
 }
 
-export function replaceContents(target: object, source: object): void {
-  for (const key of Object.keys(target)) delete (target as Record<string, unknown>)[key];
+export function replaceContents(target: ExternalRecord, source: ExternalRecord): void {
+  for (const key of Object.keys(target)) delete target[key];
+
   copyOwnProperties(target, clone(legacyRecord(source)));
 }

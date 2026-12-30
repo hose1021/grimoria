@@ -19,9 +19,12 @@ export const role = {
           const holder = orderedPlayers(state).find((player) =>
             hasTrueAbility(player, "moonchild"),
           );
+
           if (!holder || holder.alive) return null;
           const used = holder.used;
+
           if (!used?.moonchildTarget || used.moonchildResolved) return null;
+
           return holder;
         },
       },
