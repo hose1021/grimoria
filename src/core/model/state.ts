@@ -56,7 +56,11 @@ export function savedNominationTally(
   value: unknown,
   rosterSize: number,
 ): { count: number; threshold: number } | null {
-  if (!object(value) || !isInt(rosterSize) || rosterSize < 0 || rosterSize > 15) return null;
+  // The bag is capped at fifteen, but the table may contain additional
+  // Traveller seats. Bound an external length by the maximum JS array length,
+  // not the number of initial non-Traveller players.
+  if (!object(value) || !isInt(rosterSize) || rosterSize < 0 || rosterSize > 0xffffffff)
+    return null;
   const { count, threshold } = value;
   return isInt(threshold) &&
     threshold >= 0 &&
