@@ -3532,6 +3532,7 @@ export const browserCases: BrowserCase[] = [
   { name: "navigation-architecture", run: navigationArchitecture, focused: true },
   { name: "player-back-guard", run: playerBackStaysOnHandoff, focused: true },
   { name: "table-private-back-guard", run: tablePrivateBackGuard, focused: true },
+  { name: "traveller-exile-once SYS-EXILE-01", run: travellerExileOnce, focused: true },
 ];
 
 const browserCaseByName = new Map<string, BrowserCase>();
@@ -19657,4 +19658,71 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     console.error(error);
     process.exitCode = 1;
   });
+}
+
+async function travellerExileOnce() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await inStorytellerLanguage("ru");
+  const seeded = await page.evaluate(async () => {
+    const { model, engine, store } = await window.PG_MODULES();
+    const game = model.createGame(5);
+    const assignment = { 1: "chef", 2: "empath", 3: "monk", 4: "poisoner", 5: "imp" };
+    game.setup.roles = Object.values(assignment);
+    game.setup.bluffs = [];
+    const dealt = engine.dealGame(game, { assignment });
+    if (!dealt.ok) return dealt;
+    game.order.forEach((id) => {
+      game.players[id].name = "P" + id;
+      game.players[id].claimed = true;
+    });
+    engine.autoSecrets(game);
+    game.phase = "day";
+    game.day = {
+      number: 1,
+      morning: [],
+      nominations: [],
+      activeNominationId: null,
+      execution: null,
+      ended: false,
+      open: true,
+    };
+    const replaced = store.replaceState(game);
+    if (!replaced.ok) return replaced;
+    return store.dispatch({
+      type: "addTraveller",
+      payload: { roleId: "beggar", alignment: "good", name: "Guest" },
+    });
+  });
+  assert.equal("status" in seeded && seeded.status, "allowed", JSON.stringify(seeded));
+  await route("/table");
+  await page.locator('[data-seat-open="t1"]').click();
+  await page.locator("[data-exile-outcome]").selectOption("failed");
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.locator('[data-act="exile-traveller"]').click();
+  await page.locator("[data-traveller-exile]").waitFor({ state: "hidden" });
+  async function assertRepeatRejected() {
+    await page.locator('[data-seat-open="t1"]').click();
+    await page.locator("[data-exile-outcome]").selectOption("death");
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.locator('[data-act="exile-traveller"]').click();
+    const alert = page.locator('[data-traveller-exile] [role="alert"]');
+    await alert.waitFor();
+    assert.match(await alert.innerText(), /уже пытались изгнать/);
+    const result = await page.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+      return {
+        alive: store.state.players.t1.alive,
+        execution: store.state.day.execution,
+        attempted: store.state.log.filter(
+          (l) => l.case === "traveller-exile" && l.playerId === "t1",
+        ).length,
+      };
+    });
+    assert.deepEqual(result, { alive: true, execution: null, attempted: 1 });
+  }
+  await assertRepeatRejected();
+  await page.goto(url);
+  await route("/table");
+  await page.waitForSelector('[data-seat-open="t1"]');
+  await assertRepeatRejected();
 }

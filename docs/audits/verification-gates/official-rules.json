@@ -486,6 +486,19 @@
     ]
   },
   {
+    "id": "DAY-004",
+    "statement": "Каждого Странника можно призвать к изгнанию не более одного раза за день, даже если изгнание не набрало достаточной поддержки или Странник выжил.",
+    "category": "DAY",
+    "classification": "MANDATORY",
+    "source": {
+      "file": "docs/official/wiki/Travellers.r3691.wikitext",
+      "page": "Travellers",
+      "revision": 3691,
+      "section": "How To Run"
+    },
+    "timing": "день"
+  },
+  {
     "id": "VOTE-001",
     "statement": "Живой игрок может голосовать за казнь сколько угодно раз в день; мёртвый игрок может голосовать только один раз за всю оставшуюся игру.",
     "category": "VOTE",

@@ -127,9 +127,6 @@
     "ROLE-NOBLE-001": [
       "CAR-NOBLE-01"
     ],
-    "ROLE-AMNESIAC-001": [
-      "CAR-AMNESIAC-01"
-    ],
     "ROLE-NIGHTWATCHMAN-001": [
       "CAR-NIGHTWATCHMAN-01"
     ],
@@ -1347,6 +1344,9 @@
     ],
     "WIN-004": [
       "SYS-SETUP-05"
+    ],
+    "DAY-004": [
+      "SYS-EXILE-01"
     ]
   }
 }

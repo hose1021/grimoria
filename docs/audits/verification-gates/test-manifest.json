@@ -10892,9 +10892,9 @@
       "name": "a selected Sentinel lets the host choose the composition"
     },
     {
-      "key": "src/core/engine/travellers.test.ts::a survived or failed exile consumes only that Traveller's attempt for the day (Travellers r3691)",
+      "key": "src/core/engine/travellers.test.ts::a survived or failed exile consumes only that Traveller's attempt for the day (SYS-EXILE-01)",
       "file": "src/core/engine/travellers.test.ts",
-      "name": "a survived or failed exile consumes only that Traveller's attempt for the day (Travellers r3691)"
+      "name": "a survived or failed exile consumes only that Traveller's attempt for the day (SYS-EXILE-01)"
     },
     {
       "key": "src/core/engine/travellers.test.ts::a Traveller joins mid-game as an extra seat without changing the bag",
@@ -14712,6 +14712,11 @@
       "key": "scripts/browser-check.ts::token-reveal",
       "file": "scripts/browser-check.ts",
       "name": "token-reveal"
+    },
+    {
+      "key": "scripts/browser-check.ts::traveller-exile-once SYS-EXILE-01",
+      "file": "scripts/browser-check.ts",
+      "name": "traveller-exile-once SYS-EXILE-01"
     },
     {
       "key": "scripts/browser-check.ts::verification-contracts",

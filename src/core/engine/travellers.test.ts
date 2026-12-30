@@ -20,6 +20,7 @@ import {
   setupErrors,
 } from "./index.ts";
 import type { GameState } from "../model/types.ts";
+import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
 
 function makeTb(assignment: Record<string, string>): GameState {
   const count = Object.keys(assignment).length;
@@ -324,7 +325,7 @@ test("the Dreamer cannot choose a Traveller", () => {
   assert.equal(result.errorCode, "error.traveller-dreamer");
 });
 
-test("a survived or failed exile consumes only that Traveller's attempt for the day (Travellers r3691)", () => {
+test("a survived or failed exile consumes only that Traveller's attempt for the day (SYS-EXILE-01)", () => {
   const state = makeTb({ 1: "chef", 2: "empath", 3: "monk", 4: "poisoner", 5: "imp" });
   toDay(state);
   send(state, "join-one", "addTraveller", { roleId: "scapegoat", alignment: "good" });
@@ -349,7 +350,26 @@ test("a survived or failed exile consumes only that Traveller's attempt for the 
   }
   assert.equal(state.day.execution, null);
   assert.equal(state.executions.length, 0);
-  state.day.number++;
+  const imported = importGame(exportGame(state));
+  assert.equal(imported.ok, true);
+  if (!imported.ok) return;
+  const replayed = replay(imported.state.journal!);
+  assert.equal(replayed.ok, true);
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+  assert.equal(send(state, "end-first-day", "endDay", {}).status, "allowed");
+  while (state.night.queue.some((step) => !step.done && !step.skipped)) {
+    const step = state.night.queue.find((candidate) => !candidate.done && !candidate.skipped)!;
+    // Legacy fixture skip deliberately avoids unrelated mandatory night decisions.
+    const skipped = applyCommand(state, {
+      id: "skip-" + step.key,
+      type: "skipStep",
+      payload: { key: step.key, reason: "fixture" },
+      rulesetVersion: ANY_STEP_RESURRECTS_RULESET_VERSION,
+    });
+    assert.equal(skipped.status, "allowed", JSON.stringify(skipped));
+  }
+  assert.equal(send(state, "end-next-night", "endNight", {}).status, "allowed");
+  assert.equal(state.day.number, 2);
   assert.equal(send(state, "tomorrow", "exileTraveller", { playerId: first }).status, "allowed");
   assert.equal(state.players[first].alive, false);
 });

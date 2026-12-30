@@ -1723,6 +1723,43 @@
       "note": ""
     },
     {
+      "id": "DAY-004",
+      "statement": "Каждого Странника можно призвать к изгнанию не более одного раза за день, даже если изгнание не набрало достаточной поддержки или Странник выжил.",
+      "category": "DAY",
+      "classification": "MANDATORY",
+      "role": null,
+      "source": {
+        "file": "docs/official/wiki/Travellers.r3691.wikitext",
+        "page": "Travellers",
+        "revision": 3691,
+        "section": "How To Run"
+      },
+      "engineRuleIds": [
+        "SYS-EXILE-01"
+      ],
+      "engineTests": [
+        {
+          "file": "src/core/engine/travellers.test.ts",
+          "name": "a survived or failed exile consumes only that Traveller's attempt for the day (SYS-EXILE-01)"
+        }
+      ],
+      "engineLevels": [
+        "verified"
+      ],
+      "uiContractIds": [
+        "UI-095"
+      ],
+      "uiTests": [
+        "scripts/browser-check.ts",
+        "src/core/engine/day.ts",
+        "src/core/engine/travellers.test.ts"
+      ],
+      "mapping": "atomic",
+      "status": "ENGINE_VERIFIED",
+      "uiCoverage": "UI_COVERED",
+      "note": ""
+    },
+    {
       "id": "DEATH-001",
       "statement": "В любой момент игрок либо жив, либо мёртв.",
       "category": "DEATH",
@@ -42984,6 +43021,19 @@
       "source": "shared"
     },
     {
+      "id": "SYS-EXILE-01",
+      "role": null,
+      "level": "verified",
+      "revision": "r3691",
+      "citations": [
+        {
+          "file": "src/core/engine/travellers.test.ts",
+          "name": "a survived or failed exile consumes only that Traveller's attempt for the day (SYS-EXILE-01)"
+        }
+      ],
+      "source": "shared"
+    },
+    {
       "id": "SYS-I18N-01",
       "role": null,
       "level": "verified",
@@ -47154,14 +47204,38 @@
         "src/ui/screens/table/step-context.ts",
         "src/ui/screens/table/step-context.verification.test.ts"
       ]
+    },
+    {
+      "id": "UI-095",
+      "surface": "Table / Traveller seat sheet",
+      "element": "Manual exile outcome",
+      "mechanism": "host choice",
+      "ruleIds": [
+        "SYS-EXILE-01"
+      ],
+      "source": "src/ui/screens/table/dialogs.tsx; src/core/engine/day.ts",
+      "tests": "src/core/engine/travellers.test.ts; scripts/browser-check.ts traveller-exile-once SYS-EXILE-01",
+      "evidence": "CONTRACT_TESTED",
+      "status": "COMPLIANT",
+      "note": "The host records the group result separately from ordinary voting. A repeated call rejects and keeps the Traveller alive, including after reload.",
+      "command": "exileTraveller",
+      "display": "Exile outcome and rejection message.",
+      "action": "Record insufficient support, survival or death.",
+      "validation": "Only one exile call per Traveller per day.",
+      "stateEffect": "Records a failed or surviving outcome, or an exile death, without execution.",
+      "testRefs": [
+        "scripts/browser-check.ts",
+        "src/core/engine/day.ts",
+        "src/core/engine/travellers.test.ts"
+      ]
     }
   ],
   "summary": {
-    "officialRules": 548,
-    "engineRules": 206,
-    "uiContracts": 92,
-    "ENGINE_VERIFIED": 404,
-    "UI_COVERED": 222,
+    "officialRules": 549,
+    "engineRules": 207,
+    "uiContracts": 93,
+    "ENGINE_VERIFIED": 405,
+    "UI_COVERED": 223,
     "ROLE_LEVEL_ONLY": 105,
     "UI_CANDIDATE_ONLY": 88,
     "NO_UI_CONTRACT": 238,
