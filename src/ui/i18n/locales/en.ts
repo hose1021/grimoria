@@ -1964,5 +1964,5 @@ export default {
   "ui.goodSide": "Good side",
   "ui.evilSide": "Evil side",
   "ui.sideChoiceHint":
-    "The first two players may pick a side: the game opens a free number for them. Good may be an Outsider; Evil does not guarantee the Demon.",
+    "The first two players may choose a side for their private card. The game opens an available number. Good may be an Outsider; Evil does not guarantee the Demon.",
 };
