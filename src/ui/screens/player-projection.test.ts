@@ -66,7 +66,7 @@ test("the player handoff projection carries only public seat data, the shown rol
   assert.equal(text.includes("team"), false);
 });
 
-test("a side button picks an existing unclaimed role by real team and keeps the seat projection private", () => {
+test("a side button picks an existing unclaimed role by shown side and keeps the seat projection private", () => {
   const state = {
     order: ["1", "2", "3", "4", "5"],
     players: {
@@ -98,11 +98,11 @@ test("a side button picks an existing unclaimed role by real team and keeps the 
   assert.equal(sideSeat(state, "good", () => 0)?.id, "2", "a claimed seat is skipped");
   assert.equal(
     sideSeat(state, "good", () => 0.999)?.id,
-    "3",
-    "Good includes an Outsider and reaches the last free seat",
+    "4",
+    "Good includes the Marionette cover and reaches the last free seat",
   );
   const evil = sideSeat(state, "evil", () => 0);
-  assert.equal(evil?.id, "4", "the side follows the real team, not the Marionette's mask");
+  assert.equal(evil?.id, "5", "the evil bucket excludes the Marionette cover");
   assert.deepEqual(Object.keys(evil!).sort(), [
     "claimed",
     "id",
@@ -116,6 +116,36 @@ test("a side button picks an existing unclaimed role by real team and keeps the 
   state.players["5"].claimed = true;
   assert.equal(hasSideSeat(state, "evil"), false);
   assert.equal(sideSeat(state, "evil"), null);
+});
+
+test("side candidate and availability observations do not change with hidden identities", () => {
+  const variants = [
+    [seat("marionette", "chef", "evil"), seat("chef", "chef", "good")],
+    [seat("lunatic", "imp", "good"), seat("imp", "imp", "evil")],
+  ];
+  for (const [masked, ordinary] of variants) {
+    const state = (player: typeof masked) => ({ order: ["1"], players: { "1": player } });
+    for (const side of ["good", "evil"] as const) {
+      assert.equal(hasSideSeat(state(masked), side), hasSideSeat(state(ordinary), side));
+      assert.deepEqual(sideSeat(state(masked), side), sideSeat(state(ordinary), side));
+    }
+  }
+});
+
+test("the actual Bounty Hunter evil Townsfolk learns their side on their own deal card", () => {
+  const state = {
+    phase: "deal",
+    setup: { bountyHunterEvilId: "chef" },
+    order: ["1", "2"],
+    players: {
+      "1": seat("chef", "chef", "evil"),
+      "2": seat("marionette", "chef", "evil"),
+    },
+  };
+  assert.equal(sideSeat(state, "evil")?.id, "1");
+  assert.equal(sideSeat(state, "evil")?.shownAlignment, "evil");
+  assert.equal(sideSeat(state, "good")?.id, "2");
+  assert.equal(sideSeat(state, "good")?.shownAlignment, null);
 });
 
 test("the Goon's own alignment reaches the player handoff (BMR-GOON-01)", () => {
