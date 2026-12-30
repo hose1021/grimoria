@@ -13227,9 +13227,19 @@
       "name": "a private card and its pending claim close when the game, deal, seat or shown assignment changes"
     },
     {
-      "key": "src/ui/screens/player-projection.test.ts::a side button picks an existing unclaimed role by real team and keeps the seat projection private",
+      "key": "src/ui/screens/player-projection.test.ts::a side button picks an existing unclaimed role by shown side and keeps the seat projection private",
       "file": "src/ui/screens/player-projection.test.ts",
-      "name": "a side button picks an existing unclaimed role by real team and keeps the seat projection private"
+      "name": "a side button picks an existing unclaimed role by shown side and keeps the seat projection private"
+    },
+    {
+      "key": "src/ui/screens/player-projection.test.ts::side candidate and availability observations do not change with hidden identities",
+      "file": "src/ui/screens/player-projection.test.ts",
+      "name": "side candidate and availability observations do not change with hidden identities"
+    },
+    {
+      "key": "src/ui/screens/player-projection.test.ts::the actual Bounty Hunter evil Townsfolk learns their side on their own deal card",
+      "file": "src/ui/screens/player-projection.test.ts",
+      "name": "the actual Bounty Hunter evil Townsfolk learns their side on their own deal card"
     },
     {
       "key": "src/ui/screens/player-projection.test.ts::the Goon's own alignment reaches the player handoff (BMR-GOON-01)",
