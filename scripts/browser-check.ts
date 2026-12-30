@@ -1791,75 +1791,78 @@ async function corruptSaveAndLegacyFallback() {
 // and never prints the real role, the secret note or the other seats' roles.
 async function bfcachePrivateHandoffMasks() {
   await page.setViewportSize({ width: 390, height: 844 });
-  const seeded = await page.evaluate(async () => {
-    const { model, engine, store } = await window.PG_MODULES();
-    const script = {
-      id: "custom-privacy-masks",
-      name: "Mask privacy",
-      edition: "custom" as const,
-      source: "file",
-      manualOnly: true,
-      roles: [
+  const seedMasks = (goonCover: boolean) =>
+    page.evaluate(async (maskGoon) => {
+      const { model, engine, store } = await window.PG_MODULES();
+      const script = {
+        id: "custom-privacy-masks",
+        name: "Mask privacy",
+        edition: "custom" as const,
+        source: "file",
+        manualOnly: true,
+        roles: [
+          "bountyhunter",
+          "empath",
+          "soldier",
+          "monk",
+          "slayer",
+          "fortuneteller",
+          "undertaker",
+          "virgin",
+          "librarian",
+          "goon",
+          "recluse",
+          "lunatic",
+          "marionette",
+          "imp",
+        ],
+      };
+      const game = model.createGame(9);
+      game.scriptId = script.id;
+      game.script = script;
+      game.setup.count = 9;
+      game.setup.roles = [
         "bountyhunter",
         "empath",
         "soldier",
         "monk",
         "slayer",
-        "fortuneteller",
-        "undertaker",
-        "virgin",
-        "librarian",
-        "goon",
+        maskGoon ? "recluse" : "goon",
         "lunatic",
         "marionette",
         "imp",
-      ],
-    };
-    const game = model.createGame(9);
-    game.scriptId = script.id;
-    game.script = script;
-    game.setup.count = 9;
-    game.setup.roles = [
-      "bountyhunter",
-      "empath",
-      "soldier",
-      "monk",
-      "slayer",
-      "goon",
-      "lunatic",
-      "marionette",
-      "imp",
-    ];
-    game.setup.bluffs = ["fortuneteller", "undertaker", "virgin"];
-    game.setup.marionetteShownId = "librarian";
-    game.setup.lunaticShownId = "imp";
-    game.setup.drunkShownId = null;
-    game.setup.bountyHunterEvilId = "empath";
-    game.order.forEach((id) => {
-      game.players[id].name = "P" + id;
-      game.players[id].claimed = false;
-    });
-    const dealt = engine.dealGame(game, {
-      assignment: {
-        1: "bountyhunter",
-        2: "goon",
-        3: "lunatic",
-        4: "marionette",
-        5: "imp",
-        6: "empath",
-        7: "soldier",
-        8: "monk",
-        9: "slayer",
-      },
-    });
-    if (!dealt.ok) return dealt;
-    game.notes = "SECRET-NOTE-MASK";
-    const errors = model.validateState(game);
-    if (errors.length) return { ok: false, errors };
-    store.replaceState(game);
-    dispatchEvent(new PopStateEvent("popstate"));
-    return { ok: true };
-  });
+      ];
+      game.setup.bluffs = ["fortuneteller", "undertaker", "virgin"];
+      game.setup.marionetteShownId = maskGoon ? "goon" : "librarian";
+      game.setup.lunaticShownId = "imp";
+      game.setup.drunkShownId = null;
+      game.setup.bountyHunterEvilId = "empath";
+      game.order.forEach((id) => {
+        game.players[id].name = "P" + id;
+        game.players[id].claimed = false;
+      });
+      const dealt = engine.dealGame(game, {
+        assignment: {
+          1: "bountyhunter",
+          2: maskGoon ? "recluse" : "goon",
+          3: "lunatic",
+          4: "marionette",
+          5: "imp",
+          6: "empath",
+          7: "soldier",
+          8: "monk",
+          9: "slayer",
+        },
+      });
+      if (!dealt.ok) return dealt;
+      game.notes = "SECRET-NOTE-MASK";
+      const errors = model.validateState(game);
+      if (errors.length) return { ok: false, errors };
+      store.replaceState(game);
+      dispatchEvent(new PopStateEvent("popstate"));
+      return { ok: true };
+    }, goonCover);
+  const seeded = await seedMasks(false);
   assert.equal(seeded.ok, true, JSON.stringify(seeded));
 
   const names = await page.evaluate(() => {
@@ -1923,10 +1926,12 @@ async function bfcachePrivateHandoffMasks() {
     await page.keyboard.press("Escape");
     await page.waitForSelector(".player-card", { state: "detached" });
   }
+  let realGoonCard = "";
   for (const entry of cases) {
     await page.locator(`[data-seat="${entry.seat}"]`).click();
     await page.waitForSelector(".player-card");
     const card = await page.locator(".player-card").innerText();
+    if (entry.realId === "goon") realGoonCard = await page.locator("[data-role-card]").innerText();
     assert.ok(card.includes(entry.shown), `seat ${entry.seat}: shows ${entry.shown}`);
     if (entry.real !== entry.shown)
       assert.equal(card.includes(entry.real), false, `seat ${entry.seat}: hides ${entry.real}`);
@@ -1986,6 +1991,25 @@ async function bfcachePrivateHandoffMasks() {
   await page.evaluate(() => {
     Reflect.deleteProperty(document, "hidden");
   });
+  await page.setViewportSize({ width: 320, height: 844 });
+  const alternate = await seedMasks(true);
+  assert.equal(alternate.ok, true, JSON.stringify(alternate));
+  await route("/player");
+  await page.waitForSelector("[data-side-choice='good']");
+  await page.evaluate(() => {
+    const original = Math.random;
+    Math.random = () => {
+      Math.random = original;
+      return 0.4;
+    };
+  });
+  await page.locator("[data-side-choice='good']").click();
+  await page.waitForSelector(".player-card");
+  assert.equal(
+    await page.locator("[data-role-card]").innerText(),
+    realGoonCard,
+    "a Marionette shown Goon receives the same apparent good card as a real Goon",
+  );
 }
 
 // #823: the global reduced-motion rule removes animations and transitions on
