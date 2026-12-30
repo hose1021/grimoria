@@ -1800,7 +1800,7 @@ async function bfcachePrivateHandoffMasks() {
       source: "file",
       manualOnly: true,
       roles: [
-        "chef",
+        "bountyhunter",
         "empath",
         "soldier",
         "monk",
@@ -1820,7 +1820,7 @@ async function bfcachePrivateHandoffMasks() {
     game.script = script;
     game.setup.count = 9;
     game.setup.roles = [
-      "chef",
+      "bountyhunter",
       "empath",
       "soldier",
       "monk",
@@ -1834,13 +1834,14 @@ async function bfcachePrivateHandoffMasks() {
     game.setup.marionetteShownId = "librarian";
     game.setup.lunaticShownId = "imp";
     game.setup.drunkShownId = null;
+    game.setup.bountyHunterEvilId = "empath";
     game.order.forEach((id) => {
       game.players[id].name = "P" + id;
       game.players[id].claimed = false;
     });
     const dealt = engine.dealGame(game, {
       assignment: {
-        1: "chef",
+        1: "bountyhunter",
         2: "goon",
         3: "lunatic",
         4: "marionette",
@@ -1869,6 +1870,7 @@ async function bfcachePrivateHandoffMasks() {
       lunatic: byId.get("lunatic") ?? "lunatic",
       marionette: byId.get("marionette") ?? "marionette",
       librarian: byId.get("librarian") ?? "librarian",
+      empath: byId.get("empath") ?? "empath",
     };
   });
   const cases = [
@@ -1884,6 +1886,43 @@ async function bfcachePrivateHandoffMasks() {
   ] as const;
   await route("/player");
   await page.waitForSelector("[data-seat]");
+  // Both sides use the same private information as the numbered handoff.
+  // With this exact roster, the third good candidate must be the Marionette
+  // cover and the first evil candidate must be the Lunatic cover.
+  for (const entry of [
+    { side: "good", random: 0.4, seat: 3, shown: names.librarian },
+    { side: "evil", random: 0, seat: 2, shown: names.imp },
+    { side: "evil", random: 0.99, seat: 5, shown: names.empath },
+  ]) {
+    await page.evaluate((value) => {
+      const original = Math.random;
+      Math.random = () => {
+        Math.random = original;
+        return value;
+      };
+    }, entry.random);
+    await page.locator(`[data-side-choice="${entry.side}"]`).click();
+    await page.waitForSelector(".player-card");
+    const sideCard = await page.locator(".player-card").innerText();
+    if (entry.seat === 5) {
+      assert.ok(
+        sideCard.toLowerCase().includes(t("evil").toLowerCase()),
+        "the actual evil Townsfolk learns their side privately: " + sideCard,
+      );
+      assert.ok(
+        sideCard.toLowerCase().includes(t("townsfolk").toLowerCase()),
+        "the character remains a Townsfolk: " + sideCard,
+      );
+    }
+    assert.ok(sideCard.includes(entry.shown), `${entry.side} shows ${entry.shown}`);
+    await page.keyboard.press("Escape");
+    await page.waitForSelector(".player-card", { state: "detached" });
+    await page.locator(`[data-seat="${entry.seat}"]`).click();
+    await page.waitForSelector(".player-card");
+    assert.equal(await page.locator(".player-card").innerText(), sideCard);
+    await page.keyboard.press("Escape");
+    await page.waitForSelector(".player-card", { state: "detached" });
+  }
   for (const entry of cases) {
     await page.locator(`[data-seat="${entry.seat}"]`).click();
     await page.waitForSelector(".player-card");
