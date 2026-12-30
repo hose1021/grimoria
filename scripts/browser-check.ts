@@ -7846,10 +7846,11 @@ async function notesInputStaysCompact() {
   const measured = await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
     const applied = Object.values(store.state.applied);
+    const isStringValue = (value: unknown): value is string => typeof value === "string";
 
     return {
       bytes: (localStorage.getItem("pg.game.v4") ?? "").length,
-      compact: applied.every((entry) => isString(entry.identity)),
+      compact: applied.every((entry) => isStringValue(entry.identity)),
       intermediate: JSON.stringify(store.state.applied).includes("n2000:"),
     };
   });

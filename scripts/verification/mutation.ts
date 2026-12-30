@@ -56,8 +56,8 @@ const probes = [
   {
     name: "phase guard disabled",
     file: "src/core/engine/lifecycle.ts",
-    from: 'const policy = COMMAND_PHASES[type];\n  if (policy.phases === "any") return null;',
-    to: 'const policy = COMMAND_PHASES[type];\n  if (policy.phases === "any") return null;\n  return null;',
+    from: 'const policy = COMMAND_PHASES[type];\n\n  if (policy.phases === "any") return null;',
+    to: 'const policy = COMMAND_PHASES[type];\n\n  if (policy.phases === "any") return null;\n\n  return null;',
     test: "src/core/engine/lifecycle.test.ts",
   },
   {
