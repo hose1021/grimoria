@@ -207,6 +207,11 @@
       "name": "valid skill frontmatter, links, paths and commands pass"
     },
     {
+      "key": "scripts/check-git-conventions.test.ts::release PR title and actual main merge subject both satisfy conventions",
+      "file": "scripts/check-git-conventions.test.ts",
+      "name": "release PR title and actual main merge subject both satisfy conventions"
+    },
+    {
       "key": "scripts/check-official.test.ts::--write-known-roster writes nothing outside the repo root",
       "file": "scripts/check-official.test.ts",
       "name": "--write-known-roster writes nothing outside the repo root"
