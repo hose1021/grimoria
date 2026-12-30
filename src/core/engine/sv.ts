@@ -1,3 +1,4 @@
+import { endVigormortisRetention } from "./vigormortis-retention.ts";
 import {
   usesNativeCatfishingAcquisition,
   isCatNativeRole,
@@ -856,6 +857,7 @@ export function replaceCharacter(
   if (!player) return { ok: false, errorCode: "error.1", error: "Игрок не найден." };
   if (player.roleId === roleId) return { ok: true };
   const previous = player.roleId;
+  if (previous === "vigormortis") endVigormortisRetention(state, player.id, options.version);
   // Pin the current alignment first: a character change never changes it, even
   // when the saved team is still null.
   const previousTeam = realTeamOf(player);
@@ -933,6 +935,7 @@ function swapCharacters(
     [first, secondRole, secondTeam],
     [second, firstRole, firstTeam],
   ] as Array<[Player, RoleId, "good" | "evil" | null]>) {
+    if (player.roleId === "vigormortis") endVigormortisRetention(state, player.id, options.version);
     player.changedFrom = player.roleId;
     player.roleId = roleId;
     player.shownRoleId = roleId;

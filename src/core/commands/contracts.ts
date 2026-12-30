@@ -242,7 +242,7 @@ export interface CommandPayloads {
   tinkerDeath: { playerId: string };
   recoverClaim: { playerId: string; reason?: string };
   addTraveller: { roleId: string; alignment: Alignment; name?: string };
-  exileTraveller: { playerId: string; survives?: boolean };
+  exileTraveller: { playerId: string; survives?: boolean; failed?: boolean };
   dealGame: { options?: DealOptions };
   startGame: { options?: StartGameOptions };
   claimSeat: { playerId: string; name: string };
@@ -415,7 +415,7 @@ export const PAYLOAD_SCHEMA = {
   tinkerDeath: { playerId: requiredString },
   recoverClaim: { playerId: requiredString, reason: string },
   addTraveller: { roleId: requiredString, alignment: ["alignment", true], name: string },
-  exileTraveller: { playerId: requiredString, survives: boolean },
+  exileTraveller: { playerId: requiredString, survives: boolean, failed: boolean },
   dealGame: { options: object },
   startGame: { options: object },
   claimSeat: { playerId: requiredString, name: requiredString },

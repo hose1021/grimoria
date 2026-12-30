@@ -1791,74 +1791,78 @@ async function corruptSaveAndLegacyFallback() {
 // and never prints the real role, the secret note or the other seats' roles.
 async function bfcachePrivateHandoffMasks() {
   await page.setViewportSize({ width: 390, height: 844 });
-  const seeded = await page.evaluate(async () => {
-    const { model, engine, store } = await window.PG_MODULES();
-    const script = {
-      id: "custom-privacy-masks",
-      name: "Mask privacy",
-      edition: "custom" as const,
-      source: "file",
-      manualOnly: true,
-      roles: [
-        "chef",
+  const seedMasks = (goonCover: boolean) =>
+    page.evaluate(async (maskGoon) => {
+      const { model, engine, store } = await window.PG_MODULES();
+      const script = {
+        id: "custom-privacy-masks",
+        name: "Mask privacy",
+        edition: "custom" as const,
+        source: "file",
+        manualOnly: true,
+        roles: [
+          "bountyhunter",
+          "empath",
+          "soldier",
+          "monk",
+          "slayer",
+          "fortuneteller",
+          "undertaker",
+          "virgin",
+          "librarian",
+          "goon",
+          "recluse",
+          "lunatic",
+          "marionette",
+          "imp",
+        ],
+      };
+      const game = model.createGame(9);
+      game.scriptId = script.id;
+      game.script = script;
+      game.setup.count = 9;
+      game.setup.roles = [
+        "bountyhunter",
         "empath",
         "soldier",
         "monk",
         "slayer",
-        "fortuneteller",
-        "undertaker",
-        "virgin",
-        "librarian",
-        "goon",
+        maskGoon ? "recluse" : "goon",
         "lunatic",
         "marionette",
         "imp",
-      ],
-    };
-    const game = model.createGame(9);
-    game.scriptId = script.id;
-    game.script = script;
-    game.setup.count = 9;
-    game.setup.roles = [
-      "chef",
-      "empath",
-      "soldier",
-      "monk",
-      "slayer",
-      "goon",
-      "lunatic",
-      "marionette",
-      "imp",
-    ];
-    game.setup.bluffs = ["fortuneteller", "undertaker", "virgin"];
-    game.setup.marionetteShownId = "librarian";
-    game.setup.lunaticShownId = "imp";
-    game.setup.drunkShownId = null;
-    game.order.forEach((id) => {
-      game.players[id].name = "P" + id;
-      game.players[id].claimed = false;
-    });
-    const dealt = engine.dealGame(game, {
-      assignment: {
-        1: "chef",
-        2: "goon",
-        3: "lunatic",
-        4: "marionette",
-        5: "imp",
-        6: "empath",
-        7: "soldier",
-        8: "monk",
-        9: "slayer",
-      },
-    });
-    if (!dealt.ok) return dealt;
-    game.notes = "SECRET-NOTE-MASK";
-    const errors = model.validateState(game);
-    if (errors.length) return { ok: false, errors };
-    store.replaceState(game);
-    dispatchEvent(new PopStateEvent("popstate"));
-    return { ok: true };
-  });
+      ];
+      game.setup.bluffs = ["fortuneteller", "undertaker", "virgin"];
+      game.setup.marionetteShownId = maskGoon ? "goon" : "librarian";
+      game.setup.lunaticShownId = "imp";
+      game.setup.drunkShownId = null;
+      game.setup.bountyHunterEvilId = "empath";
+      game.order.forEach((id) => {
+        game.players[id].name = "P" + id;
+        game.players[id].claimed = false;
+      });
+      const dealt = engine.dealGame(game, {
+        assignment: {
+          1: "bountyhunter",
+          2: maskGoon ? "recluse" : "goon",
+          3: "lunatic",
+          4: "marionette",
+          5: "imp",
+          6: "empath",
+          7: "soldier",
+          8: "monk",
+          9: "slayer",
+        },
+      });
+      if (!dealt.ok) return dealt;
+      game.notes = "SECRET-NOTE-MASK";
+      const errors = model.validateState(game);
+      if (errors.length) return { ok: false, errors };
+      store.replaceState(game);
+      dispatchEvent(new PopStateEvent("popstate"));
+      return { ok: true };
+    }, goonCover);
+  const seeded = await seedMasks(false);
   assert.equal(seeded.ok, true, JSON.stringify(seeded));
 
   const names = await page.evaluate(() => {
@@ -1869,6 +1873,7 @@ async function bfcachePrivateHandoffMasks() {
       lunatic: byId.get("lunatic") ?? "lunatic",
       marionette: byId.get("marionette") ?? "marionette",
       librarian: byId.get("librarian") ?? "librarian",
+      empath: byId.get("empath") ?? "empath",
     };
   });
   const cases = [
@@ -1884,10 +1889,51 @@ async function bfcachePrivateHandoffMasks() {
   ] as const;
   await route("/player");
   await page.waitForSelector("[data-seat]");
+  // Both sides use the same private information as the numbered handoff.
+  // With this exact roster, the third good candidate must be the Marionette
+  // cover and the first evil candidate must be the Lunatic cover.
+  let evilTownsfolkRoleCard = "";
+  for (const entry of [
+    { side: "good", random: 0.4, seat: 3, shown: names.librarian },
+    { side: "evil", random: 0, seat: 2, shown: names.imp },
+    { side: "evil", random: 0.99, seat: 5, shown: names.empath },
+  ]) {
+    await page.evaluate((value) => {
+      const original = Math.random;
+      Math.random = () => {
+        Math.random = original;
+        return value;
+      };
+    }, entry.random);
+    await page.locator(`[data-side-choice="${entry.side}"]`).click();
+    await page.waitForSelector(".player-card");
+    const sideCard = await page.locator(".player-card").innerText();
+    if (entry.seat === 5) {
+      evilTownsfolkRoleCard = await page.locator("[data-role-card]").innerText();
+      assert.ok(
+        sideCard.toLowerCase().includes(t("evil").toLowerCase()),
+        "the actual evil Townsfolk learns their side privately: " + sideCard,
+      );
+      assert.ok(
+        sideCard.toLowerCase().includes(t("townsfolk").toLowerCase()),
+        "the character remains a Townsfolk: " + sideCard,
+      );
+    }
+    assert.ok(sideCard.includes(entry.shown), `${entry.side} shows ${entry.shown}`);
+    await page.keyboard.press("Escape");
+    await page.waitForSelector(".player-card", { state: "detached" });
+    await page.locator(`[data-seat="${entry.seat}"]`).click();
+    await page.waitForSelector(".player-card");
+    assert.equal(await page.locator(".player-card").innerText(), sideCard);
+    await page.keyboard.press("Escape");
+    await page.waitForSelector(".player-card", { state: "detached" });
+  }
+  let realGoonCard = "";
   for (const entry of cases) {
     await page.locator(`[data-seat="${entry.seat}"]`).click();
     await page.waitForSelector(".player-card");
     const card = await page.locator(".player-card").innerText();
+    if (entry.realId === "goon") realGoonCard = await page.locator("[data-role-card]").innerText();
     assert.ok(card.includes(entry.shown), `seat ${entry.seat}: shows ${entry.shown}`);
     if (entry.real !== entry.shown)
       assert.equal(card.includes(entry.real), false, `seat ${entry.seat}: hides ${entry.real}`);
@@ -1947,6 +1993,50 @@ async function bfcachePrivateHandoffMasks() {
   await page.evaluate(() => {
     Reflect.deleteProperty(document, "hidden");
   });
+  // Reordering seats before claims changes deal -> seat. This is still the
+  // first private role handoff, so the actual evil Townsfolk must be informed.
+  const reordered = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const outcome = store.dispatch({
+      type: "setOrder",
+      payload: { order: store.state.order.slice().reverse() },
+    });
+    return { status: outcome.status, phase: store.state.phase };
+  });
+  assert.deepEqual(reordered, { status: "allowed", phase: "seat" });
+  await route("/player");
+  await page.waitForSelector("[data-seat]");
+  assert.equal(await page.locator("[data-side-choice]").count(), 0);
+  await page.locator('[data-seat="3"]').click();
+  await page.waitForSelector(".player-card");
+  assert.equal(await page.locator("[data-role-card]").innerText(), evilTownsfolkRoleCard);
+  await page.locator("#player-name").fill("Evil Townsfolk Player");
+  await page.locator(".player-save").click();
+  await page.waitForSelector(".player-card", { state: "detached" });
+  assert.equal(await page.locator('[data-seat="3"]').count(), 0, "the claimed card cannot reopen");
+  await page.reload();
+  await page.waitForSelector("[data-seat]");
+  assert.equal(await page.locator(".player-card").count(), 0);
+  assert.equal(await page.locator('[data-seat="3"]').count(), 0);
+  await page.setViewportSize({ width: 320, height: 844 });
+  const alternate = await seedMasks(true);
+  assert.equal(alternate.ok, true, JSON.stringify(alternate));
+  await route("/player");
+  await page.waitForSelector("[data-side-choice='good']");
+  await page.evaluate(() => {
+    const original = Math.random;
+    Math.random = () => {
+      Math.random = original;
+      return 0.4;
+    };
+  });
+  await page.locator("[data-side-choice='good']").click();
+  await page.waitForSelector(".player-card");
+  assert.equal(
+    await page.locator("[data-role-card]").innerText(),
+    realGoonCard,
+    "a Marionette shown Goon receives the same apparent good card as a real Goon",
+  );
 }
 
 // #823: the global reduced-motion rule removes animations and transitions on
@@ -3529,9 +3619,11 @@ export const browserCases: BrowserCase[] = [
   { name: "bmr-first-death-playthrough", run: bmrFirstDeathPlaythrough, focused: true },
   { name: "shabaloth-grandmother-prewake", run: shabalothGrandmotherPrewake, focused: true },
   { name: "impaired-lunatic-playthrough", run: impairedLunaticPlaythrough, focused: true },
+  { name: "compact-storyteller-dock", run: compactStorytellerDock, focused: true },
   { name: "navigation-architecture", run: navigationArchitecture, focused: true },
   { name: "player-back-guard", run: playerBackStaysOnHandoff, focused: true },
   { name: "table-private-back-guard", run: tablePrivateBackGuard, focused: true },
+  { name: "traveller-exile-once SYS-EXILE-01", run: travellerExileOnce, focused: true },
 ];
 
 const browserCaseByName = new Map<string, BrowserCase>();
@@ -19652,9 +19744,141 @@ async function navigationArchitecture() {
   await overflow();
 }
 
+async function compactStorytellerDock() {
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    // Leave the previous case’s table first: its open step sheet is
+    // intentionally retained on same-route navigation. Start a new fixture
+    // from the bag, as other table playthrough cases do.
+    await route("/bag");
+    await page.locator("[role=dialog]").waitFor({ state: "detached" });
+    await seed(7);
+    await route("/table");
+    for (const lang of ["ru", "en", "az"] as const) {
+      await page.locator(".lang-switch").selectOption(lang);
+      await page.waitForFunction((language) => document.documentElement.lang === language, lang);
+      setUiLang(lang);
+      const dock = page.locator("[data-table-dock]");
+      const menu = dock.locator('[data-act="menu"]');
+      const phase = dock.locator("[data-dock-phase]");
+      console.log(width, lang, "dock height", (await dock.boundingBox())?.height);
+      assert.equal((await menu.innerText()).trim(), t("menu"), "table menu has visible label");
+      assert.equal((await phase.innerText()).trim(), t("night") + " 1", "only active phase shown");
+      assert.ok(
+        !(await dock.innerText()).includes(t("ui.aliveCount") + " 7"),
+        "counts not in permanent dock",
+      );
+      const hint = await dock.locator("[data-dock-hint]").innerText();
+      assert.doesNotMatch(hint, /\d+\s*\/\s*\d+/, "progress fraction not in dock");
+      const controls = await dock
+        .locator('[data-act="undo"], [data-act="redo"], [data-act="roster"], [data-act="menu"]')
+        .evaluateAll((elements) =>
+          elements.map((element) => {
+            const { width, height, x, y } = element.getBoundingClientRect();
+            return { width, height, x, y };
+          }),
+        );
+      assert.ok(
+        controls.every((rect) => rect.width >= 44 && rect.height >= 44),
+        "touch targets remain accessible",
+      );
+      assert.ok(
+        controls.every((rect) => rect.x >= 0 && rect.x + rect.width <= width),
+        "controls fit width",
+      );
+      await dock.locator('[data-act="roster"]').click();
+      assert.equal(
+        (await page.locator("[data-roster-counts]").innerText()).trim(),
+        t("ui.aliveCount") + " 7 · " + t("ui.deadCount") + " 0",
+      );
+      await page.keyboard.press("Escape");
+      await page.locator("[data-roster]").waitFor({ state: "detached" });
+      await menu.click();
+      await page.locator("[data-menu]").waitFor();
+      await page.keyboard.press("Escape");
+      await page.locator("[data-menu]").waitFor({ state: "detached" });
+      await overflow();
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await finishNight();
+  assert.equal((await page.locator("[data-dock-phase]").innerText()).trim(), t("day") + " 1");
+  await page.locator(".lang-switch").selectOption("en");
+  await page.waitForFunction(() => document.documentElement.lang === "en");
+  assert.equal((await page.locator("[data-dock-phase]").innerText()).trim(), "Day 1");
+  assert.equal(await page.locator('[data-act="end-day"]').isVisible(), true);
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   main().catch((error: unknown) => {
     console.error(error);
     process.exitCode = 1;
   });
+}
+
+async function travellerExileOnce() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await inStorytellerLanguage("ru");
+  const seeded = await page.evaluate(async () => {
+    const { model, engine, store } = await window.PG_MODULES();
+    const game = model.createGame(5);
+    const assignment = { 1: "chef", 2: "empath", 3: "monk", 4: "poisoner", 5: "imp" };
+    game.setup.roles = Object.values(assignment);
+    game.setup.bluffs = [];
+    const dealt = engine.dealGame(game, { assignment });
+    if (!dealt.ok) return dealt;
+    game.order.forEach((id) => {
+      game.players[id].name = "P" + id;
+      game.players[id].claimed = true;
+    });
+    engine.autoSecrets(game);
+    game.phase = "day";
+    game.day = {
+      number: 1,
+      morning: [],
+      nominations: [],
+      activeNominationId: null,
+      execution: null,
+      ended: false,
+      open: true,
+    };
+    const replaced = store.replaceState(game);
+    if (!replaced.ok) return replaced;
+    return store.dispatch({
+      type: "addTraveller",
+      payload: { roleId: "beggar", alignment: "good", name: "Guest" },
+    });
+  });
+  assert.equal("status" in seeded && seeded.status, "allowed", JSON.stringify(seeded));
+  await route("/table");
+  await page.locator('[data-seat-open="t1"]').click();
+  await page.locator("[data-exile-outcome]").selectOption("failed");
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.locator('[data-act="exile-traveller"]').click();
+  await page.locator("[data-traveller-exile]").waitFor({ state: "hidden" });
+  async function assertRepeatRejected() {
+    await page.locator('[data-seat-open="t1"]').click();
+    await page.locator("[data-exile-outcome]").selectOption("death");
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.locator('[data-act="exile-traveller"]').click();
+    const alert = page.locator('[data-traveller-exile] [role="alert"]');
+    await alert.waitFor();
+    assert.match(await alert.innerText(), /уже пытались изгнать/);
+    const result = await page.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+      return {
+        alive: store.state.players.t1.alive,
+        execution: store.state.day.execution,
+        attempted: store.state.log.filter(
+          (l) => l.case === "traveller-exile" && l.playerId === "t1",
+        ).length,
+      };
+    });
+    assert.deepEqual(result, { alive: true, execution: null, attempted: 1 });
+  }
+  await assertRepeatRejected();
+  await page.goto(url);
+  await route("/table");
+  await page.waitForSelector('[data-seat-open="t1"]');
+  await assertRepeatRejected();
 }

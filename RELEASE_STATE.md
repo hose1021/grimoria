@@ -99,9 +99,9 @@ Canonical handoff for the owner-controlled release. Updated 2026-12-28.
 One ordered release step; this file is written inside it, not after it.
 
 1. Prepare the release pull request: `VERSION`, `CHANGELOG.md` and the published wording here. The release gate rejects a file that still calls `VERSION` a candidate or says nothing was published.
-2. The owner merges that pull request into `main`; tag `vX.Y.Z` and publish the GitHub Release at the merge commit.
-3. The Pages workflow deploys the same commit and fails when `Published:` here does not name `VERSION`.
-4. Record the merge commit, tag object, Release time and the `dev` back-merge here and in the checklist, then close the release issue.
+2. Verify all required checks and independent review on the final head; obtain the owner's merge authorization. Merge into `main` using the exact conventional release PR title as the actual merge commit subject. GitHub's default “Merge pull request #…” subject fails the main-push conventions check even after green PR checks. In repository settings, prefer “Pull request title” as the default merge commit message; otherwise explicitly replace the subject before confirming. With the API, pass the PR title as the merge commit title, not only the commit body. Do not turn off the exact-head conventions check.
+3. Verify the required checks and Pages workflow on the actual main merge SHA, and verify the displayed version on the live site. A green release PR, a merge, or a preparation entry here alone is not deployment evidence.
+4. Only after successful publication and owner authorization, tag `vX.Y.Z` and publish the GitHub Release at the verified main merge SHA. Back-merge `main` into `dev` through its own verified PR, record the deployment, merge, tag, Release time and back-merge evidence here, and close the release issue when complete.
 
 ## Release checklist 1.0.0
 

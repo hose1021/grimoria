@@ -18,10 +18,17 @@ import { isRevealStep, type RevealStepKind } from "../model/reveal.ts";
 import { clearPersistentAbilityEffects } from "./persistent-ability-loss.ts";
 import { clearWidowPoison, clearWidowPoisonOnRevival } from "./widow-poison.ts";
 import { cancelAcquiredWidowWake } from "./widow-wake.ts";
-import { queuesMidgameTwinReveals } from "./command-versions.ts";
+import {
+  queuesMidgameTwinReveals,
+  reconcilesVigormortisAfterCorrection,
+} from "./command-versions.ts";
 import { evilTwinPair } from "./death.ts";
 
-import { reconcileNoDashiiPoison, reconcilePhilosopherDrunk } from "./sv.ts";
+import {
+  reconcileNoDashiiPoison,
+  reconcilePhilosopherDrunk,
+  reconcileVigormortisPoison,
+} from "./sv.ts";
 
 // Evil Twin r3323: a new pair learns both characters. Preserve first-night
 // presentation when its regular wake is still pending; otherwise put the
@@ -307,6 +314,8 @@ export function manualCorrection(
   const result = applyManualCorrection(state, change, ports);
   if (result && result.ok) {
     reconcileNoDashiiPoison(state, ports.rulesetVersion);
+    if (reconcilesVigormortisAfterCorrection(ports.rulesetVersion))
+      reconcileVigormortisPoison(state, ports.rulesetVersion);
   }
   return result;
 }

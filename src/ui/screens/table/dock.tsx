@@ -3,7 +3,7 @@
 // action rows; the table above it stays a reading surface.
 import { useMemo } from "react";
 import type { ReactNode } from "react";
-import { livingPlayers, orderedPlayers, playerById } from "../../../core/model/state.ts";
+import { orderedPlayers, playerById } from "../../../core/model/state.ts";
 import { isManualScript } from "../../../core/model/rules.ts";
 import {
   barberPromptProjection,
@@ -190,20 +190,16 @@ export function TableDock({ view }: { view: TableView }) {
         <div className="flex min-w-0 flex-wrap items-center gap-1.5 border-b border-edge/70 pb-1.5">
           <div
             data-dock-phase
-            className="flex items-center gap-1 whitespace-nowrap rounded-sm border border-table-rim bg-table-chip px-2 py-1 text-[12px] uppercase tracking-[.1em]"
+            className="mr-auto min-w-0 whitespace-nowrap rounded-sm border border-table-rim bg-table-chip px-2 py-1 text-[12px] font-semibold tracking-[.06em] text-table-secondary"
           >
-            <span className={state.phase === "day" ? "text-table-secondary" : "text-table-muted"}>
-              {t("day")} {state.day.number}
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className={state.phase === "night" ? "text-table-secondary" : "text-table-muted"}>
-              {t("night")} {state.night.number}
-            </span>
+            {state.phase === "night"
+              ? `${t("night")} ${state.night.number}`
+              : state.phase === "day"
+                ? `${t("day")} ${state.day.number}`
+                : state.phase === "over"
+                  ? t("gameOver")
+                  : t("setup")}
           </div>
-          <span className="min-w-0 flex-1 whitespace-nowrap text-[12px] uppercase tracking-[.08em] text-table-muted max-[460px]:order-last max-[460px]:w-full max-[460px]:flex-none">
-            {t("ui.aliveCount")} {livingPlayers(state).length} · {t("ui.deadCount")}{" "}
-            {orderedPlayers(state).length - livingPlayers(state).length}
-          </span>
           {drafts.timerEnd && !drafts.overlay ? (
             <span
               className="shrink-0 text-[11px] tabular-nums tracking-[.04em] text-text"
@@ -274,17 +270,12 @@ export function TableDock({ view }: { view: TableView }) {
             </svg>
           </button>
           <button
-            className={ICON_BUTTON}
+            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-sm border border-table-rim bg-table-chip px-2 text-[12px] font-semibold text-text"
             type="button"
             data-act="menu"
-            aria-label={t("tableMenu")}
             onClick={() => drafts.setOverlay("menu")}
           >
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-5">
-              <circle cx="5" cy="12" r="1.7" />
-              <circle cx="12" cy="12" r="1.7" />
-              <circle cx="19" cy="12" r="1.7" />
-            </svg>
+            {t("menu")}
           </button>
         </div>
 
@@ -300,12 +291,6 @@ export function TableDock({ view }: { view: TableView }) {
             <b className="text-text" data-dock-step>
               {dockStep}
             </b>
-            {state.phase === "night" && step ? (
-              <span className="text-muted">
-                {" "}
-                · {projection.progress.done + 1} / {projection.progress.total}
-              </span>
-            ) : null}
             {hint && hint !== dockStep ? <> — {hint}</> : null}
             {nextWake ? (
               <span className="text-muted"> · {t("ui.nextWake", { name: nextWake })}</span>

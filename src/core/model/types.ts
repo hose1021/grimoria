@@ -401,6 +401,8 @@ export interface Death {
   livingBefore?: number;
   fake?: boolean;
   demon?: boolean;
+  /** This bound kill no longer grants retention after genuine loss of its Demon ability. */
+  vigormortisRetentionEnded?: true;
   [key: string]: unknown;
 }
 

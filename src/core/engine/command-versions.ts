@@ -317,13 +317,28 @@ export const ABILITY_LIFECYCLE_RULESET_VERSION = "tb-bmr-snv-2026-12-26.5";
 export const CATFISHING_ACQUISITION_RULESET_VERSION = "tb-bmr-snv-2026-12-26.6";
 /** Bundled Chatastrophe: Yaggababble-mask Lunatic learns a phrase, not a victim (#996). */
 export const CHATASTROPHE_LUNATIC_RULESET_VERSION = "tb-bmr-snv-2026-12-26.7";
-export const RULESET_VERSION = CHATASTROPHE_LUNATIC_RULESET_VERSION;
+export const TRAVELLER_EXILE_RULESET_VERSION = "tb-bmr-snv-2026-12-30";
+export const CORRECTED_VIGORMORTIS_RULESET_VERSION = "tb-bmr-snv-2026-12-30.1";
+export const VIGORMORTIS_INSTANCE_RULESET_VERSION = "tb-bmr-snv-2026-12-30.2";
+export const RULESET_VERSION = VIGORMORTIS_INSTANCE_RULESET_VERSION;
+
+export function limitsTravellerExile(version?: string | null): boolean {
+  return (
+    version == null ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
+  );
+}
 
 export function nativeCatfishingAcquisition(version: string | undefined): boolean {
   return (
     version == null ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -332,7 +347,10 @@ export function resetsReacquiredSvAbility(version: string | undefined): boolean 
     version == null ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -341,7 +359,10 @@ export function clearsPersistentAbilityOnLoss(version: string | undefined): bool
     version == null ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -352,7 +373,10 @@ export function allowsAllPitHagDemonOutcomes(version: string | undefined): boole
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -365,7 +389,10 @@ export function enforcesSoberInformation(version: string | undefined): boolean {
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -377,7 +404,10 @@ export function enforcesVerifiedExecution(version: string | undefined): boolean 
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -389,7 +419,10 @@ export function validatesMayorRedirectTarget(version: string | undefined): boole
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -402,7 +435,10 @@ export function resolvesBmrFirstDeath(version: string | undefined): boolean {
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -416,7 +452,10 @@ export function wakesAcquiredWidow(version: string | undefined): boolean {
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -431,7 +470,10 @@ export function supportsRevolutionary(version: string | undefined): boolean {
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -447,7 +489,10 @@ export function clearsWidowPoisonOnAbilityLoss(version: string | undefined): boo
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -464,7 +509,10 @@ export function preservesFabled(version: string | undefined): boolean {
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -482,7 +530,10 @@ export function usesCannibalAlignment(version: string | undefined): boolean {
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -501,7 +552,10 @@ export function suppressesWidowSelfPoisonNotice(version: string | undefined): bo
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -521,7 +575,10 @@ export function requiresGoblinNomination(version: string | undefined): boolean {
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -542,7 +599,10 @@ export function requiresLilMonstaMarionetteNeighbor(version: string | undefined)
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -565,7 +625,10 @@ export function refusesLilMonstaHolderSkip(version: string | undefined): boolean
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -588,7 +651,10 @@ export function requiresCreatedDemonSource(version: string | undefined): boolean
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -612,7 +678,10 @@ export function filtersBalloonistAnswers(version: string | undefined): boolean {
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -637,7 +706,10 @@ export function attributesPitHagDeaths(version: string | undefined): boolean {
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -663,7 +735,10 @@ export function usesMixedReplacementOrder(version: string | undefined): boolean 
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -690,7 +765,10 @@ export function filtersBountyHunterAnswers(version: string | undefined): boolean
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -723,7 +801,10 @@ export function suppressesImpairedAlHadikhia(version: string | undefined): boole
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -755,7 +836,10 @@ export function protectsFromDemonHarm(version: string | undefined): boolean {
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -786,7 +870,10 @@ export function keepsMonkProtectedVigormortisChoices(version: string | undefined
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -816,7 +903,10 @@ export function reconcilesProtectedPukkaPoison(version: string | undefined): boo
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -849,7 +939,10 @@ export function harpyMadness(version: string | undefined): boolean {
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -888,7 +981,10 @@ export function falsifiesForeignVortoxInfo(version: string | undefined): boolean
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -923,7 +1019,10 @@ export function includesNightInWitchEffectId(version: string | undefined): boole
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -961,7 +1060,10 @@ export function requiresGamblerRegistration(version: string | undefined): boolea
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -997,7 +1099,10 @@ export function resolvesMinstrelExecutionCycle(version: string | undefined): boo
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -1035,7 +1140,10 @@ export function triggersBorrowedMinstrel(version: string | undefined): boolean {
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -1077,7 +1185,10 @@ export function perHolderJugglerDays(version: string | undefined): boolean {
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -1159,6 +1270,9 @@ function usesIntegratedRules(version: string | undefined): boolean {
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
     version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION ||
     (version != null && comparesSeamstressRegistrations(version))
   );
 }
@@ -1281,6 +1395,9 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   ABILITY_LIFECYCLE_RULESET_VERSION,
   CATFISHING_ACQUISITION_RULESET_VERSION,
   CHATASTROPHE_LUNATIC_RULESET_VERSION,
+  TRAVELLER_EXILE_RULESET_VERSION,
+  CORRECTED_VIGORMORTIS_RULESET_VERSION,
+  VIGORMORTIS_INSTANCE_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */
@@ -1933,7 +2050,10 @@ export function usesBmrGoonAttackPrefix(version?: string | null): boolean {
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -1943,7 +2063,10 @@ export function resolvesShabalothRegurgitationFirst(version?: string | null): bo
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -1953,7 +2076,10 @@ export function resolvesGrandmotherAtDeath(version?: string | null): boolean {
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
@@ -1963,10 +2089,31 @@ export function suppressesImpairedLunaticReport(version?: string | null): boolea
     version === BMR_AUDIT_COMBINED_RULESET_VERSION ||
     version === ABILITY_LIFECYCLE_RULESET_VERSION ||
     version === CATFISHING_ACQUISITION_RULESET_VERSION ||
-    version === CHATASTROPHE_LUNATIC_RULESET_VERSION
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
   );
 }
 
 export function chatastropheLunaticPhraseOnly(version?: string | null): boolean {
-  return version == null || version === CHATASTROPHE_LUNATIC_RULESET_VERSION;
+  return (
+    version == null ||
+    version === CHATASTROPHE_LUNATIC_RULESET_VERSION ||
+    version === TRAVELLER_EXILE_RULESET_VERSION ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
+  );
+}
+
+export function reconcilesVigormortisAfterCorrection(version?: string): boolean {
+  return (
+    version == null ||
+    version === CORRECTED_VIGORMORTIS_RULESET_VERSION ||
+    version === VIGORMORTIS_INSTANCE_RULESET_VERSION
+  );
+}
+
+export function endsVigormortisRetentionOnAbilityLoss(version?: string): boolean {
+  return version == null || version === VIGORMORTIS_INSTANCE_RULESET_VERSION;
 }

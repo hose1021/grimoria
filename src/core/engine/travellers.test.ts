@@ -1,12 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ALL_ROLES, isGoodRole } from "../model/rules.ts";
-import { createGame, validateState } from "../model/state.ts";
+import { createGame, validateState, exportGame, importGame } from "../model/state.ts";
 import { badMoonRisingScript, sectsAndVioletsScript } from "../model/scripts.ts";
 import {
   RULESET_VERSION,
+  SUPPORTED_RULESET_VERSIONS,
   addTraveller,
   applyCommand,
+  replay,
+  canonicalState,
   autoSecrets,
   buildNightQueue,
   checkWin,
@@ -17,6 +20,7 @@ import {
   setupErrors,
 } from "./index.ts";
 import type { GameState } from "../model/types.ts";
+import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
 
 function makeTb(assignment: Record<string, string>): GameState {
   const count = Object.keys(assignment).length;
@@ -319,4 +323,92 @@ test("the Dreamer cannot choose a Traveller", () => {
   assert.equal(result.ok, false);
   if (!("errorCode" in result)) assert.fail("expected a Traveller rejection");
   assert.equal(result.errorCode, "error.traveller-dreamer");
+});
+
+test("a survived or failed exile consumes only that Traveller's attempt for the day (SYS-EXILE-01)", () => {
+  const state = makeTb({ 1: "chef", 2: "empath", 3: "monk", 4: "poisoner", 5: "imp" });
+  toDay(state);
+  send(state, "join-one", "addTraveller", { roleId: "scapegoat", alignment: "good" });
+  send(state, "join-two", "addTraveller", { roleId: "beggar", alignment: "evil" });
+  const first = state.order.at(-2)!;
+  const second = state.order.at(-1)!;
+  assert.equal(
+    send(state, "failed", "exileTraveller", { playerId: first, failed: true }).status,
+    "allowed",
+  );
+  assert.equal(
+    send(state, "survived", "exileTraveller", { playerId: second, survives: true }).status,
+    "allowed",
+  );
+  for (const playerId of [first, second]) {
+    const before = structuredClone(state);
+    const result = send(state, "again-" + playerId, "exileTraveller", { playerId });
+    assert.equal(result.status, "rejected");
+    assert.equal(result.errorCode, "error.traveller-exile-repeat");
+    assert.deepEqual(state, before);
+    assert.equal(state.players[playerId].alive, true);
+  }
+  assert.equal(state.day.execution, null);
+  assert.equal(state.executions.length, 0);
+  const imported = importGame(exportGame(state));
+  assert.equal(imported.ok, true);
+  if (!imported.ok) return;
+  const replayed = replay(imported.state.journal!);
+  assert.equal(replayed.ok, true);
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+  assert.equal(send(state, "end-first-day", "endDay", {}).status, "allowed");
+  while (state.night.queue.some((step) => !step.done && !step.skipped)) {
+    const step = state.night.queue.find((candidate) => !candidate.done && !candidate.skipped)!;
+    // Legacy fixture skip deliberately avoids unrelated mandatory night decisions.
+    const skipped = applyCommand(state, {
+      id: "skip-" + step.key,
+      type: "skipStep",
+      payload: { key: step.key, reason: "fixture" },
+      rulesetVersion: ANY_STEP_RESURRECTS_RULESET_VERSION,
+    });
+    assert.equal(skipped.status, "allowed", JSON.stringify(skipped));
+  }
+  assert.equal(send(state, "end-next-night", "endNight", {}).status, "allowed");
+  assert.equal(state.day.number, 2);
+  assert.equal(send(state, "tomorrow", "exileTraveller", { playerId: first }).status, "allowed");
+  assert.equal(state.players[first].alive, false);
+});
+
+test("historical .7 survived exile permits the recorded repeat without changing replay", () => {
+  const state = makeTb({ 1: "chef", 2: "empath", 3: "monk", 4: "poisoner", 5: "imp" });
+  toDay(state);
+  send(state, "join-old", "addTraveller", { roleId: "scapegoat", alignment: "good" });
+  const playerId = state.order.at(-1)!;
+  const rulesetVersion = "tb-bmr-snv-2026-12-26.7";
+  assert.equal(SUPPORTED_RULESET_VERSIONS.has(rulesetVersion), true);
+  assert.equal(
+    applyCommand(state, {
+      id: "legacy-survive",
+      type: "exileTraveller",
+      payload: { playerId, survives: true },
+      rulesetVersion,
+    }).status,
+    "allowed",
+  );
+  const copy = structuredClone(state);
+  assert.equal(
+    applyCommand(copy, {
+      id: "legacy-repeat",
+      type: "exileTraveller",
+      payload: { playerId },
+      rulesetVersion,
+    }).status,
+    "allowed",
+  );
+  assert.equal(copy.players[playerId].alive, false);
+  assert.equal(send(state, "current-repeat", "exileTraveller", { playerId }).status, "rejected");
+  for (const saved of [state, copy]) {
+    const exported = exportGame(saved);
+    const imported = importGame(exported);
+    assert.equal(imported.ok, true);
+    if (!imported.ok) continue;
+    const played = replay(imported.state.journal!);
+    assert.equal(played.ok, true);
+    if (played.ok) assert.deepEqual(canonicalState(played.state), canonicalState(saved));
+  }
 });
