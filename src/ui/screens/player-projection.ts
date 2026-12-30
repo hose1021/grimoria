@@ -48,7 +48,8 @@ function shownAlignmentOf(
   // opportunity. The setup-created evil Townsfolk learns their alignment on
   // their own initial private card, never on somebody else's card.
   const bountyEvil =
-    state.phase === "deal" &&
+    (state.phase === "deal" || state.phase === "seat") &&
+    !player.claimed &&
     state.setup &&
     "bountyHunterEvilId" in state.setup &&
     state.setup.bountyHunterEvilId === player.roleId &&
