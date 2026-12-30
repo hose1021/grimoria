@@ -1889,6 +1889,10 @@ async function bfcachePrivateHandoffMasks() {
   ] as const;
   await route("/player");
   await page.waitForSelector("[data-seat]");
+  // A preceding browser case may leave any of the three UI languages.
+  // Match the assertion translator to the actual private card language.
+  const cardLanguage = (await page.locator("html").getAttribute("lang")) ?? "ru";
+  setUiLang(cardLanguage);
   // Both sides use the same private information as the numbered handoff.
   // With this exact roster, the third good candidate must be the Marionette
   // cover and the first evil candidate must be the Lunatic cover.
@@ -1910,13 +1914,12 @@ async function bfcachePrivateHandoffMasks() {
     const sideCard = await page.locator(".player-card").innerText();
     if (entry.seat === 5) {
       evilTownsfolkRoleCard = await page.locator("[data-role-card]").innerText();
-      assert.ok(
-        sideCard.toLowerCase().includes(t("evil").toLowerCase()),
-        "the actual evil Townsfolk learns their side privately: " + sideCard,
-      );
-      assert.ok(
-        sideCard.toLowerCase().includes(t("townsfolk").toLowerCase()),
-        "the character remains a Townsfolk: " + sideCard,
+      const roleLabel = page.locator("[data-role-card] span").first();
+      assert.equal(await roleLabel.isVisible(), true);
+      assert.equal(
+        (await roleLabel.innerText()).toLocaleLowerCase(cardLanguage),
+        `${t("townsfolk")} · ${t("evil")}`.toLocaleLowerCase(cardLanguage),
+        "the actual evil Townsfolk privately learns allegiance without changing character category",
       );
     }
     assert.ok(sideCard.includes(entry.shown), `${entry.side} shows ${entry.shown}`);
