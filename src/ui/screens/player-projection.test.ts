@@ -147,6 +147,11 @@ test("the actual Bounty Hunter evil Townsfolk learns their side on their own dea
   assert.equal(sideSeat(state, "evil")?.shownAlignment, "evil");
   assert.equal(sideSeat(state, "good")?.id, "2");
   assert.equal(sideSeat(state, "good")?.shownAlignment, null);
+  assert.equal(projectSeats({ ...state, phase: "seat" })[0]?.shownAlignment, "evil");
+  assert.equal(projectSeats({ ...state, phase: "night" })[0]?.shownAlignment, null);
+  state.players["1"].claimed = true;
+  assert.equal(projectSeats(state)[0]?.shownAlignment, null);
+  assert.equal(hasSideSeat(state, "evil"), false);
 });
 
 test("the Goon's own alignment reaches the player handoff (BMR-GOON-01)", () => {
