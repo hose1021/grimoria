@@ -1892,6 +1892,7 @@ async function bfcachePrivateHandoffMasks() {
   // Both sides use the same private information as the numbered handoff.
   // With this exact roster, the third good candidate must be the Marionette
   // cover and the first evil candidate must be the Lunatic cover.
+  let evilTownsfolkRoleCard = "";
   for (const entry of [
     { side: "good", random: 0.4, seat: 3, shown: names.librarian },
     { side: "evil", random: 0, seat: 2, shown: names.imp },
@@ -1908,6 +1909,7 @@ async function bfcachePrivateHandoffMasks() {
     await page.waitForSelector(".player-card");
     const sideCard = await page.locator(".player-card").innerText();
     if (entry.seat === 5) {
+      evilTownsfolkRoleCard = await page.locator("[data-role-card]").innerText();
       assert.ok(
         sideCard.toLowerCase().includes(t("evil").toLowerCase()),
         "the actual evil Townsfolk learns their side privately: " + sideCard,
@@ -1991,6 +1993,31 @@ async function bfcachePrivateHandoffMasks() {
   await page.evaluate(() => {
     Reflect.deleteProperty(document, "hidden");
   });
+  // Reordering seats before claims changes deal -> seat. This is still the
+  // first private role handoff, so the actual evil Townsfolk must be informed.
+  const reordered = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const outcome = store.dispatch({
+      type: "setOrder",
+      payload: { order: store.state.order.slice().reverse() },
+    });
+    return { status: outcome.status, phase: store.state.phase };
+  });
+  assert.deepEqual(reordered, { status: "allowed", phase: "seat" });
+  await route("/player");
+  await page.waitForSelector("[data-seat]");
+  assert.equal(await page.locator("[data-side-choice]").count(), 0);
+  await page.locator('[data-seat="3"]').click();
+  await page.waitForSelector(".player-card");
+  assert.equal(await page.locator("[data-role-card]").innerText(), evilTownsfolkRoleCard);
+  await page.locator("#player-name").fill("Evil Townsfolk Player");
+  await page.locator(".player-save").click();
+  await page.waitForSelector(".player-card", { state: "detached" });
+  assert.equal(await page.locator('[data-seat="3"]').count(), 0, "the claimed card cannot reopen");
+  await page.reload();
+  await page.waitForSelector("[data-seat]");
+  assert.equal(await page.locator(".player-card").count(), 0);
+  assert.equal(await page.locator('[data-seat="3"]').count(), 0);
   await page.setViewportSize({ width: 320, height: 844 });
   const alternate = await seedMasks(true);
   assert.equal(alternate.ok, true, JSON.stringify(alternate));
