@@ -14,7 +14,9 @@ export const role = {
         noteKey: "note.bmr.gossip",
         actor(state, night) {
           const holder = roleHolder(state, "gossip");
+
           if (!holder?.alive) return null;
+
           return gossipWasTrue(state, night) ? holder : null;
         },
       },

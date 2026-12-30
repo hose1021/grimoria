@@ -10,13 +10,18 @@ import type { Page, Playwright } from "./playwright.ts";
 import { createDistServer } from "./serve-dist.ts";
 import { SCENARIO_BASE_PATH } from "./base-path.ts";
 import { shotPath } from "./harness.ts";
+import { isExternalRecord, isNumber, isString } from "../src/core/model/external.ts";
 
-const { chromium } = (await import(
+// SAFETY: PLAYWRIGHT_MODULE or the installed playwright package exports match the Playwright interface.
+const playwright = (await import(
   process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : "playwright"
 )) as Playwright;
 
+const { chromium } = playwright;
+
 const root = fileURLToPath(new URL("../", import.meta.url));
 const BASE = SCENARIO_BASE_PATH;
+
 // PG_SCENARIO_DIST points at the artifact the runner built; a direct scenario
 // run falls back to the repository's own dist.
 const dist = process.env.PG_SCENARIO_DIST || join(root, "dist");
@@ -34,7 +39,9 @@ export async function bootScenario({
       done();
     }),
   );
-  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}${BASE}`;
+  // SAFETY: the TCP server is listening on port 0, so address() returns an AddressInfo.
+  const address = server.address() as AddressInfo;
+  const url = `http://127.0.0.1:${address.port}${BASE}`;
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport });
   await context.addInitScript(() => {
@@ -53,6 +60,7 @@ export async function bootScenario({
   });
   await page.goto(url + "table");
   await page.waitForSelector(".host");
+
   return {
     page,
     url,
@@ -131,6 +139,7 @@ export async function seedGame(
       const seats = Object.keys(assignment);
       const game = model.createGame(seats.length);
       const scriptEdition = edition === "sv" ? "snv" : edition;
+
       if (scriptEdition === "alvsal") {
         game.script = scripts.alVsAlScript();
         game.scriptId = "alvsal";
@@ -145,35 +154,49 @@ export async function seedGame(
           roles: [...all],
         };
       }
+
       for (const [id, roleId] of Object.entries(assignment)) {
         game.players[id].name = "P" + id;
         game.players[id].claimed = true;
         void roleId;
       }
+
       game.setup.count = seats.length;
       game.setup.roles = [...new Set(Object.values(assignment))];
       game.setup.bluffs = bluffs;
+
       if (twin) game.setup.evilTwinGoodId = twin;
+
       if (drunkShown) game.setup.drunkShownId = drunkShown;
+
       if (lunaticShown) game.setup.lunaticShownId = lunaticShown;
+
       if (marionetteShown) game.setup.marionetteShownId = marionetteShown;
       const dealt = engine.dealGame(game, { assignment });
+
       if (!dealt.ok) return { ok: false, step: "deal", detail: dealt };
       engine.autoSecrets(game);
       game.phase = "seat";
+
       if (start === "night") {
         const begun = engine.startNight(game);
+
         if (!begun.ok) return { ok: false, step: "startNight", detail: begun };
       }
+
       const errors = model.validateState(game);
+
       if (errors.length) return { ok: false, step: "validate", detail: errors };
       const replaced = store.replaceState(game);
+
       if (!replaced.ok) return { ok: false, step: "replace", detail: replaced };
       dispatchEvent(new PopStateEvent("popstate"));
+
       return { ok: true };
     },
     { edition, assignment, bluffs, start, twin, drunkShown, lunaticShown, marionetteShown },
   );
+
   assert.equal(result.ok, true, `seed failed: ${JSON.stringify(result)}`);
   await settle(page);
 }
@@ -198,6 +221,7 @@ export async function waitRoute(page: Page, route: string) {
     const actual = await page
       .evaluate(() => document.body.dataset.route || "(none)")
       .catch(() => "(gone)");
+
     assert.fail(`the ${route} route must open, the app is on ${actual}`);
   }
 }
@@ -221,6 +245,7 @@ export async function snapshot(page: Page): Promise<Shot> {
     const { store, engine } = await window.PG_MODULES();
     const state = store.state;
     const step = engine.currentStep(state);
+
     return {
       phase: state.phase,
       day: state.day.number,
@@ -260,6 +285,7 @@ export async function currentStep(page: Page) {
   return page.evaluate(async () => {
     const { store, engine } = await window.PG_MODULES();
     const step = engine.currentStep(store.state);
+
     return step ? { key: step.key, roleId: step.roleId, targetMode: step.targetMode } : null;
   });
 }
@@ -269,13 +295,16 @@ export async function advanceStep(page: Page): Promise<void> {
   await page.evaluate(async () => {
     const { store, engine } = await window.PG_MODULES();
     const step = engine.currentStep(store.state);
+
     if (!step) return;
     // A permitted skip goes through the command; a mandatory step is marked in
     // the fixture state, because this driver is setup, not a host action.
     const applied = store.dispatch({ type: "skipStep", payload: { key: step.key } });
+
     if (applied.status === "allowed") return;
     const next = structuredClone(store.state);
     const target = next.night.queue.find((entry) => entry.key === step.key);
+
     if (!target) return;
     target.done = true;
     target.skipped = true;
@@ -290,18 +319,22 @@ export async function skipNight(page: Page) {
     if (await page.locator('[data-act="end-night"]').count()) {
       await page.locator('[data-act="end-night"]').click();
       await settle(page);
+
       return;
     }
+
     const step = await currentStep(page);
     assert.ok(step, "a night step or the end-night control must exist");
     await advanceStep(page);
   }
+
   throw new Error("night did not end");
 }
 
 async function pickTargets(page: Page, wanted: number | (number | string | null)[]) {
   const seats = page.locator("[data-target]:not(:disabled)");
   const available = await seats.count();
+
   if (Array.isArray(wanted)) {
     // An explicit empty list means "choose no one" (the Po may decline).
     for (const id of wanted.map(String)) {
@@ -309,28 +342,36 @@ async function pickTargets(page: Page, wanted: number | (number | string | null)
       assert.equal(await seat.count(), 1, `target ${id} must be selectable`);
       await seat.click();
     }
+
     return;
   }
+
   const count = Number(wanted) || 1;
   assert.ok(available >= count, `step needs ${count} target(s), ${available} selectable`);
+
   for (let index = 0; index < count; index += 1) await seats.nth(index).click();
 }
 
 async function pickGiven(page: Page, wanted: boolean | number | string | undefined) {
   const select = page.locator("select[data-given]:visible");
+
   if (!(await select.count())) return;
+
+  // SAFETY: evaluateAll runs over the options of a select element, so every node is an HTMLOptionElement.
   const options = await select.locator("option").evaluateAll((nodes) =>
     nodes.map((node) => ({
       value: (node as HTMLOptionElement).value,
       text: node.textContent,
     })),
   );
+
   const value =
     wanted === undefined || wanted === null
       ? (options.find((option) => option.value) || {}).value
-      : typeof wanted === "number"
+      : isNumber(wanted)
         ? (options[wanted] || options.find((option) => option.value) || {}).value
         : String(wanted);
+
   if (value === undefined) return;
   await select.selectOption(value);
 }
@@ -362,11 +403,14 @@ export async function playNight(
     if (await page.locator('[data-act="end-night"]').count()) {
       await page.locator('[data-act="end-night"]').click();
       await settle(page);
+
       return;
     }
+
     const step = await currentStep(page);
     assert.ok(step, "a night step or the end-night control must exist");
     const spec = (step.roleId && plan[step.roleId]) || plan[step.key] || {};
+
     if (
       spec.skip ||
       (skipUnplanned && !spec.targets && step.targetMode && step.targetMode !== "none")
@@ -374,6 +418,7 @@ export async function playNight(
       await advanceStep(page);
       continue;
     }
+
     if (spec.targets) await pickTargets(page, spec.targets);
     else if (step.targetMode === "two") await pickTargets(page, 2);
     else if (step.targetMode === "po") {
@@ -382,6 +427,7 @@ export async function playNight(
     await page.locator('[data-act="complete"]').click();
     await page.waitForSelector('[data-act="step-confirm"]');
     await pickGiven(page, spec.given);
+
     // A delayed panel (the Al-Hadikhia live/die choices) may mount after the
     // confirm control; wait for the first planned control before clicking.
     if (spec.click?.length) {
@@ -391,36 +437,50 @@ export async function playNight(
         .waitFor({ state: "attached", timeout: 3000 })
         .catch(() => {});
     }
+
     for (const selector of spec.click || []) {
       const control = page.locator(selector).first();
+
       if (!(await control.count())) continue;
+
       // The console prefills a killing step's lawful death, so a plan that
       // names an already-marked seat must not toggle it off.
       if ((await control.getAttribute("aria-pressed")) === "true") continue;
       await control.click();
     }
+
     for (const { selector, value, index } of spec.selects || []) {
       const control = page.locator(selector).first();
+
       if (!(await control.count())) continue;
+
+      // SAFETY: evaluateAll runs over the options of a select element, so every node is an HTMLOptionElement.
       const options = await control
         .locator("option")
         .evaluateAll((nodes) => nodes.map((node) => (node as HTMLOptionElement).value));
+
       const chosen =
         value !== undefined
           ? String(value)
           : index !== undefined
             ? options[index]
             : options.find((option) => option);
+
       if (chosen !== undefined) await control.selectOption(chosen);
     }
+
     for (const selector of spec.checks || []) {
       const control = page.locator(selector).first();
+
       if (await control.count()) await control.check();
     }
+
     for (const [selector, text] of Object.entries(spec.fills || {})) {
       const control = page.locator(selector).first();
+
       if (await control.count()) await control.fill(String(text));
     }
+
     const confirm = page.locator('[data-act="step-confirm"]');
     assert.equal(
       await confirm.isEnabled(),
@@ -430,6 +490,7 @@ export async function playNight(
     await confirm.click();
     await settle(page);
   }
+
   throw new Error("night did not end");
 }
 
@@ -476,13 +537,17 @@ export async function playDay(
   if (execute) {
     if (survives) {
       const card = page.locator("[data-exec-target]");
+
       if (await card.count()) await card.selectOption(String(execute));
       const surviveBox = page.locator("[data-exec-survives]");
+
       if (await surviveBox.count()) await surviveBox.check();
       await page.locator('[data-act="execute-direct"]').click();
       await settle(page);
+
       return;
     }
+
     await page.locator(`[data-seat-open="${execute}"]`).click();
     await page.waitForSelector("[data-player-sheet]");
     await page.locator('[data-act="player-execute"]').click();
@@ -490,8 +555,10 @@ export async function playDay(
     await page.waitForSelector("[data-execute-confirm]");
     await page.locator('[data-act="execute-confirm"]').click();
     await settle(page);
+
     return;
   }
+
   await page.locator('[data-act="end-day"]').click();
   await settle(page);
 }
@@ -499,6 +566,7 @@ export async function playDay(
 export function expectWinner(shot: Shot, team: string, reason?: string) {
   assert.ok(shot.winner, `expected a ${team} win, no winner yet`);
   assert.equal(shot.winner.team, team, `winner team (${JSON.stringify(shot.winner)})`);
+
   if (reason) assert.equal(shot.winner.reason, reason, "winner reason");
 }
 
@@ -511,33 +579,44 @@ export function expectAlive(shot: Shot, ids: (number | string)[], alive = true) 
 }
 
 /** Runs one scenario, prints one PASS line, exits non-zero on failure. */
-export async function runScenario(name: string, fn: (kit: Kit, name: string) => Promise<unknown>) {
+export async function runScenario(
+  name: string,
+  fn: (kit: Kit, name: string) => Promise<string | void>,
+) {
   const started = Date.now();
   let kit: Kit | null = null;
+
   try {
     kit = await bootScenario();
     const summary = await fn(kit, name);
     const ms = Date.now() - started;
     console.log(`SCENARIO PASS ${name} (${ms} ms)${summary ? `: ${summary}` : ""}`);
+
     if (kit.errors.length) console.log(`  page errors: ${kit.errors.join(" | ")}`);
+
     if (kit.failed.length) console.log(`  failed requests: ${kit.failed.join(" | ")}`);
     await kit.close();
     process.exit(0);
   } catch (error) {
     const message =
-      error && typeof error === "object" && "message" in error ? error.message : error;
+      isExternalRecord(error) && isString(error.message) ? error.message : String(error);
+
     console.log(`SCENARIO FAIL ${name}: ${message}`);
+
     if (kit) {
       try {
         await kit.screenshot(name);
         const shot = await snapshot(kit.page);
         console.log(JSON.stringify(shot, null, 1));
+
         if (kit.errors.length) console.log(`page errors: ${kit.errors.join(" | ")}`);
       } catch {
         /* the page may already be gone */
       }
+
       await kit.close();
     }
+
     process.exit(1);
   }
 }

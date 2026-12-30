@@ -24,6 +24,7 @@ async function flagsOf(page: Page, ids: string[] = []) {
   return page.evaluate(async (wanted) => {
     const { store } = await window.PG_MODULES();
     const state = store.state;
+
     return {
       mastermind: state.mastermind
         ? {
@@ -40,6 +41,7 @@ async function flagsOf(page: Page, ids: string[] = []) {
 async function nightQueue(page: Page) {
   return page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
+
     return store.state.night.queue.map((step) => ({
       roleId: step.roleId,
       done: step.done === true,
@@ -320,10 +322,12 @@ await runScenario("bmr-15-sailor-zombuul", async ({ page }) => {
   shot = await snapshot(page);
   seen = await flagsOf(page, ["4"]);
   const attack = (await nightQueue(page)).find((step) => step.roleId === "zombuul");
+
   const innkeeperGuard = shot.effects.some(
     (effect) =>
       effect.kind === "protected" && effect.bmr === "innkeeper" && String(effect.targetId) === "4",
   );
+
   assert.deepEqual(
     {
       alive: playerOf(shot, "4")?.alive,

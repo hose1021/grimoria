@@ -13,6 +13,7 @@ export const role = {
         infoKind: "note",
         actor(state, night, candidate) {
           if (!candidate || !stillWakes(state, candidate)) return null;
+
           return candidate.used?.philosopher ? null : candidate;
         },
       },

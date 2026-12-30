@@ -4,7 +4,8 @@ import { t } from "./strings.ts";
 const LANGS: string[] = LANGUAGES.map((language) => language.code);
 
 type Dict = Record<string, string>;
-const DICT: Record<string, Dict> = {
+
+const DICT: Record<"ru" | "az", Dict> = {
   ru: {
     "The bag": "Мешок",
     "Trouble Brewing · choose the roles, then deal": "Trouble Brewing · выберите роли и раздайте",
@@ -227,7 +228,7 @@ const DICT: Record<string, Dict> = {
   },
 };
 
-const PATTERNS: Record<string, Array<[RegExp, string]>> = {
+const PATTERNS: Record<"ru" | "az", Array<[RegExp, string]>> = {
   ru: [
     [/^Night (\d+) · (\d+) alive$/, "Ночь $1 · $2 живых"],
     [/^Night (\d+)$/, "Ночь $1"],
@@ -265,23 +266,30 @@ const PATTERNS: Record<string, Array<[RegExp, string]>> = {
 };
 
 const TEAM_RE = /^(Townsfolk|Outsiders|Minions|Demon) (\d+) of (\d+)$/;
-const AZ_TEAM: Record<string, string> = {
+
+const AZ_TEAM = {
   Townsfolk: "Şəhər sakinləri",
   Outsiders: "Kənardakılar",
   Minions: "Minionlar",
   Demon: "Demonlar",
-};
-const RU_TEAM: Record<string, string> = {
+} satisfies Record<string, string>;
+
+const RU_TEAM = {
   Townsfolk: "Горожане",
   Outsiders: "Изгои",
   Minions: "Приспешники",
   Demon: "Демоны",
-};
+} satisfies Record<string, string>;
+
+type TeamKey = keyof typeof AZ_TEAM;
+
+const isTeamKey = (team: string): team is TeamKey => team in AZ_TEAM;
 
 let lang = "en";
 
 export function setLang(code: string): void {
   lang = LANGS.includes(code) ? code : "en";
+
   try {
     localStorage.setItem("pg.lang", lang);
   } catch {
@@ -296,33 +304,45 @@ export function getLang(): string {
 function notReady(text: string): string {
   const prefix = lang === "ru" ? "Не готово: " : "Hazır deyil: ";
   const body = text.slice("Not ready: ".length).replace(/\.$/, "");
+
   const parts = body.split(", ").map((part) => {
     const team = part.match(TEAM_RE);
+
     if (team) {
       const names = lang === "ru" ? RU_TEAM : AZ_TEAM;
-      return `${names[team[1]!] ?? team[1]} ${team[2]} / ${team[3]}`;
+      const name = team[1];
+
+      return `${(name && isTeamKey(name) ? names[name] : name) ?? ""} ${team[2]} / ${team[3]}`;
     }
+
     return translate(part);
   });
+
   return prefix + parts.join(", ") + ".";
 }
 
 function translate(text: string): string {
   if (lang === "en" || !text) return text;
+
   if (text.startsWith("Not ready: ")) return notReady(text);
-  const dict = DICT[lang] || {};
-  if (dict[text]) return dict[text];
-  for (const [re, replacement] of PATTERNS[lang] || []) {
+  const dict = lang === "ru" || lang === "az" ? DICT[lang] : undefined;
+
+  if (dict?.[text]) return dict[text];
+
+  for (const [re, replacement] of lang === "ru" || lang === "az" ? PATTERNS[lang] : []) {
     if (re.test(text)) return text.replace(re, replacement);
   }
+
   return text;
 }
 
 function translateTextNode(node: Node): void {
   const raw = node.nodeValue || "";
   const trimmed = raw.trim();
+
   if (!trimmed) return;
   const next = translate(trimmed);
+
   if (next !== trimmed) {
     const lead = raw.match(/^\s*/)?.[0] ?? "";
     const trail = raw.match(/\s*$/)?.[0] ?? "";
@@ -334,8 +354,10 @@ function translateAttributes(root: Element): void {
   root.querySelectorAll("[placeholder], [aria-label], [title]").forEach((node) => {
     for (const attr of ["placeholder", "aria-label", "title"]) {
       const value = node.getAttribute(attr);
+
       if (!value) continue;
       const next = translate(value);
+
       if (next !== value) node.setAttribute(attr, next);
     }
   });
@@ -350,10 +372,13 @@ export function apply(root: Element): void {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   /** @type {Node[]} */
   const nodes = [];
+
   while (walker.nextNode()) nodes.push(walker.currentNode);
   nodes.forEach((node) => {
     const parent = node.parentElement;
+
     if (!parent) return;
+
     if (parent.closest(".lang-switch, script, style")) return;
     translateTextNode(node);
   });
@@ -368,14 +393,19 @@ function ensureSwitch(root: Element, onChange: (code: string) => void): void {
     root.querySelector("[data-app-bar-tools]") ??
     root.querySelector("[data-app-bar-menu]") ??
     root.querySelector("header");
+
   if (!host) return;
   const existing = root.querySelector(".lang-switch");
+
   if (existing) {
     if (existing instanceof HTMLSelectElement && existing.value !== lang) existing.value = lang;
     existing.setAttribute("aria-label", t("language"));
+
     if (!host.contains(existing)) host.append(existing);
+
     return;
   }
+
   const select = document.createElement("select");
   select.className = LANGUAGE_SWITCH_CLASS;
   select.setAttribute("aria-label", t("language"));
@@ -396,8 +426,10 @@ export function watch(root: Element, onChange: (code: string) => void): () => vo
     ensureSwitch(root, onChange);
     apply(root);
   };
+
   const observer = new MutationObserver(() => window.requestAnimationFrame(run));
   observer.observe(root, { childList: true, subtree: true, characterData: true });
   run();
+
   return () => observer.disconnect();
 }

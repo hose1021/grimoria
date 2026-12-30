@@ -1,5 +1,5 @@
 // Shared UI primitives. Never interpolate unescaped user data into markup.
-const ESCAPES: Record<string, string> = {
+const ESCAPES = {
   "&": "&amp;",
   "<": "&lt;",
   ">": "&gt;",
@@ -7,6 +7,12 @@ const ESCAPES: Record<string, string> = {
   "'": "&#39;",
 };
 
-export function esc(value: unknown): string {
-  return String(value ?? "").replace(/[&<>"']/g, (character) => ESCAPES[character] ?? character);
+type EscapeKey = keyof typeof ESCAPES;
+
+const isEscapeKey = (character: string): character is EscapeKey => character in ESCAPES;
+
+export function esc(value: ExternalValue): string {
+  return String(value ?? "").replace(/[&<>"']/g, (character) =>
+    isEscapeKey(character) ? ESCAPES[character] : character,
+  );
 }

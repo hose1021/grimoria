@@ -17,6 +17,8 @@ import {
 } from "../../../core/model/state.ts";
 import { scriptCharacterRole } from "../../../core/model/scripts.ts";
 import { roleTeam } from "../../../core/model/rules.ts";
+import type { CommandPayloads } from "../../../core/commands/contracts.ts";
+import { isString } from "../../../core/model/external.ts";
 import { isTravellerRole } from "../../../core/model/travellers.ts";
 import { importReason } from "../../i18n/strings.ts";
 import { DialogClose } from "../../components/dialog.tsx";
@@ -127,13 +129,16 @@ function PlayerInfoCard({ view }: { view: TableView }) {
   const { state, drafts, ports, actions } = view;
   const t = ports.strings.t;
   const step = state.night.queue.find((candidate) => candidate.key === drafts.infoKey);
+
   if (!step) return null;
+
   // The Lunatic is shown the Demon's first-night card: the same layout, the
   // Demon they believe they are, the Minions and the bluffs. Only the real
   // Demon's player never reaches this card.
   if (step.roleId === "lunatic" && state.night.number === 1) {
     const actor = step.actorId ? playerById(state, step.actorId) : null;
     const mask = actor?.shownRoleId ? ports.roles.byId(actor.shownRoleId) : null;
+
     const bluffIds = (
       state.setup.lunaticBluffs?.length
         ? state.setup.lunaticBluffs
@@ -141,16 +146,20 @@ function PlayerInfoCard({ view }: { view: TableView }) {
           ? state.bluffs
           : state.setup.bluffs
     ).map(String);
+
     const bluffRoles = bluffIds
       .map((id) => ports.roles.byId(id))
       .filter((bluff): bluff is NonNullable<typeof bluff> => Boolean(bluff));
+
     // The host points at any players as the Minions; the picks are the step
     // targets. Nothing is filled in automatically.
     const draftKey = `${state.createdAt}:${state.night.number}:${step.key}`;
     const pickedIds = drafts.targets.get(draftKey) ?? step.targetIds ?? [];
+
     const minions = pickedIds
       .map((id) => playerById(state, id))
       .filter((player): player is NonNullable<typeof player> => Boolean(player));
+
     return (
       <PlayerCardShell
         label={t("demonInfo")}
@@ -208,11 +217,14 @@ function PlayerInfoCard({ view }: { view: TableView }) {
       </PlayerCardShell>
     );
   }
+
   const { derived, given: draftGiven } = stepContext(state, drafts, step);
   // The draft and the command are one answer. Once the step is recorded the
   // draft is gone, so the card reads the answer the engine stored.
+  // SAFETY: The engine writes the StepInfo answer to step.given; null/undefined means no answer.
   const recorded = (step.given as StepInfo | null | undefined) || undefined;
   const shown = draftGiven || recorded || derived.info;
+
   if (
     hostOnlyAcquiredSetup(step) ||
     hostOnlyInformation(derived.info) ||
@@ -224,6 +236,7 @@ function PlayerInfoCard({ view }: { view: TableView }) {
   const roleId = stepCardRoleId(actor, step, state);
   const role = roleId ? ports.roles.byId(roleId) : null;
   const generic = step.system === "minioninfo" || step.system === "demoninfo" ? step.system : null;
+
   const text = shownCardText(
     state,
     step,
@@ -233,10 +246,15 @@ function PlayerInfoCard({ view }: { view: TableView }) {
     ports.roles.byId,
     t,
   );
+
   if (generic) {
     const players = orderedPlayers(state);
     const roleOf = (id: string | null) => (id ? ports.roles.byId(id) : null);
-    const actorIds = Array.isArray(step.actorIds) ? (step.actorIds as string[]) : [];
+
+    const actorIds = Array.isArray(step.actorIds)
+      ? step.actorIds.filter((id): id is string => isString(id))
+      : [];
+
     const minions =
       generic === "minioninfo" && actorIds.length
         ? actorIds
@@ -246,20 +264,25 @@ function PlayerInfoCard({ view }: { view: TableView }) {
             (player) =>
               roleTeam(player.roleId || "") === "minion" && player.roleId !== "marionette",
           );
+
     const marionetteId = shown?.marionetteId ?? step.marionetteId;
+
     const marionette =
-      generic === "demoninfo" && typeof marionetteId === "string"
-        ? playerById(state, marionetteId)
-        : null;
+      generic === "demoninfo" && isString(marionetteId) ? playerById(state, marionetteId) : null;
+
     const demon =
       (step.demonId ? playerById(state, step.demonId) : null) ??
       players.find((player) => roleTeam(player.roleId || "") === "demon");
+
     const demonRole = demon ? roleOf(demon.roleId) : null;
     const bluffIds = step.bluffs && step.bluffs.length ? step.bluffs : state.setup.bluffs || [];
+
     const bluffRoles = bluffIds
       .map((id) => roleOf(id))
       .filter((bluff): bluff is NonNullable<typeof bluff> => Boolean(bluff));
+
     const title = t(generic === "demoninfo" ? "demonInfo" : "minionInfo");
+
     return (
       <PlayerCardShell label={title} closeLabel={t("hideCard")} onClose={actions.closeInfo}>
         {generic === "demoninfo" && demonRole ? (
@@ -323,6 +346,7 @@ function PlayerInfoCard({ view }: { view: TableView }) {
       </PlayerCardShell>
     );
   }
+
   return (
     <PlayerCardShell label={t("showCard")} closeLabel={t("hideCard")} onClose={actions.closeInfo}>
       {role ? (
@@ -372,6 +396,7 @@ function StepSheet({ view }: { view: TableView }) {
   const { state, drafts, ports, actions } = view;
   const t = ports.strings.t;
   const projection = tableProjection(state);
+
   if (projection.pendingDemonChange) {
     // The heir is the only question until the host answers it: the sheet
     // offers no control of the step that waits behind it.
@@ -392,7 +417,9 @@ function StepSheet({ view }: { view: TableView }) {
       </ShellDialog>
     );
   }
+
   const step = projection.step;
+
   if (!step) return null;
   const context = stepContext(state, drafts, step);
   const guide = guideForStep(t, ports.guidance.for, state, step);
@@ -400,6 +427,7 @@ function StepSheet({ view }: { view: TableView }) {
   // zero targets, the sheet offers that choice by name (Po r3104).
   const poNoOne = step.targetMode === "po" && context.minTargets === 0;
   const preview = actions.preview({ type: "completeNightStep", payload: context.payload });
+
   return (
     <ShellDialog
       open
@@ -421,11 +449,13 @@ function StepSheet({ view }: { view: TableView }) {
             {context.selected.map((id) => {
               const player = playerById(state, id);
               const choice = context.liveChoices[id];
+
               const set = (live: boolean) =>
                 drafts.putAlhadikhiaChoices(context.draftKey, {
                   ...context.liveChoices,
                   [id]: live,
                 });
+
               return (
                 <div key={id} className="grid grid-cols-[1fr_auto_auto] items-center gap-2">
                   <span className="min-w-0 truncate text-[13px] text-text">
@@ -486,11 +516,13 @@ function StepSheet({ view }: { view: TableView }) {
               data-act="step-no-one"
               onClick={() => {
                 const payload = { key: step.key, targetIds: [] };
+
                 const result = actions.run({
                   type: "completeNightStep",
                   payload,
                   ...previewIdentity(actions.preview({ type: "completeNightStep", payload })),
                 });
+
                 if (result.status === "allowed") {
                   actions.closeOverlay();
                 }
@@ -510,6 +542,7 @@ function StepSheet({ view }: { view: TableView }) {
                 payload: context.payload,
                 ...previewIdentity(preview),
               });
+
               if (result.status === "allowed") {
                 actions.closeOverlay();
               }
@@ -532,9 +565,11 @@ function PlayerSheet({ view }: { view: TableView }) {
   const { state, drafts, ports, actions } = view;
   const t = ports.strings.t;
   const player = drafts.playerCardId ? playerById(state, drafts.playerCardId) : null;
+
   if (!player) return null;
   const role = player.roleId ? ports.roles.byId(player.roleId) : null;
   const dead = !player.alive || Boolean(player.registeredDead);
+
   return (
     <ShellDialog
       open
@@ -636,7 +671,9 @@ function TravellerExileControls({ view, playerId }: { view: TableView; playerId:
   const [outcome, setOutcome] = useState("death");
   const [failure, setFailure] = useState("");
   const player = playerById(state, playerId);
+
   if (!player) return null;
+
   return (
     <div className="grid gap-2 rounded-md border border-edge bg-crypt-3 p-3" data-traveller-exile>
       <label className="grid gap-1 text-[12px] text-muted">
@@ -658,6 +695,7 @@ function TravellerExileControls({ view, playerId }: { view: TableView; playerId:
         data-act="exile-traveller"
         onClick={() => {
           if (!window.confirm(t("ui.exileConfirm"))) return;
+
           const result = actions.run({
             type: "exileTraveller",
             payload: {
@@ -669,11 +707,14 @@ function TravellerExileControls({ view, playerId }: { view: TableView; playerId:
                   : {}),
             },
           });
+
           if (result.status === "allowed") {
             actions.dismissRejection();
             actions.closeOverlay();
+
             return;
           }
+
           setFailure(rejectionText(rejectionOf(result), t));
           actions.dismissRejection();
         }}
@@ -697,24 +738,32 @@ function TravellerDialog({ view }: { view: TableView }) {
   const [name, setName] = useState("");
   const [failure, setFailure] = useState("");
   const choices = ports.roles.all().filter((role) => role.team === "traveller");
+
   const apply = () => {
     if (!roleId || !alignment) return;
-    const result = actions.run({
-      type: "addTraveller",
-      payload: {
-        roleId,
-        alignment,
-        ...(name.trim() ? { name: name.trim() } : {}),
-      },
-    });
+
+    const payload: CommandPayloads["addTraveller"] = {
+      roleId,
+      alignment,
+    };
+
+    const trimmedName = name.trim();
+
+    if (trimmedName) payload.name = trimmedName;
+
+    const result = actions.run({ type: "addTraveller", payload });
+
     if (result.status === "allowed") {
       actions.dismissRejection();
       actions.closeOverlay();
+
       return;
     }
+
     setFailure(rejectionText(rejectionOf(result), t));
     actions.dismissRejection();
   };
+
   return (
     <ShellDialog
       open
@@ -768,7 +817,10 @@ function TravellerDialog({ view }: { view: TableView }) {
             className="field"
             data-traveller-alignment
             value={alignment}
-            onChange={(event) => setAlignment(event.target.value as "" | "good" | "evil")}
+            onChange={(event) => {
+              // SAFETY: The alignment select only offers "", "good" and "evil".
+              setAlignment(event.target.value as "" | "good" | "evil");
+            }}
           >
             <option value="">—</option>
             <option value="good">{t("good")}</option>
@@ -795,24 +847,31 @@ function PlayerVoteControls({ view, playerId }: { view: TableView; playerId: str
   const t = ports.strings.t;
   const [count, setCount] = useState(String(state.day.voteCounts?.[playerId] ?? 0));
   const player = playerById(state, playerId);
+
   if (!player) return null;
   const value = Number(count);
+
   const valid =
     count.trim() !== "" && Number.isInteger(value) && value >= 0 && value <= state.order.length;
+
   const dead = !player.alive || Boolean(player.registeredDead);
   const rejection = rejectionText(actions.rejection, t);
   const saved = state.day.voteCounts?.[playerId];
+
   const commit = () => {
     if (!valid) return;
+
     if ((saved ?? 0) === value) return;
     actions.run({ type: "setVoteCount", payload: { playerId, count: value } });
   };
+
   // A blur dispatch re-renders the sheet between pointerdown and pointerup, and
   // the browser then drops the click on the control that took the focus. The
   // commit waits one task so the tap that caused the blur still lands.
   const commitAfterTap = () => {
     window.setTimeout(commit, 0);
   };
+
   return (
     <div className="grid gap-3 rounded-md border border-edge bg-crypt-3 p-3" data-player-voting>
       <form
@@ -884,7 +943,9 @@ function PlayerRoleCard({ view }: { view: TableView }) {
   const player = drafts.playerCardId ? playerById(state, drafts.playerCardId) : null;
   const roleId = cardRoleId(player);
   const role = roleId ? ports.roles.byId(roleId) : null;
+
   if (!player || !role) return null;
+
   return (
     <PlayerCardShell
       label={t("roleCard")}
@@ -909,6 +970,7 @@ function GrimoireOverlay({ view }: { view: TableView }) {
   const { state, ports, actions } = view;
   const t = ports.strings.t;
   const widow = tableProjection(state).step?.roleId === "widow";
+
   return (
     <div className={GRIMOIRE} role="dialog" aria-modal="true" aria-label={t("ui.grimoire")}>
       <div className="mx-auto w-[min(1000px,100%)] rounded-md border border-edge-2 bg-crypt-2 p-4">
@@ -962,7 +1024,9 @@ function GrimoirePairs({ view }: { view: TableView }) {
   const { state, ports } = view;
   const t = ports.strings.t;
   const rows = grimoirePairs(state, ports.roles.byId, t);
+
   if (!rows.length) return null;
+
   return (
     <div className="mt-3 grid gap-1 border-t border-edge pt-2" data-grimoire-pairs>
       <span className="label">{t("ui.grimoirePairs")}</span>
@@ -982,7 +1046,9 @@ function RoleCardDialog({ view }: { view: TableView }) {
   const { drafts, ports, actions } = view;
   const t = ports.strings.t;
   const role = drafts.roleCardId ? ports.roles.byId(drafts.roleCardId) : null;
+
   if (!role) return null;
+
   return (
     <ShellDialog
       open
@@ -995,7 +1061,7 @@ function RoleCardDialog({ view }: { view: TableView }) {
         <img className="h-[96px] w-[96px] object-contain" src={ports.roles.image(role)} alt="" />
         <div>
           <p className="mb-2 text-[13px] leading-[1.5]">{role.ability || ""}</p>
-          {typeof role.flavor === "string" && role.flavor ? (
+          {isString(role.flavor) && role.flavor ? (
             <p className="text-[13px] leading-[1.5] text-muted">{role.flavor}</p>
           ) : null}
         </div>
@@ -1008,9 +1074,11 @@ function RosterDialog({ view }: { view: TableView }) {
   const { state, drafts, ports, actions } = view;
   const t = ports.strings.t;
   const projection = tableProjection(state);
+
   const nomination =
     state.day.nominations.find((entry) => entry.id === state.day.activeNominationId) ??
     state.day.nominations[state.day.nominations.length - 1];
+
   return (
     <ShellDialog
       open
@@ -1027,6 +1095,7 @@ function RosterDialog({ view }: { view: TableView }) {
         {orderedPlayers(state).map((player) => {
           const seat = seatProjection(state, player.id);
           const role = player.roleId ? ports.roles.byId(player.roleId) : null;
+
           const badges = seatBadges({
             alive: player.alive,
             voteToken: player.voteToken,
@@ -1037,6 +1106,7 @@ function RosterDialog({ view }: { view: TableView }) {
             poisoned: seat.poisoned && player.roleId !== "drunk",
             protected: seat.protected,
           });
+
           return (
             <li
               key={player.id}
@@ -1097,6 +1167,7 @@ function BluffsCard({ view }: { view: TableView }) {
   const { state, ports, actions } = view;
   const t = ports.strings.t;
   const bluffs = state.bluffs && state.bluffs.length ? state.bluffs : state.setup.bluffs || [];
+
   return (
     <PlayerCardShell label={t("ui.bluffs")} closeLabel={t("close")} onClose={actions.closeOverlay}>
       <h2 data-bluffs-title className="m-0 font-role text-[30px] leading-tight text-card-ink">
@@ -1122,6 +1193,7 @@ function MenuDialog({ view }: { view: TableView }) {
   const { state, ports, drafts, actions } = view;
   const t = ports.strings.t;
   const helpCount = dayHelpFormCount(state);
+
   return (
     <ShellDialog open onClose={actions.closeOverlay} title={t("tableMenu")} closeLabel={t("close")}>
       <div className="grid max-h-[68dvh] gap-2 overflow-y-auto" data-menu>
@@ -1208,8 +1280,10 @@ function ExecutionConfirm({ view }: { view: TableView }) {
   const { state, drafts, ports, actions } = view;
   const t = ports.strings.t;
   const player = drafts.executeTarget ? playerById(state, drafts.executeTarget) : null;
+
   if (!player) return null;
   const role = player.roleId ? ports.roles.byId(player.roleId) : null;
+
   const preview = actions.preview({
     type: "executeByDecision",
     payload: {
@@ -1217,6 +1291,7 @@ function ExecutionConfirm({ view }: { view: TableView }) {
       options: { survives: drafts.executeSurvives },
     },
   });
+
   return (
     <ShellDialog
       open
@@ -1247,8 +1322,10 @@ function ExecutionConfirm({ view }: { view: TableView }) {
                 },
                 ...previewIdentity(preview),
               });
+
               if (result.status === "allowed") {
                 drafts.setExecuteTarget("");
+
                 if (daySweetheartProjection(ports.game.getSnapshot().state)) {
                   drafts.setOverlay("day");
                 } else {
@@ -1281,24 +1358,34 @@ function CorrectionDialog({ view }: { view: TableView }) {
   const players = orderedPlayers(state);
   const [failure, setFailure] = useState("");
   const current = drafts.correction;
+
   if (!current) return null;
+
   const stillCurrent = () => {
     if (current.context === correctionContext(ports.game.getSnapshot().state)) return true;
     actions.closeOverlay();
+
     return false;
   };
+
   const selected = playerById(state, current.playerId);
+
   const update = (patch: Partial<typeof current>) => {
     setFailure("");
     drafts.setCorrection({ ...current, ...patch });
   };
+
   const apply = () => {
     if (!stillCurrent()) return;
+
     if (!current.reason.trim()) {
       window.alert(t("correctionReason"));
+
       return;
     }
+
     const base = { playerId: current.playerId, reason: current.reason };
+
     const change =
       current.kind === "alive"
         ? { ...base, kind: "alive" as const, value: current.value === "alive" }
@@ -1318,7 +1405,9 @@ function CorrectionDialog({ view }: { view: TableView }) {
                       reason: current.reason,
                     }
                   : { kind: "clear-winner" as const, reason: current.reason };
+
     const result = actions.run({ type: "manualCorrection", payload: { change } });
+
     if (result.status === "allowed") actions.closeOverlay();
     else {
       // The host cannot see the table's rejection banner behind the modal.
@@ -1326,6 +1415,7 @@ function CorrectionDialog({ view }: { view: TableView }) {
       actions.dismissRejection();
     }
   };
+
   return (
     <ShellDialog
       open
@@ -1538,6 +1628,7 @@ function CorrectionDialog({ view }: { view: TableView }) {
         data-act="recover-claim"
         onClick={() => {
           const reason = window.prompt(t("correctionReason"));
+
           if (!reason || !stillCurrent()) return;
           const id = current.playerId;
           actions.closeOverlay();
@@ -1556,9 +1647,11 @@ function ExportDialog({ view }: { view: TableView }) {
   const t = ports.strings.t;
   const field = useRef<HTMLTextAreaElement>(null);
   const [copyStatus, setCopyStatus] = useState<"copied" | "manual" | null>(null);
+
   const copy = async () => {
     if (field.current) setCopyStatus(await copyBackup(field.current));
   };
+
   return (
     <ShellDialog
       open
@@ -1604,19 +1697,26 @@ function ImportDialog({ view }: { view: TableView }) {
   const [failure, setFailure] = useState<Rejection | null>(null);
   const { drafts, ports, actions } = view;
   const t = ports.strings.t;
+
   const [recovery, setRecovery] = useState(() =>
     drafts.importText ? null : ports.previewDuplicateCopy(),
   );
+
   const [downloaded, setDownloaded] = useState(false);
+
   if (recovery) {
     const ready = recovery.status === "ready";
+
     const download = () => {
       if (!ready) return;
       const text = recovery.download(t("ui.copyReason"));
+
       if (!text) {
         setRecovery({ status: "unavailable" });
+
         return;
       }
+
       const anchor = document.createElement("a");
       anchor.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
       anchor.download = "grimoria-recovered.json";
@@ -1624,6 +1724,7 @@ function ImportDialog({ view }: { view: TableView }) {
       URL.revokeObjectURL(anchor.href);
       setDownloaded(true);
     };
+
     return (
       <ShellDialog
         open
@@ -1671,6 +1772,7 @@ function ImportDialog({ view }: { view: TableView }) {
       </ShellDialog>
     );
   }
+
   return (
     <ShellDialog
       open
@@ -1685,12 +1787,16 @@ function ImportDialog({ view }: { view: TableView }) {
             data-act="apply-import"
             onClick={() => {
               const proposal = ports.previewDuplicateCopy(drafts.importText);
+
               if (proposal) {
                 setFailure(null);
                 setRecovery(proposal);
+
                 return;
               }
+
               const rejection = actions.applyImport();
+
               if (rejection) setFailure(rejection);
             }}
           >

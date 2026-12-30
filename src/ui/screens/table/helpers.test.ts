@@ -16,7 +16,7 @@ import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "../../../core/engine/comman
 import { sectsAndVioletsScript } from "../../../core/model/scripts.ts";
 import { createGame } from "../../../core/model/state.ts";
 import { nominatorChoices } from "../../../application/read-models/table.ts";
-import type { GameState, NightStep, Player, Role, RoleId } from "../../../core/model/types.ts";
+import type { GameState, NightStep, Player, RoleId } from "../../../core/model/types.ts";
 import { setUiLang, t as catalogT } from "../../i18n/strings.ts";
 import type { HistoryOutcome, PreviewOutcome } from "../../ports.ts";
 import {
@@ -55,10 +55,22 @@ import {
   toPreviewOutcome,
   winReasonKey,
 } from "./helpers.ts";
+import type { RoleLookup } from "./helpers.ts";
 import { dawnReport, seatBadges, seatLabelMaxWidth, tableLayout } from "./ring.ts";
 
 const t = (key: string, vars?: Record<string, string | number>): string =>
   vars ? `${key}:${Object.values(vars).join(",")}` : key;
+
+const lookup = <T>(table: Record<string, T>, key: string): T | undefined =>
+  Object.hasOwn(table, key) ? table[key] : undefined;
+
+function roleLookup(names: Record<string, string>): RoleLookup {
+  return (id: string) => {
+    const name = names[id];
+
+    return name ? { id, name, team: "townsfolk", edition: "tb" } : null;
+  };
+}
 
 function player(overrides: Partial<Player> = {}): Player {
   return {
@@ -67,22 +79,31 @@ function player(overrides: Partial<Player> = {}): Player {
     name: "",
     roleId: "chef",
     shownRoleId: "",
+    team: null,
     alive: true,
     claimed: false,
     reminders: [],
     used: {},
+    voteToken: true,
+    butlerMasterId: null,
+    changedFrom: null,
+    deadAt: null,
+    notes: "",
     ...overrides,
-  } as Player;
+  };
 }
 
 test("the Pit-Hag shows alignment only for a real previewed Demon change (SNV-PITHAG-01)", () => {
   const mark = player({ id: "mark", team: "good" });
+
   const pithag = (result: PreviewOutcome, target = mark, role: RoleId = "nodashii") =>
     pitHagDemonAlignment("pithag", target, role, () => result);
+
   const changed: PreviewOutcome = {
     status: "allowed",
     events: [{ type: "player.role_changed", payload: { playerId: "mark", to: "nodashii" } }],
   };
+
   assert.equal(pithag(changed), "good");
   assert.equal(pithag(changed, { ...mark, team: "evil" }), "evil");
   assert.equal(pithag({ status: "allowed", events: [] }), null, "legal no-op is not a change");
@@ -168,6 +189,7 @@ test("applyGiven keeps the Storyteller's wording in the same answer", () => {
     needsChoice: true,
     options: ["chef", "monk"],
   };
+
   const next = applyGiven(info, "monk", "role");
   assert.equal(next!.roleId, "monk");
   assert.equal(next!.answerText, "P6 или P5 — Монах.", "the wording belongs to the answer");
@@ -182,6 +204,7 @@ test("applyGiven clears the truthful zero flag when a role replaces it", () => {
     needsChoice: true,
     options: ["saint", "mutant", "zero"],
   };
+
   const falseRole = applyGiven(info, "mutant", "role");
   assert.equal(falseRole!.zero, undefined, "a role answer clears the zero flag");
   assert.equal(falseRole!.roleId, "mutant");
@@ -327,10 +350,12 @@ test("displayName prefers the saved name and falls back to the seat", () => {
 });
 
 test("stepTitle names the role, the system step or the generic step", () => {
-  const roles = (id: string) => (id === "chef" ? ({ id: "chef", name: "Chef" } as never) : null);
-  assert.equal(stepTitle({ key: "k", roleId: "chef" } as never, roles, t), "Chef");
-  assert.equal(stepTitle({ key: "k", system: "dawn" } as never, roles, t), "system.dawn");
-  assert.equal(stepTitle({ key: "k" } as never, roles, t), "step");
+  const roles: RoleLookup = (id: string) =>
+    id === "chef" ? { id: "chef", name: "Chef", team: "townsfolk", edition: "tb" } : null;
+
+  assert.equal(stepTitle({ key: "k", kind: "role", roleId: "chef" }, roles, t), "Chef");
+  assert.equal(stepTitle({ key: "k", kind: "system", system: "dawn" }, roles, t), "system.dawn");
+  assert.equal(stepTitle({ key: "k", kind: "role" }, roles, t), "step");
 });
 
 test("stepBlockers lists every unanswered mandatory decision in priority order", () => {
@@ -390,7 +415,7 @@ test("stepBlockers reports an unanswered role choice and an unanswered drunk pic
 
 test("infoText prefers the computed note over the static note key", () => {
   const game = createGame(5);
-  const step = { key: "n2-imp", roleId: "imp", noteKey: "note.bmr.po" } as NightStep;
+  const step: NightStep = { key: "n2-imp", kind: "note", roleId: "imp", noteKey: "note.bmr.po" };
   assert.equal(
     infoText(game, step, { kind: "note", text: "Lunatic: A; chose B" }, () => null, t),
     "Lunatic: A; chose B",
@@ -403,12 +428,15 @@ test("infoText prefers the computed note over the static note key", () => {
     infoText(game, step, { kind: "note" }, () => null, t),
     "note.bmr.po",
   );
-  const staticStep = {
+
+  const staticStep: NightStep = {
     key: "n2-demonchange",
+    kind: "note",
     system: "demonchange",
     note: "Demon changed.",
     noteKey: "note.demonChanged",
-  } as NightStep;
+  };
+
   assert.equal(
     infoText(game, staticStep, { kind: "note", text: "Demon changed." }, () => null, t),
     "note.demonChanged",
@@ -418,9 +446,10 @@ test("infoText prefers the computed note over the static note key", () => {
 
 test("an English hint names roles from the catalog, never the engine label", () => {
   setUiLang("en");
-  const names: Record<string, string> = { clockmaker: "Clockmaker", eviltwin: "Evil Twin" };
-  const roles = (id: string) => (names[id] ? ({ id, name: names[id] } as Role) : null);
+  const names = { clockmaker: "Clockmaker", eviltwin: "Evil Twin" };
+  const roles = roleLookup(names);
   const game = createGame(5);
+
   // The engine keeps the Russian sentence as the fallback and passes role ids.
   const evilTwin = {
     kind: "note",
@@ -428,24 +457,27 @@ test("an English hint names roles from the catalog, never the engine label", () 
     textKey: "note.sv.evilTwin",
     textVars: { actor: "P2", twin: "P1", twinRole: "clockmaker" },
   };
+
   const hint = infoText(
     game,
-    { key: "n1-eviltwin", kind: "role", roleId: "eviltwin" } as NightStep,
+    { key: "n1-eviltwin", kind: "role", roleId: "eviltwin" },
     evilTwin,
     roles,
     catalogT,
   );
+
   assert.equal(hint, "Show the Evil Twins to each other: P2 and P1 (Clockmaker).");
   assert.doesNotMatch(hint, /[\u0400-\u04FF]/, "no Cyrillic reaches the English card");
 
-  const pithag = {
+  const pithag: NightStep = {
     key: "n2-pithag",
     kind: "role",
     roleId: "pithag",
     note: "Часовщик уже в игре: ничего не происходит.",
     noteKey: "note.pithagInPlay",
     noteVars: { role: "clockmaker" },
-  } as NightStep;
+  };
+
   const note = infoText(game, pithag, { kind: "note" }, roles, catalogT);
   assert.equal(note, "Clockmaker is already in play: nothing happens.");
   assert.doesNotMatch(note, /[\u0400-\u04FF]/, "the step note names the role too");
@@ -466,17 +498,27 @@ test("a rejected command renders the localized error code, not the engine messag
 test("the Balloonist card names a player without claiming they are evil (CAR-BALLOONIST-01)", () => {
   const game = createGame(5);
   game.players["3"]!.name = "Alex";
-  const step = { key: "n2-balloonist", roleId: "balloonist", actorId: "1" } as NightStep;
+
+  const step: NightStep = {
+    key: "n2-balloonist",
+    kind: "role",
+    roleId: "balloonist",
+    actorId: "1",
+  };
+
   const given = { kind: "player", value: "3" };
+
   try {
     for (const lang of ["ru", "en", "az"] as const) {
       setUiLang(lang);
+
       for (const impaired of [false, true]) {
         assert.equal(
           shownCardText(game, step, given, given, impaired, () => null, catalogT),
           "Alex",
         );
       }
+
       const hunter = { ...step, roleId: "bountyhunter" };
       assert.equal(
         infoText(game, hunter, given, () => null, catalogT),
@@ -491,8 +533,11 @@ test("the Balloonist card names a player without claiming they are evil (CAR-BAL
 test("an impaired actor card shows the chosen answer and its wording", () => {
   const game = createGame(5);
   game.players["1"]!.roleId = "chef";
-  const step = { key: "n1-chef", roleId: "chef", actorId: "1" } as NightStep;
-  const roles = (id: string) => (id === "chef" ? ({ id, name: "Chef" } as never) : null);
+  const step: NightStep = { key: "n1-chef", kind: "role", roleId: "chef", actorId: "1" };
+
+  const roles: RoleLookup = (id: string) =>
+    id === "chef" ? { id, name: "Chef", team: "townsfolk", edition: "tb" } : null;
+
   assert.equal(
     shownCardText(
       game,
@@ -564,14 +609,20 @@ test("the night card names the ability the Cannibal borrowed (CAR-CANNIBAL-01, C
     shownRoleId: "cannibal",
     used: { cannibalAbility: "fortuneteller" },
   });
-  assert.equal(stepCardRoleId(cannibal, { roleId: "fortuneteller" } as NightStep), "fortuneteller");
+
+  assert.equal(
+    stepCardRoleId(cannibal, { key: "cannibal", kind: "role", roleId: "fortuneteller" }),
+    "fortuneteller",
+  );
   assert.equal(
     stepCardRoleId(player({ roleId: "drunk", shownRoleId: "washerwoman" }), {
+      key: "drunk",
+      kind: "role",
       roleId: "chef",
-    } as NightStep),
+    }),
     "washerwoman",
   );
-  assert.equal(stepCardRoleId(null, { roleId: "chef" } as NightStep), "chef");
+  assert.equal(stepCardRoleId(null, { key: "chef", kind: "role", roleId: "chef" }), "chef");
 });
 
 test("the seat picker collects every target a step allows", () => {
@@ -664,12 +715,15 @@ test("rejectionOf reports the engine reason for a rejected or Storyteller-choice
     errorCode: "error.36",
     errors: ["Шаг не найден."],
   };
+
   assert.deepEqual(rejectionOf(rejected), { text: "Шаг не найден.", code: "error.36" });
+
   const choice: PreviewOutcome = {
     status: "requires-storyteller-choice",
     reason: "Выберите информацию.",
     errorCode: null,
   };
+
   assert.deepEqual(rejectionOf(choice), { text: "Выберите информацию.", code: null });
   assert.equal(rejectionOf({ status: "allowed" }), null);
   assert.equal(rejectionOf(null), null);
@@ -681,11 +735,13 @@ test("a failed undo or redo carries its store reason into the rejection banner",
     errorCode: "journal-dependency",
     error: "Запись журнала не воспроизводится.",
   };
+
   assert.deepEqual(rejectionOfHistory(failure), {
     text: "Запись журнала не воспроизводится.",
     code: "journal-dependency",
   });
   assert.equal(rejectionOfHistory({ ok: true }), null);
+
   for (const code of [
     "nothing-to-undo",
     "nothing-to-redo",
@@ -694,6 +750,7 @@ test("a failed undo or redo carries its store reason into the rejection banner",
   ]) {
     assert.ok(historyReasonKey(code).length > 0, code + " names a catalog key");
   }
+
   assert.equal(
     historyReasonKey("journal-dependency"),
     "journal-dependency",
@@ -701,12 +758,15 @@ test("a failed undo or redo carries its store reason into the rejection banner",
   );
 
   setUiLang("en");
+
   const masked = rejectionOfHistory({
     ok: false,
     errorCode: "nothing-to-undo",
     error: "Nothing to undo.",
   });
+
   assert.equal(rejectionText(masked, catalogT), catalogT("ui.nothingToUndo"));
+
   const refusedSave = rejectionText(
     rejectionOfHistory({
       ok: false,
@@ -715,6 +775,7 @@ test("a failed undo or redo carries its store reason into the rejection banner",
     }),
     catalogT,
   );
+
   assert.equal(refusedSave, catalogT("ui.undoSaveFailed"));
   setUiLang("ru");
 });
@@ -735,6 +796,7 @@ test("consequencesOf separates targets, applied state, deaths and revivals", () 
       delayedEffects: [{ kind: "pukka-death", targetId: "p5", resolve: { phase: "night" } }],
     },
   };
+
   const lines = consequencesOf(outcome, ["p1"]);
   assert.deepEqual(
     lines.map((line) => line.kind),
@@ -755,6 +817,7 @@ test("a poison or protection expiry is not a scheduled death", () => {
       ],
     },
   };
+
   assert.deepEqual(consequencesOf(outcome), []);
 });
 
@@ -763,6 +826,7 @@ test("a blocked attack result is a prevented death", () => {
     status: "allowed",
     result: { noDeath: true, reason: "The Soldier cannot die." },
   };
+
   assert.deepEqual(
     consequencesOf(outcome, ["p9"]).map((line) => line.kind),
     ["target", "prevented"],
@@ -788,26 +852,31 @@ test("logConsequence reads the engine consequence and keeps an old-save fallback
 /** Fixture setup, not a host action: skip as the recorded ruleset did. */
 function fixtureSkip(game: GameState, key: string): void {
   if (skipStep(game, key, "test").ok) return;
+
   const result = skipStep(game, key, "test", {
     ...systemPorts,
     rulesetVersion: ANY_STEP_RESURRECTS_RULESET_VERSION,
   });
+
   assert.equal(result.ok, true, JSON.stringify(result));
 }
 
 function chefBesideSpy() {
   const game = createGame(5);
-  const assignment: Record<string, string> = {
+
+  const assignment = {
     "1": "chef",
     "2": "spy",
     "3": "imp",
     "4": "empath",
     "5": "soldier",
   };
+
   for (const player of Object.values(game.players)) {
     player.claimed = true;
     player.name = "Player " + player.seat;
   }
+
   game.setup.count = 5;
   game.setup.roles = [...new Set(Object.values(assignment))];
   game.setup.bluffs = [];
@@ -816,11 +885,14 @@ function chefBesideSpy() {
   game.phase = "seat";
   startNight(game);
   let step = currentStep(game);
+
   while (step && step.roleId !== "chef") {
     fixtureSkip(game, step.key);
     step = currentStep(game);
   }
+
   assert.equal(step?.roleId, "chef");
+
   return { game, step: step! };
 }
 
@@ -859,7 +931,8 @@ test("the host's answer is labelled by why the host gives it (TB-CHEF-02, SYS-EF
 
 test("the grimoire badges name every token and its source (TB-SPY-01)", () => {
   const game = createGame(7);
-  const rolesById: Record<string, string> = {
+
+  const rolesById = {
     "1": "drunk",
     "2": "chef",
     "3": "monk",
@@ -868,12 +941,14 @@ test("the grimoire badges name every token and its source (TB-SPY-01)", () => {
     "6": "imp",
     "7": "soldier",
   };
+
   for (const seat of Object.values(game.players)) {
     seat.claimed = true;
     seat.name = "Player " + seat.seat;
-    seat.roleId = rolesById[seat.id]!;
+    seat.roleId = lookup(rolesById, seat.id) ?? seat.roleId;
     seat.shownRoleId = seat.id === "1" ? "chef" : seat.roleId;
   }
+
   game.phase = "day";
   game.day.number = 1;
   game.setup.herringId = "7";
@@ -918,14 +993,15 @@ test("the grimoire badges name every token and its source (TB-SPY-01)", () => {
   game.players["1"]!.registeredDead = true;
   game.players["4"]!.reminders = ["NO ABILITY"];
 
-  const names: Record<string, string> = {
+  const names = {
     chef: "Chef",
     monk: "Monk",
     poisoner: "Poisoner",
     soldier: "Soldier",
     cerenovus: "Cerenovus",
   };
-  const roles = (id: string) => (names[id] ? ({ id, name: names[id] } as Role) : null);
+
+  const roles = roleLookup(names);
   const badge = (id: string) => grimoireBadges(game, game.players[id]!, roles, t);
 
   assert.deepEqual(badge("1"), [
@@ -943,13 +1019,16 @@ test("the grimoire badges name every token and its source (TB-SPY-01)", () => {
 
 test("the grimoire shows every live madness token on a seat (TB-SPY-01)", () => {
   const game = createGame(7);
+
   for (const seat of Object.values(game.players)) {
     seat.claimed = true;
     seat.name = "Player " + seat.seat;
     seat.roleId = seat.id === "4" ? "cerenovus" : "chef";
   }
+
   game.phase = "night";
   game.night.number = 2;
+
   for (const [id, roleId, night] of [
     ["madness-older", "chef", 1],
     ["madness-newer", "soldier", 2],
@@ -966,8 +1045,9 @@ test("the grimoire shows every live madness token on a seat (TB-SPY-01)", () => 
       active: true,
     });
   }
-  const names: Record<string, string> = { chef: "Chef", soldier: "Soldier" };
-  const roles = (id: string) => (names[id] ? ({ id, name: names[id] } as Role) : null);
+
+  const names = { chef: "Chef", soldier: "Soldier" };
+  const roles = roleLookup(names);
   assert.deepEqual(grimoireBadges(game, game.players["1"]!, roles, t), [
     "ui.grimoireMadness:Chef",
     "ui.grimoireMadness:Soldier",
@@ -976,11 +1056,13 @@ test("the grimoire shows every live madness token on a seat (TB-SPY-01)", () => 
 
 test("a Mutant token claims an Outsider even beside a character token (TB-SPY-01)", () => {
   const game = createGame(7);
+
   for (const seat of Object.values(game.players)) {
     seat.claimed = true;
     seat.name = "Player " + seat.seat;
     seat.roleId = seat.id === "1" ? "mutant" : seat.id === "2" ? "cerenovus" : "chef";
   }
+
   game.phase = "night";
   game.night.number = 1;
   // The 8-player mixed preset can put both tokens on the Mutant: the standing
@@ -1008,8 +1090,8 @@ test("a Mutant token claims an Outsider even beside a character token (TB-SPY-01
     expires: { phase: "day", number: 2 },
     active: true,
   });
-  const names: Record<string, string> = { soldier: "Soldier" };
-  const roles = (id: string) => (names[id] ? ({ id, name: names[id] } as Role) : null);
+  const names = { soldier: "Soldier" };
+  const roles = roleLookup(names);
   assert.deepEqual(grimoireBadges(game, game.players["1"]!, roles, t), [
     "ui.grimoireMadnessOutsider",
     "ui.grimoireMadness:Soldier",
@@ -1018,11 +1100,13 @@ test("a Mutant token claims an Outsider even beside a character token (TB-SPY-01
 
 test("a drunk seat names the source role and keeps poison apart (TB-SPY-01)", () => {
   const game = createGame(6);
+
   for (const seat of Object.values(game.players)) {
     seat.claimed = true;
     seat.name = "Player " + seat.seat;
     seat.roleId = seat.id === "1" ? "sailor" : "chef";
   }
+
   game.phase = "day";
   game.day.number = 1;
   game.effects.push({
@@ -1034,8 +1118,8 @@ test("a drunk seat names the source role and keeps poison apart (TB-SPY-01)", ()
     expires: { phase: "day", number: 2 },
     active: true,
   });
-  const names: Record<string, string> = { chef: "Chef", sailor: "Sailor" };
-  const roles = (id: string) => (names[id] ? ({ id, name: names[id] } as Role) : null);
+  const names = { chef: "Chef", sailor: "Sailor" };
+  const roles = roleLookup(names);
   assert.deepEqual(grimoireBadges(game, game.players["4"]!, roles, t), [
     "ui.grimoireDrunkBy:Sailor",
   ]);
@@ -1044,8 +1128,8 @@ test("a drunk seat names the source role and keeps poison apart (TB-SPY-01)", ()
 test("the grimoire pairs list the information role, its seat and the two named players (TB-SPY-01)", () => {
   const game = chefBesideSpy().game;
   game.setup.info.washerwoman = { roleId: "chef", pair: ["1", "2"] };
-  const names: Record<string, string> = { washerwoman: "Washerwoman", chef: "Chef" };
-  const roles = (id: string) => (names[id] ? ({ id, name: names[id] } as Role) : null);
+  const names = { washerwoman: "Washerwoman", chef: "Chef" };
+  const roles = roleLookup(names);
   // The fixer deals a five-player game without a Washerwoman, so no seat wakes
   // for it and the pair is not a grimoire token.
   assert.deepEqual(grimoirePairs(game, roles, t), []);
@@ -1063,15 +1147,17 @@ test("the grimoire pairs list the information role, its seat and the two named p
 
 test("a Drunk's pair is read from the seat that wakes as the mask (TB-SPY-01)", () => {
   const game = createGame(5);
+
   for (const seat of Object.values(game.players)) {
     seat.claimed = true;
     seat.name = "Player " + seat.seat;
     seat.roleId = seat.id === "4" ? "drunk" : seat.id === "1" ? "chef" : "empath";
     seat.shownRoleId = seat.id === "4" ? "washerwoman" : seat.roleId;
   }
+
   game.setup.info.washerwoman = { roleId: "soldier", pair: ["1", "2"], forDrunk: true };
-  const names: Record<string, string> = { washerwoman: "Washerwoman", soldier: "Soldier" };
-  const roles = (id: string) => (names[id] ? ({ id, name: names[id] } as Role) : null);
+  const names = { washerwoman: "Washerwoman", soldier: "Soldier" };
+  const roles = roleLookup(names);
   assert.deepEqual(grimoirePairs(game, roles, t), [
     {
       roleId: "washerwoman",
@@ -1086,7 +1172,8 @@ test("the grimoire hides notes and Demon bluffs (TB-SPY-01)", () => {
   const game = chefBesideSpy().game;
   game.setup.bluffs = ["washerwoman", "librarian", "monk"];
   game.players["1"].notes = "secret host note";
-  const roles = (id: string) => ({ id, name: id }) as Role;
+  const roles: RoleLookup = (id: string) => ({ id, name: id, team: "townsfolk", edition: "tb" });
+
   for (const seat of Object.values(game.players)) {
     const text = grimoireBadges(game, seat, roles, t).join(" | ");
     assert.equal(text.includes("secret host note"), false, "a note never reaches the grimoire");
@@ -1096,17 +1183,20 @@ test("the grimoire hides notes and Demon bluffs (TB-SPY-01)", () => {
 
 test("an Imp attack on a healthy Soldier previews a prevented death", () => {
   const game = createGame(5);
-  const assignment: Record<string, string> = {
+
+  const assignment = {
     "1": "soldier",
     "2": "chef",
     "3": "empath",
     "4": "poisoner",
     "5": "imp",
   };
+
   for (const player of Object.values(game.players)) {
     player.claimed = true;
     player.name = "Player " + player.seat;
   }
+
   game.setup.count = 5;
   game.setup.roles = [...new Set(Object.values(assignment))];
   game.setup.bluffs = [];
@@ -1114,22 +1204,28 @@ test("an Imp attack on a healthy Soldier previews a prevented death", () => {
   autoSecrets(game);
   game.phase = "seat";
   startNight(game);
+
   while (currentStep(game)) {
     fixtureSkip(game, currentStep(game)!.key);
   }
+
   endNight(game);
   endDay(game);
   let step = currentStep(game);
+
   while (step && step.roleId !== "imp") {
     fixtureSkip(game, step.key);
     step = currentStep(game);
   }
+
   assert.equal(step?.roleId, "imp");
+
   const raw = previewCommand(game, {
     id: "imp-soldier-preview",
     type: "completeNightStep",
     payload: { key: step!.key, targetIds: ["1"] },
   });
+
   const outcome = toPreviewOutcome(raw);
   assert.equal(outcome.status, "allowed");
   assert.equal(outcome.result?.noDeath, true);
@@ -1144,14 +1240,18 @@ test("the stadium contour spaces every seat by arc length", () => {
   const layout = tableLayout(9, width, height);
   assert.equal(layout.vertical, true);
   assert.equal(layout.seats.length, 9);
+
   const points = layout.seats.map((seat) => ({
     x: (seat.x / 100) * width,
     y: (seat.y / 100) * height,
   }));
+
   const chords = points.map((point, index) => {
     const next = points[(index + 1) % points.length]!;
+
     return Math.hypot(next.x - point.x, next.y - point.y);
   });
+
   for (const chord of chords) assert.ok(Math.abs(chord - chords[0]!) < 0.5, `${chord}`);
 });
 
@@ -1160,6 +1260,7 @@ test("the stadium keeps every seat inside the box and off the bottom centre", ()
     const layout = tableLayout(count, 390, 531);
     assert.equal(layout.seats.length, count, `${count}: every seat has a place`);
     const bounds = layout.bounds;
+
     for (const seat of layout.seats) {
       const x = (seat.x / 100) * 390;
       const y = (seat.y / 100) * 531;
@@ -1173,16 +1274,21 @@ test("the stadium keeps every seat inside the box and off the bottom centre", ()
       );
       assert.ok(seat.x > 0 && seat.x < 100 && seat.y > 0 && seat.y < 100);
     }
+
     const lowest = layout.seats.reduce((low, seat) => (seat.y > low.y ? seat : low));
     assert.ok(
       Math.abs(lowest.x - 50) > 1,
       `${count}: no seat owns the bottom centre (${lowest.x})`,
     );
     assert.equal(layout.vertical, true);
+
     for (const seat of layout.seats) {
       if (seat.side === "right") assert.ok(seat.x > 50, `${count}: ${seat.index} right`);
+
       if (seat.side === "left") assert.ok(seat.x < 50, `${count}: ${seat.index} left`);
+
       if (seat.side === "above") assert.ok(seat.y < 50, `${count}: ${seat.index} above`);
+
       if (seat.side === "below") assert.ok(seat.y > 50, `${count}: ${seat.index} below`);
     }
   }
@@ -1233,6 +1339,7 @@ test("dawnReport names the night deaths and counts the survivors", () => {
     { id: "2", name: "Bob", roleName: "Empath", alive: false },
     { id: "3", name: "Cid", roleName: "Imp", alive: false },
   ];
+
   assert.deepEqual(dawnReport(players, [{ playerId: "2" }, { playerId: "3" }]), {
     deaths: [
       { playerId: "2", name: "Bob", roleName: "Empath" },
@@ -1348,7 +1455,14 @@ test("the awakened Banshee joins the day's nominator choices (CAR-BANSHEE-01)", 
 
 test("an unanswered healthy Vortox choice never shows the computed true answer on a private card", () => {
   const game = createGame(5);
-  const step = { key: "clockmaker", roleId: "clockmaker", actorId: "1" } as NightStep;
+
+  const step: NightStep = {
+    key: "clockmaker",
+    kind: "role",
+    roleId: "clockmaker",
+    actorId: "1",
+  };
+
   const info = {
     kind: "number",
     value: 1,
@@ -1357,6 +1471,7 @@ test("an unanswered healthy Vortox choice never shows the computed true answer o
     falsifiedSuffix: true,
     options: [2, 3],
   };
+
   assert.equal(
     shownCardText(game, step, info, undefined, false, () => null, t),
     "ui.notSet",
@@ -1378,15 +1493,18 @@ test("an unanswered healthy Vortox choice never shows the computed true answer o
 test("seat label limits fit the stage edge and separate dense desktop rows", () => {
   for (const width of [296, 366, 900]) {
     const layout = tableLayout(15, width, width > 600 ? 500 : 820);
+
     for (const seat of layout.seats) {
       const x = (seat.x * width) / 100;
       const cap = seatLabelMaxWidth(layout, seat);
       assert.ok(cap >= 40 && cap <= 170);
       assert.ok(cap / 2 <= Math.min(x + 12, width - x + 12));
+
       for (const other of layout.seats) {
         if (other.index === seat.index || other.y > 50 !== seat.y > 50) continue;
         const dx = (Math.abs(other.x - seat.x) * width) / 100;
         const dy = (Math.abs(other.y - seat.y) * (width > 600 ? 500 : 820)) / 100;
+
         if (dx >= 46 && dy <= 78) assert.ok(cap <= dx - 5.9);
       }
     }

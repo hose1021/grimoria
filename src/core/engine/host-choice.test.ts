@@ -3,6 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ALL_ROLES, isGoodRole, roleTeam } from "../model/rules.ts";
+import { isString } from "../model/external.ts";
 import { createGame, orderedPlayers, publicGameView } from "../model/state.ts";
 import { badMoonRisingScript, sectsAndVioletsScript } from "../model/scripts.ts";
 import {
@@ -24,7 +25,13 @@ import type { GameState, NightStep, Script } from "../model/types.ts";
 type StepOutcome = { ok: boolean; errorCode: string; error: string; step: NightStep };
 
 function outcome<T>(value: T): T & StepOutcome {
+  // SAFETY: completeStep's result carries ok, errorCode, error and step fields.
   return value as T & StepOutcome;
+}
+
+function stepStub(roleId: string): NightStep {
+  // SAFETY: caseForStep reads only the roleId of the step descriptor.
+  return { roleId } as NightStep;
 }
 
 function make(
@@ -33,10 +40,12 @@ function make(
 ) {
   const count = options.count || Object.keys(assignment).length;
   const state = createGame(count);
+
   if (options.script) {
     state.script = options.script();
     state.scriptId = options.script().id;
   }
+
   Object.entries(assignment).forEach(([id]) => {
     state.players[id].name = "P" + id;
   });
@@ -49,6 +58,7 @@ function make(
   const result = dealGame(state, { assignment });
   assert.equal(result.ok, true, JSON.stringify(result));
   autoSecrets(state);
+
   return state;
 }
 
@@ -80,19 +90,14 @@ const seven = {
 
 test("every host-choice case names its Storyteller reason", () => {
   for (const caseId of HOST_CHOICE_CASES) {
-    assert.equal(typeof HOST_CHOICE_REASONS[caseId], "string", caseId);
+    assert.ok(isString(HOST_CHOICE_REASONS[caseId]), caseId);
     assert.ok(HOST_CHOICE_REASONS[caseId].length > 20, caseId + " reason is too short");
   }
-  assert.equal(caseForStep({ roleId: "flowergirl" } as NightStep), "flowergirl-answer");
-  assert.equal(caseForStep({ roleId: "towncrier" } as NightStep), "towncrier-answer");
-  assert.equal(
-    caseForStep({ roleId: "chef" } as NightStep, { impaired: true }),
-    "false-information",
-  );
-  assert.equal(
-    caseForStep({ roleId: "chef" } as NightStep, { impaired: false }),
-    "registration-ambiguity",
-  );
+
+  assert.equal(caseForStep(stepStub("flowergirl")), "flowergirl-answer");
+  assert.equal(caseForStep(stepStub("towncrier")), "towncrier-answer");
+  assert.equal(caseForStep(stepStub("chef"), { impaired: true }), "false-information");
+  assert.equal(caseForStep(stepStub("chef"), { impaired: false }), "registration-ambiguity");
 });
 
 test("an answer outside the offered options is rejected and the step stays open", () => {
@@ -102,11 +107,13 @@ test("an answer outside the offered options is rejected and the step stays open"
   poison(state, "1");
   const info = infoForStep(state, step);
   assert.equal(info.needsChoice, true, "an impaired Chef chooses the false answer");
+
   const rejected = outcome(
     completeStep(state, step.key, {
       given: { kind: "number", value: 99, needsChoice: false },
     }),
   );
+
   assert.equal(rejected.ok, false);
   assert.equal(rejected.errorCode, "error.66");
   assert.equal(step.done, false, "a rejected answer leaves the step incomplete");
@@ -124,9 +131,12 @@ test("a legal answer is recorded with its case, reason and value", () => {
   poison(state, "1");
   const info = infoForStep(state, step);
   const value = info.options![0];
+
+  // SAFETY: Chef options are number answers, copied verbatim into the payload.
   const accepted = completeStep(state, step.key, {
-    given: { kind: "number", value, needsChoice: false },
+    given: { kind: "number", value: value as ExternalValue, needsChoice: false },
   });
+
   assert.equal(accepted.ok, true, JSON.stringify(accepted));
   const line = state.log.find((entry) => entry.kind === "choice");
   assert.ok(line, "the choice is in the journal");
@@ -149,6 +159,7 @@ test("a Bad Moon Rising step with options rejects an answer outside them", () =>
     },
     { count: 7, script: badMoonRisingScript },
   );
+
   startNight(state);
   const step = stepFor(state, "chambermaid");
   assert.ok(step, "the Chambermaid has a step");
@@ -156,12 +167,14 @@ test("a Bad Moon Rising step with options rejects an answer outside them", () =>
   const targets = ["2", "3"];
   const info = infoForStep(state, step, { targetIds: targets });
   assert.ok(info.options!.length > 0, "the step offers numbers");
+
   const rejected = outcome(
     completeStep(state, step.key, {
       targetIds: targets,
       given: { kind: "number", value: 99, needsChoice: false },
     }),
   );
+
   assert.equal(rejected.ok, false);
   assert.equal(rejected.errorCode, "error.66");
 });
@@ -182,9 +195,11 @@ test("a registration value the abilities never read is rejected", () => {
   const spy = orderedPlayers(state).find((player) => player.roleId === "spy");
   assert.ok(spy, "the Spy is in play");
   const step = stepFor(state, "chef");
+
   const rejected = outcome(
     completeStep(state, step.key, { registrations: { [spy.id]: "townsfolk" } }),
   );
+
   assert.equal(rejected.ok, false);
   assert.equal(rejected.errorCode, "error.67");
 });
@@ -199,10 +214,12 @@ test("a legal Spy registration is recorded and changes what the ability sees", (
   assert.ok(registered <= plain, "a Spy registered as good cannot add evil pairs");
 
   const step = stepFor(state, "chef");
+
   const result = completeStep(state, step.key, {
     registrations: { [spy.id]: "good" },
     given: { value: registered },
   });
+
   assert.equal(result.ok, true, JSON.stringify(result));
   const line = state.log.find((entry) => entry.case === "registration");
   assert.ok(line, "the registration choice is recorded");
@@ -223,15 +240,19 @@ test("a rejected step writes no choice line", () => {
     },
     { count: 8, script: sectsAndVioletsScript },
   );
+
   startNight(state);
   const step = stepFor(state, "seamstress");
   assert.ok(step, "the Seamstress has a step");
   poison(state, "5", "7");
   const info = infoForStep(state, step, { targetIds: ["1", "1"] });
-  const given =
+
+  // SAFETY: Seamstress options are plain player-id strings copied into the payload.
+  const given: ExternalRecord =
     Array.isArray(info.options) && info.options.length
-      ? { kind: info.kind, value: info.options[0] }
+      ? { kind: info.kind, value: info.options[0] as ExternalValue }
       : { kind: "note", text: "fixture" };
+
   const rejected = completeStep(state, step.key, { targetIds: ["1", "1"], given });
   assert.equal(rejected.ok, false);
   assert.equal(step.done, false);
@@ -276,7 +297,10 @@ test("a host choice never reaches the public projection", () => {
   const step = stepFor(state, "chef");
   poison(state, "1");
   const value = infoForStep(state, step).options![0];
-  completeStep(state, step.key, { given: { kind: "number", value, needsChoice: false } });
+  // SAFETY: Chef options are number answers, copied verbatim into the payload.
+  completeStep(state, step.key, {
+    given: { kind: "number", value: value as ExternalValue, needsChoice: false },
+  });
   const view = JSON.stringify(publicGameView(state));
   assert.equal(view.includes("choice"), false);
   assert.equal(view.includes("registration-ambiguity"), false);

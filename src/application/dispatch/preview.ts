@@ -6,6 +6,8 @@ import type { CommandInput } from "../../core/commands/contracts.ts";
 import type { Command, CommandResult, GameState } from "../../core/model/types.ts";
 
 export function previewOnState(state: GameState, command: CommandInput, id: string): CommandResult {
+  // SAFETY: CommandInput carries the command payload; the spread pins the required id and
+  // rulesetVersion fields, and Command additionally accepts any external fields.
   return previewCommand(state, {
     ...command,
     id,

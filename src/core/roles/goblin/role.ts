@@ -18,6 +18,7 @@ export const role = {
         ) {
           return { kind: "win", team: "evil", reason: "goblin" };
         }
+
         return { kind: "no-effect" };
       },
     },

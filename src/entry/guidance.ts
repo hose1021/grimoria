@@ -15,6 +15,7 @@ export interface Guide {
 // guide still shows the generic instruction set instead of a raw key.
 function key(id: string | null | undefined, part: string, fallback: string): string {
   const found = t("guide." + id + "." + part);
+
   return found.startsWith("guide.") ? t(fallback) : found;
 }
 
@@ -26,6 +27,7 @@ function lookup(
   fallback: string,
 ): { text: string; specific: boolean } {
   const found = t("guide." + id + "." + part);
+
   return found.startsWith("guide.")
     ? { text: t(fallback), specific: false }
     : { text: found, specific: true };
@@ -35,8 +37,10 @@ export function guideFor(step: NightStep): Guide {
   if (step.bmr || step.sv) {
     const fallback = step.sv ? "guide.sv" : "guide.bmr";
     const role = step.roleId ? roleById(step.roleId) : null;
+
     if (step.kind === "system") {
       const id = step.system || "";
+
       return {
         host: key(id, "host", fallback + ".host"),
         player: t("guide.player"),
@@ -46,10 +50,12 @@ export function guideFor(step: NightStep): Guide {
         roleCheck: false,
       };
     }
+
     if (step.roleId === "lunatic") {
       // The first night only shows the Minions and the bluffs; later nights
       // run the Demon's attack and report the Lunatic's choice.
       const first = step.noteKey === "note.bmr.lunaticFirst";
+
       return {
         host: t(first ? "guide.lunaticFirst.host" : "guide.lunatic.host"),
         player: t("guide.player"),
@@ -59,6 +65,7 @@ export function guideFor(step: NightStep): Guide {
         roleCheck: true,
       };
     }
+
     return {
       host: role ? role.ability : t(fallback + ".host"),
       player: t("guide.player"),
@@ -68,11 +75,14 @@ export function guideFor(step: NightStep): Guide {
       roleCheck: false,
     };
   }
+
   const id = step.kind === "system" ? step.system : step.roleId;
+
   const check =
     step.kind === "system"
       ? { text: t("guide.confirm"), specific: false }
       : lookup(id, "check", "guide.generic.check");
+
   return {
     host: key(id, "host", "guide.generic.host"),
     player: t("guide.player"),

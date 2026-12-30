@@ -45,6 +45,7 @@ export function ArcaneAppBar({ current }: { current: ArcaneScreen }) {
     if (!bar.current) return;
     const controller = new AbortController();
     closeMenu.current = initAppBarMenu(bar.current, controller.signal);
+
     return () => {
       controller.abort();
       closeMenu.current = () => {};
@@ -96,6 +97,7 @@ export function ArcaneAppBar({ current }: { current: ArcaneScreen }) {
           <nav data-primary-nav="" aria-label={t("navSections")} className={APP_BAR_PRIMARY_NAV}>
             {NAV_SECTIONS.map((section) => {
               const active = context.section === section.id;
+
               return (
                 <a
                   key={section.id}
@@ -118,6 +120,7 @@ export function ArcaneAppBar({ current }: { current: ArcaneScreen }) {
           <nav aria-label={t(labelKey)} className={APP_BAR_CONTEXT_NAV}>
             {context.tabs.map((tab) => {
               const active = context.activeTab === tab.id;
+
               return (
                 <a
                   key={tab.id}

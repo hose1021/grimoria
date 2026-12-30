@@ -16,9 +16,13 @@ function portableRelative(path: string): string {
 function files(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
+
     if (entry.isDirectory()) return files(path);
+
     if (!entry.name.endsWith(".ts") && !entry.name.endsWith(".tsx")) return [];
+
     if (/\.test(-d)?\.tsx?$/.test(entry.name)) return [];
+
     return [path];
   });
 }
@@ -53,6 +57,7 @@ test("the boot modules do not import the engine", () => {
   const bootOffenders = offenders(join(ROOT, "src/entry"), /core\/engine/).filter(
     (line) => !line.startsWith("src/entry/screens/") && !line.startsWith("src/entry/test-entry.ts"),
   );
+
   assert.deepEqual(bootOffenders, []);
 });
 

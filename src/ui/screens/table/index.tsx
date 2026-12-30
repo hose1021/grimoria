@@ -39,6 +39,7 @@ export function TableScreen() {
   const ports = useShellPorts();
   const snapshot = useGame(ports.game);
   const state = snapshot.state;
+
   // Sandbox characters live inside the save, not in the shipped catalog. One
   // wrapper gives every console card the script's own names, teams and text.
   const tablePorts: typeof ports = scriptHasCharacters(state.script)
@@ -50,13 +51,16 @@ export function TableScreen() {
         },
       }
     : ports;
+
   const [guidedPreference] = useState(() => ports.prefs.read("pg.guided") === "true");
   const stepDraftKey = stepDraftKeyFor(state);
+
   // Read the recovery record once, for the step that is current at mount: a
   // reload mid-night reopens it with the host's untouched choices.
   const [restoredDraft] = useState(() =>
     stepDraftKey ? readStepDraft(ports.prefs.read, stepDraftKey) : null,
   );
+
   const drafts = useTableDrafts(guidedPreference, restoredDraft, ports.router.tableHandoffActive());
   // A day, over or setup table has no live night step: a stored or in-memory
   // draft left by an older step must not outlive it.
@@ -75,12 +79,14 @@ export function TableScreen() {
     drafts.setImportText("");
   }, [state.createdAt, drafts.resetStepDrafts, drafts.setExportText, drafts.setImportText]);
   const [barberDemonId, setBarberDemonId] = useState("");
+
   const [handoff, setHandoff] = useState<{
     key: string | null;
     context: string | null;
     barberDemonId?: string;
     state: typeof state;
   } | null>(null);
+
   const [rejection, setRejection] = useState<Rejection | null>(null);
   const [dismissedDawn, setDismissedDawn] = useState<Set<string>>(() => new Set());
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -97,6 +103,7 @@ export function TableScreen() {
   }, [state.createdAt, dayKey, drafts.setExecuteTarget, drafts.setExecuteSurvives]);
 
   const resetOverlay = drafts.closeOverlay;
+
   const coverHandoff = useCallback(
     (destination: typeof returnAfterHandoff.current = null) => {
       returnAfterHandoff.current = destination;
@@ -105,7 +112,9 @@ export function TableScreen() {
     },
     [drafts.setOverlay],
   );
+
   const overlay = drafts.overlay;
+
   const isHandoff =
     overlay === "player" ||
     overlay === "info" ||
@@ -113,32 +122,42 @@ export function TableScreen() {
     overlay === "reveal" ||
     overlay === "bluffs" ||
     overlay === "barberPrompt";
+
   const closeOverlay = useCallback(() => {
     if (overlay === "covered") return;
+
     if (isHandoff || ports.router.tableHandoffActive()) {
       coverHandoff();
+
       return;
     }
+
     setHandoff(null);
     resetOverlay();
   }, [overlay, isHandoff, ports.router, coverHandoff, resetOverlay]);
+
   useEffect(() => {
     const interrupt = () => coverHandoff();
+
     const onHidden = () => {
       if (document.hidden && ports.router.tableHandoffActive()) interrupt();
     };
+
     const onPageHide = () => {
       if (ports.router.tableHandoffActive()) interrupt();
     };
+
     const unsubscribe = ports.router.onTableHandoffInterrupt(interrupt);
     document.addEventListener("visibilitychange", onHidden);
     window.addEventListener("pagehide", onPageHide);
+
     return () => {
       unsubscribe();
       document.removeEventListener("visibilitychange", onHidden);
       window.removeEventListener("pagehide", onPageHide);
     };
   }, [ports.router, coverHandoff]);
+
   // Replace the private view before React commits replacement content. Once
   // covered, even restoring the original game cannot reopen it on the device.
   if (
@@ -148,15 +167,20 @@ export function TableScreen() {
   ) {
     coverHandoff();
   }
+
   if (overlay === "correction" && drafts.correction?.context !== correctionContext(state)) {
     closeOverlay();
   }
+
   useEffect(() => {
     if (!drafts.overlay) return;
+
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") closeOverlay();
     };
+
     document.addEventListener("keydown", onKey);
+
     return () => document.removeEventListener("keydown", onKey);
   }, [drafts.overlay, closeOverlay]);
 
@@ -168,10 +192,13 @@ export function TableScreen() {
   useEffect(() => {
     if (!state.winner) {
       closedOnWin.current = false;
+
       return;
     }
+
     if (closedOnWin.current) return;
     closedOnWin.current = true;
+
     if (drafts.overlay && !overlayOutlivesWin(drafts.overlay)) closeOverlay();
   }, [state.winner, drafts.overlay, closeOverlay]);
 
@@ -180,22 +207,27 @@ export function TableScreen() {
   useEffect(() => {
     if (drafts.overlay) {
       hadOverlay.current = true;
+
       return;
     }
+
     if (!hadOverlay.current) return;
     hadOverlay.current = false;
     const target = returnFocus.current;
+
     const frame = requestAnimationFrame(() => {
       if (target?.isConnected) target.focus();
       else
         document.querySelector<HTMLElement>('[data-act="roster"], [data-act="show-info"]')?.focus();
     });
+
     return () => cancelAnimationFrame(frame);
   }, [drafts.overlay]);
 
   const run = useCallback(
     (command: Parameters<ShellPorts["commands"]["dispatch"]>[0]): DispatchResult => {
       const result = ports.commands.dispatch(command);
+
       if (
         result.status === "allowed" &&
         stepDraftKey &&
@@ -204,6 +236,7 @@ export function TableScreen() {
         drafts.clearStep(stepDraftKey);
         writeStepDraft(ports.prefs.write, null);
       }
+
       const rejection = rejectionOf(result);
       // `error.66` is an illegal answer in a step, but in a madness review the
       // same code means the review condition changed; give each its own copy.
@@ -212,6 +245,7 @@ export function TableScreen() {
           ? { text: ports.strings.t("ui.madnessTransitionBlock"), code: null }
           : rejection,
       );
+
       return result;
     },
     [ports, drafts.clearStep, stepDraftKey],
@@ -233,18 +267,24 @@ export function TableScreen() {
     if (!ports.router.beginTableHandoff()) {
       resetOverlay();
       setRejection({ code: null, text: ports.strings.t("tableHandoffUnavailable") });
+
       return;
     }
+
     returnAfterHandoff.current = null;
     captureFocus();
+
     // The store keeps the top-level state object across publications. Keep the
     // handed-out contents fixed while an unrelated save updates that object.
-    setHandoff({
+    const nextHandoff: NonNullable<typeof handoff> = {
       key,
       context: privateContext(state, kind, key, demonId),
-      ...(demonId ? { barberDemonId: demonId } : {}),
       state: structuredClone(state),
-    });
+    };
+
+    if (demonId) nextHandoff.barberDemonId = demonId;
+
+    setHandoff(nextHandoff);
     drafts.setOverlay(kind);
   };
 
@@ -268,37 +308,48 @@ export function TableScreen() {
     dismissRejection: () => setRejection(null),
     undo: () => {
       const result = ports.history.undo();
+
       if (!result.ok) {
         setRejection(rejectionOfHistory(result));
+
         return;
       }
+
       closeOverlay();
     },
     redo: () => {
       const result = ports.history.redo();
+
       if (!result.ok) {
         setRejection(rejectionOfHistory(result));
+
         return;
       }
+
       closeOverlay();
     },
     closeOverlay,
     returnHandoff: () => {
       if (overlay !== "covered") return;
+
       if (!ports.router.returnTableHandoff()) {
         window.alert(ports.strings.t("tableHandoffUnavailable"));
+
         return;
       }
+
       const destination = returnAfterHandoff.current;
       returnAfterHandoff.current = null;
       setHandoff(null);
       resetOverlay();
+
       if (
         !state.winner &&
         destination?.overlay === "step" &&
         tableProjection(state).step?.key === destination.key
       )
         drafts.setOverlay("step");
+
       if (
         !state.winner &&
         destination?.overlay === "barberHost" &&
@@ -338,15 +389,20 @@ export function TableScreen() {
         captureFocus();
         drafts.setPlayerCardId(playerId);
         drafts.setOverlay("playerSheet");
+
         return;
       }
+
       const projection = tableProjection(state);
       // While the host owes the Demon's heir, no later step takes a target.
       const step = projection.pendingDemonChange ? null : projection.step;
+
       if (state.phase !== "night" || !step || step.targetMode === "none") {
         openCorrection(playerId);
+
         return;
       }
+
       const key = `${state.createdAt}:${state.night.number}:${step.key}`;
       const list = drafts.targets.get(key) || [];
       const before = list[0];
@@ -356,6 +412,7 @@ export function TableScreen() {
       // old choice, including its wording, goes with it.
       drafts.dropGiven(key);
       drafts.dropRegistrations(key);
+
       // A new victim drops the stored redirect. The Mayor's fate is the
       // Storyteller's choice, so a seat tap never answers it (Mayor r3261).
       if (before !== next[0]) {
@@ -376,8 +433,10 @@ export function TableScreen() {
     },
     openBarberPrompt: () => {
       const prompt = barberPromptProjection(state);
+
       if (!prompt) return;
       setBarberDemonId(prompt.demons.length === 1 ? prompt.demonId : "");
+
       if (prompt.demons.length > 1) {
         captureFocus();
         drafts.setOverlay("barberHost");
@@ -388,6 +447,7 @@ export function TableScreen() {
     selectBarberDemon: setBarberDemonId,
     showBarberInvite: (id) => {
       const prompt = barberPromptProjection(state, id);
+
       if (prompt) openHandoff("barberPrompt", prompt.stepKey, id);
     },
     closeBarberInvite: () => {
@@ -401,6 +461,7 @@ export function TableScreen() {
     },
     openExport: () => {
       captureFocus();
+
       try {
         drafts.setExportText(ports.game.exportGame(ports.notes.read()));
         drafts.setOverlay("export");
@@ -423,16 +484,21 @@ export function TableScreen() {
       if (!drafts.armedNew) {
         drafts.setArmedNew(true);
         window.alert(ports.strings.t("ui.newConfirm"));
+
         return;
       }
+
       actions.startNewGame();
     },
     startNewGame: () => {
       const result = run({ type: "newGame", payload: { count: 8 } });
+
       if (result.status !== "allowed") {
         drafts.setArmedNew(false);
+
         return;
       }
+
       drafts.setArmedNew(false);
       drafts.resetStepDrafts();
       writeStepDraft(ports.prefs.write, null);
@@ -440,18 +506,22 @@ export function TableScreen() {
     },
     applyImport: () => {
       if (!window.confirm(ports.strings.t("ui.importConfirm"))) return null;
+
       const result = ports.commands.dispatch({
         type: "importGame",
         payload: { text: drafts.importText },
       });
+
       if (result.status !== "allowed") {
         // The console is hidden while Import is open. Keep the failure in the dialog.
         return rejectionOf(result) ?? { text: ports.strings.t("importError"), code: null };
       }
+
       setRejection(null);
       drafts.resetStepDrafts();
       writeStepDraft(ports.prefs.write, null);
       closeOverlay();
+
       return null;
     },
     download: () => {
@@ -472,8 +542,10 @@ export function TableScreen() {
     drafts,
     actions,
   };
+
   const t = ports.strings.t;
   const privacy = isHandoff || overlay === "covered";
+
   const rejectionWarning = rejection ? (
     <div className={`${ALERT} ${ALERT_BAD}`} role="alert" data-rejection>
       <b>{t("ui.rejectedTitle")}</b>
@@ -488,6 +560,7 @@ export function TableScreen() {
       </button>
     </div>
   ) : null;
+
   return (
     <div className="flex h-dvh min-h-0 flex-col">
       <div hidden={privacy} className="flex min-h-0 flex-1 flex-col">

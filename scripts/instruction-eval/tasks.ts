@@ -72,6 +72,8 @@ export const TASK_IDS: readonly TaskId[] = EVAL_TASKS.map((task) => task.id);
 
 export function taskById(id: TaskId): EvalTaskDefinition {
   const task = EVAL_TASKS.find((entry) => entry.id === id);
+
   if (!task) throw new Error(`unknown task ${id}`);
+
   return task;
 }

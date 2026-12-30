@@ -5,8 +5,13 @@ import type { RoleId } from "../../model/types.ts";
 import type { InformationContext, InformationDecision } from "../ability.ts";
 import { informationOf, nightResolverFor, nightStepFor } from "../night-step.ts";
 import { role } from "./role.ts";
+import { isFunction } from "../../model/external.ts";
 
-const CHARACTERS: Record<string, RoleId> = { "1": "ravenkeeper", "2": "chef", "3": "recluse" };
+interface SeatRoles {
+  readonly [seatId: string]: RoleId;
+}
+
+const CHARACTERS: SeatRoles = { "1": "ravenkeeper", "2": "chef", "3": "recluse" };
 
 // The facts a test names: the chosen players and the characters each player
 // may register as. Every other fact throws, so a test fails when the role
@@ -19,6 +24,7 @@ function context(
   const unread = (fact: string) => (): never => {
     throw new Error("the Ravenkeeper read " + fact);
   };
+
   return {
     actorId: "1",
     infoKind: "ravenkeeper",
@@ -46,6 +52,7 @@ function context(
 function resolve(facts: InformationContext): InformationDecision {
   const information = informationOf(role);
   assert.ok(information, "the module owns the answer");
+
   return information.resolve(facts);
 }
 
@@ -54,9 +61,10 @@ test("the Ravenkeeper module declares one player and the character shape and kee
     const step = nightStepFor(role, night);
     assert.equal(step?.target, "one-any", "any player, alive or dead");
     assert.equal(step?.infoKind, "character");
-    assert.equal(typeof step?.actor, "function", "who wakes is still read from the game");
+    assert.equal(isFunction(step?.actor), true, "who wakes is still read from the game");
     assert.equal(nightResolverFor(role, night), undefined, "the step applies nothing");
   }
+
   assert.deepEqual(
     role.capabilities.map((capability) => capability.kind),
     ["night-step", "information"],
@@ -81,6 +89,7 @@ test("the Ravenkeeper names every character the chosen player may register as (T
   const decision = resolve(context(["3"], { "3": mayBe }));
 
   assert.equal(decision.kind, "answer");
+
   if (decision.kind !== "answer") return;
   assert.equal(decision.value, "recluse", "the answer is the seat's character");
   assert.equal(decision.subjectId, "3");
@@ -96,7 +105,7 @@ test("the Ravenkeeper has no answer before a player is chosen (TB-RAVENKEEPER-01
 });
 
 test("the Ravenkeeper returns the same answer when its owner is impaired (SYS-EFFECTS-01)", () => {
-  const mayBe: Record<string, RoleId[]> = { "3": ["recluse", "imp"] };
+  const mayBe = { "3": ["recluse", "imp"] } satisfies Record<string, RoleId[]>;
 
   assert.deepEqual(
     resolve(context(["3"], mayBe, { impaired: true })),

@@ -15,11 +15,16 @@ interface CatalogRole {
   ability?: string;
 }
 
+interface CatalogGlobals {
+  PG?: { roles?: CatalogRole[] };
+}
+
 function catalog(file: string): Map<string, CatalogRole> {
-  const context: { PG?: { roles?: CatalogRole[] } } = {};
+  const context: CatalogGlobals = {};
   vm.createContext(context);
   vm.runInContext(readFileSync(join(ROOT, "public", "assets", "data", file), "utf8"), context);
   const roles = context.PG?.roles ?? [];
+
   return new Map(roles.map((role) => [role.id, role]));
 }
 

@@ -13,12 +13,15 @@ export const role = {
       resolve({ actorId, targetIds, impaired, at, pendings, protectedFromDemon }) {
         if (impaired) {
           const effects: RoleEffect[] = [];
+
           for (const pending of pendings) {
             if (pending.resumeOnHealthy) continue;
+
             if (pending.resolveAtNight === null || at.number >= pending.resolveAtNight) {
               effects.push({ kind: "suspend-death", pendingId: pending.id, reason: "impaired" });
             }
           }
+
           return {
             kind: "suppressed",
             effects,
@@ -27,27 +30,33 @@ export const role = {
             result: { deaths: [], poisonedId: null, suspended: true },
           };
         }
+
         const targetId = targetIds[0];
+
         if (!targetId) return { kind: "no-effect" };
         const self = targetId === actorId;
         const previous = pendings.find((pending) => !pending.resumeOnHealthy) || null;
+
         // Monk r3257, Soldier r3260: the Demon's harmful effects do not land on
         // a protected target. A protected Pukka does not poison itself either,
         // so the previous victim still dies now.
         if (protectedFromDemon?.(targetId)) {
           if (!previous) return { kind: "no-effect" };
+
           return {
             kind: "effects",
             effects: [{ kind: "resolve-death", pendingId: previous.id }],
             result: { deaths: [], resolved: null, poisonedId: null },
           };
         }
+
         // The new poison lands first: it can impair a protector (for example the
         // Tea Lady) before the previous victim's death is resolved.
         const effects: RoleEffect[] = [
           { kind: "poison", playerId: targetId },
           { kind: "delay-death", playerId: targetId, resolveAtNight: at.number + 1 },
         ];
+
         if (self) {
           if (previous) {
             effects.push({
@@ -57,15 +66,19 @@ export const role = {
               resumeOnHealthy: true,
             });
           }
+
           // The previous victim becomes healthy, but its death stays on hold.
           effects.push({ kind: "release-poisons", keepPlayerId: actorId });
+
           return {
             kind: "effects",
             effects,
             result: { deaths: [], resolved: null, poisonedId: targetId, suspended: true },
           };
         }
+
         if (previous) effects.push({ kind: "resolve-death", pendingId: previous.id });
+
         return {
           kind: "effects",
           effects,

@@ -6,6 +6,7 @@ import { hasAbility, orderedPlayers } from "./state.ts";
 export function goblinClaimCandidates(state: GameState, external = false) {
   if (state.phase !== "day" || state.day.ended || state.day.execution) return [];
   const nomination = state.day.nominations.find((item) => item.id === state.day.activeNominationId);
+
   return orderedPlayers(state).filter((player) => {
     if (
       !player.alive ||
@@ -26,8 +27,10 @@ export function goblinClaimCandidates(state: GameState, external = false) {
       )
     )
       return false;
+
     if (state.day.activeNominationId)
       return nomination?.nomineeId === player.id && !nomination.recorded;
+
     return external && !state.day.nominations.some((item) => item.nomineeId === player.id);
   });
 }

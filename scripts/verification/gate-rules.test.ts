@@ -175,6 +175,7 @@ test("a contract source check resolves a line range and a brace list", () => {
       source: "src/ui/i18n/locales/{ru,en,az}.ts:12-40; public/assets/data/{ru_RU,az_AZ}.js",
       exists: (path) => {
         seen.push(path);
+
         return true;
       },
     }),
@@ -225,6 +226,7 @@ test("a CONTRACT_TESTED contract fails without a UI test whose name carries its 
       { key: "src/ui/screens/a.test.ts::renders the screen" },
     ],
   ]);
+
   assert.deepEqual(
     uiContractEvidenceFailures({
       contracts: [
@@ -250,6 +252,7 @@ test("a CONTRACT_TESTED contract passes when a UI test name carries its rule id"
       { key: "src/ui/screens/a.test.ts::renders SYS-UI-01" },
     ],
   ]);
+
   assert.deepEqual(
     uiContractEvidenceFailures({
       contracts: [
@@ -289,6 +292,7 @@ test("a COMPONENT_TESTED contract needs an existing src/ui test", () => {
 
 test("a UI exception needs review metadata, a named reviewer and a valid owner status", () => {
   const entries = new Map<string, { key: string }>();
+
   const contracts = [
     {
       id: "UI-902",
@@ -298,7 +302,12 @@ test("a UI exception needs review metadata, a named reviewer and a valid owner s
       tests: "",
     },
   ];
-  const missing = { ...exception("UI-902"), review: undefined } as unknown as UiException;
+
+  const partial: Partial<UiException> = { ...exception("UI-902") };
+
+  delete partial.review;
+  // SAFETY: the fixture intentionally omits review to exercise the runtime guard.
+  const missing = partial as UiException;
   assert.ok(
     uiContractEvidenceFailures({ contracts, entries, exceptions: [missing] }).some((failure) =>
       failure.includes("needs review metadata"),
@@ -329,6 +338,11 @@ test("a UI exception needs review metadata, a named reviewer and a valid owner s
 });
 
 test("a UI exception rejects an unknown disposition", () => {
+  const madeUp: string = "made-up";
+
+  // SAFETY: the fixture deliberately passes a value outside the UiDisposition union.
+  const disposition = madeUp as UiException["review"]["disposition"];
+
   const failures = uiContractEvidenceFailures({
     contracts: [
       {
@@ -344,11 +358,12 @@ test("a UI exception rejects an unknown disposition", () => {
       exception("UI-902", {
         review: {
           ...exception("UI-902").review,
-          disposition: "made-up" as unknown as UiException["review"]["disposition"],
+          disposition,
         },
       }),
     ],
   });
+
   assert.ok(failures.some((failure) => failure.includes("needs a valid disposition")));
 });
 
@@ -370,6 +385,7 @@ test("a UI exception rejects an expired renewal date", () => {
       }),
     ],
   });
+
   assert.ok(failures.some((failure) => failure.includes("expired on 2020-01-01")));
 });
 
@@ -387,6 +403,7 @@ test("a UI exception with pending owner approval rejects an approving decidedBy"
     entries: new Map(),
     exceptions: [exception("UI-902", { decidedBy: "owner-approved" })],
   });
+
   assert.ok(
     failures.some((failure) => failure.includes("needs decidedBy pending-owner-approval (#825)")),
   );
@@ -397,6 +414,7 @@ test("evidence citations must resolve against the current test manifest", () => 
     "src/core/engine/snv.test.ts::a current test name (SNV-PITHAG-01)",
     "src/core/engine/snv.test.ts::a second current test (SNV-PITHAG-01)",
   ];
+
   assert.deepEqual(
     missingEvidenceCitations({
       evidence:
@@ -417,6 +435,7 @@ test("evidence citations must resolve against the current test manifest", () => 
 
 test("a UI contract exception needs a reason and cannot be stale", () => {
   const entries = new Map<string, { key: string }>();
+
   const contracts = [
     {
       id: "UI-902",
@@ -426,6 +445,7 @@ test("a UI contract exception needs a reason and cannot be stale", () => {
       tests: "",
     },
   ];
+
   assert.ok(
     uiContractEvidenceFailures({
       contracts,
@@ -483,6 +503,7 @@ test("a BROWSER_VERIFIED contract must name a browser case the suite runs", () =
   const entries = new Map([
     ["scripts/browser-check.ts::real case", { key: "scripts/browser-check.ts::real case" }],
   ]);
+
   const contract = (id: string, tests: string) => ({
     id,
     evidence: "BROWSER_VERIFIED",
@@ -490,6 +511,7 @@ test("a BROWSER_VERIFIED contract must name a browser case the suite runs", () =
     testRefs: ["scripts/browser-check.ts"],
     tests,
   });
+
   assert.deepEqual(
     uiContractEvidenceFailures({
       contracts: [contract("UI-910", "scripts/browser-check.ts imaginary case")],
@@ -520,6 +542,7 @@ test("a contract exception fails when the contract already has behavioral eviden
   const entries = new Map([
     ["scripts/browser-check.ts::real case", { key: "scripts/browser-check.ts::real case" }],
   ]);
+
   assert.deepEqual(
     uiContractEvidenceFailures({
       contracts: [
@@ -546,6 +569,7 @@ test("a COMPONENT_TESTED contract needs its cited test in the manifest", () => {
     testRefs: ["src/ui/screens/a.test.ts"],
     tests: "",
   };
+
   assert.deepEqual(
     uiContractEvidenceFailures({ contracts: [contract], entries: new Map(), exceptions: [] }),
     ["UI-914 is COMPONENT_TESTED without a current src/ui test in the manifest"],

@@ -31,6 +31,7 @@ function repository(tagKind: "annotated" | "lightweight" = "annotated"): string 
       ? ["tag", "-a", PINS.tag, "-m", "frozen", "HEAD"]
       : ["tag", PINS.tag, "HEAD"],
   );
+
   return root;
 }
 
@@ -53,6 +54,7 @@ test("the real archive freeze resolves at the pinned commit and tag", () => {
 
 test("an unreachable commit and a tag moved to another commit fail", () => {
   const root = repository();
+
   try {
     assert.deepEqual(freezeFailures(root, { ...PINS, ...EMPTY, commit: "f".repeat(40) }), [
       `the pinned archive commit ${"f".repeat(40)} is not reachable`,
@@ -73,6 +75,7 @@ test("an unreachable commit and a tag moved to another commit fail", () => {
 
 test("a lightweight tag fails because its target can move", () => {
   const root = repository("lightweight");
+
   try {
     const failures = freezeFailures(root, { ...PINS, ...EMPTY, commit: head(root) });
     assert.ok(
@@ -86,18 +89,21 @@ test("a lightweight tag fails because its target can move", () => {
 
 test("a retrievable file whose digest changed fails", () => {
   const root = repository();
+
   try {
     writeFileSync(join(root, "pinned.json"), "{}\n");
     git(root, ["add", "pinned.json"]);
     git(root, ["commit", "--quiet", "-m", "content"]);
     git(root, ["tag", "-d", PINS.tag]);
     git(root, ["tag", "-a", PINS.tag, "-m", "frozen", "HEAD"]);
+
     const failures = freezeFailures(root, {
       ...PINS,
       commit: head(root),
       files: { "pinned.json": "0".repeat(64) },
       tree: { entries: 0, sha256: "" },
     });
+
     assert.ok(
       failures.some((failure) => failure.includes("pinned.json no longer matches its digest")),
       failures.join("\n"),
@@ -109,6 +115,7 @@ test("a retrievable file whose digest changed fails", () => {
 
 test("a missing archived file or a changed file list fails", () => {
   const root = repository();
+
   try {
     const failures = freezeFailures(root, {
       ...PINS,
@@ -116,6 +123,7 @@ test("a missing archived file or a changed file list fails", () => {
       files: { "pinned.json": "0".repeat(64) },
       tree: { entries: 1, sha256: "1".repeat(64) },
     });
+
     assert.ok(
       failures.some((failure) => failure.includes("pinned.json is not retrievable")),
       failures.join("\n"),

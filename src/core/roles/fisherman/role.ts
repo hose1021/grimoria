@@ -12,7 +12,9 @@ export const role = {
       resolve({ spent, advice }) {
         if (spent) return { ok: false, errorCode: "error.82", error: "Рыбак уже получал совет." };
         const text = String(advice ?? "").trim();
+
         if (!text) return { ok: false, errorCode: "error.83", error: "Запишите совет Рыбаку." };
+
         return { ok: true, advice: text };
       },
     },

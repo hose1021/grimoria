@@ -13,6 +13,7 @@ import {
   settle,
 } from "../scenario-kit.ts";
 import type { Page } from "../playwright.ts";
+import { isNumber } from "../../src/core/model/external.ts";
 
 const NO_LEDGER = /ведущий отвечает вручную/;
 
@@ -30,6 +31,8 @@ interface StepAnswer {
 async function nightSteps(page: Page, roleIds: string[]) {
   return page.evaluate(async (wanted: string[]) => {
     const { store } = await window.PG_MODULES();
+
+    // SAFETY: the console records each step's own answers in given; checks only read StepAnswer fields.
     return store.state.night.queue
       .filter((step) => wanted.includes(step.roleId ?? ""))
       .map((step) => ({
@@ -46,6 +49,7 @@ async function nightSteps(page: Page, roleIds: string[]) {
 async function activePoison(page: Page) {
   return page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
+
     return store.state.effects
       .filter((effect) => effect.kind === "poison" && effect.active !== false)
       .map((effect) => ({
@@ -80,12 +84,14 @@ async function saveWithoutLastDay(page: Page) {
   await tableMenu(page);
   await page.locator('[data-act="import"]:visible').click();
   await page.waitForSelector("[data-import-text]");
+
   // Removing the day breaks journal reproduction, so the probe imports as a
   // fresh history; the import command rebases the journal on the new state.
   const saved = {
     ...exported,
     game: { ...exported.game, lastDay: null, journal: { base: null, entries: [] } },
   };
+
   await page.locator("[data-import-text]").fill(JSON.stringify(saved));
   page.once("dialog", (dialog) => dialog.accept());
   await page.locator('[data-act="apply-import"]').click();
@@ -128,12 +134,15 @@ await runScenario("sv-15-vortox", async ({ page }) => {
     witch: { targets: ["1"] },
     pithag: { skip: true },
   });
+
   const firstDreamer = (await nightSteps(page, ["dreamer"])).find(
     (step) => step.roleId === "dreamer",
   );
+
   const firstPair = Array.isArray(firstDreamer?.given?.pair)
     ? firstDreamer.given.pair.map(String)
     : [];
+
   assert.equal(firstPair.length, 2, "the Dreamer records the shown pair");
   assert.equal(
     firstPair.includes("oracle"),
@@ -260,10 +269,12 @@ await runScenario("sv-15-vortox", async ({ page }) => {
   });
 
   const poison = await activePoison(page);
+
   const neighbours = poison
     .filter((effect) => effect.sourceId === "5")
     .map((effect) => effect.targetId)
     .sort();
+
   assert.deepEqual(
     neighbours,
     ["4", "6"],
@@ -305,7 +316,7 @@ await runScenario("sv-15-vortox", async ({ page }) => {
     false,
     "an unpoisoned Clockmaker needs no Storyteller answer",
   );
-  assert.equal(typeof clockmaker.given.value, "number", "the Clockmaker's answer is a number");
+  assert.equal(isNumber(clockmaker?.given?.value), true, "the Clockmaker's answer is a number");
 
   // A poisoned neighbourhood is not a win condition: executing the No Dashii
   // still ends the game for good.

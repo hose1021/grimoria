@@ -2,7 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createGame } from "../../core/model/state.ts";
 import { createGameStore } from "../../application/store/create-game-store.ts";
-import type { GameStore } from "../../application/store/create-game-store.ts";
 import type { StorePorts } from "../../application/ports/index.ts";
 import type { GameSource } from "./use-game.ts";
 
@@ -10,10 +9,15 @@ const KEY = "pg.game.v4";
 
 function memoryStorage() {
   const values = new Map<string, string>();
+
   return {
     fail: false,
     values,
-    read: () => (values.has(KEY) ? JSON.parse(values.get(KEY) as string) : null),
+    read: () => {
+      const raw = values.get(KEY);
+
+      return raw === undefined ? null : JSON.parse(raw);
+    },
     readRaw: () => values.get(KEY) ?? null,
     write(text: string) {
       if (this.fail) throw new Error("quota exceeded");
@@ -22,12 +26,13 @@ function memoryStorage() {
     remove() {
       values.delete(KEY);
     },
-    backup: () => null as string | null,
+    backup: () => null,
     watch: () => () => {},
   };
 }
 
 let sequence = 0;
+
 function ports(storage = memoryStorage()): StorePorts {
   return {
     storage,
@@ -37,28 +42,33 @@ function ports(storage = memoryStorage()): StorePorts {
   };
 }
 
-function source(): { game: GameStore; storage: ReturnType<typeof memoryStorage> } {
+function source() {
   const storage = memoryStorage();
+
   return { game: createGameStore(ports(storage)), storage };
 }
 
 test("two reads without a change return the same snapshot reference", () => {
   const { game } = source();
+
   const store: GameSource = {
     subscribe: game.subscribe,
     getSnapshot: game.getSnapshot,
     exportGame: game.exportGame,
   };
+
   assert.equal(store.getSnapshot(), store.getSnapshot());
 });
 
 test("a failed save is visible in the published snapshot", () => {
   const { game, storage } = source();
+
   const store: GameSource = {
     subscribe: game.subscribe,
     getSnapshot: game.getSnapshot,
     exportGame: game.exportGame,
   };
+
   let published = 0;
   store.subscribe(() => {
     published += 1;
@@ -68,6 +78,7 @@ test("a failed save is visible in the published snapshot", () => {
   const order = [...before.state.order].reverse();
   const prepared = game.prepare({ type: "setOrder", payload: { order } });
   assert.equal(prepared.ok, true);
+
   if (!prepared.ok) return;
   assert.equal(game.dispatch(prepared.command).status, "rejected");
   const after = store.getSnapshot();
@@ -81,11 +92,13 @@ test("a failed save is visible in the published snapshot", () => {
 
 test("the snapshot is a view of the one store, not a copy", () => {
   const { game } = source();
+
   const store: GameSource = {
     subscribe: game.subscribe,
     getSnapshot: game.getSnapshot,
     exportGame: game.exportGame,
   };
+
   const before = store.getSnapshot();
   game.persist();
   const after = store.getSnapshot();

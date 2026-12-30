@@ -28,10 +28,13 @@ export interface InteractionDefinition {
   readonly test: string | null;
 }
 
-const JINX_BEHAVIOR: Record<
-  string,
-  { status: InteractionStatus; statusReason: string; test: string | null }
-> = {
+interface JinxBehavior {
+  status: InteractionStatus;
+  statusReason: string;
+  test: string | null;
+}
+
+const JINX_BEHAVIOR = {
   "chambermaid+mathematician": {
     status: "verified",
     statusReason:
@@ -187,15 +190,19 @@ const JINX_BEHAVIOR: Record<
       "The engine does not queue the living Cannibal's Juggler-correct-count information after the Juggler is executed.",
     test: null,
   },
-};
+} satisfies Record<string, JinxBehavior>;
+
+const JINX_BEHAVIOR_BY_KEY = new Map<string, JinxBehavior>(Object.entries(JINX_BEHAVIOR));
 
 function jinxInteraction(pair: JinxPair): InteractionDefinition {
   const key = [...pair.roles].sort().join("+");
-  const behavior = JINX_BEHAVIOR[key];
+  const behavior = JINX_BEHAVIOR_BY_KEY.get(key);
+
   if (!behavior) {
     // A new official pair must be classified before it can reach a verdict.
     throw new Error("Unclassified official jinx: " + key);
   }
+
   return {
     id: "jinx:" + key,
     roles: pair.roles,
@@ -214,11 +221,13 @@ export const INTERACTIONS: readonly InteractionDefinition[] = JINX_PAIRS.map(jin
 const BY_KEY = new Map(
   INTERACTIONS.map((entry) => [[...entry.roles].sort().join("+"), entry] as const),
 );
+
 if (BY_KEY.size !== INTERACTIONS.length) throw new Error("Duplicate interaction pair");
 
 /** Every registered interaction whose characters are all in the pool. */
 export function interactionsFor(roles: readonly RoleId[]): readonly InteractionDefinition[] {
   const pool = new Set(roles);
+
   return INTERACTIONS.filter((entry) => entry.roles.every((id) => pool.has(id)));
 }
 
@@ -229,8 +238,11 @@ export function interactionFor(a: RoleId, b: RoleId): InteractionDefinition | nu
 
 export function interactionStatusOf(roles: readonly RoleId[]): InteractionStatus {
   const entries = interactionsFor(roles);
+
   if (entries.some((entry) => entry.status === "unsupported")) return "unsupported";
+
   if (entries.some((entry) => entry.status === "requires-storyteller-choice"))
     return "requires-storyteller-choice";
+
   return "verified";
 }

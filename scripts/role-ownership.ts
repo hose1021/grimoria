@@ -59,34 +59,49 @@ function read(relative: string): string {
 
 export function roleModules(): ModuleFacts[] {
   const directory = join(root, "src/core/roles");
+
   const ids = readdirSync(directory, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
     .map((entry) => entry.name)
     .sort();
+
   const facts: ModuleFacts[] = [];
+
   for (const id of ids) {
     let source: string;
+
     try {
       source = read(join("src/core/roles", id, "role.ts"));
     } catch {
       continue;
     }
+
     const declaration = /id:\s*"([^"]+)"/.exec(source);
+
     if (!declaration) continue;
+
     // The edition lives in the character registry, not in the module.
+    // SAFETY: Object.hasOwn confirms the declared id is a key of the checked registry.
     const edition = Object.hasOwn(CAROUSEL_CHARACTERS, declaration[1]!)
       ? CAROUSEL_CHARACTERS[declaration[1]! as keyof typeof CAROUSEL_CHARACTERS].edition
       : Object.hasOwn(CHARACTERS, declaration[1]!)
         ? CHARACTERS[declaration[1]! as SupportedRoleId].edition
         : "unknown";
+
     const declares: string[] = [];
+
     if (/\bnightStep\s*:/.test(source)) declares.push("nightStep");
+
     if (/\bfirstNightStep\s*:/.test(source)) declares.push("firstNightStep");
+
     if (/\bdeathStep\s*:/.test(source)) declares.push("deathStep");
+
     if (/\bonDeath\s*:/.test(source)) declares.push("onDeath");
+
     for (const kind of capabilityKinds(source)) declares.push("capability:" + kind);
     facts.push({ id: declaration[1]!, edition, declares });
   }
+
   return facts;
 }
 
@@ -98,12 +113,15 @@ export function roleModules(): ModuleFacts[] {
 export function capabilityKinds(source: string): string[] {
   const start = source.indexOf("capabilities:");
   const open = start === -1 ? -1 : source.indexOf("[", start);
+
   if (open === -1) return [];
   const kinds: string[] = [];
   // Nesting inside the array: an element object is depth 1.
   let depth = 0;
+
   for (let index = open + 1; index < source.length; index += 1) {
     const char = source[index]!;
+
     if (char === "/" && source[index + 1] === "/") {
       const end = source.indexOf("\n", index);
       index = end === -1 ? source.length : end;
@@ -112,6 +130,7 @@ export function capabilityKinds(source: string): string[] {
       index = end === -1 ? source.length : end + 1;
     } else if (char === '"' || char === "'" || char === "`") {
       index += 1;
+
       while (index < source.length && source[index] !== char) {
         index += source[index] === "\\" ? 2 : 1;
       }
@@ -122,38 +141,48 @@ export function capabilityKinds(source: string): string[] {
       depth -= 1;
     } else if (depth === 1 && !/[\w$.]/.test(source[index - 1] ?? "")) {
       const match = /^kind\s*:\s*"([a-z-]+)"/.exec(source.slice(index, index + 64));
+
       if (match) {
         kinds.push(match[1]!);
         index += match[0].length - 1;
       }
     }
   }
+
   return [...new Set(kinds)];
 }
 
 export function ruleRows(roleId: string): RuleRow[] {
   let source: string;
+
   try {
     source = read(join("rules", "roles", `${roleId}.json`));
   } catch {
     return [];
   }
+
+  // SAFETY: rules/roles/*.json is generated with rules carrying id, level and revision.
   const doc = JSON.parse(source) as {
     rules: Array<{ id: string; level: string; revision: string }>;
   };
+
   return doc.rules.map((rule) => ({ id: rule.id, level: rule.level, revision: rule.revision }));
 }
 
 export function engineLocations(roleId: string): string[] {
   const needle = new RegExp(`"${roleId}"`);
   const locations: string[] = [];
+
   for (const coordinator of COORDINATORS) {
     const lines = read(coordinator.file).split("\n");
     let count = 0;
+
     for (const line of lines) {
       if (line.trimStart().startsWith("//")) continue;
+
       if (needle.test(line)) count += 1;
     }
+
     if (count)
       locations.push(
         coordinator.file.replace("src/core/engine/", "").replace("src/core/model/", "model/") +
@@ -161,15 +190,20 @@ export function engineLocations(roleId: string): string[] {
           count,
       );
   }
+
   return locations;
 }
 
 export function ownerOf(facts: ModuleFacts | undefined, locations: string[]): string {
   if (!facts) return "missing module";
   const capability = facts.declares.some((item) => item.startsWith("capability:"));
+
   if (capability && locations.length) return "capability + engine reference";
+
   if (capability) return "capability";
+
   if (locations.length) return "engine branch";
+
   return "declarative (shared mechanic)";
 }
 
@@ -197,10 +231,12 @@ export function renderLedger(): string {
   lines.push("");
   const counts = { capability: 0, mixed: 0, branch: 0, declarative: 0, missing: 0 };
   const rows: string[] = [];
+
   for (const facts of modules) {
     const locations = engineLocations(facts.id);
     const rules = ruleRows(facts.id);
     const owner = ownerOf(facts, locations);
+
     if (owner === "capability") counts.capability += 1;
     else if (owner === "capability + engine reference") counts.mixed += 1;
     else if (owner === "engine branch") counts.branch += 1;
@@ -219,6 +255,7 @@ export function renderLedger(): string {
       ].join(" | ") + " |",
     );
   }
+
   lines.push("## Summary");
   lines.push("");
   lines.push("| Owner | Roles |");
@@ -240,32 +277,40 @@ export function renderLedger(): string {
   lines.push("");
   lines.push("| File | Shared mechanic |");
   lines.push("| --- | --- |");
+
   for (const coordinator of COORDINATORS) {
     lines.push("| `" + coordinator.file + "` | " + coordinator.owns + " |");
   }
+
   lines.push("");
   lines.push("A role literal in a coordinator is the remaining migration debt. Every");
   lines.push("exception must either move into a typed capability or carry a pinned");
   lines.push("source justification in the role dossier.");
   lines.push("");
+
   return lines.join("\n");
 }
 
 const invokedDirectly = process.argv[1] === fileURLToPath(import.meta.url);
+
 if (invokedDirectly) {
   const document = renderLedger();
+
   if (process.argv.includes("--check")) {
     let current = "";
+
     try {
       current = readFileSync(output, "utf8");
     } catch {
       console.error("Role ownership ledger is missing: run node scripts/role-ownership.ts");
       process.exit(1);
     }
+
     if (current !== document) {
       console.error("Role ownership ledger is stale: run node scripts/role-ownership.ts");
       process.exit(1);
     }
+
     console.log("Role ownership ledger is current.");
   } else {
     writeFileSync(output, document);

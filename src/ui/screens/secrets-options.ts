@@ -3,6 +3,7 @@
 // character held by a registering Spy or Recluse; the screen must offer the
 // same options. Pure functions, so the rules stay testable without a DOM.
 import { ALL_ROLES, roleTeam } from "../../core/model/rules.ts";
+import { isExternalRecord } from "../../core/model/external.ts";
 import type { RoleId, Team } from "../../core/model/types.ts";
 
 export interface PlayerRole {
@@ -22,10 +23,8 @@ export function librarianZeroLegal(players: readonly PlayerRole[]): boolean {
  * held for the Washerwoman or the Investigator is no answer, so their editor
  * keeps the fields the host prepares one with.
  */
-export function zeroShown(roleId: string, stored: unknown): boolean {
-  return (
-    roleId === "librarian" && typeof stored === "object" && stored !== null && "zero" in stored
-  );
+export function zeroShown(roleId: string, stored: ExternalValue): boolean {
+  return roleId === "librarian" && isExternalRecord(stored) && "zero" in stored;
 }
 
 /**
@@ -53,16 +52,19 @@ export function infoRoleChoices({
 }): RoleId[] {
   if (forDrunk) return ALL_ROLES.filter((id) => roleTeam(id) === team);
   const choices = held.filter((id) => roleTeam(id) === team);
+
   // The engine accepts a not-in-play character only while the registering Spy
   // or Recluse is one of the two chosen players, so the pair decides.
   const registering = pairRoles.some((roleId) =>
     team === "minion" ? roleId === "recluse" : roleId === "spy",
   );
+
   if (registering || revolutionaryCandidate) {
     for (const id of scriptRoles) {
       if (roleTeam(id) === team && !held.includes(id) && !choices.includes(id)) choices.push(id);
     }
   }
+
   return choices;
 }
 
@@ -76,6 +78,7 @@ export function obligationDone(id: string, problems: ReadonlyArray<{ code: strin
     return !problems.some(
       (problem) => problem.code === "herring" || problem.code === "herring-team",
     );
+
   return !problems.some(
     (problem) =>
       problem.code === "info-" + id ||
@@ -98,11 +101,14 @@ export function reminderRows(
 ): ReminderRow[] {
   const rows: ReminderRow[] = [];
   const seen = new Set<string>();
+
   for (const roleId of roles) {
     if (seen.has(roleId)) continue;
     seen.add(roleId);
     const tokens = reminders[roleId] ?? [];
+
     if (tokens.length) rows.push({ roleId, name: nameOf(roleId), tokens });
   }
+
   return rows;
 }

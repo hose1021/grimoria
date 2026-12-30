@@ -36,8 +36,12 @@ const OUT_EN = join(ROOT, "public", "assets", "data", "tips.json");
 const OUT_RU = join(ROOT, "public", "assets", "data", "tips.ru.json");
 const OUT_AZ = join(ROOT, "public", "assets", "data", "tips.az.json");
 
+interface Aliases {
+  [pageName: string]: string;
+}
+
 /** Wiki page names that differ from the catalog id. */
-const ALIAS: Record<string, string> = {
+const ALIAS: Aliases = {
   "al-hadikhia": "alhadikhia",
   bounty_hunter: "bountyhunter",
   "devil's_advocate": "devilsadvocate",
@@ -55,8 +59,12 @@ const ALIAS: Record<string, string> = {
   town_crier: "towncrier",
 };
 
+interface NonRoles {
+  [pageName: string]: true | undefined;
+}
+
 /** Pages that carry rules but no role advice. */
-const NOT_ROLES: Record<string, true> = {
+const NOT_ROLES: NonRoles = {
   Bad_Moon_Rising: true,
   Glossary: true,
   Rules_Explanation: true,
@@ -85,43 +93,55 @@ function plain(value: string): string {
 function section(body: string | undefined): TipItem[] {
   if (!body) return [];
   const items: TipItem[] = [];
+
   for (const raw of body.split("\n")) {
     const line = raw.trim();
+
     if (line.startsWith("**")) {
       const parent = items.at(-1);
+
       if (parent) (parent.subs ??= []).push(plain(line.replace(/^\*+/, "")));
       continue;
     }
+
     if (!line.startsWith("*")) continue;
     const text = plain(line.replace(/^\*+/, ""));
+
     if (text.length > 10) items.push({ text });
   }
+
   return items;
 }
 
-function wikiTips(wiki: string): Record<string, RoleSource> {
+function wikiTips(wiki: string) {
   const tips: Record<string, RoleSource> = {};
+
   for (const file of readdirSync(wiki)) {
     if (!file.endsWith(".wikitext")) continue;
     const page = file.split(".")[0]!;
+
     if (NOT_ROLES[page]) continue;
     const text = readFileSync(join(wiki, file), "utf8");
     const play = section(PLAY.exec(text)?.[1]);
+
     if (play.length === 0) throw new Error(`${file} has no Tips & Tricks section`);
     tips[ALIAS[page.toLowerCase()] ?? page.toLowerCase()] = {
       play,
       bluff: section(BLUFF.exec(text)?.[1]),
     };
   }
+
   return tips;
 }
 
 /** Move the picked tip to `main`, keeping the wiki order of the rest. */
-function withMain(source: Record<string, RoleSource>, mains: Record<string, number>): Tips {
+function withMain(source: Record<string, RoleSource>, mains: Record<string, number>) {
   const tips: Tips = {};
+
   for (const [id, entry] of Object.entries(source)) {
     const index = mains[id] ?? 0;
     const chosen = entry.play[index];
+
     if (!chosen) throw new Error(`${id} has no tip ${index}`);
     tips[id] = {
       main: chosen.text,
@@ -129,6 +149,7 @@ function withMain(source: Record<string, RoleSource>, mains: Record<string, numb
       bluff: entry.bluff,
     };
   }
+
   return tips;
 }
 
@@ -140,11 +161,14 @@ function assertMirror(
 ): void {
   if (Object.keys(english).sort().join() !== Object.keys(translated).sort().join())
     throw new Error(`the ${label} tips cover different roles`);
+
   for (const [id, source] of Object.entries(english)) {
     const copy = translated[id]!;
+
     for (const kind of ["play", "bluff"] as const) {
       if (source[kind].length !== copy[kind].length)
         throw new Error(`${id} ${kind}: ${copy[kind].length} of ${source[kind].length}`);
+
       for (const [at, item] of source[kind].entries())
         if ((item.subs?.length ?? 0) !== (copy[kind][at]!.subs?.length ?? 0))
           throw new Error(`${id} ${kind}[${at}]: nested bullets differ`);
@@ -153,22 +177,28 @@ function assertMirror(
 }
 
 function main(): void {
+  // SAFETY: docs/tips/mains.json is the reviewed role-to-tip-index map.
   const mains = JSON.parse(readFileSync(MAINS, "utf8")) as Record<string, number>;
   const english = wikiTips(WIKI);
+  // SAFETY: docs/tips/ru.json and az.json mirror the wiki role sources by construction.
   const russian = JSON.parse(readFileSync(RU, "utf8")) as Record<string, RoleSource>;
+  // SAFETY: docs/tips/az.json mirrors the wiki role sources by construction.
   const azerbaijani = JSON.parse(readFileSync(AZ, "utf8")) as Record<string, RoleSource>;
   assertMirror(english, russian, "Russian");
   assertMirror(english, azerbaijani, "Azerbaijani");
+
   const shipped = {
     en: withMain(english, mains),
     ru: withMain(russian, mains),
     az: withMain(azerbaijani, mains),
   };
+
   const files = [
     { path: OUT_EN, text: JSON.stringify({ roles: shipped.en }) + "\n" },
     { path: OUT_RU, text: JSON.stringify({ roles: shipped.ru }) + "\n" },
     { path: OUT_AZ, text: JSON.stringify({ roles: shipped.az }) + "\n" },
   ];
+
   if (process.argv.includes("--check")) {
     const stale = files.filter(({ path, text }) => {
       try {
@@ -177,19 +207,23 @@ function main(): void {
         return true;
       }
     });
+
     if (stale.length) {
       for (const { path } of stale) console.error(`Stale tips dataset: ${path}`);
       console.error("Run npm run tips to regenerate the tips datasets.");
       process.exitCode = 1;
+
       return;
     }
   } else {
     for (const { path, text } of files) writeFileSync(path, text);
   }
+
   const total = Object.values(shipped.en).reduce(
     (sum, entry) => sum + entry.play.length + 1 + entry.bluff.length,
     0,
   );
+
   console.log(`Tips: ${Object.keys(shipped.en).length} roles, ${total} entries`);
 }
 

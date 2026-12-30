@@ -10,21 +10,27 @@ type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem" | "key" | 
 
 export function createLocalGameStorage(target?: StorageLike): GameStorage {
   const storage = () => target ?? localStorage;
+
   const fallbacks = (): { key: string; value: string }[] =>
     LEGACY_KEYS.flatMap((key) => {
       const value = storage().getItem(key);
+
       return value ? [{ key, value }] : [];
     });
+
   // Separate windows can both observe an unused timestamp before either writes.
   // The numeric suffix keeps recovery keys compatible with existing backups.
   const writer = Math.floor(Math.random() * Number.MAX_SAFE_INTEGER)
     .toString()
     .padStart(16, "0");
+
   return {
     read() {
       const raw = storage().getItem(STORAGE_KEY);
+
       if (!raw) return null;
-      return JSON.parse(raw) as unknown;
+
+      return JSON.parse(raw);
     },
     readRaw() {
       return storage().getItem(STORAGE_KEY);
@@ -38,14 +44,19 @@ export function createLocalGameStorage(target?: StorageLike): GameStorage {
     backup(text: string) {
       try {
         const disk = storage();
+
         for (let index = 0; index < disk.length; index++) {
           const key = disk.key(index);
+
           if (key?.startsWith(BACKUP_PREFIX) && disk.getItem(key) === text) return key;
         }
+
         let timestamp = Date.now();
+
         while (disk.getItem(BACKUP_PREFIX + timestamp + writer) !== null) timestamp++;
         const key = BACKUP_PREFIX + timestamp + writer;
         disk.setItem(key, text);
+
         return key;
       } catch {
         return null;
@@ -59,10 +70,13 @@ export function createLocalGameStorage(target?: StorageLike): GameStorage {
     },
     watch(listener) {
       if (typeof window === "undefined") return () => {};
+
       const handler = (event: StorageEvent) => {
         if (event.key === STORAGE_KEY) listener();
       };
+
       window.addEventListener("storage", handler);
+
       return () => window.removeEventListener("storage", handler);
     },
   };

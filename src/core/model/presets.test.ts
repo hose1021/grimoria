@@ -17,11 +17,13 @@ import {
   isMixedEdition,
   roleTeam,
 } from "./rules.ts";
+import { isString } from "./external.ts";
 
 const COUNTS = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
 
 test("all 99 official presets pass bag validation", () => {
   let checked = 0;
+
   for (const scriptId of ["tb", "bmr", "snv"]) {
     for (const count of COUNTS) {
       for (let variant = 0; variant < 3; variant += 1) {
@@ -37,11 +39,13 @@ test("all 99 official presets pass bag validation", () => {
       }
     }
   }
+
   assert.equal(checked, 99);
 });
 
 test("the AL VS AL 2.3 presets give three legal bags at every player count", () => {
   let checked = 0;
+
   for (const count of COUNTS) {
     for (let variant = 0; variant < 3; variant += 1) {
       const bag = presetBag("alvsal", count, variant);
@@ -56,6 +60,7 @@ test("the AL VS AL 2.3 presets give three legal bags at every player count", () 
       checked += 1;
     }
   }
+
   assert.equal(checked, 33);
 });
 
@@ -66,6 +71,7 @@ test("the community scenarios have three legal presets at their supported counts
   ] as const) {
     for (const count of counts) {
       const seen = new Set<string>();
+
       for (let variant = 0; variant < 3; variant += 1) {
         const bag = presetBag(scriptId, count, variant);
         assert.ok(bag, `${scriptId} ${count} variant ${variant} is missing`);
@@ -83,6 +89,7 @@ test("the community scenarios have three legal presets at their supported counts
 
 test("the Catfishing presets give three legal bags at every player count", () => {
   let checked = 0;
+
   for (const count of COUNTS) {
     for (let variant = 0; variant < 3; variant += 1) {
       const bag = presetBag("catfishing", count, variant);
@@ -96,14 +103,17 @@ test("the Catfishing presets give three legal bags at every player count", () =>
       checked += 1;
     }
   }
+
   assert.equal(checked, 33);
 });
 
 test("every official preset has the exact count, pool membership and team composition", () => {
   for (const scriptId of ["tb", "bmr", "snv", "alvsal", "catfishing"]) {
     const pool = new Set(PRESET_POOLS[scriptId]);
+
     for (const count of COUNTS) {
       const seen = new Set();
+
       for (let variant = 0; variant < 3; variant += 1) {
         const bag = presetBag(scriptId, count, variant);
         assert.ok(bag, `${scriptId} ${count} variant ${variant} is missing`);
@@ -113,6 +123,7 @@ test("every official preset has the exact count, pool membership and team compos
           count,
           `${scriptId} ${count}/${variant} repeats a role`,
         );
+
         for (const id of bag.roles) assert.ok(pool.has(id), `${id} is outside ${scriptId}`);
         assert.deepEqual(
           bagCounts(bag.roles),
@@ -120,10 +131,12 @@ test("every official preset has the exact count, pool membership and team compos
           `${scriptId} ${count}/${variant}`,
         );
         assert.equal(bag.bluffs.length, count >= 7 ? 3 : 0);
+
         for (const bluff of bag.bluffs) {
           assert.ok(pool.has(bluff));
           assert.ok(!bag.roles.includes(bluff));
         }
+
         assert.notEqual(
           seen.has(bag.roles.slice().sort().join(",")),
           true,
@@ -159,11 +172,13 @@ test("official presets derive the Drunk, Lunatic and Evil Twin secrets", () => {
 test("custom suggestions produce three distinct legal bags at every count for every edition pool", () => {
   for (const scriptId of ["tb", "bmr", "snv"]) {
     const pool = PRESET_POOLS[scriptId];
+
     for (const count of COUNTS) {
       const { suggestions, problems } = customSuggestions(count, pool);
       assert.deepEqual(problems, [], `${scriptId} ${count}: ${JSON.stringify(problems)}`);
       assert.equal(suggestions.length, 3, `${scriptId} ${count}`);
       const seen = new Set();
+
       for (const bag of suggestions) {
         assert.equal(bag.roles.length, count);
         assert.equal(new Set(bag.roles).size, count);
@@ -181,6 +196,7 @@ test("custom suggestions produce three distinct legal bags at every count for ev
         );
         seen.add(bag.roles.slice().sort().join(","));
       }
+
       assert.equal(seen.size, 3, `${scriptId} ${count} bags must differ`);
     }
   }
@@ -200,15 +216,11 @@ test("a pool that cannot fill three distinct bags explains the shortfall", () =>
   const tiny = ["chef", "empath", "monk", "poisoner", "imp"];
   const five = customSuggestions(5, tiny);
   assert.equal(five.suggestions.length, 1);
-  assert.ok(
-    five.problems.every((problem) => typeof problem !== "string" && problem.code === "duplicate"),
-  );
+  assert.ok(five.problems.every((problem) => !isString(problem) && problem.code === "duplicate"));
 
   const six = customSuggestions(6, tiny);
   assert.equal(six.suggestions.length, 0);
-  assert.ok(
-    six.problems.every((problem) => typeof problem !== "string" && problem.code === "no-outsiders"),
-  );
+  assert.ok(six.problems.every((problem) => !isString(problem) && problem.code === "no-outsiders"));
 });
 
 test("a mixed-edition pool never generates a dealable suggestion", () => {
@@ -242,6 +254,7 @@ test("count changes preserve manual choices and only trim what no longer fits", 
     roles: ["chef", "empath", "poisoner", "imp"],
     pool: PRESET_POOLS.tb,
   });
+
   assert.deepEqual(grown, ["chef", "empath", "poisoner", "imp"], "growing never invents choices");
 });
 
@@ -258,6 +271,7 @@ test("official presets do not change the count table", () => {
     const [townsfolk, outsider, minion, demon] = COMPOSITION[count];
     assert.equal(townsfolk + outsider + minion + demon, count);
     assert.equal(demon, 1);
+
     for (const team of TEAMS) assert.ok(Number.isInteger(COMPOSITION[count][TEAMS.indexOf(team)]));
   }
 });

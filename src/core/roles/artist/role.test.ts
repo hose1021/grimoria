@@ -13,6 +13,7 @@ test("the Artist day action validates the private exchange before spending the q
       answer,
     });
   }
+
   for (const [question, answer] of [
     ["  ", "yes"],
     ["Is the Demon here?", "maybe"],
@@ -21,6 +22,7 @@ test("the Artist day action validates the private exchange before spending the q
     assert.ok(!invalid.ok);
     assert.equal(invalid.errorCode, "error.61");
   }
+
   const spent = action.resolve({ spent: true, question: "", answer: "" });
   assert.ok(!spent.ok);
   assert.equal(spent.errorCode, "error.60");

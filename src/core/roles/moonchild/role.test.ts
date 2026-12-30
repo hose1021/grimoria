@@ -10,12 +10,14 @@ function game(): GameState {
   state.players["1"].roleId = "philosopher";
   state.players["2"].roleId = "clockmaker";
   state.players["3"].roleId = "dreamer";
+
   return state;
 }
 
 function actorOf(state: GameState) {
   const actor = nightStepFor(role, 2)?.actor;
   assert.ok(actor, "the Moonchild declares an actor");
+
   return actor(state, 2);
 }
 

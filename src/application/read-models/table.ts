@@ -3,6 +3,7 @@ import {
   usesNativeCatfishingAcquisition,
 } from "../../core/engine/catfishing-acquired.ts";
 import { givenIsLegal } from "../../core/engine/host-choice.ts";
+import { isExternalRecord, isString } from "../../core/model/external.ts";
 import {
   encodeRevolutionaryRegistration,
   automaticRevolutionary,
@@ -92,6 +93,7 @@ export function progressProjection(state: GameState): { done: number; total: num
 /** Living players a nomination may start from; a registered-dead Zombuul cannot nominate. */
 export function nominatorChoices(state: GameState): Player[] {
   const awake = bansheeAwake(state);
+
   return orderedPlayers(state).filter((player) => registersAlive(player) || player.id === awake);
 }
 
@@ -110,6 +112,7 @@ export type RegistrationChoice = {
 };
 
 export { createdDemonDeathTarget as deathSourceTarget } from "../../core/engine/sv.ts";
+
 export { klutzEntryContext as klutzEntryProjection } from "../../core/engine/index.ts";
 
 /** Options the table supports and the engine will accept at this moment. */
@@ -119,18 +122,22 @@ export function registrationChoicesProjection(
   targets: readonly string[] = [],
 ): RegistrationChoice[] {
   const type = vortoxBalloonistType(state, step);
+
   if (type) {
     return orderedPlayers(state).flatMap((player) =>
       registrationError(state, { [player.id]: type }, type) ? [] : [{ player, value: type }],
     );
   }
+
   const alignment =
     step.roleId === "chef" ||
     (step.roleId === "noble" && !!state.setup.revolutionary) ||
     step.roleId === "empath" ||
     step.roleId === "seamstress" ||
     (step.roleId === "bountyhunter" && vortoxFalsifies(state, step.roleId));
+
   const demon = step.roleId === "fortuneteller";
+
   const ordinary =
     alignment || demon
       ? orderedPlayers(state).flatMap((player) => {
@@ -142,18 +149,24 @@ export function registrationChoicesProjection(
               : alignment && player.roleId === "spy"
                 ? "good"
                 : null;
+
           return value && !registrationError(state, { [player.id]: value })
             ? [{ player, value }]
             : [];
         })
       : [];
+
   const choices: RegistrationChoice[] = [...ordinary];
+
   if (!state.setup.revolutionary || state.setup.revolutionary.spent) return choices;
+
   for (const id of state.setup.revolutionary.pair) {
     const player = playerById(state, id);
+
     if (!player) continue;
     const opposite = realTeamOf(player) === "good" ? "evil" : "good";
     const values = [encodeRevolutionaryRegistration(null, opposite)];
+
     for (const roleId of state.script.roles) {
       if (roleId === player.roleId) continue;
       values.push(
@@ -161,11 +174,13 @@ export function registrationChoicesProjection(
         encodeRevolutionaryRegistration(roleId, opposite),
       );
     }
+
     for (const value of values) {
       if (!revolutionaryRegistrationError(state, step, targets, { [id]: value }))
         choices.push({ player, value });
     }
   }
+
   return choices;
 }
 
@@ -178,7 +193,9 @@ export function abnormalLedgerConsumer(state: GameState): boolean {
   const queued = state.night.queue.some(
     (step) => !step.done && !step.skipped && step.roleId === "mathematician",
   );
+
   if (queued) return true;
+
   return orderedPlayers(state).some(
     (player) => player.alive && hasAbility(player, "mathematician"),
   );
@@ -197,6 +214,7 @@ export interface TableProjection {
 export function tableProjection(state: GameState): TableProjection {
   const living = livingPlayers(state).length;
   const step = currentStep(state);
+
   return {
     step,
     skippable: step ? canSkipStep(state, step) : false,
@@ -229,7 +247,9 @@ export function artistProjection(state: GameState): ArtistProjection | null {
   const player = orderedPlayers(state).find(
     (candidate) => candidate.alive && hasAbility(candidate, "artist"),
   );
+
   if (!player) return null;
+
   return {
     playerId: player.id,
     used: Boolean(player.used.artist),
@@ -249,11 +269,14 @@ export function fishermanRevolutionaryChoices(
   )
     return [];
   const choices: RegistrationChoice[] = [];
+
   for (const id of state.setup.revolutionary.pair) {
     const player = playerById(state, id);
+
     if (!player) continue;
     const opposite = realTeamOf(player) === "good" ? "evil" : "good";
     choices.push({ player, value: encodeRevolutionaryRegistration(null, opposite) });
+
     for (const roleId of state.script.roles)
       if (roleId !== player.roleId) {
         choices.push(
@@ -262,8 +285,10 @@ export function fishermanRevolutionaryChoices(
         );
       }
   }
+
   return choices;
 }
+
 export function fishermanOralAdvice(state: GameState): boolean {
   return automaticRevolutionary(state.script);
 }
@@ -272,6 +297,7 @@ export function fishermanProjection(state: GameState): { playerId: string } | nu
   const player = orderedPlayers(state).find(
     (candidate) => candidate.alive && hasAbility(candidate, "fisherman"),
   );
+
   return player && !player.used.fisherman ? { playerId: player.id } : null;
 }
 
@@ -279,6 +305,7 @@ export function alsaahirProjection(state: GameState): { playerId: string } | nul
   const player = orderedPlayers(state).find(
     (candidate) => candidate.alive && hasAbility(candidate, "alsaahir"),
   );
+
   return player && player.used.alsaahirDay !== state.day.number ? { playerId: player.id } : null;
 }
 
@@ -290,6 +317,7 @@ export interface AmnesiacProjection {
 /** Each living Amnesiac holder, including a Philosopher or Cannibal who has it. */
 export function amnesiacProjections(state: GameState): AmnesiacProjection[] {
   if (isManualScript(state.script)) return [];
+
   return orderedPlayers(state)
     .filter((player) => player.alive && hasAbility(player, "amnesiac"))
     .map((player) => ({
@@ -306,6 +334,7 @@ export interface JugglerProjection {
 /** Public guesses as recorded by the Storyteller on each holder's first day. */
 export function jugglerProjections(state: GameState): JugglerProjection[] {
   if (isManualScript(state.script) || state.day.execution || state.day.ended) return [];
+
   return orderedPlayers(state)
     .filter((holder) => !holder.used.juggler && jugglerCanGuess(state, holder.id))
     .map((holder) => ({ holder, guesses: jugglerRecordFor(state, holder.id)?.guesses ?? null }));
@@ -342,6 +371,7 @@ export interface MadnessReviewProjection {
 export function madnessReviewProjection(state: GameState): MadnessReviewProjection[] {
   const due = new Set(madnessReviewsDue(state).map((effect) => effect.id));
   const seatOrder = new Map(orderedPlayers(state).map((player, index) => [player.id, index]));
+
   return (
     madnessEffects(state)
       // A token told on this night is for tomorrow: it must not offer the
@@ -400,9 +430,11 @@ export function stepProjection(
 ): StepProjection {
   const targetIds = input.targetIds || [];
   const ids = [step.actorId || "", ...targetIds];
+
   const options = input.registrations
     ? { targetIds, registrations: input.registrations, roleId: input.roleId ?? null }
     : { targetIds, roleId: input.roleId ?? null };
+
   const actorImpaired = step.actorId ? isImpaired(state, step.actorId) : false;
   // A Sects & Violets Demon kills the player it chose (Fang Gu r3320). Only
   // the chosen targets are legal, a living unprotected target must die, and an
@@ -415,19 +447,23 @@ export function stepProjection(
   const at = currentAt(state);
   const attackState = projectShabalothRegurgitation(state, step, input.resurrectId);
   const regurgitating = attackState !== state;
+
   const defaultDeaths = step.bmr
     ? bmrKillableTargets(attackState, step, at, targetIds)
     : target && target.alive && !actorImpaired
       ? [target.id]
       : [];
+
   const needsRedirect = mayorRedirectNeeded(state, step, targetIds[0] || "");
   const resolvingSvMayor = svDemon && needsRedirect;
+
   const mandatory =
     svDemon &&
     defaultDeaths.length === 1 &&
     Boolean(step.actorId) &&
     !protectionFor(state, target!.id, at) &&
     !bmrCannotDie(state, target!.id, at, { cause: "ability", demonAttack: true });
+
   return {
     info: infoForStep(state, step, options),
     effects: activeEffects(state, null).filter(
@@ -457,7 +493,9 @@ export function stepProjection(
 /** The host must redirect only a demon attack that would kill a Mayor. */
 export function mayorRedirectNeeded(state: GameState, step: NightStep, targetId: string): boolean {
   if (step.sv) return svMayorRedirectNeeded(state, step, targetId);
+
   if (step.roleId !== "imp") return false;
+
   return attackNeedsRedirect(state, { attackerId: step.actorId || "", targetId });
 }
 
@@ -487,20 +525,26 @@ export interface SeatProjection {
 function sourceRoleOf(state: GameState, sourceId: string | null | undefined): RoleId | null {
   if (!sourceId) return null;
   const player = playerById(state, String(sourceId));
+
   return player && player.roleId ? player.roleId : null;
 }
 
 export function seatProjection(state: GameState, playerId: string): SeatProjection {
   const protection = protectionFor(state, playerId);
   const drunkEffect = bmrDrunkEffect(state, playerId);
+
   const effects = activeEffects(state, null).filter(
     (effect) => effect.targetId != null && String(effect.targetId) === playerId,
   );
+
   const poisonEffect = effects.find((effect) => effect.kind === "poison");
+
   const madnessOfSeat = madnessEffects(state).filter(
     (effect) => effect.targetId != null && String(effect.targetId) === playerId,
   );
+
   const player = playerById(state, playerId);
+
   return {
     impaired: isImpaired(state, playerId),
     drunk:
@@ -516,7 +560,7 @@ export function seatProjection(state: GameState, playerId: string): SeatProjecti
     poisonSourceRoleId: sourceRoleOf(state, poisonEffect && poisonEffect.sourceId),
     protectionSourceRoleId: sourceRoleOf(state, protection && protection.sourceId),
     madness: madnessOfSeat.map((effect) => ({
-      roleId: typeof effect.roleId === "string" ? (effect.roleId as RoleId) : null,
+      roleId: isString(effect.roleId) ? effect.roleId : null,
       outsider: effect.madness === "mutant",
     })),
   };
@@ -530,6 +574,7 @@ export function poisonChoicesProjection(
 ): string[] {
   if (redirectId && redirectId !== "none")
     return redirectedVigormortisPoisonChoices(state, redirectId);
+
   return vigormortisPoisonChoices(state, deathIds[0]);
 }
 
@@ -542,17 +587,22 @@ export function resurrectChoices(state: GameState, step: NightStep, targetIds: s
   const dead = orderedPlayers(state)
     .filter((player) => !player.alive)
     .map((player) => player.id);
+
   if (step.roleId === "professor") {
     return dead.filter((id) => targetIds.includes(id));
   }
+
   if (step.roleId === "shabaloth") {
     if (usesOrdinaryShabalothRegurgitation(state))
       return shabalothRegurgitationChoices(state, step);
     const used = (step.actorId ? playerById(state, step.actorId) : null)?.used;
+
     if (!used || Number(used.shabalothTargetsNight) !== state.night.number - 1) return [];
     const previous = Array.isArray(used.shabalothTargets) ? used.shabalothTargets.map(String) : [];
+
     return dead.filter((id) => previous.includes(id));
   }
+
   return dead;
 }
 
@@ -562,20 +612,23 @@ export function shownRoleChoices(state: GameState, playerId: string): RoleId[] {
 }
 
 export type { InfoResult } from "../../core/engine/index.ts";
+
 export { targetBounds } from "../../core/engine/index.ts";
+
 export type { TargetBounds } from "../../core/engine/index.ts";
 
-export function setupProjection(state: GameState): { errors: SetupProblem[] } {
+export function setupProjection(state: GameState) {
   return { errors: setupErrors(state) };
 }
 
-export function secretsProjection(state: GameState): { errors: SetupProblem[] } {
+export function secretsProjection(state: GameState) {
   return { errors: secretsErrors(state) };
 }
 
 /** Private Storyteller choice triggered by a working daytime death. */
 export function daySweetheartProjection(state: GameState) {
   const pending = pendingDaySweetheart(state);
+
   return pending
     ? { key: pending.key, actor: pending.actor, choices: orderedPlayers(state) }
     : null;
@@ -607,11 +660,14 @@ export function barberPromptProjection(
 ): BarberPromptProjection | null {
   if (state.phase !== "night" || state.winner) return null;
   const step = currentStep(state);
+
   if (!step || step.roleId !== "barber" || step.done || step.skipped) return null;
   const demons = livingPlayers(state).filter((player) => isDemonPlayer(state, player));
   const demon = actingDemonId ? demons.find((player) => player.id === actingDemonId) : demons[0];
+
   if (!demon) return null;
   const players = orderedPlayers(state);
+
   return {
     stepKey: step.key,
     demons,
@@ -622,6 +678,7 @@ export function barberPromptProjection(
 
 export function moonchildSpyRegistrationAllowed(state: GameState, targetId: string): boolean {
   const target = playerById(state, targetId);
+
   return (
     automaticRevolutionary(state.script) &&
     target?.roleId === "spy" &&
@@ -645,10 +702,12 @@ export function informationDraftProjection(
     stored.kind !== info.kind ||
     (!info.impaired && stored.answerText) ||
     (info.kind === "player" && info.falsifiedSuffix && stored.answerText) ||
+    !isExternalRecord(stored) ||
     !givenIsLegal(info, stored, state)
   )
     return undefined;
   const answer: InfoResult = { ...info, needsChoice: false };
+
   if (
     stored.kind === "number" ||
     stored.kind === "yes-no" ||
@@ -656,19 +715,26 @@ export function informationDraftProjection(
     stored.kind === "alignment"
   )
     answer.value = stored.value;
+
   if (stored.kind === "character" || stored.kind === "one-of-two" || stored.kind === "role") {
     if (stored.roleId !== undefined) answer.roleId = stored.roleId;
+
     if (stored.kind === "one-of-two") {
       if (stored.zero !== undefined) answer.zero = stored.zero;
       else delete answer.zero;
+
       if (stored.pair !== undefined) answer.pair = stored.pair;
       else delete answer.pair;
     }
   }
+
   if ((stored.kind === "role-pair" || stored.kind === "player-pair") && stored.pair)
     answer.pair = stored.pair;
+
   if (stored.kind === "note" && stored.text !== undefined) answer.text = stored.text;
+
   if (info.impaired && stored.answerText) answer.answerText = stored.answerText;
+
   return answer;
 }
 

@@ -34,7 +34,7 @@ export interface NightStepSpec {
     context?: { readonly perHolderJugglerDays: boolean; readonly gainedThisNight: boolean },
   ) => Player | null;
   /** Extra step fields. Absent means none. */
-  readonly extra?: (state: GameState, night: number) => Record<string, unknown>;
+  readonly extra?: (state: GameState, night: number) => ExternalRecord;
 }
 
 export interface RoleDeathEvent {

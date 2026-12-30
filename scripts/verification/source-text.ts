@@ -28,7 +28,7 @@ interface Scanned {
 // which the `>` entry reads as a regex start inside a template. Both only mask
 // characters as non-code, never manufacture a declaration, so a missed test is
 // reported by `test-index.ts --check` as removed rather than silently accepted.
-const REGEX_AFTER_CHAR: Record<string, true> = {
+const REGEX_AFTER_CHAR = {
   "(": true,
   ",": true,
   "=": true,
@@ -50,7 +50,8 @@ const REGEX_AFTER_CHAR: Record<string, true> = {
   "~": true,
   "^": true,
 };
-const REGEX_AFTER_WORD: Record<string, true> = {
+
+const REGEX_AFTER_WORD = {
   return: true,
   typeof: true,
   instanceof: true,
@@ -69,11 +70,15 @@ const REGEX_AFTER_WORD: Record<string, true> = {
 
 function startsRegex(previous: string): boolean {
   const tail = previous.replace(/\s+$/, "");
+
   if (!tail) return true;
   const last = tail[tail.length - 1];
-  if (REGEX_AFTER_CHAR[last]) return true;
+
+  if (Object.hasOwn(REGEX_AFTER_CHAR, last)) return true;
   const word = /([A-Za-z_$][\w$]*)$/.exec(tail);
-  return word ? REGEX_AFTER_WORD[word[1]] === true : false;
+  const token = word?.[1];
+
+  return token !== undefined && Object.hasOwn(REGEX_AFTER_WORD, token);
 }
 
 /**
@@ -82,17 +87,22 @@ function startsRegex(previous: string): boolean {
  */
 function regexEnd(text: string, start: number): number {
   let inClass = false;
+
   for (let index = start + 1; index < text.length; index += 1) {
     const char = text[index];
+
     if (char === "\n") return -1;
+
     if (char === "\\") {
       index += 1;
       continue;
     }
+
     if (char === "[") inClass = true;
     else if (char === "]") inClass = false;
     else if (char === "/" && !inClass) return index;
   }
+
   return -1;
 }
 
@@ -101,71 +111,88 @@ function scan(text: string): Scanned {
   const commentFree: string[] = [];
   let index = 0;
   let tail = "";
+
   while (index < text.length) {
     const char = text[index];
     const next = text[index + 1];
+
     if (char === "/" && next === "/") {
       while (index < text.length && text[index] !== "\n") {
         commentFree.push(" ");
         index += 1;
       }
+
       continue;
     }
+
     if (char === "/" && next === "*") {
       while (index < text.length && !(text[index] === "*" && text[index + 1] === "/")) {
         commentFree.push(text[index] === "\n" ? "\n" : " ");
         index += 1;
       }
+
       commentFree.push("  ");
       index += 2;
       continue;
     }
+
     if (char === "/" && startsRegex(tail)) {
       const end = regexEnd(text, index);
+
       if (end !== -1) {
         while (index <= end) {
           commentFree.push(text[index]);
           code[index] = 0;
           index += 1;
         }
+
         while (index < text.length && /[a-z]/.test(text[index])) {
           commentFree.push(text[index]);
           code[index] = 0;
           index += 1;
         }
+
         // A regex ends an expression, so a following slash divides.
         tail = "/";
         continue;
       }
     }
+
     if (char === '"' || char === "'" || char === "`") {
       const quote = char;
       commentFree.push(char);
       code[index] = 0;
       index += 1;
+
       while (index < text.length) {
         const inner = text[index];
         commentFree.push(inner);
         code[index] = 0;
         index += 1;
+
         if (inner === "\\") {
           if (index < text.length) {
             commentFree.push(text[index]);
             code[index] = 0;
             index += 1;
           }
+
           continue;
         }
+
         if (inner === quote) break;
       }
+
       tail = quote;
       continue;
     }
+
     code[index] = 1;
     commentFree.push(char);
     tail = (tail + char).slice(-32);
     index += 1;
   }
+
   return { code, commentFree: commentFree.join("") };
 }
 
@@ -196,12 +223,14 @@ const DECLARATION =
 export function testDeclarations(text: string): TestDeclaration[] {
   const { code, commentFree } = scan(text);
   let suiteSkipped = false;
+
   for (const match of commentFree.matchAll(/\bdescribe\s*\.\s*(?:skip|todo)\s*\(/g)) {
     if (code[match.index ?? 0] === 1) {
       suiteSkipped = true;
       break;
     }
   }
+
   if (!suiteSkipped) {
     for (const match of commentFree.matchAll(
       /\bdescribe\s*\(\s*(["'])[^"'\n]*\1\s*,\s*\{([^}]*)\}/g,
@@ -212,6 +241,7 @@ export function testDeclarations(text: string): TestDeclaration[] {
       }
     }
   }
+
   // A body-level `t.skip()` runs part of a test and stops. The declaration
   // cannot be attributed statically, so the whole file stops being evidence.
   if (!suiteSkipped) {
@@ -222,17 +252,23 @@ export function testDeclarations(text: string): TestDeclaration[] {
       }
     }
   }
+
   const out: TestDeclaration[] = [];
+
   for (const match of text.matchAll(DECLARATION)) {
     // A declaration inside a string or comment is text about a test, not a test.
     if (code[match.index ?? 0] !== 1) continue;
     const name = match[3].trim();
+
     if (!name || name.includes("${")) continue;
     const modifier = match[1] ?? "";
     const options = match[4] ?? "";
+
     const skipped =
       suiteSkipped || modifier === "skip" || modifier === "todo" || optionsSkip(options);
+
     out.push({ name, skipped });
   }
+
   return out;
 }

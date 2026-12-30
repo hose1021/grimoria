@@ -25,6 +25,7 @@ export const role = {
             error: "Амнезиак уже делал догадку сегодня.",
           };
         const text = String(guess ?? "").trim();
+
         if (!text)
           return {
             ok: false,
@@ -32,12 +33,14 @@ export const role = {
             error: "Запишите догадку Амнезиака.",
           };
         const answer = ACCURACY.find((choice) => choice === accuracy);
+
         if (!answer)
           return {
             ok: false,
             errorCode: "error.91",
             error: "Ответ ведущего: cold, warm, hot или bingo.",
           };
+
         return { ok: true, guess: text, accuracy: answer };
       },
     },

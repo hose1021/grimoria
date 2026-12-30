@@ -36,16 +36,22 @@ const cache = new Map<string, Promise<ReferenceDataset>>();
 
 export function loadReference(url: string): Promise<ReferenceDataset> {
   const cached = cache.get(url);
+
   if (cached) return cached;
+
   const request = fetch(url)
     .then((response) => {
       if (!response.ok) throw new Error(`Reference data: ${response.status}`);
+
+      // SAFETY: The bundled reference assets are generated in the ReferenceDataset shape.
       return response.json() as Promise<ReferenceDataset>;
     })
-    .catch((error: unknown) => {
+    .catch((error) => {
       cache.delete(url);
       throw error;
     });
+
   cache.set(url, request);
+
   return request;
 }

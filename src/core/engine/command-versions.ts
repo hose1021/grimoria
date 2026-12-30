@@ -1,11 +1,13 @@
 /** New commands use the current version; recorded commands keep their behavior. */
 export const LEGACY_RULESET_VERSION = "tb-bmr-snv-2026-11-10";
+
 /**
  * The last version that answered a zero prepared for any role as the
  * Librarian's. From the next one the zero is the answer of the role that
  * declares it (Librarian r3256).
  */
 export const ANY_ROLE_ZERO_RULESET_VERSION = "tb-bmr-snv-2026-11-16";
+
 /**
  * The last version that woke a new Demon a second time on the night after a
  * night succession, and queued the wake of a heir the host named only when a
@@ -13,42 +15,49 @@ export const ANY_ROLE_ZERO_RULESET_VERSION = "tb-bmr-snv-2026-11-16";
  * once, the night of the change (Imp r3242, Scarlet Woman r3267).
  */
 export const REPEATED_DEMON_WAKE_RULESET_VERSION = "tb-bmr-snv-2026-11-17";
+
 /**
  * The last version whose Tinker step took any death the host marked, also
  * while the Tinker was drunk or poisoned. From the next one only the Tinker
  * dies there, and only while the ability works (Tinker r3282, States r1039).
  */
 export const OPEN_TINKER_STEP_RULESET_VERSION = "tb-bmr-snv-2026-11-17.1";
+
 /**
  * The last version whose Bad Moon Rising night steps took any resurrection
  * the host marked. From the next one only a step whose ability resurrects
  * brings a player back (Professor r3298, Shabaloth r3265).
  */
 export const ANY_STEP_RESURRECTS_RULESET_VERSION = "tb-bmr-snv-2026-11-17.2";
+
 /**
  * The last version whose Pit-Hag step offered arbitrary deaths before a Demon
  * was created. From the next one the step gains that control only when the
  * chosen character is a Demon (Pit-Hag r3326).
  */
 export const OPEN_PITHAG_STEP_RULESET_VERSION = "tb-bmr-snv-2026-11-17.3";
+
 /**
  * The first version whose Dreamer and Sage steps require a checked pair
  * (Dreamer r3368, Sage r3346). A command recorded before it keeps the old
  * free-text note answer, so its journal still replays.
  */
 export const INFO_PAIR_RULESET_VERSION = "tb-bmr-snv-2026-11-18";
+
 /**
  * The first version that refuses a skip of a living actor's mandatory night
  * step. A command recorded before it keeps the old skip, so its journal still
  * replays (Imp r3242, Po r3266).
  */
 export const MANDATORY_STEP_SKIP_RULESET_VERSION = "tb-bmr-snv-2026-11-19";
+
 /**
  * The first version that keeps the seat order fixed after setup. A command
  * recorded before it may reorder the seats mid-game, so its journal still
  * replays and undoes as written (SYS-LIFECYCLE-02, issue #328).
  */
 export const SEAT_ORDER_SETUP_RULESET_VERSION = "tb-bmr-snv-2026-11-20";
+
 /**
  * The first version whose one-of-two answer must name both players and, while
  * the ability works, the prepared character and pair. A command recorded
@@ -56,42 +65,49 @@ export const SEAT_ORDER_SETUP_RULESET_VERSION = "tb-bmr-snv-2026-11-20";
  * (Washerwoman r2630; Librarian r3256; Investigator r3194).
  */
 export const FULL_ONE_OF_TWO_RULESET_VERSION = "tb-bmr-snv-2026-11-20.1";
+
 /**
  * The first version whose Tinker step exists on the first night (Tinker r3282:
  * "You might die at any time"). A journal recorded before it keeps the old
  * first-night queue, so its later step keys still replay.
  */
 export const FIRST_NIGHT_TINKER_RULESET_VERSION = "tb-bmr-snv-2026-11-21";
+
 /**
  * The first version whose Evil Twin note records the typed introduction: the
  * two players and the character each other learns. A command recorded before
  * it keeps the text-only note, so its journal and undo finish as written.
  */
 export const EVIL_TWIN_SHOWN_RULESET_VERSION = "tb-bmr-snv-2026-11-21.1";
+
 /**
  * The first version that records the Demon attribution on a typed attack
  * death. Older journals kept the attacker but no `demon` flag, so replay must
  * not add one; from this version the Sage and Banshee see a real Demon attack.
  */
 export const DEMON_ATTACK_SOURCE_RULESET_VERSION = "tb-bmr-snv-2026-11-23";
+
 /**
  * The first version that records every night choice on the log line and the
  * Courtier's character note. Older journals have neither, so replay must not
  * add them and break equality.
  */
 export const STEP_CHOICE_LOG_RULESET_VERSION = "tb-bmr-snv-2026-11-24";
+
 /**
  * The first version that queues a private reveal step for every rule-driven
  * character or alignment change (issues #594, #595). Older journals added no
  * such step, so replay must not insert one and break equality.
  */
 export const REVEAL_STEPS_RULESET_VERSION = "tb-bmr-snv-2026-12-05";
+
 /**
  * The first version that repeats only the chosen target on a Sects & Violets
  * Demon outcome and refuses an empty night for a working Demon (Fang Gu
  * r2974). Older journals keep the deaths they recorded.
  */
 export const SV_DEMON_DEATH_RULESET_VERSION = "tb-bmr-snv-2026-12-05.1";
+
 /**
  * The first version whose Tea Lady protects only with two distinct good
  * registered-alive neighbours, one on each side of her seat. A journal
@@ -107,6 +123,7 @@ export const TEALADY_GOOD_NEIGHBOURS_RULESET_VERSION = "tb-bmr-snv-2026-12-06.2"
  * count, so its recorded Chambermaid note still replays.
  */
 export const CHAMBERMAID_DECLINED_WAKE_RULESET_VERSION = "tb-bmr-snv-2026-12-06.1";
+
 /**
  * The first version that resolves an attack's deaths in the order the host
  * chose the players, so a Tea Lady picked before her neighbour dies first and
@@ -114,6 +131,7 @@ export const CHAMBERMAID_DECLINED_WAKE_RULESET_VERSION = "tb-bmr-snv-2026-12-06.
  * it keeps the deaths in the order its outcome marked them.
  */
 export const ATTACK_ORDER_RULESET_VERSION = "tb-bmr-snv-2026-12-06.4";
+
 /**
  * The first version that refuses a Moonchild choice of a player who registers
  * dead, also while that player is still physically alive (Moonchild r3281:
@@ -121,6 +139,7 @@ export const ATTACK_ORDER_RULESET_VERSION = "tb-bmr-snv-2026-12-06.4";
  * keeps the old physically-alive check, so its recorded choice replays.
  */
 export const MOONCHILD_REGISTERED_DEAD_RULESET_VERSION = "tb-bmr-snv-2026-12-06.5";
+
 /**
  * The first version whose Gambler step cannot complete on a target alone: the
  * printed ability names a character as well as a player, so the host must
@@ -129,6 +148,7 @@ export const MOONCHILD_REGISTERED_DEAD_RULESET_VERSION = "tb-bmr-snv-2026-12-06.
  * no guess, so its step still replays as written.
  */
 export const GAMBLER_GUESS_RULESET_VERSION = "tb-bmr-snv-2026-12-06.6";
+
 /**
  * The first version whose Innkeeper note tells what actually happened when the
  * Innkeeper made themself drunk: no protection, as the printed ability says
@@ -136,6 +156,7 @@ export const GAMBLER_GUESS_RULESET_VERSION = "tb-bmr-snv-2026-12-06.6";
  * its journal still replays as written.
  */
 export const INNKEEPER_NOTE_RULESET_VERSION = "tb-bmr-snv-2026-12-06.7";
+
 /**
  * The first version that wakes a resurrected "you start knowing" player at
  * once, right after the reviving step, instead of at the role's printed slot
@@ -143,6 +164,7 @@ export const INNKEEPER_NOTE_RULESET_VERSION = "tb-bmr-snv-2026-12-06.7";
  * keeps the printed slot, so its queued step replays where it was saved.
  */
 export const RESURRECTED_KNOWING_RULESET_VERSION = "tb-bmr-snv-2026-12-06.8";
+
 /**
  * The first version whose first-night Lunatic step, when the Lunatic was shown
  * a Demon that acts on the first night, is that Demon's pretend attack rather
@@ -151,6 +173,7 @@ export const RESURRECTED_KNOWING_RULESET_VERSION = "tb-bmr-snv-2026-12-06.8";
  * completion still replays as written.
  */
 export const LUNATIC_FIRST_PRETEND_RULESET_VERSION = "tb-bmr-snv-2026-12-06.9";
+
 /**
  * The first version that refuses to complete a Bad Moon Rising killing step
  * while a chosen, living, unprotected target still has no recorded death
@@ -158,6 +181,7 @@ export const LUNATIC_FIRST_PRETEND_RULESET_VERSION = "tb-bmr-snv-2026-12-06.9";
  * Older journals keep the empty outcome they recorded.
  */
 export const BMR_KILLING_OUTCOME_RULESET_VERSION = "tb-bmr-snv-2026-12-06.10";
+
 /**
  * The first version that queues a private reveal for the Exorcist block, the
  * Cerenovus madness, the Godfather's first-night Outsiders, the Evil Twin pair
@@ -165,6 +189,7 @@ export const BMR_KILLING_OUTCOME_RULESET_VERSION = "tb-bmr-snv-2026-12-06.10";
  * no such step, so replay must not insert one and break equality.
  */
 export const TOKEN_REVEALS_RULESET_VERSION = "tb-bmr-snv-2026-12-06";
+
 /**
  * The .11 identity means the #630 command contracts below. The local #629
  * merge briefly used the same number for the merged #629 rules; that meaning is
@@ -179,20 +204,25 @@ export const SV_COMMAND_CONTRACTS_RULESET_VERSION = "tb-bmr-snv-2026-12-06.11";
  * on at once, and each earlier identity keeps the behavior it recorded.
  */
 export const FULL_RULESET_VERSION = "tb-bmr-snv-2026-12-06.12";
+
 /** Per-recipient Mathematician counts; .12 journals keep their original behavior. */
 export const MATHEMATICIAN_HOLDERS_RULESET_VERSION = "tb-bmr-snv-2026-12-06.13";
 export const DAY_SWEETHEART_RULESET_VERSION = "tb-bmr-snv-2026-12-06.14";
 export const MIDGAME_TWIN_REVEALS_RULESET_VERSION = "tb-bmr-snv-2026-12-06.15";
 export const RULE_FOLLOWUPS_RULESET_VERSION = "tb-bmr-snv-2026-12-06.16";
+
 /** The Goon's private alignment reveal is new; older journals have no card. */
 export const GOON_ALIGNMENT_RULESET_VERSION = "tb-bmr-snv-2026-12-06.17";
+
 /** The Moonchild's choice closes at the end of its announcement day. */
 export const MOONCHILD_ANNOUNCEMENT_RULESET_VERSION = "tb-bmr-snv-2026-12-06.18";
+
 /** The Godfather relearns the whole in-play list after resurrection. */
 export const GODFATHER_RETURN_CARD_RULESET_VERSION = "tb-bmr-snv-2026-12-06.19";
 export const LIBRARIAN_WAKE_ZERO_RULESET_VERSION = "tb-bmr-snv-2026-12-06.20";
 export const LATE_TWIN_WIN_RULESET_VERSION = "tb-bmr-snv-2026-12-06.21";
 export const SEAMSTRESS_REGISTRATION_RULESET_VERSION = "tb-bmr-snv-2026-12-06.22";
+
 /**
  * The first version whose Virgin nomination refuses a nominator who registers
  * dead, also while that player is still physically alive (Zombuul r3263: a
@@ -201,18 +231,25 @@ export const SEAMSTRESS_REGISTRATION_RULESET_VERSION = "tb-bmr-snv-2026-12-06.22
  * recorded nomination, so it keeps the physically-alive check and replays.
  */
 export const REGISTERED_DEAD_NOMINATOR_RULESET_VERSION = "tb-bmr-snv-2026-12-06.23";
+
 /** Earlier S&V Demon outcomes did not offer the Mayor a redirection. */
 export const SV_MAYOR_REDIRECT_RULESET_VERSION = "tb-bmr-snv-2026-12-10";
+
 /** Preserve a legacy Savant visit when its holder shares the ability (Savant r3356). */
 export const SAVANT_VISIT_HISTORY_RULESET_VERSION = "tb-bmr-snv-2026-12-10.1";
+
 /** Each Juggler wakes after their own first day of guesses (Juggler r3347). */
 export const JUGGLER_HOLDER_DAY_RULESET_VERSION = "tb-bmr-snv-2026-12-11";
+
 /** Earlier executions looked only for a native Minstrel (Minstrel r3295, Philosopher r3351). */
 export const BORROWED_MINSTREL_RULESET_VERSION = "tb-bmr-snv-2026-12-11.1";
+
 /** New commands combine both branches. Older journals retain their branch's feature set. */
 export const MIXED_AND_DAY_ACTION_RULESET_VERSION = "tb-bmr-snv-2026-12-11.2";
+
 /** The Minstrel can suspend the poison which freed them from borrowed drunkenness. */
 export const MINSTREL_EXECUTION_CYCLE_RULESET_VERSION = "tb-bmr-snv-2026-12-11.3";
+
 /**
  * The first version that hides a foreign information answer under a living
  * Vortox and asks the Storyteller for the false one. A command recorded before
@@ -220,11 +257,13 @@ export const MINSTREL_EXECUTION_CYCLE_RULESET_VERSION = "tb-bmr-snv-2026-12-11.3
  * stays available (Vortox r3316).
  */
 export const VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION = "tb-bmr-snv-2026-12-12";
+
 /**
  * The first version whose Witch effect id carries the night, so cursing the
  * same seat on two nights keeps two effects. Older journals keep the old id.
  */
 export const WITCH_EFFECT_NIGHT_RULESET_VERSION = "tb-bmr-snv-2026-12-13";
+
 /**
  * The first version whose Gambler guess against a Spy or Recluse is the
  * Storyteller's registration choice rather than an automatic match (Recluse
@@ -234,6 +273,7 @@ export const WITCH_EFFECT_NIGHT_RULESET_VERSION = "tb-bmr-snv-2026-12-13";
  * written.
  */
 export const GAMBLER_REGISTRATION_RULESET_VERSION = "tb-bmr-snv-2026-12-14";
+
 /**
  * The first version whose Harpy step stores the madness token and its private
  * reveal (Harpy r3471: "tomorrow, the 1st player is mad that the 2nd is
@@ -241,6 +281,7 @@ export const GAMBLER_REGISTRATION_RULESET_VERSION = "tb-bmr-snv-2026-12-14";
  * effect, so replay must not add one.
  */
 export const HARPY_MADNESS_RULESET_VERSION = "tb-bmr-snv-2026-12-15";
+
 /**
  * The first version whose safe-from-Demon rules cover every harmful Demon
  * effect, not only killing: the Pukka's poison and delayed death, the
@@ -250,12 +291,14 @@ export const HARPY_MADNESS_RULESET_VERSION = "tb-bmr-snv-2026-12-15";
  * before it keeps its old recorded behavior.
  */
 export const DEMON_PROTECTION_RULESET_VERSION = "tb-bmr-snv-2026-12-16";
+
 /**
  * The first version whose Vigormortis poison neighbours exclude only a
  * permanent Demon immunity (the healthy Soldier), so a Monk-protected
  * Townsfolk stays a legal target and its permanent poison resumes at dawn.
  */
 export const VIGORMORTIS_MONK_CHOICE_RULESET_VERSION = "tb-bmr-snv-2026-12-16.1";
+
 /**
  * The first version whose standing Pukka poison obeys Monk and Soldier
  * protection for the whole night: the poison is suspended while the target
@@ -264,23 +307,30 @@ export const VIGORMORTIS_MONK_CHOICE_RULESET_VERSION = "tb-bmr-snv-2026-12-16.1"
  * identity keeps its standing poison as recorded.
  */
 export const PUKKA_PROTECTED_POISON_RULESET_VERSION = "tb-bmr-snv-2026-12-16.2";
+
 /** Earlier journals applied the life/death choices even if the Demon was impaired. */
 export const ALHADIKHIA_IMPAIRMENT_RULESET_VERSION = "tb-bmr-snv-2026-12-17";
+
 // Bounty Hunter r3396 and Vortox r3316: a seat that registers evil is
 // always a true answer, not just the first seat in the Storyteller's list.
 // Earlier journals may have recorded one of those other evil seats.
 export const BOUNTY_HUNTER_VORTOX_RULESET_VERSION = "tb-bmr-snv-2026-12-17.1";
+
 /**
  * Mixed queues store a global rank, not the local S&V index. Earlier
  * journals must retain the exact steps their character changes queued.
  */
 export const MIXED_REPLACEMENT_WAKE_RULESET_VERSION = "tb-bmr-snv-2026-12-17.5";
+
 /** Sage r3346: extra Pit-Hag deaths are not attacks by the created Demon. */
 export const PITHAG_DEATH_SOURCE_RULESET_VERSION = "tb-bmr-snv-2026-12-17.6";
+
 /** Under a Vortox (r3316), older Balloonist journals (r3392) may name a different type. */
 export const BALLOONIST_VORTOX_RULESET_VERSION = "tb-bmr-snv-2026-12-17.7";
+
 /** Earlier journals assumed that a marked chosen target died to the Demon. */
 export const CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION = "tb-bmr-snv-2026-12-17.8";
+
 /**
  * The first version that refuses to skip the first-night Lil' Monsta holder
  * choice and never declares good's "no Demon" win while no holder was ever
@@ -289,32 +339,45 @@ export const CREATED_DEMON_TARGET_SOURCE_RULESET_VERSION = "tb-bmr-snv-2026-12-1
  * and result so replay stays exact.
  */
 export const LILMONSTA_HOLDER_SKIP_RULESET_VERSION = "tb-bmr-snv-2026-12-25";
+
 /** The first version requiring the first Lil' Monsta holder to sit beside the Marionette. */
 export const LILMONSTA_MARIONETTE_NEIGHBOR_RULESET_VERSION = "tb-bmr-snv-2026-12-25.1";
+
 /** Cumulative Goblin timing + Lil' Monsta neighbor rules. Isolated .2 drafts were never released. */
 export const GOBLIN_NOMINATION_RULESET_VERSION = "tb-bmr-snv-2026-12-25.11";
+
 /** Cumulative Widow self-poison notification. The isolated .3 draft identity is not supported. */
 export const WIDOW_SELF_POISON_RULESET_VERSION = "tb-bmr-snv-2026-12-25.12";
+
 /** Cumulative Cannibal real-alignment execution. The isolated .4 draft identity is not supported. */
 export const CANNIBAL_ALIGNMENT_RULESET_VERSION = "tb-bmr-snv-2026-12-25.13";
+
 /** Cumulative Sentinel composition and Fabled metadata. Isolated .5 drafts are unsupported. */
 export const SENTINEL_RULESET_VERSION = "tb-bmr-snv-2026-12-25.14";
+
 /** Cumulative Widow source-loss and revival cleanup. Isolated .7, .16 and .20 drafts are not supported. */
 export const WIDOW_SOURCE_LOSS_RULESET_VERSION = "tb-bmr-snv-2026-12-25.21";
+
 /** Cumulative Revolutionary Comrade Demon setup and scoped registration. Isolated .6 draft is unsupported. */
 export const REVOLUTIONARY_RULESET_VERSION = "tb-bmr-snv-2026-12-25.22";
+
 /** Catfishing: execute a Widow ability gained after the first night. */
 export const ACQUIRED_WIDOW_RULESET_VERSION = "tb-bmr-snv-2026-12-25.23";
+
 /** Ordinary BMR: resolve the first-death replacement even when no actual death is marked. */
 export const BMR_FIRST_DEATH_RULESET_VERSION = "tb-bmr-snv-2026-12-26.1";
 export const SOBER_INFORMATION_RULESET_VERSION = "tb-bmr-snv-2026-12-26.2";
+
 /** Ordinary S&V: every Demon outcome becomes arbitrary on the Pit-Hag creation night. */
 export const PITHAG_ALL_DEMON_OUTCOMES_RULESET_VERSION = "tb-bmr-snv-2026-12-26.3";
+
 /** Ordered ordinary BMR attacks, resurrection/Grandmother timing, and impaired Lunatic reports (#985, #988, #989, #1008). */
 export const BMR_AUDIT_COMBINED_RULESET_VERSION = "tb-bmr-snv-2026-12-26.4";
+
 /** Genuine ability acquisition and source-loss effects; temporary impairment stays distinct (#987, #994). */
 export const ABILITY_LIFECYCLE_RULESET_VERSION = "tb-bmr-snv-2026-12-26.5";
 export const CATFISHING_ACQUISITION_RULESET_VERSION = "tb-bmr-snv-2026-12-26.6";
+
 /** Bundled Chatastrophe: Yaggababble-mask Lunatic learns a phrase, not a victim (#996). */
 export const CHATASTROPHE_LUNATIC_RULESET_VERSION = "tb-bmr-snv-2026-12-26.7";
 export const TRAVELLER_EXILE_RULESET_VERSION = "tb-bmr-snv-2026-12-30";
@@ -1304,6 +1367,7 @@ export function resolvesDaySweetheart(version: string | undefined): boolean {
     comparesSeamstressRegistrations(version)
   );
 }
+
 export function queuesMidgameTwinReveals(version: string | undefined): boolean {
   return (
     version == null ||
@@ -1317,6 +1381,7 @@ export function queuesMidgameTwinReveals(version: string | undefined): boolean {
     comparesSeamstressRegistrations(version)
   );
 }
+
 export const SUPPORTED_RULESET_VERSIONS = new Set([
   LEGACY_RULESET_VERSION,
   ANY_ROLE_ZERO_RULESET_VERSION,

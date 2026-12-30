@@ -26,13 +26,17 @@ import type { TableView } from "./view.ts";
 
 // The seat label names the player and the role; the role carries the team ink
 // of the sheet palette so a Demon reads red and a Townsfolk blue.
-const TEAM_TEXT: Record<string, string> = {
+const TEAM_TEXT = {
   townsfolk: "text-townsfolk",
   outsider: "text-outsider",
   minion: "text-minion",
   demon: "text-demon",
   traveller: "text-traveller",
-};
+} satisfies Record<string, string>;
+
+type TeamKey = keyof typeof TEAM_TEXT;
+
+const isTeamKey = (team: string): team is TeamKey => team in TEAM_TEXT;
 
 export interface TableRingProps {
   view: TableView;
@@ -55,9 +59,11 @@ export function TableRing({
   const { ref: tableRef, layout } = useTableLayout(players.length);
   const placements = layout.seats;
   const projection = tableProjection(state);
+
   const nomination =
     state.day.nominations.find((entry) => entry.id === state.day.activeNominationId) ??
     state.day.nominations[state.day.nominations.length - 1];
+
   // While the host owes the Demon's heir, the step behind it takes no target.
   const step = projection.pendingDemonChange ? null : projection.step;
   const targetStep = state.phase === "night" && step && step.targetMode !== "none" ? step : null;
@@ -65,12 +71,14 @@ export function TableRing({
   const draftKey = targetStep ? `${state.createdAt}:${state.night.number}:${targetStep.key}` : "";
   const selectedTargets = targetStep ? (view.drafts.targets.get(draftKey) ?? []) : [];
   const dawnKey = `${state.createdAt}:${state.day.number}`;
+
   const dawnVisible =
     state.phase === "day" &&
     !dismissedDawn.has(dawnKey) &&
     state.day.nominations.length === 0 &&
     !state.day.execution &&
     !state.day.ended;
+
   const dawn = dawnReport(
     players.map((player) => ({
       id: player.id,
@@ -113,16 +121,21 @@ export function TableRing({
         // The host's Grimoire shows the token the Drunk was given, with a
         // separate reminder identifying their real character (Drunk r3271).
         const roleId = isDrunkRole ? player.shownRoleId : player.roleId;
+
         const role =
           roleId && (!isDrunkRole || roleId !== "drunk") ? ports.roles.byId(roleId) : null;
+
         const placement = placements[index];
+
         if (!placement) return null;
         const name = displayName(player, t);
         const roleName = role ? role.name : t("ui.unknown");
         const nominated = nomination?.nomineeId === player.id;
+
         const selected = targetStep
           ? selectedTargets.includes(player.id)
           : state.phase === "day" && view.drafts.executeTarget === player.id;
+
         const disabled = targetStep
           ? Boolean(
               (targetStep.targetMode === "one-other" && player.id === targetStep.actorId) ||
@@ -145,10 +158,12 @@ export function TableRing({
                 String(targetStep.roleId) !== "professor"),
             )
           : false;
+
         const minionIntro =
           step?.system === "minioninfo" &&
           Array.isArray(step.actorIds) &&
           step.actorIds.includes(player.id);
+
         const badges = seatBadges({
           alive: player.alive,
           voteToken: player.voteToken,
@@ -162,16 +177,20 @@ export function TableRing({
           scheduledDeath: seat.scheduledDeath,
           registeredDead: seat.registeredDead,
         });
+
         const badgeSources: Partial<Record<(typeof badges)[number], string | null>> = {
           drunk: seat.drunkSourceRoleId,
           poison: seat.poisonSourceRoleId,
           protection: seat.protectionSourceRoleId,
         };
+
         const badgeLabels = badges.map((badge) => {
           const source = badgeSources[badge];
           const sourceName = source ? roleNameOf(source, ports.roles.byId) : "";
+
           return t(SEAT_BADGE_KEY[badge]) + (sourceName ? " · " + sourceName : "");
         });
+
         const goodDemon = showSecretAlignment && hasGoodDemonBadge(player);
         const goodDemonLabel = goodDemon ? t("ui.goodDemonBadge") : "";
         const badgeText = [goodDemonLabel, ...badgeLabels].filter(Boolean).join(", ");
@@ -179,6 +198,7 @@ export function TableRing({
         const labelSide = placement.y > 50 ? "below" : "above";
         const voteCount = state.phase === "day" ? state.day.voteCounts?.[player.id] : undefined;
         const voteText = voteCount === undefined ? "" : t("ui.seatVoteCount", { n: voteCount });
+
         return (
           <button
             key={player.id}
@@ -273,7 +293,7 @@ export function TableRing({
                   data-seat-role-name=""
                   title={roleName}
                   className={`block max-w-full truncate text-[11px] font-medium leading-tight min-[620px]:text-[12px] ${
-                    TEAM_TEXT[role.team] ?? ""
+                    isTeamKey(role.team) ? TEAM_TEXT[role.team] : ""
                   }`}
                 >
                   {roleName}
@@ -334,11 +354,13 @@ function Hub({
   const projection = tableProjection(state);
   const tally = savedNominationTally(nomination, state.order.length);
   const executed = state.day.execution ? playerById(state, state.day.execution.playerId) : null;
+
   const diedToday =
     executed !== null &&
     !executed.alive &&
     executed.deadAt?.phase === "day" &&
     executed.deadAt?.number === state.day.number;
+
   const heir = projection.pendingDemonChange;
   const step = heir ? null : projection.step;
   const actor = step?.actorId ? playerById(state, step.actorId) : null;
@@ -348,6 +370,7 @@ function Hub({
 
   if (state.phase === "night") {
     const role = step?.roleId ? ports.roles.byId(step.roleId) : null;
+
     return (
       <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 flex w-[min(178px,52%)] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 px-2.5 py-3 text-center min-[620px]:w-[min(320px,50%)] min-[620px]:gap-2 min-[620px]:px-4">
         <span data-hub-phase className={phaseLabel}>

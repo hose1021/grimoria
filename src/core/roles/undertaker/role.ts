@@ -16,10 +16,12 @@ export const role = {
         infoKind: "character",
         actor(state, night) {
           if (!executionDeathForDay(state, night - 1)) return null;
+
           return livingPlayers(state).find((player) => hasAbility(player, "undertaker")) ?? null;
         },
         extra(state, night) {
           const death = executionDeathForDay(state, night - 1);
+
           return { executedId: death?.playerId ?? null, executedRoleId: death?.roleId || null };
         },
       },
@@ -35,8 +37,11 @@ export const role = {
       // poisoned Undertaker may be shown any character.
       resolve(context) {
         const death = context.executedToday;
+
         if (!death) return { kind: "note", text: "Сегодня казни со смертью не было." };
+
         if (!death.roleId) return { kind: "no-effect" };
+
         return {
           kind: "answer",
           value: death.roleId,

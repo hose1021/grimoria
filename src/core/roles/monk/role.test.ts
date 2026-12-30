@@ -24,6 +24,7 @@ function resolve(overrides: Partial<AbilityContext> = {}): AbilityDecision {
   const facts = context(overrides);
   const resolver = nightResolverFor(role, facts.at.number);
   assert.ok(resolver, "the module owns the resolution");
+
   return resolver(facts);
 }
 
@@ -53,6 +54,7 @@ test("a healthy Monk returns one protection that ends at dawn (TB-MONK-01)", () 
 test("the Monk protection belongs to the night it was given (TB-MONK-01)", () => {
   const decision = resolve({ at: { phase: "night", number: 4 }, targetIds: ["5"] });
   assert.equal(decision.kind, "effects");
+
   if (decision.kind !== "effects") return;
   assert.deepEqual(decision.effects, [
     {

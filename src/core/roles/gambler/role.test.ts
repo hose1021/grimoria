@@ -5,7 +5,11 @@ import type { AbilityContext, AbilityDecision } from "../ability.ts";
 import { nightResolverFor, nightStepFor } from "../night-step.ts";
 import { role } from "./role.ts";
 
-const CHARS: Record<string, RoleId> = { "1": "gambler", "2": "chambermaid", "3": "sailor" };
+interface SeatRoles {
+  readonly [seatId: string]: RoleId;
+}
+
+const CHARS: SeatRoles = { "1": "gambler", "2": "chambermaid", "3": "sailor" };
 
 function context(overrides: Partial<AbilityContext> = {}): AbilityContext {
   return {
@@ -28,6 +32,7 @@ function resolve(overrides: Partial<AbilityContext> = {}): AbilityDecision {
   const facts = context(overrides);
   const resolver = nightResolverFor(role, facts.at.number);
   assert.ok(resolver, "the module owns the resolution");
+
   return resolver(facts);
 }
 
@@ -38,6 +43,7 @@ test("the Gambler module declares its step and its resolver from the second nigh
     noteKey: "note.bmr.gambler",
     requiresRoleChoice: true,
   };
+
   assert.equal(nightStepFor(role, 1), undefined, "Each night*: not on the first night");
   assert.equal(nightResolverFor(role, 1), undefined);
   assert.deepEqual(nightStepFor(role, 2), step);
@@ -85,7 +91,8 @@ test("a Spy or Recluse registration counts only when the Storyteller chooses it 
   // registers as the guessed character for this ability.
   const spy = (id: string): readonly RoleId[] =>
     id === "3" ? ["spy", "saint", "chef"] : [CHARS[id]!];
-  const match = { targetIds: ["3"], chosenRoleId: "saint" as RoleId, mayRegisterAsCharacters: spy };
+
+  const match = { targetIds: ["3"], chosenRoleId: "saint", mayRegisterAsCharacters: spy };
   const wrong = { kind: "effects" as const, effects: [{ kind: "kill" as const, playerId: "1" }] };
   assert.deepEqual(resolve(match), wrong, "a recorded step without the choice stays wrong");
   assert.deepEqual(resolve({ ...match, registrationGuess: true }), { kind: "no-effect" });

@@ -65,6 +65,7 @@ function execute(file: string, shots: string, artifact: string): Promise<Result>
       });
     },
   );
+
   return promise;
 }
 
@@ -99,9 +100,11 @@ try {
   }
 
   const artifact = resolve(process.env.PG_SCENARIO_DIST || join(artifacts!, "dist"));
+
   if (!existsSync(join(artifact, "index.html"))) {
     throw new Error(`the scenario artifact has no index.html: ${artifact}`);
   }
+
   console.log(
     `Scenarios: ${files.length}, workers: ${Math.min(workers, files.length) || 0}${process.env.PG_SCENARIO_WORKERS ? ` (PG_SCENARIO_WORKERS=${process.env.PG_SCENARIO_WORKERS})` : ""}, artifact: ${artifact}`,
   );
@@ -109,15 +112,18 @@ try {
   const results = await mapLimit(files, workers, async (file) => {
     const result = await execute(file, shots, artifact);
     console.log(`${result.ok ? "PASS" : "FAIL"} ${result.file} (${result.ms} ms)`);
+
     if (!result.ok) {
       const detail = (result.stdout || result.stderr).split("\n").slice(0, 8).join("\n  ");
       console.log(`  ${detail}`);
     }
+
     return result;
   });
 
   const failed = results.filter((result) => !result.ok);
   console.log(`\n${results.length - failed.length}/${results.length} scenarios passed.`);
+
   if (failed.length) {
     keepShots = true;
     console.log(`Failed: ${failed.map((result) => result.file).join(", ")}`);
@@ -126,5 +132,6 @@ try {
   }
 } finally {
   if (!keepShots) await rm(shots, { recursive: true, force: true });
+
   if (artifacts) await rm(artifacts, { recursive: true, force: true });
 }

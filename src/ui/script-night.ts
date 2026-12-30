@@ -6,8 +6,10 @@ import type { Script } from "../core/model/types.ts";
 export function scriptNightOrder(script: Script | null | undefined, night: number): string[] {
   if (!script) return night === 1 ? NIGHT_FIRST : NIGHT_OTHER;
   const roles = Array.isArray(script.roles) ? script.roles : [];
+
   if (script.edition === "custom" || isMixedEdition(roles)) {
     return orderedScriptRoles(roles, night);
   }
+
   return nightSequence(night, script.edition);
 }

@@ -12,8 +12,10 @@ export const role = {
       step: { target: "one-any", noteKey: "note.carousel.lleechFirst" },
       resolve({ targetIds, impaired }) {
         const targetId = targetIds[0];
+
         if (!targetId) return { kind: "no-effect" };
         const effects: RoleEffect[] = [{ kind: "record-choice", playerId: targetId }];
+
         if (impaired) {
           return {
             kind: "suppressed",
@@ -22,7 +24,9 @@ export const role = {
             text: "Лич отравлен или пьян: хозяин не отравлен.",
           };
         }
+
         effects.unshift({ kind: "lasting-poison", playerId: targetId });
+
         return { kind: "effects", effects };
       },
     },
@@ -32,8 +36,11 @@ export const role = {
       step: { target: "one-any", noteKey: "note.carousel.lleech" },
       resolve({ targetIds, impaired }) {
         const targetId = targetIds[0];
+
         if (!targetId) return { kind: "no-effect" };
+
         if (impaired) return { kind: "suppressed" };
+
         return { kind: "attack", playerId: targetId, title: "Лич выбирает жертву" };
       },
     },

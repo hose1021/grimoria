@@ -37,12 +37,14 @@ test("a host can restore a damaged library only after preserving the exact bytes
       throw new DOMException("Full", "QuotaExceededError");
     setItem(key, value);
   };
+
   assert.equal((await editLibrary(broken.library, restore)).ok, false);
   assert.equal(values.get(LIBRARY_KEY), original);
   localStorage.setItem = (key, value) => {
     if (key === LIBRARY_KEY) throw new DOMException("Full", "QuotaExceededError");
     setItem(key, value);
   };
+
   assert.equal((await editLibrary(broken.library, restore)).ok, false);
   assert.equal(values.get(LIBRARY_KEY), original);
   localStorage.setItem = setItem;
@@ -62,20 +64,25 @@ test("a cancelled library restore cannot replace entries after it acquires the w
   const before = values.get(LIBRARY_KEY);
   const blocker = Promise.withResolvers<void>();
   const started = Promise.withResolvers<void>();
+
   const locks = {
-    async request(_name: string, task: () => unknown) {
+    async request<T>(_name: string, task: () => T) {
       started.resolve();
       await blocker.promise;
+
       return task();
     },
   };
+
   t.mock.getter(Object.getPrototypeOf(navigator), "locks", () => locks);
   const controller = new AbortController();
+
   const pending = editLibrary(readLibrary().library, {
     type: "replace",
     library: emptyLibrary(),
     signal: controller.signal,
   });
+
   await started.promise;
   controller.abort();
   blocker.resolve();
@@ -99,6 +106,7 @@ function fakeStorage(): Map<string, string> {
       values.delete(key);
     },
   };
+
   return values;
 }
 
@@ -117,14 +125,18 @@ test("saved bags round-trip the Lunatic mask mode and independent bluffs", () =>
       lunaticShownExplicit,
       lunaticBluffs: ["chef", "empath", "monk"],
     });
+
     assert.equal(saved.ok, true);
+
     if (!saved.ok) continue;
     const restored = parseLibrary(exportLibrary(saved.library));
     assert.equal(restored.ok, true);
+
     if (!restored.ok) continue;
     assert.equal(restored.library.bags[0].lunaticShownExplicit, lunaticShownExplicit);
     assert.deepEqual(restored.library.bags[0].lunaticBluffs, ["chef", "empath", "monk"]);
   }
+
   const legacy = normalizeLibrary({ bags: [{ ...bag, lunaticShownId: "po" }] }).bags[0];
   assert.equal(legacy.lunaticShownExplicit, true);
   assert.equal(legacy.lunaticBluffs, undefined);
@@ -144,6 +156,7 @@ test("normalization keeps supported roles and drops malformed entries", () => {
       { name: "Unknown", roles: ["chef", "empath", "monk", "poisoner", "imp", "nope"] },
     ],
   });
+
   assert.equal(library.pools.length, 2);
   assert.deepEqual(library.pools[0].roles, ["chef", "empath", "monk", "poisoner", "imp"]);
   assert.equal(library.bags.length, 2);
@@ -154,16 +167,19 @@ test("normalization keeps supported roles and drops malformed entries", () => {
 test("pools and bags can be added, updated and removed by id", () => {
   let library = emptyLibrary();
   const added = upsertPool(library, { name: "Pool", roles: bag.roles });
+
   if (!added.ok) assert.fail(added.error);
   library = added.library;
   assert.equal(library.pools.length, 1);
 
   const renamed = upsertPool(library, { id: added.pool.id, name: "Renamed", roles: bag.roles });
+
   if (!renamed.ok) assert.fail(renamed.error);
   assert.equal(renamed.library.pools[0].name, "Renamed");
   assert.equal(renamed.library.pools.length, 1);
 
   const withBag = upsertBag(renamed.library, bag);
+
   if (!withBag.ok) assert.fail(withBag.error);
   assert.equal(withBag.library.bags.length, 1);
 
@@ -222,12 +238,14 @@ test("oversized imports and writes preserve all existing bags and pools", () => 
   const existing = normalizeLibrary({ bags: [bag], pools: [bag] });
   assert.equal(writeLibrary(existing).ok, true);
   const before = storage.get(LIBRARY_KEY);
+
   for (const kind of ["bags", "pools"] as const) {
     const payload = {
       ...existing,
       format: "pocket-grimoire-library",
       [kind]: [...fullCollection, { ...bag, id: "extra" }],
     };
+
     const imported = parseLibrary(JSON.stringify(payload));
     assert.equal(imported.ok, false);
     assert.equal(imported.error, "capacity");
@@ -246,12 +264,15 @@ test("upsert rejects entries without a name or with a bad role count", () => {
 
 test("export and parse round-trip the library", () => {
   const poolSave = upsertPool(emptyLibrary(), { name: "Pool", roles: bag.roles });
+
   if (!poolSave.ok) assert.fail(poolSave.error);
   const bagSave = upsertBag(poolSave.library, bag);
+
   if (!bagSave.ok) assert.fail(bagSave.error);
   const library = bagSave.library;
   const text = exportLibrary(library);
   const parsed = parseLibrary(text);
+
   if (!parsed.ok) assert.fail(parsed.error);
   assert.deepEqual(parsed.library.pools, library.pools);
   assert.deepEqual(parsed.library.bags, library.bags);
@@ -269,12 +290,14 @@ test("the library uses its own key and never touches the game key", () => {
   const values = fakeStorage();
   values.set(STORAGE_KEY, "game");
   const saved = upsertBag(emptyLibrary(), bag);
+
   if (!saved.ok) assert.fail(saved.error);
   const library = saved.library;
   assert.equal(writeLibrary(library).ok, true);
   assert.ok(values.has(LIBRARY_KEY));
   assert.equal(values.get(STORAGE_KEY), "game");
   const loaded = readLibrary();
+
   if (!loaded.ok) assert.fail(loaded.error);
   assert.deepEqual(loaded.library.bags[0].roles, bag.roles);
 });
@@ -290,38 +313,48 @@ test("a corrupt library read does not throw", () => {
 test("concurrent library writers keep independent additions and reject stale edits, deletions and replacement imports", async () => {
   fakeStorage();
   const base = emptyLibrary();
+
   const [a, b] = await Promise.all([
     editLibrary(base, { type: "saveBag", entry: { ...bag, name: "A" } }),
     editLibrary(base, { type: "saveBag", entry: { ...bag, name: "B" } }),
   ]);
+
   assert.ok(a.ok && b.ok);
   const loaded = readLibrary().library;
   assert.deepEqual(loaded.bags.map((item) => item.name).sort(), ["A", "B"]);
   const first = loaded.bags.find((item) => item.name === "A")!;
+
   const renamed = await editLibrary(loaded, {
     type: "saveBag",
     entry: { ...first, name: "Renamed" },
   });
+
   assert.ok(renamed.ok);
   const stale = await editLibrary(loaded, { type: "removeBag", id: first.id });
   assert.ok(!stale.ok && stale.error === "conflict");
+
   const staleSave = await editLibrary(loaded, {
     type: "saveBag",
     entry: { ...first, name: "Overwrite" },
   });
+
   assert.ok(!staleSave.ok && staleSave.error === "conflict");
+
   const fromLoadedBag = await editLibrary(readLibrary().library, {
     type: "saveBag",
     entry: { ...first, name: "Stale loaded bag" },
     expected: first,
   });
+
   assert.ok(!fromLoadedBag.ok && fromLoadedBag.error === "conflict");
   const staleImport = await editLibrary(loaded, { type: "replace", library: emptyLibrary() });
   assert.ok(!staleImport.ok && staleImport.error === "conflict");
+
   const imported = await editLibrary(readLibrary().library, {
     type: "replace",
     library: emptyLibrary(),
   });
+
   assert.ok(imported.ok);
   assert.deepEqual(readLibrary().library, emptyLibrary());
 });
@@ -331,10 +364,12 @@ test("without Web Locks a writer can retry a busy library without losing an inde
   t.mock.getter(Object.getPrototypeOf(navigator), "locks", () => undefined);
   const base = emptyLibrary();
   values.set(LIBRARY_KEY + ".writer.expired", String(Date.now() - 1));
+
   const operations = [
     { type: "savePool", entry: { name: "Pool A", roles: bag.roles } },
     { type: "savePool", entry: { name: "Pool B", roles: bag.roles } },
   ] as const;
+
   const results = await Promise.all(operations.map((op) => editLibrary(base, op)));
   assert.equal(results.filter((res) => res.ok).length, 1);
   const index = results.findIndex((res) => !res.ok && res.error === "busy");
@@ -355,11 +390,13 @@ test("updating an older library retains generated entry identifiers while its by
   const loaded = readLibrary().library;
   const existing = loaded.bags[0]!;
   const reopened = readLibrary(loaded).library;
+
   const result = await editLibrary(reopened, {
     type: "saveBag",
     entry: { ...existing, name: "Restored" },
     expected: existing,
   });
+
   assert.ok(result.ok);
   assert.deepEqual(
     readLibrary().library.bags.map((item) => [item.id, item.name]),

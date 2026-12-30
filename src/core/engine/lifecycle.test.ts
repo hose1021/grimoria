@@ -43,19 +43,23 @@ function dealtTroubleBrewing(count = 5): GameState {
   const dealt = dealGame(state, { assignment });
   assert.equal(dealt.ok, true, JSON.stringify(dealt));
   autoSecrets(state);
+
   return state;
 }
 
 function toNight(state: GameState): GameState {
   const started = startNight(state);
   assert.equal(started.ok, true, JSON.stringify(started));
+
   return state;
 }
 
 function toDay(state: GameState): GameState {
   for (;;) {
     const pending = state.night.queue.find((step) => !step.done && !step.skipped);
+
     if (!pending) break;
+
     // Fixture setup, not a host action: skip as the recorded ruleset did.
     const skipped = skipStep(state, pending.key, "lifecycle test").ok
       ? { ok: true }
@@ -63,10 +67,13 @@ function toDay(state: GameState): GameState {
           ...systemPorts,
           rulesetVersion: ANY_STEP_RESURRECTS_RULESET_VERSION,
         });
+
     assert.equal(skipped.ok, true, JSON.stringify(skipped));
   }
+
   const ended = endNight(state);
   assert.equal(ended.ok, true, JSON.stringify(ended));
+
   return state;
 }
 
@@ -84,6 +91,7 @@ function mixedManualState(): GameState {
   state.scriptId = state.script.id;
   state.setup.roles = ["fortuneteller", "chambermaid", "monk", "poisoner", "imp"];
   state.setup.bluffs = [];
+
   const assignment = {
     1: "fortuneteller",
     2: "chambermaid",
@@ -91,11 +99,13 @@ function mixedManualState(): GameState {
     4: "poisoner",
     5: "imp",
   };
+
   const dealt = dealGame(state, { assignment });
   assert.equal(dealt.ok, true, JSON.stringify(dealt));
   assert.equal(startNight(state).ok, true);
   assert.equal(endNight(state).ok, true);
   assert.equal(state.phase, "day");
+
   return state;
 }
 
@@ -103,7 +113,9 @@ test("every command type declares a lifecycle phase policy (SYS-LIFECYCLE-02)", 
   for (const type of COMMAND_TYPES) {
     const policy = COMMAND_PHASES[type];
     assert.ok(policy, "missing policy for " + type);
+
     if (policy.phases === "any") continue;
+
     for (const phase of policy.phases) {
       assert.ok(PHASES.includes(phase), type + " declares an unknown phase " + phase);
     }
@@ -112,16 +124,20 @@ test("every command type declares a lifecycle phase policy (SYS-LIFECYCLE-02)", 
 
 test("the lifecycle guard rejects each command outside its declared phases (SYS-LIFECYCLE-02)", () => {
   const state = createGame(5);
+
   for (const type of COMMAND_TYPES) {
     const policy = COMMAND_PHASES[type];
     state.winner = null;
+
     if (policy.phases === "any") {
       for (const phase of PHASES) {
         state.phase = phase;
         assert.equal(lifecycleGuard(state, type), null, type + " must run in " + phase);
       }
+
       continue;
     }
+
     const wrong = PHASES.find((phase) => !policy.phases.includes(phase));
     assert.ok(wrong, type + " must leave at least one phase out");
     state.phase = wrong;
@@ -185,11 +201,13 @@ test("dealing during the night is rejected and keeps the running game (SYS-LIFEC
   const state = dealtTroubleBrewing();
   toNight(state);
   const before = canonicalState(state);
+
   const result = applyCommand(state, {
     id: "deal-in-night",
     type: "dealGame",
     payload: { options: {} },
   });
+
   assert.equal(result.status, "rejected");
   assert.equal(result.errorCode, "error.47");
   assert.deepEqual(canonicalState(state), before);
@@ -198,11 +216,13 @@ test("dealing during the night is rejected and keeps the running game (SYS-LIFEC
 test("a setup secret correction stays available during the night (SYS-LIFECYCLE-02)", () => {
   const state = dealtTroubleBrewing();
   toNight(state);
+
   const result = applyCommand(state, {
     id: "herring-in-night",
     type: "setHerring",
     payload: { playerId: "2" },
   });
+
   assert.equal(result.status, "allowed", JSON.stringify(result));
   assert.equal(state.setup.herringId, "2");
   assert.equal(state.phase, "night");
@@ -213,11 +233,13 @@ test("a seat order change during the night is rejected and keeps the circle (SYS
   toNight(state);
   const before = canonicalState(state);
   const order = state.order.slice().reverse();
+
   const result = applyCommand(state, {
     id: "seat-order-in-night",
     type: "setOrder",
     payload: { order },
   });
+
   assert.equal(result.status, "rejected");
   assert.equal(result.errorCode, "error.47");
   assert.deepEqual(canonicalState(state), before);
@@ -229,11 +251,13 @@ test("a seat order change during the day is rejected and keeps the circle (SYS-L
   toDay(state);
   const before = canonicalState(state);
   const order = state.order.slice().reverse();
+
   const result = applyCommand(state, {
     id: "seat-order-in-day",
     type: "setOrder",
     payload: { order },
   });
+
   assert.equal(result.status, "rejected");
   assert.equal(result.errorCode, "error.47");
   assert.deepEqual(canonicalState(state), before);
@@ -247,11 +271,13 @@ test("the Grimoire order follows the seating order after a deal and a rejected r
     "a legal deal presents the tokens in seating order",
   );
   toNight(state);
+
   const rejected = applyCommand(state, {
     id: "grimoire-order-in-night",
     type: "setOrder",
     payload: { order: state.order.slice().reverse() },
   });
+
   assert.equal(rejected.status, "rejected");
   assert.deepEqual(
     orderedPlayers(state).map((player) => player.id),
@@ -265,11 +291,13 @@ test("a play command after over is rejected and keeps the winner (SYS-LIFECYCLE-
   toNight(state);
   setWinner(state, "evil", "manual");
   const before = canonicalState(state);
+
   const result = applyCommand(state, {
     id: "open-after-over",
     type: "openNominations",
     payload: {},
   });
+
   assert.equal(result.status, "rejected");
   assert.equal(result.errorCode, "error.6");
   assert.deepEqual(canonicalState(state), before);
@@ -278,11 +306,13 @@ test("a play command after over is rejected and keeps the winner (SYS-LIFECYCLE-
 test("a bag reset cannot move the game out of setup (SYS-LIFECYCLE-02)", () => {
   const state = createGame(5);
   const before = canonicalState(state);
+
   const result = applyCommand(state, {
     id: "bag-phase-day",
     type: "bagUpdate",
     payload: { patch: { resetRoster: true, count: 5, phase: "day" } },
   });
+
   assert.equal(result.status, "rejected");
   assert.equal(result.errorCode, "error.47");
   assert.deepEqual(canonicalState(state), before);
@@ -292,11 +322,13 @@ test("a bag roster reset during the night returns to setup (SYS-LIFECYCLE-02)", 
   const state = dealtTroubleBrewing();
   toNight(state);
   assert.equal(state.phase, "night");
+
   const result = applyCommand(state, {
     id: "bag-reset-night",
     type: "bagUpdate",
     payload: { patch: { count: 5 } },
   });
+
   assert.equal(result.status, "allowed", JSON.stringify(result));
   assert.equal(state.phase, "setup");
   assert.deepEqual(state.setup.roles, []);
@@ -307,11 +339,13 @@ test("a bag edit without a roster reset is rejected during the night (SYS-LIFECY
   const state = dealtTroubleBrewing();
   toNight(state);
   const before = canonicalState(state);
+
   const result = applyCommand(state, {
     id: "bag-edit-night",
     type: "bagUpdate",
     payload: { patch: { roles: state.setup.roles.slice() } },
   });
+
   assert.equal(result.status, "rejected");
   assert.equal(result.errorCode, "error.47");
   assert.deepEqual(canonicalState(state), before);
@@ -319,6 +353,7 @@ test("a bag edit without a roster reset is rejected during the night (SYS-LIFECY
 
 test("every supported edition shares the day and night guard (SYS-LIFECYCLE-01)", () => {
   const state = createGame(5);
+
   for (const script of [badMoonRisingScript(), sectsAndVioletsScript(), createGame(5).script]) {
     state.script = script;
     state.scriptId = script.id;
@@ -334,11 +369,13 @@ test("a manual-only pool keeps the same phase guards (SYS-LIFECYCLE-01)", () => 
   const state = mixedManualState();
   assert.equal(state.script?.manualOnly, true);
   const before = canonicalState(state);
+
   const result = applyCommand(state, {
     id: "manual-end-night-in-day",
     type: "endNight",
     payload: {},
   });
+
   assert.equal(result.status, "rejected");
   assert.equal(result.errorCode, "error.78");
   assert.deepEqual(canonicalState(state), before);

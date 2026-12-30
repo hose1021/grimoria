@@ -14,8 +14,10 @@ export const role = {
       resolve({ targetIds, impaired, at, nameOf }) {
         if (impaired) return { kind: "suppressed" };
         const targetId = targetIds[0];
+
         if (!targetId) return { kind: "no-effect" };
         const name = nameOf(targetId);
+
         return {
           kind: "effects",
           effects: [

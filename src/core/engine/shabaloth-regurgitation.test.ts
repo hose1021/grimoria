@@ -19,11 +19,14 @@ const base = {
   6: "professor",
   7: "fool",
 } as const;
+
 function game(assignment: Record<string, RoleId>, version = BMR_AUDIT_COMBINED_RULESET_VERSION) {
   const state = createGame(Object.keys(assignment).length),
     runtime = createRuntime();
+
   let seq = 0;
-  const attempt = (type: Command["type"], payload: Record<string, unknown> = {}) =>
+
+  const attempt = (type: Command["type"], payload: ExternalRecord = {}) =>
     applyCommand(
       state,
       {
@@ -32,38 +35,49 @@ function game(assignment: Record<string, RoleId>, version = BMR_AUDIT_COMBINED_R
         id: "regurgitation-" + ++seq,
         at: "2030-01-01T00:00:00.000Z",
         rulesetVersion: version,
-      } as Command,
+      },
       runtime,
     );
-  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+
+  const run = (type: Command["type"], payload: ExternalRecord = {}) => {
     const result = attempt(type, payload);
     assert.equal(result.status, "allowed", JSON.stringify({ type, payload, result }));
   };
+
   const step = (roleId: string) => {
     const s = state.night.queue.find((s) => s.roleId === roleId && !s.done && !s.skipped);
     assert.ok(s, roleId);
+
     return s;
   };
+
   const finish = () => {
     while (true) {
       const s = state.night.queue.find((s) => !s.done && !s.skipped);
+
       if (!s) break;
+
       if (s.roleId === "grandmother" && s.infoKind === "character")
         run("completeNightStep", { key: s.key, targetIds: ["5"] });
       else run(s.optional ? "skipStep" : "completeNightStep", { key: s.key });
     }
+
     run("endNight");
     run("endDay");
   };
+
   const outcome = (targetIds: string[], deathIds: string[], resurrectId?: string) =>
     attempt("completeNightStep", { key: step("shabaloth").key, targetIds, deathIds, resurrectId });
+
   const projection = (targetIds: string[], resurrectId?: string) =>
     stepProjection(state, step("shabaloth"), { targetIds, resurrectId });
+
   const checkReplay = () => {
     const r = replay(state.journal);
     assert.equal(r.ok, true, JSON.stringify(r));
     assert.deepEqual(canonicalState(r.state), canonicalState(state));
   };
+
   run("bagUpdate", {
     patch: {
       script: badMoonRisingScript(),
@@ -77,6 +91,7 @@ function game(assignment: Record<string, RoleId>, version = BMR_AUDIT_COMBINED_R
   });
   run("startGame", { options: { assignment } });
   finish();
+
   return { state, attempt, run, step, finish, outcome, projection, checkReplay };
 }
 
@@ -110,6 +125,7 @@ test("regurgitated Tea Lady protects both neighbors before the Shabaloth attacks
   const p = g.projection(["3", "5"], "4");
   assert.deepEqual(p.defaultDeaths, []);
   assert.equal(g.outcome(["3", "5"], [], "4").status, "allowed");
+
   for (const id of ["3", "4", "5"]) assert.equal(g.state.players[id].alive, true);
   g.checkReplay();
 });
@@ -125,6 +141,7 @@ test("regurgitated Goon triggers before Shabaloth's first attack and prevents bo
     7: "fool",
     8: "minstrel",
   });
+
   g.run("completeNightStep", { key: g.step("courtier").key, roleId: "goon" });
   assert.equal(g.outcome(["4", "5"], ["4", "5"]).status, "allowed");
   g.finish();
@@ -197,12 +214,15 @@ test("returned Grandmother gets a fresh child before Shabaloth targets, old link
     6: "gossip",
     7: "professor",
   });
+
   assert.equal(g.state.setup.grandmotherId, "5");
   g.run("completeNightStep", { key: g.step("innkeeper").key, targetIds: ["5", "6"], drunkId: "5" });
   assert.equal(g.outcome(["3", "4"], ["3", "4"]).status, "allowed");
   g.finish();
+
   const shab = g.step("shabaloth"),
     before = canonicalState(g.state);
+
   assert.equal(g.outcome(["5", "6"], ["5", "6"], "3").status, "rejected");
   assert.deepEqual(canonicalState(g.state), before);
   assert.equal(
@@ -256,23 +276,29 @@ test("standalone outcomes cannot retroactively kill protected victims after eith
           6: "minstrel",
           7: "professor",
         };
+
     const g = game(a),
       returned = grandma ? "3" : "4",
       tea = grandma ? "5" : "4",
       targets = grandma ? ["4", "6"] : ["3", "5"];
+
     assert.equal(g.outcome([returned, "7"], [returned, "7"]).status, "allowed");
     g.finish();
     const shab = g.step("shabaloth");
+
     if (grandma) {
       g.run("recordBmrOutcome", { stepKey: shab.key, options: { resurrectId: returned } });
       g.run("completeNightStep", { key: g.step("grandmother").key, targetIds: [targets[0]] });
       assert.equal(g.outcome(targets, []).status, "allowed");
     } else assert.equal(g.outcome(targets, [], returned).status, "allowed");
+
     for (const id of targets) assert.equal(g.state.players[id].alive, true);
     g.run("completeNightStep", { key: g.step("assassin").key, targetIds: [tea] });
     assert.equal(g.state.players[tea].alive, false);
+
     const before = canonicalState(g.state),
       journal = JSON.stringify(g.state.journal);
+
     assert.equal(
       g.attempt("recordBmrOutcome", { stepKey: shab.key, options: { deathIds: [targets[0]] } })
         .status,
@@ -282,6 +308,7 @@ test("standalone outcomes cannot retroactively kill protected victims after eith
     assert.equal(JSON.stringify(g.state.journal), journal);
     g.checkReplay();
   }
+
   const old = game(
     {
       1: "shabaloth",
@@ -294,6 +321,7 @@ test("standalone outcomes cannot retroactively kill protected victims after eith
     },
     BMR_FIRST_DEATH_RULESET_VERSION,
   );
+
   assert.equal(old.outcome(["4", "7"], ["4", "7"]).status, "allowed");
   old.finish();
   const shab = old.step("shabaloth");

@@ -13,6 +13,7 @@ import type {
   JournalEntry,
   NightStep,
 } from "../model/types.ts";
+import { isString } from "../model/external.ts";
 import { clone, livingPlayers, placeJournal } from "../model/state.ts";
 import { applyCommand } from "./commands.ts";
 import { fingerprintOf } from "./command-state.ts";
@@ -68,10 +69,11 @@ export function legacyMarionetteQueue(state: GameState, shared: boolean): NightS
   const demon = queue.find((step) => step.system === "demoninfo");
   const id = demon?.marionetteId;
   const currentIntro = queue.find((step) => step.system === "minioninfo");
+
   if (
     !demon?.demonId ||
     demon.done ||
-    typeof id !== "string" ||
+    !isString(id) ||
     state.players[id]?.roleId !== "marionette" ||
     Boolean(currentIntro) !== shared ||
     currentIntro?.done
@@ -79,12 +81,16 @@ export function legacyMarionetteQueue(state: GameState, shared: boolean): NightS
     return null;
   // The other Minions come from the trusted modern replay, never the backup.
   const others = currentIntro?.actorIds;
+
   if (shared && (!Array.isArray(others) || !others.length)) return null;
   const recipients = new Set([id, ...(Array.isArray(others) ? others : [])]);
+
   const actorIds = livingPlayers(state)
     .map((player) => player.id)
     .filter((player) => recipients.has(player));
+
   const intro = makeSystemStep(state, 1, "minioninfo", { actorIds, demonId: demon.demonId });
+
   const steps = queue
     .filter((step) => step !== currentIntro)
     .filter(
@@ -97,7 +103,9 @@ export function legacyMarionetteQueue(state: GameState, shared: boolean): NightS
         ),
     )
     .map((step) => ({ ...step }));
+
   for (const step of steps) if (step.system === "demoninfo") delete step.marionetteId;
+
   return normalizeMixedQueue([intro, ...steps], 1);
 }
 
@@ -119,7 +127,9 @@ export function replay(journal: GameJournal, runtime: Runtime = defaultRuntime):
       errors: null,
     };
   }
+
   const base = journal.base || null;
+
   if (!base) {
     // An empty journal without a base has nothing to replay from. This is only
     // reachable from a hand-edited save, so report it, do not guess.
@@ -131,7 +141,9 @@ export function replay(journal: GameJournal, runtime: Runtime = defaultRuntime):
       errors: null,
     };
   }
+
   const state = clone(base);
+  // SAFETY: clone(base) returns a mutable GameState copy; journal is optional on GameState.
   delete (state as Partial<GameState>).journal;
   state.journal = { base: clone(base), entries: [] };
   state.applied = state.applied || {};
@@ -139,14 +151,18 @@ export function replay(journal: GameJournal, runtime: Runtime = defaultRuntime):
   // With a second Minion the versions wrote identical commands. Only use
   // shared recipients for the exact completion witnessed by the saved state.
   const intro = journal.entries.find(isHistoricalIntro);
+
   const firstStarter = journal.entries.find(
     (entry) => entry.type === "startGame" || entry.type === "startNight",
   );
+
   let restoredSharedIntro = false;
   const events: DomainEvent[] = [];
+
   for (const entry of journal.entries) {
     const wasNight = state.phase === "night";
     const result = applyCommand(state, commandOf(entry), runtime, "replay");
+
     if (result.status !== "allowed") {
       return {
         ok: false,
@@ -160,6 +176,7 @@ export function replay(journal: GameJournal, runtime: Runtime = defaultRuntime):
         errors: null,
       };
     }
+
     if (result.idempotent) {
       return {
         ok: false,
@@ -173,6 +190,7 @@ export function replay(journal: GameJournal, runtime: Runtime = defaultRuntime):
     if (entry.legacySmallMarionette !== undefined) {
       const legacy = legacySmallMarionetteQueue(state);
       const recorded = state.journal.entries.at(-1);
+
       if (
         entry.legacySmallMarionette !== true ||
         entry !== firstStarter ||
@@ -191,13 +209,16 @@ export function replay(journal: GameJournal, runtime: Runtime = defaultRuntime):
           errors: null,
         };
       }
+
       // Apply the historical queue before the first recorded move: it is
       // part of the seed, so dropping the wake after replay is not equivalent.
       state.night.queue = legacy;
       recorded.legacySmallMarionette = true;
     }
+
     if (entry.legacySharedMarionette !== undefined) {
       const recorded = state.journal.entries.at(-1);
+
       if (!restoredSharedIntro || entry !== intro || recorded?.id !== entry.id) {
         return {
           ok: false,
@@ -207,8 +228,10 @@ export function replay(journal: GameJournal, runtime: Runtime = defaultRuntime):
           errors: null,
         };
       }
+
       recorded.legacySharedMarionette = true;
     }
+
     // Only a recorded completion proves the lone Minion woke in v0.22.3.
     // Undoing that command restores the safe modern start. Never expose
     // this queue to live command preparation or bypass a failed command.
@@ -218,17 +241,22 @@ export function replay(journal: GameJournal, runtime: Runtime = defaultRuntime):
       intro
     ) {
       const legacy = legacyMarionetteQueue(state, intro.legacySharedMarionette === true);
+
       if (legacy) {
         state.night.queue = legacy;
         restoredSharedIntro = intro.legacySharedMarionette === true;
       }
     }
+
     // applyCommand derives undoability from the command type. Carry the
     // import boundary forward when undo/redo rebuilds a read-only prefix.
     const recorded = state.journal.entries.at(-1);
+
     if (entry.undoable === false && recorded && recorded.id === entry.id) recorded.undoable = false;
     events.push(...(result.events || []));
   }
+
   placeJournal(state, state.journal);
+
   return { ok: true, state, events };
 }

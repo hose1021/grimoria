@@ -1,4 +1,5 @@
 import type { GameState, Player } from "../model/types.ts";
+import { isString } from "../model/external.ts";
 
 import { minionRetainsAbility } from "./retention.ts";
 
@@ -20,8 +21,10 @@ function diedAsRole(
   roleId: string,
 ): boolean {
   if (death.roleId === roleId) return true;
+
   if (death.roleId !== "philosopher") return false;
   const player = state.players[death.playerId];
+
   return player?.used?.philosopherAbility === roleId;
 }
 
@@ -32,6 +35,7 @@ export function deathAsRecently(
   roleId: string,
 ): { impaired: boolean } | null {
   const night = nightNumber(state);
+
   const death = [...state.deaths]
     .reverse()
     .find(
@@ -42,12 +46,14 @@ export function deathAsRecently(
         ((entry.phase === "night" && entry.number === night) ||
           (entry.phase === "day" && entry.number === night - 1)),
     );
+
   return death ? { impaired: Boolean(death.impaired) } : null;
 }
 
 /** The player died tonight or during the day before this night. */
 export function diedRecently(state: GameState, playerId: string, roleId?: string | null): boolean {
   const night = nightNumber(state);
+
   return state.deaths.some(
     (death) =>
       !death.fake &&
@@ -61,6 +67,7 @@ export function diedRecently(state: GameState, playerId: string, roleId?: string
 /** The Demon killed this player tonight or during the day before this night. */
 export function diedByDemon(state: GameState, playerId: string, roleId?: string | null): boolean {
   const night = nightNumber(state);
+
   return state.deaths.some(
     (death) =>
       !death.fake &&
@@ -79,6 +86,7 @@ export function diedByDemon(state: GameState, playerId: string, roleId?: string 
  */
 export function demonKillerId(state: GameState, playerId: string): string | null {
   const night = nightNumber(state);
+
   const death = [...state.deaths]
     .reverse()
     .find(
@@ -89,5 +97,6 @@ export function demonKillerId(state: GameState, playerId: string): string | null
         ((entry.phase === "night" && entry.number === night) ||
           (entry.phase === "day" && entry.number === night - 1)),
     );
-  return death && typeof death.attackerId === "string" ? death.attackerId : null;
+
+  return death && isString(death.attackerId) ? death.attackerId : null;
 }

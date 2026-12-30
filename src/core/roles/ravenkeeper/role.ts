@@ -43,8 +43,10 @@ export const role = {
       resolve(context) {
         const targetId = context.targetIds[0];
         const roleId = targetId ? context.actualRoleOf(targetId) : null;
+
         // No player is chosen yet, or the seat does not exist.
         if (!targetId || !roleId) return { kind: "no-effect" };
+
         return {
           kind: "answer",
           value: roleId,

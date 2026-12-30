@@ -21,8 +21,10 @@ export interface RoleFacts {
 
 export function roleFacts(id: string): RoleFacts | null {
   const module = roleModule(id);
+
   if (!module) return null;
   const capabilities: readonly RoleCapability[] = module.capabilities ?? [];
+
   const steps = [module.firstNightStep, module.nightStep]
     .filter((step) => step !== undefined)
     .concat(
@@ -30,18 +32,25 @@ export function roleFacts(id: string): RoleFacts | null {
         capability.kind === "night-step" ? [capability.step] : [],
       ),
     );
+
   const target =
     steps.map((step) => step.target ?? null).find((value) => value !== null) ??
     (capabilities.some((capability) => capability.kind === "night-step") ? "none" : null);
+
   const kinds = capabilities.map((capability) => capability.kind).sort();
+
   if (module.deathStep && !kinds.includes("death-trigger")) kinds.push("death-trigger");
+
   const noteKeys = [
     ...new Set(
-      [...steps, module.deathStep]
-        .map((step) => step?.noteKey)
-        .filter((key): key is string => typeof key === "string"),
+      [...steps, module.deathStep].flatMap((step) => {
+        const key = step?.noteKey;
+
+        return key ? [key] : [];
+      }),
     ),
   ];
+
   return {
     target,
     optional: steps.some((step) => step.optional === true),

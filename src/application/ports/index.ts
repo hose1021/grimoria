@@ -7,7 +7,7 @@ import type { Clock, IdSource, RandomSource } from "../../core/ports/index.ts";
 
 /** The persisted game, exposed as untrusted data. `write` throws on failure. */
 export interface GameStorage {
-  read(): unknown | null;
+  read(): ExternalValue | null;
   readRaw(): string | null;
   write(text: string): void;
   remove(): void;

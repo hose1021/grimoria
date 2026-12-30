@@ -3,6 +3,7 @@ import test from "node:test";
 import { createGame } from "../../model/state.ts";
 import { nightArmFor, nightResolverFor, nightStepFor } from "../night-step.ts";
 import { role } from "./role.ts";
+import { isFunction } from "../../model/external.ts";
 
 test("the Philosopher declares its wake on the night-step capability for every night (SNV-PHILOSOPHER-01)", () => {
   const arm = nightArmFor(role, 1);
@@ -12,6 +13,7 @@ test("the Philosopher declares its wake on the night-step capability for every n
     "the wake is a night-step capability for both the first and later nights",
   );
   assert.equal("nightStep" in role, false, "the legacy field is gone");
+
   for (const night of [1, 2, 3]) {
     const step = nightStepFor(role, night);
     assert.deepEqual(
@@ -19,8 +21,9 @@ test("the Philosopher declares its wake on the night-step capability for every n
       { target: "none", infoKind: "note", optional: true },
       "the step shape is unchanged on night " + night,
     );
-    assert.equal(typeof step?.actor, "function", "night " + night + " keeps its actor");
+    assert.equal(isFunction(step?.actor), true, "night " + night + " keeps its actor");
   }
+
   assert.equal(nightResolverFor(role, 2), undefined, "the engine keeps the answer path");
 });
 

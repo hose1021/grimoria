@@ -10,12 +10,14 @@ test("copying a private backup reports success or selects the complete text for 
     else Reflect.deleteProperty(globalThis, "navigator");
   });
   const calls: string[] = [];
+
   const field = {
     value: json,
     isConnected: true,
     focus: () => calls.push("focus"),
     select: () => calls.push("select"),
   };
+
   const navigator = {
     clipboard: {
       async writeText(text: string) {
@@ -23,6 +25,7 @@ test("copying a private backup reports success or selects the complete text for 
       },
     },
   };
+
   Object.defineProperty(globalThis, "navigator", { configurable: true, value: navigator });
   assert.equal(await copyBackup(field), "copied");
   assert.deepEqual(calls.splice(0), [json]);

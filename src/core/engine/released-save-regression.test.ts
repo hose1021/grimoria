@@ -17,14 +17,18 @@ import { ALL_ROLES } from "../model/rules.ts";
 import type { GameState } from "../model/types.ts";
 
 const KEY = "pg.game.v4";
+
 // The v0.14.0 engine repaired the Evil Twin pair after reading a save and wrote
 // the repaired pair on top of a journal base that still names the old pair.
 // This is the exact shape it produced: top pair (1, 6), base pair (1, 2).
 const FIXTURE = fileURLToPath(
   new URL("../../../fixtures/regression/v0.14.0-evil-twin-repair-save.json", import.meta.url),
 );
+
 const TEXT = readFileSync(FIXTURE, "utf8");
+
 // The committed fixture is a recorded v0.14.0 save, not arbitrary input.
+// SAFETY: FIXTURE is the committed v0.14.0 save; its JSON carries the recorded GameState under `game`.
 const { game: GAME } = JSON.parse(TEXT) as { game: GameState };
 
 type TwinPairState = {
@@ -43,7 +47,9 @@ interface MemoryStorage extends GameStorage {
 
 function memoryStorage(initial: string | null = null): MemoryStorage {
   const values = new Map<string, string>();
+
   if (initial !== null) values.set(KEY, initial);
+
   const storage: MemoryStorage = {
     values,
     writes: 0,
@@ -57,16 +63,19 @@ function memoryStorage(initial: string | null = null): MemoryStorage {
     remove: () => void values.delete(KEY),
     backup(text: string) {
       storage.backupText = text;
+
       return "pg.game.broken.1";
     },
     readFallback: () => null,
     readFallbacks: () => [],
     watch: () => () => {},
   };
+
   return storage;
 }
 
 let sequence = 0;
+
 function storePorts(storage: GameStorage): StorePorts {
   return {
     storage,
@@ -106,12 +115,15 @@ function legacyJournalSave(kind: LegacyScriptCase): string {
           roles: [],
         };
   state.scriptId = state.script.id;
+
   const applied = applyCommand(state, {
     id: "legacy-order",
     type: "setOrder",
     payload: { order: state.order.slice().reverse() },
   });
+
   assert.equal(applied.status, "allowed", JSON.stringify(applied));
+
   for (const target of [state, state.journal.base!]) {
     if (kind === "manual-only") target.script.manualOnly = true;
     else {
@@ -119,6 +131,7 @@ function legacyJournalSave(kind: LegacyScriptCase): string {
       target.scriptId = "custom";
     }
   }
+
   return JSON.stringify(state);
 }
 
@@ -127,9 +140,11 @@ test("legacy script state in the journal base survives import, replay, undo and 
     const text = legacyJournalSave(kind);
     const imported = parseImport(text);
     assert.equal(imported.ok, true, imported.ok ? "" : imported.error);
+
     if (!imported.ok) continue;
     const state = imported.state;
     const base = state.journal.base!;
+
     if (kind === "manual-only") {
       assert.equal(state.script.manualOnly, false);
       assert.equal(base.script.manualOnly, false);
@@ -139,18 +154,22 @@ test("legacy script state in the journal base survives import, replay, undo and 
       assert.equal(base.script.id, "custom-draft");
       assert.equal(base.scriptId, "custom-draft");
     }
+
     assert.equal(state.journal.entries.length, 1, "journal entry survives");
 
     const replayed = replay(state.journal);
     assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+
     if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
 
     const undone = replay({ base: state.journal.base, entries: [] });
     assert.equal(undone.ok, true, undone.ok ? "" : undone.error);
+
     if (undone.ok) assert.deepEqual(undone.state.order, createGame(7).order);
 
     const reimported = parseImport(exportSavedGame(state));
     assert.equal(reimported.ok, true, reimported.ok ? "" : reimported.error);
+
     if (reimported.ok)
       assert.deepEqual(canonicalState(reimported.state), canonicalState(state), "idempotent");
     assert.equal(importCommand(text, `legacy-base-${kind}`).status, "allowed");
@@ -178,6 +197,7 @@ test("legacy script journal-base saves load into the store without replacement",
     const result = imported.importGame(exported);
     assert.equal(result.ok, true, result.ok ? "" : result.error);
 
+    // SAFETY: the store just wrote its exported v4 save to this storage entry.
     const disk = JSON.parse(storage.readRaw()!) as GameState;
     assert.equal(parseImport(JSON.stringify(disk)).ok, true, "written save reimports");
   }
@@ -185,7 +205,9 @@ test("legacy script journal-base saves load into the store without replacement",
 
 test("a legacy script journal save with a corrupt base still backs up and recovers", () => {
   for (const kind of ["manual-only", "custom-id"] as const) {
+    // SAFETY: legacyJournalSave serializes a v4 GameState built in this test.
     const corrupted = JSON.parse(legacyJournalSave(kind)) as GameState;
+    // SAFETY: the test deliberately writes an invalid journal base (players: null) for corrupt-save recovery.
     corrupted.journal.base = { ...corrupted.journal.base!, players: null } as never;
     const raw = JSON.stringify(corrupted);
     const storage = memoryStorage(raw);
@@ -202,6 +224,7 @@ test("the v0.14.0 repaired-pair save stores the repaired pair over the old journ
   assert.deepEqual(pairOf(GAME.journal.base!), ["1", "2"]);
   const replayed = replay(GAME.journal);
   assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+
   if (replayed.ok) {
     assert.notDeepEqual(
       canonicalState(replayed.state),
@@ -230,16 +253,19 @@ test("the store imports the v0.14.0 repaired-pair save", () => {
 
 test("the imported journal replays to the repaired state", () => {
   const imported = parseImport(TEXT);
+
   if (!imported.ok) assert.fail(imported.error);
   assert.deepEqual(pairOf(imported.state), ["1", "6"]);
   assert.deepEqual(pairOf(imported.state.journal.base!), ["1", "6"]);
   const replayed = replay(imported.state.journal);
   assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+
   if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(imported.state));
 });
 
 test("a save written after the repair imports again", () => {
   const imported = parseImport(TEXT);
+
   if (!imported.ok) assert.fail(imported.error);
   const outcome = importCommand(exportSavedGame(imported.state), "v014-repair-reimport");
   assert.equal(outcome.status, "allowed", JSON.stringify(outcome));
@@ -252,9 +278,11 @@ test("loading the released save repairs the base before the next write", () => {
   assert.deepEqual(pairOf(game.getSnapshot().state.journal.base!), ["1", "6"]);
 
   const prepared = game.prepare({ type: "setNotes", payload: { notes: "after load" } });
+
   if (!prepared.ok) assert.fail(prepared.reason);
   assert.equal(game.dispatch(prepared.command).status, "allowed");
 
+  // SAFETY: the store just persisted the repaired v4 game to this storage entry.
   const disk = JSON.parse(storage.readRaw()!) as GameState;
   assert.deepEqual(pairOf(disk), ["1", "6"]);
   assert.deepEqual(pairOf(disk.journal.base!), ["1", "6"]);
@@ -262,12 +290,15 @@ test("loading the released save repairs the base before the next write", () => {
 });
 
 test("an imported repair keeps journal entries and the undo baseline", () => {
+  // SAFETY: TEXT is the committed v0.14.0 save fixture with its GameState under `game`.
   const raw = JSON.parse(TEXT) as { game: GameState };
+
   const applied = applyCommand(raw.game, {
     id: "after-repair",
     type: "setNotes",
     payload: { notes: "kept" },
   });
+
   assert.equal(applied.status, "allowed", JSON.stringify(applied));
   assert.equal(raw.game.journal.entries.length, 1);
 
@@ -275,6 +306,7 @@ test("an imported repair keeps journal entries and the undo baseline", () => {
   assert.equal(outcome.status, "allowed", JSON.stringify(outcome));
 
   const imported = parseImport(JSON.stringify(raw));
+
   if (!imported.ok) assert.fail(imported.error);
   assert.equal(imported.state.journal.entries.length, 1, "history entries survive");
   assert.equal(imported.state.notes, "kept");
@@ -282,14 +314,17 @@ test("an imported repair keeps journal entries and the undo baseline", () => {
 
   const undo = replay({ base: imported.state.journal.base, entries: [] });
   assert.equal(undo.ok, true, undo.ok ? "" : undo.error);
+
   if (undo.ok) assert.deepEqual(pairOf(undo.state), ["1", "6"]);
 
   const redo = replay(imported.state.journal);
   assert.equal(redo.ok, true, redo.ok ? "" : redo.error);
+
   if (redo.ok) assert.deepEqual(canonicalState(redo.state), canonicalState(imported.state));
 });
 
 test("a tampered save stays rejected at both explicit entry points", () => {
+  // SAFETY: TEXT is the committed v0.14.0 save fixture; the test only edits game.notes.
   const tampered = JSON.parse(TEXT) as { game: { notes: string } };
   tampered.game.notes = "tampered";
   const text = JSON.stringify(tampered);
@@ -305,12 +340,15 @@ test("a tampered save stays rejected at both explicit entry points", () => {
 });
 
 test("a journal with entries and no base stays rejected at both explicit entry points", () => {
+  // SAFETY: TEXT is the committed v0.14.0 save fixture with its GameState under `game`.
   const raw = JSON.parse(TEXT) as { game: GameState };
+
   const applied = applyCommand(raw.game, {
     id: "no-base-entry",
     type: "setNotes",
     payload: { notes: "kept" },
   });
+
   assert.equal(applied.status, "allowed", JSON.stringify(applied));
   raw.game.journal.base = null;
   const text = JSON.stringify(raw);
@@ -333,10 +371,14 @@ function replayAlHadikhiaSave(file: string, entries: number) {
     new URL("../../../fixtures/regression/" + file, import.meta.url),
     "utf8",
   );
-  const saved = (JSON.parse(text) as { game: GameState }).game;
+
+  // SAFETY: the captured release fixture stores its GameState under `game`.
+  const parsed = JSON.parse(text) as { game: GameState };
+  const saved = parsed.game;
   const storage = memoryStorage();
   const game = createGameStore(storePorts(storage));
   const result = game.importGame(text);
+
   if (!result.ok) assert.fail(result.error);
   // A file import deliberately starts a new undo baseline. Loading the
   // original stored game separately must preserve the complete history.
@@ -351,6 +393,7 @@ function replayAlHadikhiaSave(file: string, entries: number) {
   assert.equal(reloaded.redo().ok, true);
   assert.deepEqual(canonicalState(reloaded.state), canonicalState(saved));
   assert.deepEqual(reloaded.state.journal.entries, saved.journal.entries);
+
   return reloaded;
 }
 
@@ -359,7 +402,9 @@ function chooseAlHadikhia(
   payload: { key: string; targetIds: string[]; liveChoices?: Record<string, boolean> },
 ) {
   const prepared = game.prepare({ type: "completeNightStep", payload });
+
   if (!prepared.ok) assert.fail(prepared.reason);
+
   return game.dispatch(prepared.command).status;
 }
 
@@ -398,11 +443,13 @@ test("v1.0.0 Al-Hadikhia: recorded poisoned deaths stay in the old journal", () 
   assert.equal(game.undo().ok, true);
   const step = game.state.night.queue.find((candidate) => candidate.roleId === "alhadikhia");
   assert.ok(step);
+
   const result = chooseAlHadikhia(game, {
     key: step.key,
     targetIds: ["2", "3", "5"],
     liveChoices: { "2": true, "3": true, "5": true },
   });
+
   assert.equal(result, "allowed");
   assert.deepEqual(game.state.deaths, [], "a fresh command does not repeat the old bug");
 });
@@ -416,7 +463,9 @@ const DREAMER_TEXT = readFileSync(
 
 function dreamerGame(): GameState {
   const parsed = parseImport(DREAMER_TEXT);
+
   if (!parsed.ok) assert.fail(parsed.error);
+
   return parsed.state;
 }
 
@@ -426,6 +475,7 @@ test("a v0.22.2 Dreamer answer imports, reloads and replays without losing the r
   assert.equal(played.rulesetVersion, "tb-bmr-snv-2026-12-15");
   assert.equal(original.script.roles.includes("imp"), false);
   const replayed = replay(original.journal);
+
   if (!replayed.ok) assert.fail(replayed.error);
   assert.deepEqual(canonicalState(replayed.state), canonicalState(original));
   assert.deepEqual(replayed.state.journal.entries, original.journal.entries);
@@ -437,6 +487,7 @@ test("a v0.22.2 Dreamer answer imports, reloads and replays without losing the r
   const storage = memoryStorage();
   const game = createGameStore(storePorts(storage));
   const result = game.importGame(DREAMER_TEXT);
+
   if (!result.ok) assert.fail(result.error);
   // Explicit import keeps the verified old commands as a read-only prefix.
   const prefix = original.journal.entries.map((entry) => ({ ...entry, undoable: false }));
@@ -445,6 +496,7 @@ test("a v0.22.2 Dreamer answer imports, reloads and replays without losing the r
   assert.deepEqual(canonicalState(game.state), canonicalState(original));
 
   const endNight = game.prepare({ type: "endNight", payload: {} });
+
   if (!endNight.ok) assert.fail(endNight.reason);
   assert.equal(game.dispatch(endNight.command).status, "allowed");
   assert.equal(game.state.phase, "day");
@@ -473,6 +525,7 @@ test("undoing the v0.22.2 Dreamer answer keeps redo but never offers a fresh off
   assert.equal(game.state.journal.entries.length, 3);
   const before = canonicalState(game.state);
   const played = original.journal.entries.at(-1)!;
+
   for (const version of [{}, { rulesetVersion: played.rulesetVersion }]) {
     const attempt = applyCommand(game.state, {
       id: "fresh-dreamer",
@@ -484,9 +537,11 @@ test("undoing the v0.22.2 Dreamer answer keeps redo but never offers a fresh off
       },
       ...version,
     });
+
     assert.equal(attempt.status, "requires-storyteller-choice");
     assert.deepEqual(canonicalState(game.state), before);
   }
+
   assert.equal(game.redo().ok, true);
   assert.deepEqual(canonicalState(game.state), canonicalState(original));
   assert.deepEqual(game.state.journal.entries, original.journal.entries);
@@ -497,12 +552,14 @@ test("the Dreamer replay exception rejects current, untrue and inconsistent answ
   modern.journal.entries.at(-1)!.rulesetVersion = RULESET_VERSION;
   const replayed = replay(modern.journal);
   assert.equal(replayed.ok, false);
+
   if (!replayed.ok) assert.equal(replayed.entryId, "carousel-4");
 
   const wrong = dreamerGame();
   wrong.journal.entries.at(-1)!.payload!.given = { kind: "role-pair", pair: ["artist", "imp"] };
   const untrue = replay(wrong.journal);
   assert.equal(untrue.ok, false);
+
   if (!untrue.ok) assert.equal(untrue.entryId, "carousel-4");
 
   const malformed = dreamerGame();
@@ -524,11 +581,13 @@ test("old Dreamer entries keep the two Spy registration pools that shared a rule
   const { journal } = dreamerGame();
   const answer = journal.entries.pop()!;
   const prefix = replay(journal);
+
   if (!prefix.ok) assert.fail(prefix.error);
   const base = prefix.state;
   base.script.roles.push("spy");
   base.players["4"].roleId = "spy";
   base.players["4"].team = "evil";
+
   const played = (pair: string[]) =>
     replay({
       base,

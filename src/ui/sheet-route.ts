@@ -9,7 +9,10 @@ export function parseSheetRoute(
     /^\/sheet(?:\/(ru|en|az)(?:\/(tb|bmr|snv|alvsal|chatastrophe|comradedemon|catfishing))?)?$/.exec(
       path,
     );
+
   if (!match) return null;
+
+  // SAFETY: The route regex only captures the listed edition literals.
   return { lang: match[1] ?? null, edition: (match[2] as SheetEdition | undefined) ?? null };
 }
 

@@ -34,9 +34,13 @@ const CATALOG: Role[] = ALL_ROLES.map((id) => ({
   team: roleTeam(id)!,
   edition: "tb",
 }));
+
 CATALOG.push({ id: "po", name: "Po", team: "demon", edition: "bmr" });
+
 CATALOG.push({ id: "clockmaker", name: "Clockmaker", team: "townsfolk", edition: "snv" });
+
 CATALOG.push({ id: "kazali", name: "Kazali", team: "demon", edition: "tb" });
+
 CATALOG.push({ id: "scapegoat", name: "Scapegoat", team: "traveller", edition: "tb" });
 
 const SCRIPT_ROLES = [
@@ -51,6 +55,7 @@ const SCRIPT_ROLES = [
   "poisoner",
   "imp",
 ];
+
 const SEVEN = ["chef", "empath", "undertaker", "monk", "slayer", "poisoner", "imp"];
 const BLUFFS = ["soldier", "ravenkeeper", "mayor"];
 
@@ -69,9 +74,11 @@ test("bundled scripts list every playable scenario, including the released Al vs
     OFFICIAL_SCRIPTS.map((entry) => entry.id),
     ["tb", "bmr", "snv", "alvsal", "chatastrophe", "comradedemon", "catfishing"],
   );
+
   for (const id of ["tb", "bmr", "snv", "alvsal", "chatastrophe", "comradedemon", "catfishing"]) {
     assert.equal(OFFICIAL_SCRIPTS.find((entry) => entry.id === id)!.supported, true);
   }
+
   assert.equal(OFFICIAL_SCRIPTS.find((entry) => entry.id === "snv")!.roleCount, 25);
   const alsa = OFFICIAL_SCRIPTS.find((entry) => entry.id === "alvsal")!;
   assert.equal(alsa.name, "AL VS AL 2.3");
@@ -202,9 +209,11 @@ test("the bundled Al vs Al scenario carries the 24-role roster", () => {
   assert.equal(script.author, "Ekin");
   assert.equal(script.roles.length, 24);
   assert.deepEqual(new Set(script.roles), new Set(AL_VS_AL_ROLES));
+
   for (const id of ["alhadikhia", "marionette", "banshee", "balloonist"]) {
     assert.equal(script.roles.includes(id), true, id + " is in the roster");
   }
+
   assert.equal(scriptRunsAutomatically(script), true);
 });
 
@@ -222,7 +231,9 @@ test("parses the official script tool JSON and keeps its meta name and author (S
     { id: "_meta", name: "Test Script", author: "Tester" },
     ...ALL_ROLES.map((id) => ({ id })),
   ]);
+
   const result = parseScript(text, CATALOG, "url");
+
   if (!result.ok) assert.fail(result.error);
   assert.equal(result.script.name, "Test Script");
   assert.equal(result.script.author, "Tester");
@@ -234,8 +245,10 @@ test("parses the official script tool JSON and keeps its meta name and author (S
 test("accepts plain role ids and object scripts", () => {
   const text = JSON.stringify(ALL_ROLES);
   const plain = parseScript(text, CATALOG, "clipboard");
+
   if (!plain.ok) assert.fail(plain.error);
   assert.deepEqual(plain.script.roles, ALL_ROLES);
+
   const object = parseScript(
     JSON.stringify({
       _meta: { name: "Object Script" },
@@ -244,6 +257,7 @@ test("accepts plain role ids and object scripts", () => {
     CATALOG,
     "text",
   );
+
   if (!object.ok) assert.fail(object.error);
   assert.equal(object.script.name, "Object Script");
 });
@@ -257,6 +271,7 @@ test("rejects unknown, unsupported and traveller-only additions and accepts a mi
     ]),
     CATALOG,
   );
+
   if (unknown.ok) assert.fail("an unknown role must be rejected");
   assert.equal(unknown.code, "unknown");
   assert.deepEqual(unknown.unknown, ["notarole"]);
@@ -267,6 +282,7 @@ test("rejects unknown, unsupported and traveller-only additions and accepts a mi
     JSON.stringify([...SEVEN.map((id) => ({ id })), { id: "kazali" }]),
     CATALOG,
   );
+
   if (!foreign.ok) assert.fail("an official character outside the 72 becomes sandbox data");
   assert.equal(foreign.script.manualOnly, true);
   assert.ok(foreign.script.roles.includes("kazali"));
@@ -277,6 +293,7 @@ test("rejects unknown, unsupported and traveller-only additions and accepts a mi
     JSON.stringify([...SEVEN.map((id) => ({ id })), { id: "po" }]),
     CATALOG,
   );
+
   if (!mixed.ok) assert.fail(mixed.error);
   assert.equal(mixed.script.edition, "custom");
   assert.ok(mixed.script.roles.includes("po"), "a mixed pool keeps every supported role");
@@ -285,6 +302,7 @@ test("rejects unknown, unsupported and traveller-only additions and accepts a mi
     JSON.stringify([...SEVEN.map((id) => ({ id })), { id: "scapegoat" }]),
     CATALOG,
   );
+
   if (!travellersOnly.ok) assert.fail(travellersOnly.error);
   assert.deepEqual(travellersOnly.travellers, ["scapegoat"]);
   assert.deepEqual(travellersOnly.script.roles, SEVEN);
@@ -292,6 +310,7 @@ test("rejects unknown, unsupported and traveller-only additions and accepts a mi
 
 test("rejects scripts that are too small or miss a required team", () => {
   const small = parseScript(JSON.stringify(["chef", "empath", "poisoner", "imp"]), CATALOG);
+
   if (small.ok) assert.fail("a four-player script must be rejected");
   assert.match(small.error, /пяти/);
 
@@ -299,6 +318,7 @@ test("rejects scripts that are too small or miss a required team", () => {
     JSON.stringify(["chef", "empath", "undertaker", "monk", "poisoner"]),
     CATALOG,
   );
+
   if (noDemon.ok) assert.fail("a script without a Demon must be rejected");
   assert.match(noDemon.error, /Демон/);
 
@@ -306,6 +326,7 @@ test("rejects scripts that are too small or miss a required team", () => {
     JSON.stringify(["chef", "empath", "undertaker", "monk", "imp"]),
     CATALOG,
   );
+
   if (noMinion.ok) assert.fail("a script without a Minion must be rejected");
   assert.match(noMinion.error, /Приспешник/);
 });
@@ -314,12 +335,15 @@ test("the same script text produces a stable custom id", () => {
   const text = JSON.stringify([{ id: "_meta", name: "Stable" }, ...SEVEN.map((id) => ({ id }))]);
   const first = parseScript(text, CATALOG);
   const second = parseScript(text, CATALOG);
+
   if (!first.ok || !second.ok) assert.fail("the same script text must parse");
   assert.equal(first.script.id, second.script.id);
+
   const renamed = parseScript(
     JSON.stringify([{ id: "_meta", name: "Renamed" }, ...SEVEN.map((id) => ({ id }))]),
     CATALOG,
   );
+
   if (!renamed.ok) assert.fail(renamed.error);
   assert.notEqual(first.script.id, renamed.script.id);
 });
@@ -348,6 +372,7 @@ test("random bags and validation stay inside a custom script pool", () => {
     bluffs: BLUFFS,
     pool: ALL_ROLES.filter((id) => !SEVEN.includes(id)),
   });
+
   assert.ok(outside.some((error) => error.code === "outside-script"));
 });
 
@@ -396,7 +421,8 @@ test("v3 saves gain the Trouble Brewing script on migration", () => {
   legacy.scriptId = "tb";
   Reflect.deleteProperty(legacy, "script");
   assert.equal(validateState(legacy).length > 0, true);
-  const migrated = migrateV3(JSON.parse(JSON.stringify(legacy)) as Record<string, unknown>);
+  // SAFETY: the legacy fixture is an external record copied through JSON.
+  const migrated = migrateV3(JSON.parse(JSON.stringify(legacy)) as ExternalRecord);
   assert.equal(migrated.v, SCHEMA_VERSION);
   assert.equal(migrated.script.id, "tb");
   assert.deepEqual(migrated.script.roles, ALL_ROLES);
@@ -413,11 +439,13 @@ test("Trouble Brewing, Bad Moon Rising and Sects and Violets role ids are playab
 
 test("an empty catalog still accepts implemented characters", () => {
   const parsed = parseScript(JSON.stringify(ALL_ROLES), []);
+
   if (!parsed.ok) assert.fail(parsed.error);
   assert.deepEqual(parsed.script.roles, ALL_ROLES);
   assert.deepEqual(parsed.travellers, []);
 
   const foreign = parseScript(JSON.stringify([...SEVEN, "kazali"]), []);
+
   if (foreign.ok) assert.fail("a known official character must be rejected");
   assert.equal(foreign.code, "unsupported");
   assert.deepEqual(foreign.knownUnsupported, ["kazali"]);

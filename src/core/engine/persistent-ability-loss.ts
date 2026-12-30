@@ -9,10 +9,13 @@ export function clearPersistentAbilityEffects(
   version?: string,
 ): void {
   if (!clearsPersistentAbilityOnLoss(version)) return;
+
   for (const effect of state.effects) {
     if (effect.sourceId !== sourceId) continue;
+
     if (effect.kind === "pukka-death" || (effect.kind === "poison" && effect.pukka === true))
       clearPukkaEffect(effect);
+
     if (effect.kind === "drunk" && effect.onDeath === true) effect.active = false;
   }
 }

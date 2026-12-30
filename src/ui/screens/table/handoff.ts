@@ -14,6 +14,7 @@ export function correctionContext(state: GameState): string {
     handoffSession(state),
     state.order.map((id) => {
       const player = state.players[id];
+
       return [id, player?.name, player?.roleId, player?.shownRoleId];
     }),
   ]);
@@ -26,22 +27,27 @@ export function privateContext(
   barberDemonId?: string,
 ): string | null {
   const session = handoffSession(state);
+
   // A manual reveal is a conversation aid, not a night step: only another game,
   // a phase change or a winner replaces the card the recipient is reading.
   if (kind === "reveal") {
     return JSON.stringify([session, state.phase, Boolean(state.winner)]);
   }
+
   // The bluffs card freezes the list exactly as the Demon learns it: another
   // game, a phase change, a winner or a redrawn list replaces the card.
   if (kind === "bluffs") {
     const bluffs = state.bluffs?.length ? state.bluffs : state.setup.bluffs;
+
     return JSON.stringify([session, state.phase, Boolean(state.winner), bluffs]);
   }
+
   // The Barber invitation belongs to the pending swap: a declared swap, a
   // decline or any change of the acting Demon closes it, so the change cards
   // that follow a real swap are never replaced or duplicated.
   if (kind === "barberPrompt") {
     const prompt = barberPromptProjection(state, barberDemonId);
+
     return prompt && prompt.stepKey === key
       ? JSON.stringify([
           session,
@@ -53,9 +59,11 @@ export function privateContext(
         ])
       : null;
   }
+
   if (kind === "player") {
     const player = key ? state.players[key] : null;
     const role = cardRoleId(player);
+
     return player && role && state.order.includes(player.id)
       ? JSON.stringify([
           session,
@@ -70,15 +78,20 @@ export function privateContext(
         ])
       : null;
   }
+
   const { step, pendingDemonChange } = tableProjection(state);
+
   if (state.phase !== "night" || state.winner || pendingDemonChange || !step || step.key !== key)
     return null;
+
   if (
     kind === "info" &&
     (hostOnlyAcquiredSetup(step) || hostOnlyInformation(stepProjection(state, step).info))
   )
     return null;
+
   if (kind === "grimoire" && step.roleId !== "spy" && step.roleId !== "widow") return null;
+
   return JSON.stringify([
     session,
     state.night.number,

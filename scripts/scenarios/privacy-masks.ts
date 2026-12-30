@@ -19,6 +19,8 @@ const SECRET_NOTE = "SECRET-MASK-NOTE";
 async function roleNames(page: Page, ids: string[]) {
   return page.evaluate((wanted) => {
     const byId = new Map((window.PG?.roles ?? []).map((role) => [role.id, role.name]));
+
+    // SAFETY: role names come from window.PG.roles as strings; the fallback id is a string.
     return Object.fromEntries(wanted.map((id) => [id, byId.get(id) ?? id])) as Record<
       string,
       string
@@ -31,6 +33,7 @@ async function openPlayerSeat(page: Page, seatIndex: number) {
   await page.waitForSelector(`[data-seat="${seatIndex}"]`);
   await page.locator(`[data-seat="${seatIndex}"]`).click();
   await page.waitForSelector(".player-card");
+
   return page.locator(".player-card").innerText();
 }
 
@@ -43,18 +46,21 @@ async function checkCompletedPrivacy(page: Page, secrets: string[]) {
   const data = await page.evaluate(async () => {
     const { model, store } = await window.PG_MODULES();
     const view = model.publicGameView(store.state);
+
     return {
       keys: Object.keys(view).sort(),
       text: JSON.stringify(view),
       winner: view.winner ? view.winner.team : null,
     };
   });
+
   assert.deepEqual(
     data.keys,
     ["day", "deaths", "living", "night", "phase", "total", "winner"],
     "the completed public projection carries only public fields",
   );
   assert.equal(data.winner, "good", "the completed game records the good winner");
+
   for (const secret of secrets) {
     assert.equal(
       data.text.includes(secret),

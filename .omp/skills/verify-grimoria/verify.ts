@@ -18,6 +18,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
+import { isNumber } from "../../../src/core/model/external.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../../..");
@@ -26,6 +27,7 @@ const run = promisify(execFile);
 const evidenceRoot = process.env.GRIMORIA_EVIDENCE_DIR || join(tmpdir(), "grimoria-verify");
 const runId = new Date().toISOString().replace(/[:.]/g, "-") + "-" + process.pid.toString(36);
 const runDir = join(evidenceRoot, runId);
+
 // Children resolve tmpdir() from these, so a per-run value keeps the browser
 // build, its screenshots and the scenario artifact out of a concurrent run's way.
 const runTmp = join(runDir, "tmp");
@@ -90,7 +92,9 @@ const npmInvocation = existsSync(npmCli) ? [process.execPath, npmCli] : ["npm"];
 export function readTree(): TreeState {
   const git = (args: string[]) =>
     spawnSync("git", args, { cwd: root, encoding: "utf8" }).stdout.trim();
+
   const status = git(["status", "--porcelain"]);
+
   return {
     head: git(["rev-parse", "HEAD"]),
     branch: git(["branch", "--show-current"]),
@@ -105,6 +109,7 @@ export function readTree(): TreeState {
  */
 export function proofOf(start: TreeState, end: TreeState): Proof {
   if (start.head !== end.head || start.status !== end.status) return "unstable";
+
   return start.dirty ? "dirty-tree" : "exact-head";
 }
 
@@ -115,10 +120,12 @@ export function baseEnv(
   extra: NodeJS.ProcessEnv = {},
 ): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...inherited };
+
   for (const name of INHERITED_SELECTORS) delete env[name];
   env.TMPDIR = tmp;
   env.TEMP = tmp;
   env.TMP = tmp;
+
   return Object.assign(env, extra);
 }
 
@@ -128,11 +135,15 @@ export function baseEnv(
  */
 export function planSteps(level: string, wanted: string[], ctx: PlanContext): PlannedStep[] {
   const shared: NodeJS.ProcessEnv = { VERIFICATION_BASE_REF: ctx.base };
+
   if (ctx.playwright) shared.PLAYWRIGHT_MODULE = ctx.playwright;
+
   if (ctx.inherited.PG_SCENARIO_WORKERS)
     shared.PG_SCENARIO_WORKERS = ctx.inherited.PG_SCENARIO_WORKERS;
+
   const env = (extra: NodeJS.ProcessEnv = {}) =>
     baseEnv(ctx.inherited, ctx.tmp, { ...shared, ...extra });
+
   const npm = (script: string): PlannedStep => ({
     name: script.replace(/:/g, "-"),
     command: npmInvocation[0],
@@ -140,6 +151,7 @@ export function planSteps(level: string, wanted: string[], ctx: PlanContext): Pl
     mode: "full",
     env: env(),
   });
+
   const local = (name: string, file: string, args: string[], mode = "full"): PlannedStep => ({
     name,
     command: process.execPath,
@@ -147,6 +159,7 @@ export function planSteps(level: string, wanted: string[], ctx: PlanContext): Pl
     mode,
     env: env(),
   });
+
   const suite = (name: string, file: string): PlannedStep => ({
     name,
     command: process.execPath,
@@ -154,6 +167,7 @@ export function planSteps(level: string, wanted: string[], ctx: PlanContext): Pl
     mode: "full",
     env: env(),
   });
+
   const browser = (check: string | null): PlannedStep => ({
     name: check ? `browser-${check}` : "browser-full",
     command: process.execPath,
@@ -193,8 +207,10 @@ function verificationBase(): string {
   for (const ref of ["origin/dev", "origin/main"]) {
     const result = spawnSync("git", ["merge-base", "HEAD", ref], { cwd: root, encoding: "utf8" });
     const base = result.status === 0 ? result.stdout.trim() : "";
+
     if (base) return base;
   }
+
   return "HEAD^";
 }
 
@@ -205,11 +221,14 @@ function verificationBase(): string {
  */
 function playwrightModule(): string | null {
   const declared = process.env.PLAYWRIGHT_MODULE;
+
   if (declared && existsSync(declared)) return declared;
+
   try {
     const require = createRequire(join(root, "scripts/browser-check.ts"));
     const cjs = require.resolve("playwright");
     const esm = join(dirname(cjs), "index.mjs");
+
     return existsSync(esm) ? esm : cjs;
   } catch {
     return null;
@@ -218,16 +237,20 @@ function playwrightModule(): string | null {
 
 export async function step(planned: PlannedStep): Promise<StepResult> {
   const started = Date.now();
+
   const shown = [planned.command, ...planned.args].map((part) =>
     /[\s"]/.test(part) ? JSON.stringify(part) : part,
   );
+
   const logPath = join(
     runDir,
     `${String(results.length + 1).padStart(2, "0")}-${planned.name}.log`,
   );
+
   let output = `$ ${shown.join(" ")}\nstarted ${new Date().toISOString()}\nmode ${planned.mode}\n\n`;
   let ok = true;
   let exitCode: number | null = 0;
+
   try {
     const { stdout, stderr } = await run(planned.command, planned.args, {
       cwd: root,
@@ -235,13 +258,16 @@ export async function step(planned: PlannedStep): Promise<StepResult> {
       maxBuffer: 64 * 1024 * 1024,
       env: planned.env,
     });
+
     output += stdout + (stderr ? `\n[stderr]\n${stderr}` : "");
   } catch (error) {
+    // SAFETY: execFile rejects with an Error carrying stdout, stderr and the process exit code.
     const failed = error as { stdout?: string; stderr?: string; code?: number | null };
     ok = false;
-    exitCode = typeof failed.code === "number" ? failed.code : 1;
+    exitCode = isNumber(failed.code) ? failed.code : 1;
     output += (failed.stdout || "") + (failed.stderr ? `\n[stderr]\n${failed.stderr}` : "");
   }
+
   const result: StepResult = {
     name: planned.name,
     command: shown.join(" "),
@@ -251,11 +277,13 @@ export async function step(planned: PlannedStep): Promise<StepResult> {
     exitCode,
     log: logPath,
   };
+
   await writeFile(logPath, output);
   results.push(result);
   console.log(
     `${ok ? "PASS" : "FAIL"} ${planned.name} (${result.ms} ms, ${planned.mode}) -> ${logPath}`,
   );
+
   return result;
 }
 
@@ -264,6 +292,7 @@ async function collectScreenshots(): Promise<void> {
   if (!existsSync(shotsDir)) return;
   const target = join(runDir, "screenshots");
   await mkdir(target, { recursive: true });
+
   for (const entry of await readdir(shotsDir)) {
     if (entry.endsWith(".png")) await copyFile(join(shotsDir, entry), join(target, entry));
   }
@@ -278,12 +307,14 @@ async function collectFailureCaptures(): Promise<string[]> {
   if (!existsSync(runTmp)) return [];
   const target = join(runDir, "captures");
   const saved: string[] = [];
+
   for (const entry of await readdir(runTmp)) {
     if (!entry.startsWith("pg-scenarios-")) continue;
     const source = join(runTmp, entry);
     await cp(source, join(target, entry), { recursive: true });
     saved.push(join(target, entry));
   }
+
   return saved;
 }
 
@@ -311,6 +342,7 @@ async function finish(level: string, start: TreeState): Promise<number> {
       2,
     ) + "\n",
   );
+
   // Only a green run discards its temp tree. A failure keeps it at the recorded
   // path, and the copies above keep the images readable either way.
   if (!failed.length) await rm(runTmp, { recursive: true, force: true });
@@ -319,15 +351,21 @@ async function finish(level: string, start: TreeState): Promise<number> {
   console.log(
     `Proof: ${proof} at ${start.head.slice(0, 12)}${start.dirty ? " (dirty tree)" : " (clean tree)"}`,
   );
+
   if (failed.length) {
     console.log(`Failed: ${failed.map((result) => result.name).join(", ")}`);
+
     if (captures.length) console.log(`Failure captures: ${captures.join(", ")}`);
+
     return 1;
   }
+
   if (proof === "unstable") {
     console.log("HEAD or the worktree changed during the run; this run is not a proof.");
+
     return 1;
   }
+
   return 0;
 }
 
@@ -338,11 +376,14 @@ function chromiumBuilds(): string[] {
     join(process.env.HOME || "", "Library", "Caches", "ms-playwright"),
     join(process.env.HOME || "", ".cache", "ms-playwright"),
   ].filter((path): path is string => Boolean(path));
+
   for (const cache of bases) {
     if (!existsSync(cache)) continue;
     const builds = readdirSync(cache).filter((entry) => entry.startsWith("chromium-"));
+
     if (builds.length) return builds.map((build) => join(cache, build));
   }
+
   return [];
 }
 
@@ -351,6 +392,7 @@ async function doctor(): Promise<number> {
   const playwright = playwrightModule();
   const browsers = chromiumBuilds();
   const distIndex = join(root, "dist/index.html");
+
   const projectBase = existsSync(distIndex)
     ? readFileSync(distIndex, "utf8").includes("/pocket/")
     : false;
@@ -386,12 +428,17 @@ async function doctor(): Promise<number> {
     const verdict = check.ok ? "PASS" : check.info ? "INFO" : "FAIL";
     console.log(`${verdict} ${check.name}: ${check.detail}`);
   }
+
   const blocking = checks.filter((check) => !check.ok && !check.info);
+
   if (blocking.length) {
     console.log(`\nNot worth driving: ${blocking.map((check) => check.name).join(", ")}.`);
+
     return 1;
   }
+
   console.log("\nEnvironment healthy: the focused, PR and release levels can run.");
+
   return 0;
 }
 
@@ -399,30 +446,39 @@ async function main(): Promise<number> {
   const [level = "doctor", ...wanted] = process.argv.slice(2).filter((a) => !a.startsWith("-"));
 
   if (level === "doctor") return doctor();
+
   if (level !== "focused" && level !== "pr" && level !== "release") {
     console.error(`Unknown level: ${level}. Use doctor, focused, pr or release.`);
+
     return 2;
   }
+
   if (level === "focused" && !wanted.length) {
     console.error("focused needs at least one browser check name; see SKILL.md.");
+
     return 2;
   }
 
   const start = readTree();
   await mkdir(runTmp, { recursive: true });
   const playwright = playwrightModule();
+
   if (!playwright) {
     console.error("Playwright is not resolvable. Run `doctor` and set PLAYWRIGHT_MODULE.");
+
     return 2;
   }
+
   const planned = planSteps(level, wanted, {
     tmp: runTmp,
     inherited: process.env,
     playwright,
     base: verificationBase(),
   });
+
   for (const one of planned) await step(one);
   await collectScreenshots();
+
   return finish(level, start);
 }
 
@@ -431,7 +487,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     (code) => {
       process.exitCode = code;
     },
-    (error: unknown) => {
+    (error: ExternalValue) => {
       console.error(error);
       process.exitCode = 1;
     },

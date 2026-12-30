@@ -9,6 +9,7 @@ function sweetheartAfterDeath(
   candidate: Player | null | undefined,
 ): Player | null {
   if (!candidate || candidate.alive) return null;
+
   return diedRecently(state, candidate.id, "sweetheart") ? candidate : null;
 }
 

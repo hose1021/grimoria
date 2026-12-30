@@ -12,6 +12,7 @@ import type { GameState } from "../model/types.ts";
 
 const ROLES = ["virgin", "chef", "empath", "monk", "soldier", "poisoner", "zombuul"];
 const BLUFFS = ["butler", "saint", "slayer"];
+
 const ASSIGNMENT = {
   "1": "virgin",
   "2": "chef",
@@ -37,6 +38,7 @@ function dayAfterExecution(): GameState {
   state.setup.bluffs = BLUFFS.slice();
   const dealt = dealGame(state, { assignment: ASSIGNMENT });
   assert.equal(dealt.ok, true, JSON.stringify(dealt));
+
   for (const id of state.order) state.players[id].name = "P" + id;
   state.phase = "day";
   state.day = {
@@ -54,6 +56,7 @@ function dayAfterExecution(): GameState {
   state.players["7"].registeredDead = true;
   state.players["7"].used.zombuul = true;
   assert.equal(state.players["7"].alive, true, "the Zombuul is secretly alive");
+
   return state;
 }
 

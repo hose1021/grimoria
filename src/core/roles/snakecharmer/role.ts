@@ -21,9 +21,11 @@ export const role = {
       // Charmer has no ability.
       resolve({ targetId, impaired, actualRoleOf }) {
         if (impaired) return { kind: "no-effect", reason: "impaired" };
+
         if (roleTeam(actualRoleOf(targetId) || "") !== "demon") {
           return { kind: "no-effect", reason: "not-demon" };
         }
+
         return { kind: "swap", playerId: targetId, alignments: true, poisoned: true };
       },
     },

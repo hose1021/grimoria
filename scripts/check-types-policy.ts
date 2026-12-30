@@ -31,7 +31,11 @@ const LAYER_BY_PREFIX = [
   ["scripts/", "scripts"],
 ];
 
-const FORBIDDEN_EDGES: Record<string, Set<string>> = {
+interface ForbiddenEdges {
+  [layer: string]: Set<string>;
+}
+
+const FORBIDDEN_EDGES: ForbiddenEdges = {
   core: new Set(["application", "infrastructure", "ui", "entry"]),
   application: new Set(["infrastructure", "ui", "entry"]),
   infrastructure: new Set(["ui", "entry"]),
@@ -44,67 +48,86 @@ const BROWSER_GLOBALS =
 /** Strips comments; keeps string literals when `keepStrings` is true. */
 export function stripComments(text: string, keepStrings: boolean): string {
   let out = "";
+
   for (let i = 0; i < text.length;) {
     const ch = text[i];
+
     if (ch === "/" && text[i + 1] === "/") {
       while (i < text.length && text[i] !== "\n") i += 1;
       continue;
     }
+
     if (ch === "/" && text[i + 1] === "*") {
       i += 2;
+
       while (i < text.length && !(text[i] === "*" && text[i + 1] === "/")) i += 1;
       i += 2;
       continue;
     }
+
     if (ch === '"' || ch === "'" || ch === "`") {
       const quote = ch;
       const start = i;
       i += 1;
+
       while (i < text.length) {
         if (text[i] === "\\") {
           i += 2;
           continue;
         }
+
         if (text[i] === quote) {
           i += 1;
           break;
         }
+
         i += 1;
       }
+
       out += keepStrings ? text.slice(start, i) : '""';
       continue;
     }
+
     out += ch;
     i += 1;
   }
+
   return out;
 }
 
 /** Strips string literals but keeps comments, because JSDoc is type syntax. */
 export function stripStrings(text: string): string {
   let out = "";
+
   for (let i = 0; i < text.length;) {
     const ch = text[i];
+
     if (ch === '"' || ch === "'" || ch === "`") {
       const quote = ch;
       i += 1;
+
       while (i < text.length) {
         if (text[i] === "\\") {
           i += 2;
           continue;
         }
+
         if (text[i] === quote) {
           i += 1;
           break;
         }
+
         i += 1;
       }
+
       out += '""';
       continue;
     }
+
     out += ch;
     i += 1;
   }
+
   return out;
 }
 
@@ -114,6 +137,7 @@ export function stripStrings(text: string): string {
  */
 export function countAnyTokens(text: string, keepComments = false): number {
   const source = keepComments ? stripStrings(text) : stripComments(text, false);
+
   return (source.match(/\bany\b/g) ?? []).length;
 }
 
@@ -121,21 +145,27 @@ export function countAnyTokens(text: string, keepComments = false): number {
 export function checkSource(text: string, file = "source"): string[] {
   const violations: string[] = [];
   const lines = text.split(/\r?\n/);
+
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
+
     if (/@ts-ignore\b/.test(line)) {
       violations.push(
         `${file}:${index + 1}: @ts-ignore is forbidden; fix the type or use a documented boundary`,
       );
     }
+
     if (/@ts-nocheck\b/.test(line)) {
       violations.push(`${file}:${index + 1}: @ts-nocheck is forbidden`);
     }
+
     const expected = line.match(/@ts-expect-error(.*)$/);
+
     if (expected && !/^\s*(--|:)\s*\S/.test(expected[1])) {
       violations.push(`${file}:${index + 1}: @ts-expect-error needs a reason after -- or :`);
     }
   }
+
   return violations;
 }
 
@@ -145,19 +175,23 @@ export function checkAssertions(text: string, file: string): string[] {
   const violations = [];
   const stripped = stripComments(text, false);
   const lines = stripped.split(/\r?\n/);
+
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
+
     if (/\bas\s+ValidatedState\b/.test(line)) {
       violations.push(
         `${file}:${index + 1}: 'as ValidatedState' is allowed only in ${[...ALLOWED_ASSERTION_FILES].join(", ")}`,
       );
     }
+
     if (/\bas\s+unknown\s+as\b/.test(line)) {
       violations.push(
         `${file}:${index + 1}: 'as unknown as' is allowed only in ${[...ALLOWED_ASSERTION_FILES].join(", ")}`,
       );
     }
   }
+
   return violations;
 }
 
@@ -166,6 +200,7 @@ export function checkNoBrowserGlobals(text: string, file: string): string[] {
   const stripped = stripComments(text, false);
   const lines = stripped.split(/\r?\n/);
   const violations: string[] = [];
+
   for (let index = 0; index < lines.length; index += 1) {
     if (BROWSER_GLOBALS.test(lines[index])) {
       violations.push(
@@ -173,6 +208,7 @@ export function checkNoBrowserGlobals(text: string, file: string): string[] {
       );
     }
   }
+
   return violations;
 }
 
@@ -180,6 +216,7 @@ export function layerOf(relativePath: string): string {
   for (const [prefix, layer] of LAYER_BY_PREFIX) {
     if (relativePath.startsWith(prefix)) return layer;
   }
+
   return "other";
 }
 
@@ -204,22 +241,29 @@ export function extractSpecifiers(text: string): Specifier[] {
   const source = stripComments(text, true);
   const found: Specifier[] = [];
   const staticForm = /\b(import|export)\s+([^;'"]{0,400}?)\bfrom\s*["']([^"']+)["']/g;
+
   for (const match of source.matchAll(staticForm)) {
     found.push({ specifier: match[3], typeOnly: /^type\b/.test(match[2].trim()) });
   }
+
   const bareForm = /\bimport\s+["']([^"']+)["']/g;
+
   for (const match of source.matchAll(bareForm)) {
     found.push({ specifier: match[1], typeOnly: false, sideEffect: true });
   }
+
   const dynamicForm = /\bimport\s*\(\s*([^)]*?)\s*\)/g;
+
   for (const match of source.matchAll(dynamicForm)) {
     const argument = match[1].trim();
+
     if (/^["'][^"']+["']$/.test(argument)) {
       found.push({ specifier: argument.slice(1, -1), typeOnly: false, dynamic: true });
     } else {
       found.push({ specifier: null, typeOnly: false, dynamic: true, nonLiteral: true });
     }
   }
+
   return found;
 }
 
@@ -236,15 +280,19 @@ export function checkImports(text: string, file: string): string[] {
           `${file}: a dynamic import with a non-literal specifier is not allowed in ${layer}`,
         );
       }
+
       continue;
     }
+
     const specifier = entry.specifier;
-    if (typeof specifier !== "string") continue;
+
+    if (specifier === null) continue;
 
     if (specifier.startsWith("node:")) {
       if (!test && layer !== "scripts") {
         violations.push(`${file}: '${specifier}' is allowed only in scripts/ and test files`);
       }
+
       continue;
     }
 
@@ -276,13 +324,16 @@ export function checkImports(text: string, file: string): string[] {
         if (layer === "core" && targetLayer === "infrastructure") {
           violations.push(`${file}: a core test must not import infrastructure`);
         }
+
         continue;
       }
 
       const forbidden = FORBIDDEN_EDGES[layer];
+
       if (forbidden && targetLayer !== layer && forbidden.has(targetLayer)) {
         violations.push(`${file}: ${layer} must not import ${targetLayer} (${specifier})`);
       }
+
       continue;
     }
 
@@ -290,35 +341,51 @@ export function checkImports(text: string, file: string): string[] {
       violations.push(`${file}: a bare specifier '${specifier}' is not allowed in ${layer}`);
     }
   }
+
   return violations;
 }
 
 /** All per-file rules for one source file. */
 export function checkFile(text: string, file: string): string[] {
   const violations = [...checkSource(text, file)];
+
   if (!file.startsWith("src/")) return violations;
 
   violations.push(...checkAssertions(text, file));
   violations.push(...checkImports(text, file));
 
   const layer = layerOf(file);
+
   if (!isTestFile(file) && (layer === "core" || layer === "application")) {
     violations.push(...checkNoBrowserGlobals(text, file));
   }
 
   const anyCount = countAnyTokens(text);
+
   if (anyCount > 0) {
     violations.push(`${file}: ${anyCount} 'any' token(s); any is not allowed under src/`);
   }
+
   return violations;
 }
 
-const EXCLUDED_DIRECTORIES = new Set(["node_modules", ".git", "dist", ".omp", ".impeccable"]);
+const EXCLUDED_DIRECTORIES = new Set([
+  "node_modules",
+  ".git",
+  "dist",
+  ".omp",
+  ".agents",
+  ".codegraph",
+  ".tmp",
+  ".impeccable",
+]);
+
 const JAVASCRIPT_EXTENSION = /\.(?:js|mjs|cjs|jsx)$/;
 
 async function collectFiles(directory: string, pattern = /\.(js|ts|tsx)$/): Promise<string[]> {
   const fromRoot = relative(ROOT, directory);
   const inProject = fromRoot !== ".." && !fromRoot.startsWith(".." + sep) && !isAbsolute(fromRoot);
+
   if (inProject && existsSync(join(ROOT, ".git"))) {
     const paths = execFileSync(
       "git",
@@ -328,6 +395,7 @@ async function collectFiles(directory: string, pattern = /\.(js|ts|tsx)$/): Prom
         encoding: "utf8",
       },
     );
+
     return paths
       .split("\0")
       .filter(
@@ -341,41 +409,51 @@ async function collectFiles(directory: string, pattern = /\.(js|ts|tsx)$/): Prom
   // A source archive has no Git index. Keep checking its files directly.
   const entries = await readdir(directory, { withFileTypes: true });
   const files: string[] = [];
+
   for (const entry of entries) {
     const path = join(directory, entry.name);
+
     if (entry.isDirectory()) {
       if (EXCLUDED_DIRECTORIES.has(entry.name)) continue;
       files.push(...(await collectFiles(path, pattern)));
     } else if (pattern.test(entry.name)) files.push(path);
   }
+
   return files;
 }
 
 export async function checkDirectory(directory = SRC_ROOT) {
   const files = await collectFiles(directory);
   const violations = [];
+
   for (const file of files) {
     const text = await readFile(file, "utf8");
     violations.push(...checkSource(text, relative(ROOT, file)));
   }
+
   return violations;
 }
 
 export const CSS_ENTRY = "css/app.css";
 export const CSS_ROOTS = ["css", "src"];
 
-function declarations(body: string): Record<string, string> {
+function declarations(body: string) {
   const found: Record<string, string> = {};
+
   for (const part of body.replace(/[{}]/g, ";").split(";")) {
     const split = part.indexOf(":");
+
     if (split === -1) continue;
+
     const name = part
       .slice(0, split)
       .trim()
       .replace(/^["'`]|["'`]$/g, "");
+
     if (!name.startsWith("--")) continue;
     found[name] = part.slice(split + 1).trim();
   }
+
   return found;
 }
 
@@ -383,6 +461,7 @@ function declarations(body: string): Record<string, string> {
 export function themeTokens(css: string): Record<string, string> {
   const source = stripComments(css, false);
   const blocks = [...source.matchAll(/@theme\s*\{([^}]*)\}/g)].map((match) => match[1]).join(";");
+
   return declarations(blocks);
 }
 
@@ -390,9 +469,11 @@ export function themeTokens(css: string): Record<string, string> {
 export function declaredTokens(text: string): string[] {
   const source = stripComments(text, true);
   const names: string[] = [];
+
   for (const match of source.matchAll(/(?:^|[\s{;,"'`])(--[A-Za-z0-9-]+)["'`]?\s*:/g)) {
     names.push(match[1]);
   }
+
   return names;
 }
 
@@ -402,10 +483,14 @@ export function declaredTokens(text: string): string[] {
  */
 export function checkStylesheets(files: string[]): string[] {
   const stylesheets = files.filter((file) => file.endsWith(".css")).sort();
+
   if (stylesheets.length === 0) return [`${CSS_ENTRY}: the global stylesheet is missing`];
+
   if (stylesheets.length > 1)
     return [`${stylesheets.join(", ")}: the project keeps one stylesheet, ${CSS_ENTRY}`];
+
   if (stylesheets[0] !== CSS_ENTRY) return [`${stylesheets[0]}: styles live only in ${CSS_ENTRY}`];
+
   return [];
 }
 
@@ -413,15 +498,21 @@ export function checkStylesheets(files: string[]): string[] {
 export function checkEntry(text: string): string[] {
   const violations: string[] = [];
   const source = stripComments(text, true);
+
   if (!/@layer\s+theme\s*,\s*base\s*,\s*components\s*,\s*utilities\s*;/.test(source))
     violations.push(`${CSS_ENTRY}: declare the layer order first`);
+
   if (!/@import\s+"tailwindcss\/theme\.css"\s+layer\(theme\)/.test(source))
     violations.push(`${CSS_ENTRY}: import the tailwind theme layer`);
+
   if (!/@import\s+"tailwindcss\/utilities\.css"/.test(source))
     violations.push(`${CSS_ENTRY}: import the tailwind utilities layer`);
+
   if (!/@theme\s*\{/.test(source)) violations.push(`${CSS_ENTRY}: declare one @theme block`);
+
   if (/:root\s*\{/.test(source))
     violations.push(`${CSS_ENTRY}: :root duplicates @theme; declare the value once`);
+
   return violations;
 }
 
@@ -437,37 +528,46 @@ export function checkTheme({ css, usage = [] }: { css: string; usage?: TokenUsag
   const violations: string[] = [];
   const theme = themeTokens(css);
   const referenced = new Set<string>();
+
   for (const { file, text } of [...usage, { file: CSS_ENTRY, text: css }]) {
     const source = stripComments(text, true);
     const declared = new Set([...Object.keys(theme), ...declaredTokens(source)]);
+
     for (const match of source.matchAll(/var\(\s*(--[A-Za-z0-9-]+)/g)) {
       referenced.add(match[1]);
+
       if (!declared.has(match[1]))
         violations.push(`${file}: ${match[1]} is not declared in ${CSS_ENTRY}`);
     }
   }
+
   for (const token of Object.keys(theme)) {
     const name = token.startsWith("--color-")
       ? token.slice("--color-".length)
       : token.startsWith("--font-")
         ? token.slice("--font-".length)
         : null;
+
     const utility =
       name === null
         ? null
         : new RegExp(
             `(?:^|[\\s"'\`:])${token.startsWith("--color-") ? "(?:bg|text|border|from|to|via|ring|outline|fill|stroke|shadow|decoration|divide|placeholder|accent|caret|font)-" : "font-"}${escape(name)}(?![\\w-])`,
           );
+
     const used =
       referenced.has(token) || (utility !== null && usage.some(({ text }) => utility.test(text)));
+
     if (!used) violations.push(`${CSS_ENTRY}: ${token} is declared but nothing uses it`);
   }
+
   return violations;
 }
 
 /** CLI helper: scans the tracked stylesheets and every reference. */
 export async function checkStylesTree(): Promise<string[]> {
   const files: string[] = [];
+
   for (const root of CSS_ROOTS) {
     try {
       for (const file of await collectFiles(join(ROOT, root), /\.css$/)) {
@@ -477,33 +577,41 @@ export async function checkStylesTree(): Promise<string[]> {
       /* the directory may not exist */
     }
   }
+
   const violations = checkStylesheets(files);
   let entry = "";
+
   try {
     entry = await readFile(join(ROOT, CSS_ENTRY), "utf8");
   } catch {
     return [`${CSS_ENTRY}: the global stylesheet is missing`];
   }
+
   violations.push(...checkEntry(entry));
+
   const usage: TokenUsage[] = [
     { file: "index.html", text: await readFile(join(ROOT, "index.html"), "utf8") },
   ];
+
   for (const file of await collectFiles(join(ROOT, "src"), /\.(tsx|ts)$/)) {
     usage.push({
       file: relative(ROOT, file).split(sep).join("/"),
       text: await readFile(file, "utf8"),
     });
   }
+
   violations.push(...checkTheme({ css: entry, usage }));
+
   return violations;
 }
 
 /** The committed locale catalogs are the only JavaScript data files. */
 export function checkSourceExtensions(files: readonly string[]): string[] {
-  return files
-    .filter((file) => JAVASCRIPT_EXTENSION.test(file))
-    .filter((file) => !/^public\/assets\/data\/[^/]+\.js$/.test(file))
-    .map((file) => `${file}: first-party source must be TypeScript`);
+  return files.flatMap((file) =>
+    JAVASCRIPT_EXTENSION.test(file) && !/^public\/assets\/data\/[^/]+\.js$/.test(file)
+      ? [`${file}: first-party source must be TypeScript`]
+      : [],
+  );
 }
 
 /** CLI entry: scans the layered tree, then the token map. */
@@ -515,11 +623,13 @@ export async function checkTree(): Promise<string[]> {
   }
 
   let files: string[];
+
   try {
     files = await collectFiles(SRC_ROOT);
   } catch {
     files = [];
   }
+
   for (const file of files) {
     const rel = relative(ROOT, file).split(sep).join("/");
     violations.push(...checkFile(await readFile(file, "utf8"), rel));
@@ -531,12 +641,15 @@ export async function checkTree(): Promise<string[]> {
   );
 
   violations.push(...(await checkStylesTree()));
+
   return violations;
 }
 
 const isCli = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+
 if (isCli) {
   const violations = await checkTree();
+
   if (violations.length) {
     console.error(violations.join("\n"));
     process.exitCode = 1;

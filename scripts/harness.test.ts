@@ -16,8 +16,10 @@ test("mapLimit runs no more than the limit at once and returns every result in i
     if (started.length >= count) return Promise.resolve();
     const entry = Promise.withResolvers<void>();
     checkpoints.set(count, entry.resolve);
+
     return entry.promise;
   };
+
   const startedOne = () => {
     checkpoints.get(started.length)?.();
   };
@@ -29,6 +31,7 @@ test("mapLimit runs no more than the limit at once and returns every result in i
     peak = Math.max(peak, active);
     await gates[index].promise;
     active -= 1;
+
     return `${item}${index}`;
   });
 
@@ -52,6 +55,7 @@ test("mapLimit propagates a worker failure", async () => {
   await assert.rejects(
     mapLimit([1, 2, 3], 2, async (item) => {
       if (item === 2) throw new Error("scenario 2 exploded");
+
       return item;
     }),
     /scenario 2 exploded/,
@@ -73,6 +77,7 @@ test("timed prints the case name with its duration and rethrows failures", async
   const lines: string[] = [];
   const original = console.log;
   console.log = (line: string) => lines.push(line);
+
   try {
     const value = await timed("fast case", async () => 7);
     assert.equal(value, 7);
@@ -85,6 +90,7 @@ test("timed prints the case name with its duration and rethrows failures", async
   } finally {
     console.log = original;
   }
+
   assert.match(lines[0] ?? "", /^PASS fast case \(\d+ ms\)$/);
   assert.match(lines[1] ?? "", /^FAIL broken case \(\d+ ms\)$/);
 });

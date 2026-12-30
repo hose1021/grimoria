@@ -34,6 +34,7 @@ export function RevealParts({
 }) {
   const t = ports.strings.t;
   const recipient = reveal.recipientId ? playerById(state, reveal.recipientId) : null;
+
   return (
     <div className="grid justify-items-center gap-2" data-reveal-card>
       {showRecipient && recipient ? (
@@ -54,8 +55,10 @@ export function RevealParts({
             </p>
           );
         }
+
         if (part.kind === "alignment") {
           const evil = part.alignment === "evil";
+
           return (
             <div
               key={index}
@@ -81,16 +84,21 @@ export function RevealParts({
             </div>
           );
         }
+
         if (part.kind === "role") {
           if (!ports.roles.byId(part.roleId)) return null;
+
           return (
             <span key={index} data-reveal-part="role">
               <RoleToken id={part.roleId} ports={ports} />
             </span>
           );
         }
+
         const player = playerById(state, part.playerId);
+
         if (!player) return null;
+
         return (
           <p key={index} className="m-0 text-[15px] leading-[1.4]" data-reveal-part="player">
             {t("seat")} {player.seat} · {displayName(player, t)}
@@ -105,7 +113,9 @@ export function RevealCard({ view }: { view: TableView }) {
   const { state, drafts, ports, actions } = view;
   const t = ports.strings.t;
   const reveal = drafts.reveal;
+
   if (!reveal || !reveal.parts.length) return null;
+
   return (
     <PlayerCardShell
       label={t("reveal.title")}
@@ -129,18 +139,23 @@ function BarberPair({
   const { state, drafts, ports, actions } = view;
   const t = ports.strings.t;
   const key = `${state.createdAt}:${state.night.number}:${prompt.stepKey}:${prompt.demonId}`;
+
   const selected = (drafts.targets.get(key) || []).filter((id) =>
     prompt.seats.some((player) => player.id === id),
   );
+
   const payload = { key: prompt.stepKey, targetIds: selected };
+
   const preview =
     selected.length === 2 ? actions.preview({ type: "completeNightStep", payload }) : null;
+
   return (
     <div className="grid w-full gap-2" data-barber-pick>
       <p className="m-0 text-[12px] text-ink-2">{t("barber.choose")}</p>
       <div className="grid grid-cols-2 gap-1.5">
         {prompt.seats.map((player) => {
           const on = selected.includes(player.id);
+
           return (
             <button
               key={player.id}
@@ -154,6 +169,7 @@ function BarberPair({
                 const next = on
                   ? selected.filter((id) => id !== player.id)
                   : [...selected, player.id];
+
                 drafts.putTargets(key, next);
               }}
             >
@@ -172,11 +188,13 @@ function BarberPair({
           disabled={preview?.status !== "allowed"}
           onClick={() => {
             if (preview?.status !== "allowed") return;
+
             const result = actions.run({
               type: "completeNightStep",
               payload,
               ...previewIdentity(preview),
             });
+
             if (result.status === "allowed") {
               drafts.dropTargets(key);
               onDone?.();
@@ -200,6 +218,7 @@ function BarberDecline({
   onDone?: () => void;
 }) {
   const { actions, ports } = view;
+
   return (
     <button
       className="btn min-h-11"
@@ -207,6 +226,7 @@ function BarberDecline({
       data-act="barber-decline"
       onClick={() => {
         const result = actions.run({ type: "skipStep", payload: { key: stepKey } });
+
         if (result.status === "allowed") onDone?.();
       }}
     >
@@ -220,7 +240,9 @@ export function BarberHostDialog({ view }: { view: TableView }) {
   const t = ports.strings.t;
   const pending = barberPromptProjection(state);
   const prompt = barberDemonId ? barberPromptProjection(state, barberDemonId) : null;
+
   if (!pending) return null;
+
   return (
     <ShellDialog
       open
@@ -267,7 +289,9 @@ export function BarberPromptCard({ view }: { view: TableView }) {
   const { state, ports, actions, barberDemonId } = view;
   const t = ports.strings.t;
   const prompt = barberPromptProjection(state, barberDemonId);
+
   if (!prompt) return null;
+
   return (
     <PlayerCardShell
       label={t("barber.title")}
@@ -311,9 +335,13 @@ export function RevealPicker({ view }: { view: TableView }) {
   // The placard and the alignment lead, then every character token and player
   // reference the host added, in the order the host added them.
   const parts: RevealPart[] = [];
+
   if (placard) parts.push({ kind: "placard", placard });
+
   if (alignment) parts.push({ kind: "alignment", alignment });
+
   for (const id of roleIds) parts.push({ kind: "role", roleId: id });
+
   for (const id of playerIds) parts.push({ kind: "player", playerId: id });
 
   return (
@@ -330,7 +358,10 @@ export function RevealPicker({ view }: { view: TableView }) {
             className="field min-h-11"
             data-reveal-placard
             value={placard}
-            onChange={(event) => setPlacard(event.target.value as PlacardId | "")}
+            onChange={(event) => {
+              // SAFETY: The placard select only renders PLACARDS options plus the empty value.
+              setPlacard(event.target.value as PlacardId | "");
+            }}
           >
             <option value="">—</option>
             {PLACARDS.map((id) => (
@@ -431,6 +462,7 @@ export function RevealPicker({ view }: { view: TableView }) {
             <ul className="m-0 grid list-none gap-1 p-0">
               {playerIds.map((id, index) => {
                 const player = playerById(state, id);
+
                 return (
                   <li
                     key={`${id}:${index}`}
@@ -481,7 +513,10 @@ export function RevealPicker({ view }: { view: TableView }) {
             className="field min-h-11"
             data-reveal-alignment
             value={alignment}
-            onChange={(event) => setAlignment(event.target.value as Alignment | "")}
+            onChange={(event) => {
+              // SAFETY: The alignment select only offers "", "good" and "evil".
+              setAlignment(event.target.value as Alignment | "");
+            }}
           >
             <option value="">—</option>
             <option value="good">{t("good")}</option>

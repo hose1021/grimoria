@@ -32,6 +32,7 @@ test("play tabs include the player only while a game is active", () => {
   for (const phase of ["setup", "deal", "seat"] as const) {
     assert.deepEqual(ids("play", phase), ["table", "intel"], phase);
   }
+
   for (const phase of ["night", "day", "over"] as const) {
     assert.deepEqual(ids("play", phase), ["table", "intel", "player"], phase);
   }
@@ -41,6 +42,7 @@ test("setup tabs include the player only during pre-game phases", () => {
   for (const phase of ["setup", "deal", "seat"] as const) {
     assert.deepEqual(ids("setup", phase), ["bag", "player", "seat", "secrets"], phase);
   }
+
   for (const phase of ["night", "day", "over"] as const) {
     assert.deepEqual(ids("setup", phase), ["bag", "seat", "secrets"], phase);
   }
@@ -50,6 +52,7 @@ test("library tabs are sheet, reference and help in every phase", () => {
   for (const phase of ["setup", "deal", "seat", "night", "day", "over"] as const) {
     assert.deepEqual(ids("library", phase), ["sheet", "reference", "help"], phase);
   }
+
   assert.deepEqual(ids("home", "night"), []);
 });
 
@@ -137,11 +140,13 @@ test("route visits record the active tab under the section preference key", () =
 
 test("phase labels cover every phase and include the night and day numbers", () => {
   const t = (key: string) => key;
+
   const state = (phase: "setup" | "deal" | "seat" | "night" | "day" | "over") => ({
     phase,
     night: { number: 2 },
     day: { number: 3 },
   });
+
   assert.equal(phaseLabel(t, state("setup")), "setup");
   assert.equal(phaseLabel(t, state("deal")), "phaseDeal");
   assert.equal(phaseLabel(t, state("seat")), "seats");

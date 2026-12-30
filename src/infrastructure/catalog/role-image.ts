@@ -10,5 +10,6 @@ export function imageName(role?: Role | null): string {
   const want = suffix(role);
   const match = images.find((path) => path && path.includes(want + "."));
   const chosen = match || images[0] || "";
+
   return chosen.slice(chosen.lastIndexOf("/") + 1);
 }

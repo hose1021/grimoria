@@ -24,6 +24,7 @@ function resolve(overrides: Partial<AbilityContext> = {}): AbilityDecision {
   const facts = context(overrides);
   const resolver = nightResolverFor(role, facts.at.number);
   assert.ok(resolver, "the module owns the resolution");
+
   return resolver(facts);
 }
 
@@ -51,6 +52,7 @@ test("a healthy Poisoner returns one poison for tonight and tomorrow day (TB-POI
 test("the first-night poison also ends at the next dusk (TB-POISONER-01)", () => {
   const decision = resolve({ at: { phase: "night", number: 1 } });
   assert.equal(decision.kind, "effects");
+
   if (decision.kind !== "effects") return;
   assert.deepEqual(decision.effects[0], {
     kind: "timed-effect",
@@ -64,6 +66,7 @@ test("the first-night poison also ends at the next dusk (TB-POISONER-01)", () =>
 test("the Poisoner may choose any player, themself included (TB-POISONER-01)", () => {
   const decision = resolve({ targetIds: ["6"] });
   assert.equal(decision.kind, "effects");
+
   if (decision.kind !== "effects") return;
   assert.equal(decision.effects.length, 1);
   assert.equal(decision.effects[0]!.kind, "timed-effect");

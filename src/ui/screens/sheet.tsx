@@ -50,6 +50,7 @@ const SCENARIO_ORDER: readonly ScenarioKey[] = [
   "catfishing",
   "all",
 ];
+
 const SCENARIO_LABELS: Record<ScenarioKey, string> = {
   tb: "sheetScenarioTb",
   bmr: "sheetScenarioBmr",
@@ -61,39 +62,46 @@ const SCENARIO_LABELS: Record<ScenarioKey, string> = {
   catfishing: catfishingScript().name,
   all: "sheetScenarioAll",
 };
+
 const SCENARIO_KEY = "pg.sheetScenario";
 const TRAVELLERS_KEY = "pg.sheetTravellers";
 
+const isScenarioKey = (value: string): value is ScenarioKey => value in SCENARIO_ROLES;
+
 const TEAMS = ["townsfolk", "outsider", "minion", "demon", "fabled"] as const;
 
-const TEAM_BORDER: Record<string, string> = {
+type TeamStyleKey = "townsfolk" | "outsider" | "minion" | "demon" | "traveller" | "fabled";
+
+const TEAM_BORDER = {
   townsfolk: "data-[team=townsfolk]:border-l-townsfolk",
   outsider: "data-[team=outsider]:border-l-outsider",
   minion: "data-[team=minion]:border-l-minion",
   demon: "data-[team=demon]:border-l-demon",
   traveller: "data-[team=traveller]:border-l-traveller",
   fabled: "data-[team=fabled]:border-l-edge",
-};
-const TEAM_DOT: Record<string, string> = {
+} satisfies Record<TeamStyleKey, string>;
+
+const TEAM_DOT = {
   townsfolk: "group-data-[team=townsfolk]:bg-townsfolk",
   outsider: "group-data-[team=outsider]:bg-outsider",
   minion: "group-data-[team=minion]:bg-minion",
   demon: "group-data-[team=demon]:bg-demon",
   traveller: "group-data-[team=traveller]:bg-traveller",
   fabled: "group-data-[team=fabled]:bg-muted",
-};
-const TEAM_TEXT: Record<string, string> = {
+} satisfies Record<TeamStyleKey, string>;
+
+const TEAM_TEXT = {
   townsfolk: "text-townsfolk",
   outsider: "text-outsider",
   minion: "text-minion",
   demon: "text-demon",
-  fabled: "text-muted",
-};
+} satisfies Record<(typeof COMPOSITION_ROWS)[number]["team"], string>;
 
 // All three scenarios use the same setup sheet counts, so one table serves
 // every scenario tab. 15+ keeps the 15-player row: extra players become
 // Travellers (Setup r1361).
 const PLAYER_COUNTS = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] as const;
+
 const COMPOSITION_ROWS = [
   { team: "townsfolk", column: 0 },
   { team: "outsider", column: 1 },
@@ -101,8 +109,8 @@ const COMPOSITION_ROWS = [
   { team: "demon", column: 3 },
 ] as const;
 
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+function isError(value: unknown): value is Error {
+  return value instanceof Error;
 }
 
 export interface SheetScreenProps {
@@ -114,14 +122,19 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
   const ports = useShellPorts();
   const game = useGame(ports.game);
   const [attempt, setAttempt] = useState(0);
+
   const [catalog, setCatalog] = useState<Role[] | null>(() =>
     ports.locale.current() === lang ? ports.roles.all() : null,
   );
+
   const [error, setError] = useState<string | null>(null);
+
   const [preferredScenario, setPreferredScenario] = useState<ScenarioKey>(() => {
     const saved = ports.prefs.read(SCENARIO_KEY);
-    if (saved && Object.hasOwn(SCENARIO_ROLES, saved)) return saved as ScenarioKey;
+
+    if (saved && isScenarioKey(saved)) return saved;
     const scriptId = game.state.script?.id;
+
     return scriptId === "bmr" ||
       scriptId === "snv" ||
       scriptId === "alvsal" ||
@@ -131,15 +144,19 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
       ? scriptId
       : "tb";
   });
+
   const scenario = edition ?? preferredScenario;
+
   const [showTravellers, setShowTravellers] = useState(
     () => ports.prefs.read(TRAVELLERS_KEY) === "true",
   );
+
   const [tipsFor, setTipsFor] = useState<Role | null>(null);
 
   useEffect(() => {
     const request = new AbortController();
     setError(null);
+
     if (ports.locale.current() !== lang) setCatalog(null);
     ports.locale
       .load(lang, request.signal)
@@ -148,9 +165,10 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
         ports.locale.use(lang);
         setCatalog(ports.roles.all());
       })
-      .catch((failure: unknown) => {
-        if (!request.signal.aborted) setError(messageOf(failure));
+      .catch((failure) => {
+        if (!request.signal.aborted) setError(isError(failure) ? failure.message : String(failure));
       });
+
     return () => request.abort();
   }, [lang, attempt, ports]);
 
@@ -158,6 +176,7 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
     if (next === scenario) return;
     setPreferredScenario(next);
     ports.prefs.write(SCENARIO_KEY, next);
+
     if (edition) ports.router.go(sheetPath(lang));
   };
 
@@ -168,23 +187,31 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
   };
 
   const byId = new Map((catalog ?? []).map((role) => [role.id, role]));
+
   const standard = SCENARIO_ROLES[scenario]
     .map((id) => byId.get(id))
     .filter((role): role is Role => role !== undefined);
+
   const missing = catalog ? SHEET_IDS.filter((id) => !byId.has(id)) : [];
   const travellerIds = SCENARIO_TRAVELLERS[scenario];
+
   const travellers = travellerIds
     .map((id) => byId.get(id))
     .filter((role): role is Role => role !== undefined);
+
   const summaryCount = SCENARIO_ROLES[scenario].length;
   const summary = `${ports.strings.t(SCENARIO_LABELS[scenario])} · ${summaryCount} ${ports.strings.roleCount(summaryCount)}`;
+
   const nightLabel = (id: string) => {
     const role = byId.get(id);
+
     if (role) return role.name;
     const key = "system." + id;
     const label = ports.strings.t(key);
+
     return label === key ? id : label;
   };
+
   const nightOrder = [
     ["firstNightList", scenarioNightOrder(scenario, 1)],
     ["otherNightList", scenarioNightOrder(scenario, 2)],
@@ -232,6 +259,7 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
             >
               {SCENARIO_ORDER.map((id) => {
                 const on = id === scenario;
+
                 return (
                   <button
                     key={id}
@@ -393,7 +421,9 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
         <main className="sheet-sections mt-3.5 grid gap-2.5" data-sheet-sections="">
           {TEAMS.map((team) => {
             const roles = standard.filter((role) => role.team === team);
+
             if (!roles.length) return null;
+
             return (
               <section
                 key={team}

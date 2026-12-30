@@ -30,6 +30,7 @@ export function RoleCard({
   className,
 }: RoleCardProps) {
   const compact = mode === "compact";
+
   if (compact && orientation === "row") {
     return (
       <article
@@ -55,6 +56,7 @@ export function RoleCard({
       </article>
     );
   }
+
   return (
     <article
       className={cx(

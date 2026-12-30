@@ -5,7 +5,11 @@ import type { AbilityContext, AbilityDecision, PendingDeathFact } from "../abili
 import { nightResolverFor, nightStepFor } from "../night-step.ts";
 import { role } from "./role.ts";
 
-const CHARS: Record<string, RoleId> = { "1": "pukka", "2": "chambermaid", "3": "sailor" };
+interface SeatRoles {
+  readonly [seatId: string]: RoleId;
+}
+
+const CHARS: SeatRoles = { "1": "pukka", "2": "chambermaid", "3": "sailor" };
 
 function pending(overrides: Partial<PendingDeathFact> = {}): PendingDeathFact {
   return {
@@ -38,6 +42,7 @@ function resolve(overrides: Partial<AbilityContext> = {}): AbilityDecision {
   const facts = context(overrides);
   const resolver = nightResolverFor(role, facts.at.number);
   assert.ok(resolver, "the module owns the resolution");
+
   return resolver(facts);
 }
 

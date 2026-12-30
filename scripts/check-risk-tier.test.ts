@@ -72,6 +72,7 @@ test("an engine or model change is a gameplay R2, not an unknown R3", () => {
 test("R2 and R3 need exactly one Rules check verdict", () => {
   const complete = (verdict: string) =>
     `Issue: #519\nRisk: R2\n${verdict}## Summary\nSummary.\n## Verification\nEvidence:\n- BMR-SAILOR-01 [Sailor r1768](https://wiki.bloodontheclocktower.com/index.php?title=Sailor&oldid=1768) src/core/roles/sailor/role.test.ts\n- RED: failed.\n- GREEN: passes.\n`;
+
   const paths = ["src/core/roles/sailor/role.ts"];
   const missing = checkRisk(complete(""), paths);
   assert.ok(missing.errors.some((error) => error.includes("exactly one `Rules check:`")));
@@ -79,10 +80,12 @@ test("R2 and R3 need exactly one Rules check verdict", () => {
   assert.ok(twice.errors.some((error) => error.includes("exactly one")));
   const invalid = checkRisk(complete("Rules check: maybe\n"), paths);
   assert.ok(invalid.errors.some((error) => error.includes("unknown Rules check verdict")));
+
   const unpinned = checkRisk(
     complete("Rules check: compliant\n").replace("?title=Sailor&oldid=1768", "?title=Sailor"),
     paths,
   );
+
   assert.ok(unpinned.errors.some((error) => error.includes("compliant Rules check needs")));
   const pinned = checkRisk(complete("Rules check: compliant\n"), paths);
   assert.equal(pinned.ok, true, pinned.errors.join("\n"));
@@ -93,12 +96,14 @@ test("a not applicable Rules check declares no game rule is touched", () => {
     "Issue: #807\nRisk: R3\nRules check: not applicable\n## Summary\nSummary.\n## Verification\nEvidence:\n- `npm run verify` passes.\n",
     [".github/workflows/ci.yml"],
   );
+
   assert.equal(result.ok, true, result.errors.join("\n"));
 });
 
 test("R2 gameplay and rule-owned diffs reject a not applicable Rules check", () => {
   const gameplay =
     "Issue: #519\nRisk: R2\nRules check: not applicable\n## Summary\nSummary.\n## Verification\nEvidence:\n- BMR-SAILOR-01 [Sailor r1768](https://wiki.bloodontheclocktower.com/index.php?title=Sailor&oldid=1768) covered by src/core/roles/sailor/role.test.ts\n- RED: failed.\n- GREEN: passes.\n";
+
   const gameplayResult = checkRisk(gameplay, ["src/core/roles/sailor/role.ts"]);
   assert.equal(gameplayResult.ok, false);
   assert.ok(
@@ -107,29 +112,35 @@ test("R2 gameplay and rule-owned diffs reject a not applicable Rules check", () 
     ),
     gameplayResult.errors.join("\n"),
   );
+
   for (const path of ["rules/roles/sailor.json", "src/core/roles/sailor/rule.md"]) {
     const owned = checkRisk(
       "Issue: #519\nRisk: R3\nRules check: not applicable\n## Summary\nSummary.\n## Verification\nEvidence:\n- `npm run verify` passes.\n",
       [path],
     );
+
     assert.equal(owned.ok, false, `${path} accepted not applicable`);
     assert.ok(
       owned.errors.some((error) => error.includes("not applicable cannot cover")),
       owned.errors.join("\n"),
     );
   }
+
   const noRuleClaim = checkRisk(
     "Issue: #519\nRisk: R3\nRules check: compliant\nNo game rule is touched.\n## Summary\nSummary.\n## Verification\nEvidence:\n- `npm run verify` passes.\n",
     ["rules/roles/sailor.json"],
   );
+
   assert.ok(
     noRuleClaim.errors.some((error) => error.includes("needs a pinned oldid source")),
     "a rule-owned compliant verdict still pins the source oldid",
   );
+
   const process = checkRisk(
     "Issue: #519\nRisk: R3\nRules check: not applicable\n## Summary\nSummary.\n## Verification\nEvidence:\n- `npm run verify` passes.\n",
     ["scripts/check-release-gate.ts"],
   );
+
   assert.equal(process.ok, true, process.errors.join("\n"));
 });
 
@@ -142,13 +153,17 @@ test("state.ts persistence may claim not applicable with an explicit no-rule sta
     "docs/audits/verification-gates/test-manifest.json",
     "CHANGELOG.md",
   ];
+
   const persistence = (evidence: string, sentence = "No game rule is touched.\n") =>
     `Issue: #812\nRisk: R3\nRules check: not applicable\n${sentence}## Summary\nSummary.\n## Verification\nEvidence:\n${evidence}`;
+
   const complete = persistence(
     "- RED: legacy base failed src/core/model/state.test.ts.\n- GREEN: src/core/engine/released-save-regression.test.ts passes.\n- `npm run verify` passes.\n",
   );
+
   const ok = checkRisk(complete, paths);
   assert.equal(ok.ok, true, ok.errors.join("\n"));
+
   for (const companion of [
     "src/core/model/ports.ts",
     "src/application/store/create-game-store.ts",
@@ -165,6 +180,7 @@ test("state.ts persistence may claim not applicable with an explicit no-rule sta
     ),
     paths,
   );
+
   assert.ok(silent.errors.some((error) => error.includes("not applicable cannot cover")));
 
   const noRed = checkRisk(persistence("- GREEN: passes src/core/model/state.test.ts.\n"), paths);
@@ -180,6 +196,7 @@ test("state.ts persistence may claim not applicable with an explicit no-rule sta
       path !== "src/core/model/state.test.ts" &&
       path !== "src/core/engine/released-save-regression.test.ts",
   });
+
   assert.ok(missingTest.errors.some((error) => error.includes("does not exist")));
 
   const mixed = checkRisk(complete, [...paths, "src/core/engine/night.ts"]);
@@ -189,6 +206,7 @@ test("state.ts persistence may claim not applicable with an explicit no-rule sta
     "Issue: #519\nRisk: R2\nRules check: not applicable\nNo game rule is touched.\nEvidence:\n- src/core/roles/sailor/role.test.ts\n- RED: failed.\n- GREEN: passes.\n",
     ["src/core/roles/sailor/role.ts"],
   );
+
   assert.ok(gameplay.errors.some((error) => error.includes("not applicable cannot cover")));
 
   for (const extra of [
@@ -216,23 +234,29 @@ test("state.ts persistence may claim not applicable with an explicit no-rule sta
 
 test("R3 needs a rule statement and a concrete evidence bullet", () => {
   const paths = ["scripts/verification/gates.ts"];
+
   const bodyFor = (extra: string) =>
     `Issue: #519\nRisk: R3\nRules check: compliant\n## Summary\nSummary.\n## Verification\nEvidence:\n${extra}`;
+
   const noBullet = checkRisk(bodyFor(""), paths);
   assert.ok(noBullet.errors.some((error) => error.includes("concrete Evidence bullet")));
   const noRule = checkRisk(bodyFor("- `npm run verify` passes."), paths);
   assert.ok(noRule.errors.some((error) => error.includes("affected rule ids")));
+
   const noRuleStatement = checkRisk(
     bodyFor("- No rule is touched.\n- `npm run verify` passes."),
     paths,
   );
+
   assert.equal(noRuleStatement.ok, true, noRuleStatement.errors.join("\n"));
+
   const ruleId = checkRisk(
     bodyFor(
       "- SYS-STATE-03 is unchanged [source](https://wiki.bloodontheclocktower.com/index.php?title=Glossary&oldid=3403).\n- `npm run verify` passes.",
     ),
     paths,
   );
+
   assert.equal(ruleId.ok, true, ruleId.errors.join("\n"));
 });
 
@@ -280,10 +304,12 @@ test("R2 rejects a body without pinned sources, revision or RED/GREEN", () => {
     checkRisk(body("R2", "- TB-MONK-01 test.test.ts"), ["src/core/roles/monk/role.ts"]).ok,
     false,
   );
+
   const complete = body(
     "R2",
     "- TB-MONK-01 [Monk r3124](https://wiki.bloodontheclocktower.com/index.php?title=Monk&oldid=3124) covered by src/core/roles/monk/role.test.ts\n- RED: the assert failed before the fix.\n- GREEN: the assert passes.",
   );
+
   const paths = ["src/core/roles/monk/role.ts"];
   assert.equal(checkRisk(complete, paths).ok, true);
   assert.equal(
@@ -299,6 +325,7 @@ test("R2 rejects a body without pinned sources, revision or RED/GREEN", () => {
 test("a mixed gameplay and R3 diff keeps the gameplay evidence", () => {
   const body =
     "Issue: #519\nRisk: R3\nRules check: compliant\n- [Monk r3124](https://wiki.bloodontheclocktower.com/index.php?title=Monk&oldid=3124)\n## Summary\nSummary.\n## Verification\nEvidence:\n- `npm run verify` passes.\n";
+
   const paths = ["src/core/roles/sailor/role.ts", "scripts/verification/gates.ts"];
   const result = checkRisk(body, paths);
   assert.equal(result.ok, false);
@@ -334,8 +361,10 @@ test("cited evidence must resolve to a real test file and a registry rule", () =
     assertingFile: (id: string, file: string) =>
       id === "BMR-SAILOR-01" && file === "src/core/roles/sailor/role.test.ts",
   };
+
   const r2 =
     "Issue: #519\nRisk: R2\nRules check: compliant\n## Summary\nSummary.\n## Verification\nEvidence:\n- BMR-SAILOR-01 [Sailor r1768](https://wiki.bloodontheclocktower.com/index.php?title=Sailor&oldid=1768) covered by src/core/roles/sailor/role.test.ts\n- RED: failed.\n- GREEN: passes.\n";
+
   const paths = ["src/core/roles/sailor/role.ts"];
   assert.equal(checkRisk(r2, paths, context).ok, true);
   assert.ok(
@@ -358,8 +387,10 @@ test("cited evidence must resolve to a real test file and a registry rule", () =
       error.includes("no rule the registry holds"),
     ),
   );
+
   const r1 =
     "Issue: #519\nRisk: R1\n## Summary\nSummary.\n## Verification\nEvidence:\n- src/none.test.ts\n";
+
   assert.ok(
     checkRisk(r1, ["src/ui/shell.tsx"], context).errors.some((error) =>
       error.includes("does not exist"),
@@ -394,6 +425,7 @@ test("the shipped pull request template satisfies the R0 evidence check", () => 
     new URL("../.github/pull_request_template.md", import.meta.url),
     "utf8",
   );
+
   const body = template.replace("Issue: #N", "Issue: #551").replace(/^Risk:$/m, "Risk: R0");
   const result = checkRisk(body, ["docs/x.md"]);
   assert.equal(result.ok, true, result.errors.join("\n"));

@@ -17,7 +17,7 @@ const KEY = "pg.game.v4";
 
 interface MemoryStorage {
   writes: number;
-  read(): unknown | null;
+  read(): ExternalValue | null;
   readRaw(): string | null;
   write(text: string): void;
   remove(): void;
@@ -35,10 +35,16 @@ interface MemoryPreferences {
 
 function memoryStorage(initial: string | null): MemoryStorage {
   const values = new Map<string, string>();
+
   if (initial !== null) values.set(KEY, initial);
+
   return {
     writes: 0,
-    read: () => (values.has(KEY) ? JSON.parse(values.get(KEY) as string) : null),
+    read: () => {
+      const raw = values.get(KEY);
+
+      return raw === undefined ? null : JSON.parse(raw);
+    },
     readRaw: () => values.get(KEY) ?? null,
     write(text: string) {
       this.writes += 1;
@@ -54,6 +60,7 @@ function memoryStorage(initial: string | null): MemoryStorage {
 
 function memoryPreferences(): MemoryPreferences {
   const values = new Map<string, string>();
+
   return {
     values,
     read: (key) => values.get(key) ?? null,
@@ -95,6 +102,7 @@ function midNightGame(): GameState {
     currentIndex: 0,
     demonChanged: false,
   };
+
   return game;
 }
 
@@ -123,6 +131,7 @@ test("a reload in the middle of a night step restores the step and its chosen ta
   const step = first.getSnapshot().state.night.queue[0];
   assert.ok(step);
   const key = `${game.createdAt}:1:${step.key}`;
+
   const chosen: StepDraft = {
     ...draft(key, ["3"]),
     redirect: "4",
@@ -175,6 +184,7 @@ test("only a live night step owns a stored draft key", () => {
 test("a wrong-typed given answer makes the draft inert", () => {
   const preferences = memoryPreferences();
   const key = "game-1:1:poison-step";
+
   for (const given of [
     { kind: "demon-info", bluffs: "x" },
     { kind: "one-of-two", pair: "abc" },
@@ -192,6 +202,7 @@ test("only the values a restored draft carries seed the console maps", () => {
     redirect: "4",
     bmrDeaths: ["5"],
   };
+
   assert.deepEqual([...restoredMap(restored, restored.targets)], [[restored.key, ["3"]]]);
   assert.equal(restoredMap(restored, restored.redirect).get(restored.key), "4");
   assert.deepEqual(restoredMap(restored, restored.bmrDeaths).get(restored.key), ["5"]);

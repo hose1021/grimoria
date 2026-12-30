@@ -8,6 +8,7 @@ const book: Notebook = { seats: ["A", "B", "C", "D", "E"], self: 0, token: "chef
 test("a first-night Ravenkeeper reading is rejected on write and a stored copy requires backed-up recovery", async () => {
   const disk = memory();
   const store = createIntelNotebookStorage(disk);
+
   const invalid: Notebook = {
     ...book,
     entries: [
@@ -25,6 +26,7 @@ test("a first-night Ravenkeeper reading is rejected on write and a stored copy r
       },
     ],
   };
+
   assert.deepEqual(await store.write(0, invalid), { ok: false, error: "invalid" });
   assert.equal(disk.getItem(INTEL_NOTEBOOK_KEY), null);
   const raw = JSON.stringify({ revision: 3, notebook: invalid }, null, 2);
@@ -36,9 +38,9 @@ test("a first-night Ravenkeeper reading is rejected on write and a stored copy r
   assert.ok(recovered.ok);
   assert.equal(recovered.notebook, null);
   assert.deepEqual(
-    [...disk.data]
-      .filter(([k]) => k.startsWith(INTEL_NOTEBOOK_KEY + ".broken."))
-      .map(([, value]) => value),
+    [...disk.data].flatMap(([k, value]) =>
+      k.startsWith(INTEL_NOTEBOOK_KEY + ".broken.") ? [value] : [],
+    ),
     [raw],
   );
   const corrected = { ...invalid, entries: [{ ...invalid.entries[0]!, round: 2 }] };
@@ -52,6 +54,7 @@ test("a first-night Ravenkeeper reading is rejected on write and a stored copy r
 
 function memory() {
   const data = new Map<string, string>([["pg.game.v4", "private host save"]]);
+
   return {
     data,
     getItem: (key: string) => data.get(key) ?? null,
@@ -86,12 +89,14 @@ test("recovery preserves concurrent repairs and declines changed corrupt bytes a
   disk.setItem(INTEL_NOTEBOOK_KEY, "bad-2");
   assert.deepEqual(await store.recover(), { ok: false, error: "invalid" });
   assert.equal(disk.getItem(INTEL_NOTEBOOK_KEY), "bad-2");
+
   const fail = createIntelNotebookStorage({
     getItem: disk.getItem,
     setItem() {
       throw Error("quota");
     },
   });
+
   assert.ok(!fail.read().ok);
   assert.deepEqual(await fail.recover(), { ok: false, error: "unavailable" });
   assert.equal(disk.getItem(INTEL_NOTEBOOK_KEY), "bad-2");
@@ -99,10 +104,12 @@ test("recovery preserves concurrent repairs and declines changed corrupt bytes a
   assert.deepEqual(await store.recover(), { ok: true, revision: 4, notebook: book });
   assert.equal(disk.data.size, 2);
 });
+
 test("a notebook reload restores the written revision and stale writers preserve the saved clues and host game", async () => {
   const disk = memory(),
     a = createIntelNotebookStorage(disk),
     b = createIntelNotebookStorage(disk);
+
   assert.deepEqual(a.read(), { ok: true, notebook: null, revision: 0 });
   const outcomes = await Promise.all([a.write(0, book), b.write(0, { ...book, token: "monk" })]);
   assert.deepEqual(outcomes, [
@@ -113,17 +120,20 @@ test("a notebook reload restores the written revision and stale writers preserve
   assert.deepEqual([...disk.data.keys()].sort(), ["pg.game.v4", INTEL_NOTEBOOK_KEY].sort());
   assert.equal(disk.getItem("pg.game.v4"), "private host save");
 });
+
 test("a storage failure or damaged notebook is visible and keeps the previous data intact", async () => {
   const disk = memory();
   const writer = createIntelNotebookStorage(disk);
   assert.ok((await writer.write(0, book)).ok);
   const raw = disk.getItem(INTEL_NOTEBOOK_KEY);
+
   const full = createIntelNotebookStorage({
     getItem: disk.getItem,
     setItem() {
       throw Error("quota");
     },
   });
+
   assert.deepEqual(await full.write(1, { ...book, token: "imp" }), {
     ok: false,
     error: "unavailable",

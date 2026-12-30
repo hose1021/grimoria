@@ -26,18 +26,22 @@ export const role = {
         let most = 0;
         seats.forEach((seat, index) => {
           const next = seats[(index + 1) % seats.length]!;
+
           if (
             context.registeredTeamOf(seat) === "evil" &&
             context.registeredTeamOf(next) === "evil"
           )
             pairs += 1;
+
           // Chef r3193, Example 4: a player who may register either way does so
           // for each pair on its own, so every count from the pairs that
           // cannot be avoided to the pairs that can be made is legal.
           if (context.mayRegisterAs(seat, "evil") && context.mayRegisterAs(next, "evil")) most += 1;
+
           if (!context.mayRegisterAs(seat, "good") && !context.mayRegisterAs(next, "good"))
             fewest += 1;
         });
+
         return {
           kind: "answer",
           value: pairs,

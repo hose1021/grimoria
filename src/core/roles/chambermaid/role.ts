@@ -16,7 +16,9 @@ export const role = {
         // can legally choose. A registered-dead Zombuul is not a legal choice.
         actor(state) {
           const holder = roleHolder(state, "chambermaid");
+
           if (!holder?.alive) return null;
+
           return livingPlayers(state).filter(
             (player) => player.id !== holder.id && registersAlive(player),
           ).length >= 2
@@ -35,6 +37,7 @@ export const role = {
         const value = context.targetIds.filter(
           (playerId) => context.wokeTonight?.(playerId) === true,
         ).length;
+
         return { kind: "answer", value, possible: [0, 1, 2] };
       },
     },

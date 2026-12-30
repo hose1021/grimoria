@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Player, RoleId, Team } from "../../core/model/types.ts";
 import type { InfoRoleId, SetupInfoPatch } from "../../core/commands/contracts.ts";
+import { isString } from "../../core/model/external.ts";
 import { secretsProjection } from "../../application/read-models/table.ts";
 import {
   ROLE_REMINDERS_RU,
@@ -36,13 +37,19 @@ const INFO_ROLES: Array<[RoleId, Team]> = [
   ["investigator", "minion"],
 ];
 
+const isInfoRoleId = (roleId: RoleId): roleId is InfoRoleId =>
+  roleId === "washerwoman" || roleId === "librarian" || roleId === "investigator";
+
 const LABEL = "text-[11px] font-semibold uppercase tracking-[0.16em] text-brass";
 const NOTE = "secrets-note m-0 text-[13px] leading-relaxed text-muted";
 const PANEL = "secrets-block min-w-0 rounded-md border border-edge bg-crypt-2 p-4";
+
 const TAG =
   "secrets-tag rounded-sm border border-amber-dim px-1.5 py-0.5 text-[11px] uppercase tracking-[0.1em] text-accent-text";
+
 const INDEX_ITEM =
   "secrets-index-item flex min-h-11 w-full items-center justify-between gap-2 rounded-sm border px-2.5 py-2 text-left text-[12.5px] max-lg:w-auto";
+
 const SELECT = "field w-full max-w-full sm:w-auto";
 const MISSING = "border-amber ring-1 ring-amber/40";
 
@@ -68,6 +75,7 @@ export function SecretsScreen() {
 
   const roleOf = (id: RoleId | null | undefined) => {
     const known = ports.roles.byId(id ?? "");
+
     return known ?? { id: id ?? "", name: roleLabel(id), team: roleTeam(id ?? ""), ability: "" };
   };
 
@@ -86,11 +94,15 @@ export function SecretsScreen() {
     // Another tab may have supplied a rejected primary while this table
     // still has a Librarian. Do not replace it with a mount-time write.
     const snapshot = ports.game.getSnapshot();
+
     if (normalized.current || snapshot.duplicateSave || snapshot.incompatibleJournalSave) return;
     const current = Object.values(state.players);
+
     if (!current.some((player) => player.roleId === "librarian")) return;
+
     if (current.some((player) => roleTeam(player.roleId ?? "") === "outsider")) return;
     const info = state.setup.info.librarian;
+
     if (info && "zero" in info) return;
     normalized.current = true;
     ports.commands.normalizeSecrets();
@@ -100,10 +112,13 @@ export function SecretsScreen() {
 
   const startNight = () => {
     const result = ports.commands.startNight();
+
     if (result.status !== "allowed") {
       window.alert(commandRejectionText(result) || t("setupErrors"));
+
       return;
     }
+
     ports.router.go("/table");
   };
 
@@ -147,6 +162,7 @@ export function SecretsScreen() {
   const supportSection = (roles: readonly RoleId[]) => {
     if (!roles.length) return null;
     const support = scriptSupport(roles);
+
     const compatibility = scriptCompatibility(
       state.script ?? {
         id: "draft",
@@ -155,10 +171,12 @@ export function SecretsScreen() {
         roles: [...roles],
       },
     );
+
     const mixed = compatibility.mixed;
     const level = mixed ? compatibility.level : support.level;
     const has = (roleId: RoleId) => roles.includes(roleId);
     const entries = roleSupportEntries(roles).filter((entry) => entry.status !== "verified");
+
     return (
       <section
         className={`${PANEL} flex flex-col gap-1.5 text-[11.5px] text-muted`}
@@ -318,6 +336,7 @@ export function SecretsScreen() {
   if (!manual && !mixed && isBmrScript(state.script)) {
     const has = (roleId: RoleId) => (state.setup.roles || []).includes(roleId);
     const lunatic = state.setup.lunaticShownId ? roleLabel(state.setup.lunaticShownId) : null;
+
     return (
       <SetupShell step="secrets">
         <div className="secrets mx-auto flex min-h-[calc(100dvh-6.25rem)] w-full max-w-[980px] flex-col">
@@ -382,6 +401,7 @@ export function SecretsScreen() {
   if (!manual && !mixed && isSnvScript(state.script)) {
     const has = (roleId: RoleId) => (state.setup.roles || []).includes(roleId);
     const twin = state.setup.evilTwinGoodId ? roleLabel(state.setup.evilTwinGoodId) : null;
+
     return (
       <SetupShell step="secrets">
         <div className="secrets mx-auto flex min-h-[calc(100dvh-6.25rem)] w-full max-w-[980px] flex-col">
@@ -450,21 +470,29 @@ export function SecretsScreen() {
   const drunkMask = drunk ? drunk.shownRoleId : null;
 
   const updateInfo = (roleId: InfoRoleId, patch: SetupInfoPatch) => {
-    ports.commands.setSetupInfo(roleId, {
-      ...patch,
-      ...(roleId === drunkMask ? { forDrunk: true } : {}),
-    });
+    const next: SetupInfoPatch = { ...patch };
+
+    if (roleId === drunkMask) next.forDrunk = true;
+
+    ports.commands.setSetupInfo(roleId, next);
   };
 
   const pairOf = (roleId: RoleId): [string, string] => {
-    const info = state.setup.info[roleId as InfoRoleId];
+    if (!isInfoRoleId(roleId)) return ["", ""];
+
+    const info = state.setup.info[roleId];
+
     if (!info || !("pair" in info) || info.pair.length !== 2) return ["", ""];
+
     return [info.pair[0] ?? "", info.pair[1] ?? ""];
   };
 
   const roleOfInfo = (roleId: RoleId): string => {
-    const info = state.setup.info[roleId as InfoRoleId];
-    return info && "roleId" in info ? info.roleId : "";
+    if (!isInfoRoleId(roleId)) return "";
+
+    const info = state.setup.info[roleId];
+
+    return info && "roleId" in info && isString(info.roleId) ? info.roleId : "";
   };
 
   const infoDone = (roleId: RoleId): boolean => obligationDone(roleId, errors);
@@ -484,12 +512,10 @@ export function SecretsScreen() {
           },
         ]
       : []),
-    ...INFO_ROLES.filter(([roleId]) => realHas(roleId) || drunkMask === roleId).map(
-      ([roleId]): SecretsEntry => ({
-        id: roleId,
-        title: infoLabel(roleId),
-        done: infoDone(roleId),
-      }),
+    ...INFO_ROLES.flatMap(([roleId]): SecretsEntry[] =>
+      realHas(roleId) || drunkMask === roleId
+        ? [{ id: roleId, title: infoLabel(roleId), done: infoDone(roleId) }]
+        : [],
     ),
   ];
 
@@ -509,6 +535,7 @@ export function SecretsScreen() {
   ];
 
   const entries = [...obligations, ...checks];
+
   const activeId =
     (openId && entries.some((entry) => entry.id === openId) ? openId : null) ??
     obligations.find((entry) => !entry.done)?.id ??
@@ -520,6 +547,7 @@ export function SecretsScreen() {
 
   const indexItem = (entry: SecretsEntry) => {
     const active = activeId === entry.id;
+
     return (
       <button
         key={entry.id}
@@ -564,6 +592,7 @@ export function SecretsScreen() {
   const playerSelect = (roleId: RoleId, index: 0 | 1) => {
     const pair = pairOf(roleId);
     const ariaLabel = index === 0 ? t("ui.player1") : t("ui.player2");
+
     return (
       <select
         className={`${SELECT} ${pair[index] ? "" : MISSING}`}
@@ -573,7 +602,8 @@ export function SecretsScreen() {
         onChange={(event) => {
           const next: [string, string] = [pair[0] ?? "", pair[1] ?? ""];
           next[index] = event.target.value;
-          updateInfo(roleId as "washerwoman" | "librarian" | "investigator", { pair: next });
+
+          if (isInfoRoleId(roleId)) updateInfo(roleId, { pair: next });
         }}
       >
         <option value="">{t("ui.choosePlayer")}</option>
@@ -594,6 +624,7 @@ export function SecretsScreen() {
     // engine accepts that only when the registering player is one of the two
     // chosen players, so the option list follows the current pair.
     const pairPlayers = pairOf(roleId).map((id) => players.find((player) => player.id === id));
+
     const roleOptions = infoRoleChoices({
       team,
       forDrunk,
@@ -606,13 +637,16 @@ export function SecretsScreen() {
         pairOf(roleId).some((id) => state.setup.revolutionary?.pair.includes(id)),
       ),
     });
+
     // The zero is a shaped answer only the Librarian gives, and a Drunk shown
     // the Librarian may be told it as false information. A stored zero stays
     // editable even if the game changed, so the host can correct it.
-    const stored = state.setup.info[roleId as InfoRoleId];
+    const stored = isInfoRoleId(roleId) ? state.setup.info[roleId] : undefined;
     const zeroInfo = zeroShown(roleId, stored);
+
     const zeroAllowed =
       roleId === "librarian" && (forDrunk || zeroInfo || librarianZeroLegal(players));
+
     return (
       <div className="secrets-info grid min-w-0 gap-3">
         <div className="secrets-info-head flex flex-wrap items-center justify-between gap-2">
@@ -628,12 +662,13 @@ export function SecretsScreen() {
               type="checkbox"
               data-info-zero={roleId}
               checked={zeroInfo}
-              onChange={(event) =>
-                updateInfo(
-                  roleId as "washerwoman" | "librarian" | "investigator",
-                  event.target.checked ? { zero: true } : { roleId: "", pair: ["", ""] },
-                )
-              }
+              onChange={(event) => {
+                if (isInfoRoleId(roleId))
+                  updateInfo(
+                    roleId,
+                    event.target.checked ? { zero: true } : { roleId: "", pair: ["", ""] },
+                  );
+              }}
             />
             <span>{t("zeroOutsiders")}</span>
           </label>
@@ -652,12 +687,13 @@ export function SecretsScreen() {
               aria-label={t("roleInPlay")}
               data-info-role={roleId}
               value={roleOfInfo(roleId)}
-              onChange={(event) =>
-                updateInfo(roleId as "washerwoman" | "librarian" | "investigator", {
-                  roleId: event.target.value,
-                  pair: ["", ""],
-                })
-              }
+              onChange={(event) => {
+                if (isInfoRoleId(roleId))
+                  updateInfo(roleId, {
+                    roleId: event.target.value,
+                    pair: ["", ""],
+                  });
+              }}
             >
               <option value="">{t("ui.chooseRole")}</option>
               {playerOptions(roleOptions)}
@@ -672,8 +708,10 @@ export function SecretsScreen() {
   const herringPane = () => {
     const good = players.filter((player) => {
       const team = roleTeam(player.roleId ?? "");
+
       return team !== "minion" && team !== "demon";
     });
+
     return (
       <div className="secrets-info grid min-w-0 gap-3">
         <div className="secrets-info-head flex flex-wrap items-center justify-between gap-2">
@@ -718,11 +756,14 @@ export function SecretsScreen() {
       <div className="secrets-roster grid gap-1.5 sm:grid-cols-2">
         {players.map((player) => {
           const role = roleOf(player.roleId);
+
           const shown =
             player.shownRoleId && player.shownRoleId !== player.roleId
               ? roleOf(player.shownRoleId)
               : null;
+
           const image = ports.roles.image(ports.roles.byId(player.roleId ?? ""));
+
           return (
             <div
               className="secrets-player grid min-w-0 grid-cols-[20px_30px_minmax(0,1fr)] items-center gap-2 rounded-sm border border-edge bg-crypt-3 p-2"
@@ -777,6 +818,7 @@ export function SecretsScreen() {
   );
 
   const activePair = INFO_ROLES.find(([roleId]) => roleId === activeId);
+
   const pane =
     activeId === "herring"
       ? herringPane()
@@ -793,9 +835,11 @@ export function SecretsScreen() {
             : null;
 
   const firstError = errors[0];
+
   const firstProblem = firstError
     ? setupProblemText(firstError, { roleLabel: (id) => roleOf(id).name })
     : "";
+
   const footerSummary = firstProblem
     ? firstProblem
     : totalCount

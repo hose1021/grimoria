@@ -11,15 +11,18 @@ function sageAfterDemonDeath(
   candidate: Player | null | undefined,
 ): Player | null {
   if (!candidate || candidate.alive) return null;
+
   if (candidate.roleId === "sage" || candidate.used?.philosopherAbility === "sage") {
     return diedByDemon(state, candidate.id, "sage") ? candidate : null;
   }
+
   if (
     (candidate.roleId === "drunk" || candidate.roleId === "marionette") &&
     candidate.shownRoleId === "sage"
   ) {
     return diedByDemon(state, candidate.id) ? candidate : null;
   }
+
   return null;
 }
 

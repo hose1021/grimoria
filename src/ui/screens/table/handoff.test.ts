@@ -8,6 +8,7 @@ function fixture() {
   game.phase = "night";
   Object.assign(game.players["1"], { roleId: "chef", shownRoleId: "chef" });
   game.night.queue = [{ key: "wake", kind: "role", roleId: "chef", actorId: "1" }];
+
   return game;
 }
 
@@ -27,6 +28,7 @@ test("a shown role stays open through notes and loses its context when its assig
 test("both night handoffs lose their context when the wake or the game changes", () => {
   for (const kind of ["info", "grimoire"] as const) {
     const game = fixture();
+
     if (kind === "grimoire") game.night.queue[0].roleId = "spy";
     const current = () => privateContext(game, kind, "wake");
     const original = current();

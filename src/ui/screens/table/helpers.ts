@@ -2,6 +2,7 @@ import { goblinClaimCandidates } from "../../../core/model/goblin.ts";
 // Pure view helpers for the storyteller console. No DOM, no store access:
 // they take the state and the two catalog lookups the screen already has.
 import type { HistoryOutcome, PreviewEffect, PreviewOutcome, PreviewResult } from "../../ports.ts";
+import { isBoolean, isExternalRecord, isNumber, isString } from "../../../core/model/external.ts";
 import {
   hasAbility,
   hasTrueAbility,
@@ -49,10 +50,6 @@ export interface RawPreview {
   result?: unknown;
 }
 
-function recordOf(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === "object" ? (value as Record<string, unknown>) : null;
-}
-
 /**
  * Narrows the engine result to the fields the console renders. The nested
  * `result.result` of a night step is flattened so an Imp attack can report
@@ -67,47 +64,63 @@ export function toPreviewOutcome(raw: RawPreview): PreviewOutcome {
     errorCode: raw.errorCode ?? null,
     errors: raw.errors ?? null,
   };
+
   if (raw.reason !== undefined) outcome.reason = raw.reason;
+
   if (raw.status !== "allowed") return outcome;
   outcome.events = (raw.events || []).map((event) => ({
     type: event.type,
-    payload: recordOf(event.payload) || {},
+    payload: isExternalRecord(event.payload) ? event.payload : {},
   }));
-  const changes = recordOf(raw.changes);
+  const changes = isExternalRecord(raw.changes) ? raw.changes : null;
+
   const deaths =
     changes && Array.isArray(changes.deaths)
-      ? changes.deaths.filter((id): id is string => typeof id === "string")
+      ? changes.deaths.filter((id): id is string => isString(id))
       : [];
+
   outcome.changes = { deaths };
-  const future = recordOf(raw.future);
+  const future = isExternalRecord(raw.future) ? raw.future : null;
   const delayed = future && Array.isArray(future.delayedEffects) ? future.delayedEffects : [];
   outcome.future = {
     delayedEffects: delayed.map((effect) => {
-      const value = recordOf(effect) || {};
+      const value = isExternalRecord(effect) ? effect : {};
+
       const mapped: PreviewEffect = {
-        targetId: typeof value.targetId === "string" ? value.targetId : null,
+        targetId: isString(value.targetId) ? value.targetId : null,
         expires: value.expires ?? null,
         resolve: value.resolve ?? null,
       };
-      if (typeof value.kind === "string") mapped.kind = value.kind;
+
+      if (isString(value.kind)) mapped.kind = value.kind;
+
       return mapped;
     }),
   };
-  const outer = recordOf(raw.result);
-  const attack = outer
-    ? recordOf(outer.result) || (typeof outer.noDeath === "boolean" ? outer : null)
+  const outer = isExternalRecord(raw.result) ? raw.result : null;
+
+  const nested = outer
+    ? isExternalRecord(outer.result)
+      ? outer.result
+      : isBoolean(outer.noDeath)
+        ? outer
+        : null
     : null;
-  if (attack) {
-    const result: PreviewResult = { noDeath: attack.noDeath === true };
-    if (typeof attack.reason === "string") result.reason = attack.reason;
+
+  if (nested) {
+    const result: PreviewResult = { noDeath: nested.noDeath === true };
+
+    if (isString(nested.reason)) result.reason = nested.reason;
     outcome.result = result;
   } else {
     outcome.result = null;
   }
+
   return outcome;
 }
 
 export type Translate = (key: string, vars?: Record<string, string | number>) => string;
+
 export type RoleLookup = (id: string) => Role | null;
 
 export interface Guide {
@@ -161,32 +174,54 @@ export interface StepGate {
 /** Every unanswered mandatory decision, in the order the card explains it. */
 export function stepBlockers(gate: StepGate): StepBlocker[] {
   const blockers: StepBlocker[] = [];
+
   if (gate.needsGrandmotherReturn) blockers.push("grandmotherReturn");
+
   if (gate.needsSetup) blockers.push("secrets");
+
   if (gate.targetsIncomplete) blockers.push("targets");
+
   if (gate.needsRole) blockers.push("role");
+
   if (gate.needsDrunk) blockers.push("drunk");
+
   if (gate.needsKnow) blockers.push("know");
+
   if (gate.needsChoices) blockers.push("choices");
+
   if (gate.needsGiven) blockers.push("given");
+
   if (gate.needsRedirect) blockers.push("redirect");
+
   if (gate.needsSource) blockers.push("source");
+
   if (gate.needsPoison) blockers.push("poison");
+
   return blockers;
 }
 
 /** The localized sentence for one blocker; the dock and the step sheet share it. */
 export function blockerText(blocker: StepBlocker, minTargets: number, t: Translate): string {
   if (blocker === "grandmotherReturn") return t("error.shabaloth-grandmother");
+
   if (blocker === "targets") return t("ui.blockTargets", { count: minTargets });
+
   if (blocker === "secrets") return t("ui.blockSecrets");
+
   if (blocker === "role") return t("ui.blockRole");
+
   if (blocker === "drunk") return t("ui.blockDrunk");
+
   if (blocker === "know") return t("ui.blockKnow");
+
   if (blocker === "given") return t("ui.blockGiven");
+
   if (blocker === "source") return t("error.87");
+
   if (blocker === "poison") return t("error.56");
+
   if (blocker === "choices") return t("ui.blockChoices");
+
   return t("ui.blockRedirect");
 }
 
@@ -197,15 +232,25 @@ export function blockerText(blocker: StepBlocker, minTargets: number, t: Transla
  */
 export function blockerActionText(blocker: StepBlocker, t: Translate): string {
   if (blocker === "grandmotherReturn") return t("ui.returnGrandmother");
+
   if (blocker === "targets") return t("ui.needTarget");
+
   if (blocker === "secrets") return t("ui.needSecrets");
+
   if (blocker === "role") return t("ui.needRole");
+
   if (blocker === "drunk") return t("ui.needDrunk");
+
   if (blocker === "know") return t("ui.needKnow");
+
   if (blocker === "given") return t("ui.needGiven");
+
   if (blocker === "source") return t("ui.needDeathSource");
+
   if (blocker === "poison") return t("bmrPoisonChoice");
+
   if (blocker === "choices") return t("ui.needChoices");
+
   return t("ui.needRedirect");
 }
 
@@ -214,45 +259,66 @@ export interface Rejection {
   code: string | null;
 }
 
-/** The pinned id and timestamp the apply command reuses from its preview. */
-export function previewIdentity(outcome: PreviewOutcome | null | undefined): {
+interface PreviewIdentity {
   id?: string;
   at?: string;
-} {
-  const identity: { id?: string; at?: string } = {};
+}
+
+/** The pinned id and timestamp the apply command reuses from its preview. */
+export function previewIdentity(outcome: PreviewOutcome | null | undefined): PreviewIdentity {
+  const identity: PreviewIdentity = {};
+
   if (outcome?.id) identity.id = outcome.id;
+
   if (outcome?.at) identity.at = outcome.at;
+
   return identity;
 }
 
+interface RejectionSource {
+  status: "allowed" | "rejected" | "requires-storyteller-choice";
+  errors?: string[] | null;
+  reason?: string;
+  errorCode?: string | null;
+}
+
 /** The visible reason when the engine rejects a command or asks for a choice. */
-export function rejectionOf(result: PreviewOutcome | null | undefined): Rejection | null {
+export function rejectionOf(result: RejectionSource | null | undefined): Rejection | null {
   if (!result) return null;
+
   if (result.status === "rejected") {
     const first = result.errors && result.errors.length ? result.errors[0] : "";
+
     return { text: first || result.reason || "", code: result.errorCode ?? null };
   }
+
   if (result.status === "requires-storyteller-choice") {
     return { text: result.reason || "", code: result.errorCode ?? null };
   }
+
   return null;
 }
 
-const HISTORY_REASON_KEYS: Record<string, string> = {
+const HISTORY_REASON_KEYS = {
   "nothing-to-undo": "ui.nothingToUndo",
   "nothing-to-redo": "ui.nothingToRedo",
   "persist-failed": "ui.undoSaveFailed",
   "journal-dependency": "journal-dependency",
-};
+} satisfies Record<string, string>;
+
+type HistoryReasonKey = keyof typeof HISTORY_REASON_KEYS;
+
+const isHistoryReasonKey = (code: string): code is HistoryReasonKey => code in HISTORY_REASON_KEYS;
 
 /** The catalog key for every history outcome, shared by the banner and dock. */
 export function historyReasonKey(code: string): string {
-  return HISTORY_REASON_KEYS[code] ?? code;
+  return isHistoryReasonKey(code) ? HISTORY_REASON_KEYS[code] : code;
 }
 
 /** A failed undo or redo kept the state; its reason is the rejection banner. */
 export function rejectionOfHistory(result: HistoryOutcome): Rejection | null {
   if (result.ok) return null;
+
   return { text: result.error, code: historyReasonKey(result.errorCode) };
 }
 
@@ -263,10 +329,13 @@ export function rejectionOfHistory(result: HistoryOutcome): Rejection | null {
 export function rejectionText(rejection: Rejection | null, t: Translate): string {
   if (!rejection) return "";
   const code = rejection.code || "";
+
   if (code) {
     const localized = t(code);
+
     if (localized !== code) return localized;
   }
+
   return rejection.text || t("setupErrors");
 }
 
@@ -283,7 +352,9 @@ export function canMarkStepDeaths(
   canKill: boolean,
 ): boolean {
   if (canKill) return true;
+
   if (stepRole !== "pithag" || !draftedRole || roleTeam(draftedRole) !== "demon") return false;
+
   return !orderedPlayers(state).some(
     (player) => hasAbility(player, draftedRole) || player.used?.philosopherAbility === draftedRole,
   );
@@ -299,16 +370,21 @@ export function pitHagDemonAlignment(
 ): "good" | "evil" | null {
   if (stepRoleId !== "pithag" || !target || !roleId || roleTeam(roleId) !== "demon") return null;
   const alignment = realTeamOf(target);
+
   if (alignment !== "good" && alignment !== "evil") return null;
   const outcome = preview();
+
   if (outcome.status !== "allowed") return null;
   const events = outcome.events?.filter((event) => event.payload.playerId === target.id) ?? [];
+
   const newRole = events.some(
     (event) => event.type === "player.role_changed" && event.payload.to === roleId,
   );
+
   const changedTeam = events.some(
     (event) => event.type === "player.team_changed" && event.payload.to !== alignment,
   );
+
   return newRole && !changedTeam ? alignment : null;
 }
 
@@ -339,6 +415,7 @@ export function stepCardRoleId(
     (step.hideBorrowedRole === true || masksLegacyCatfishingBorrowedRole(state, player, step))
   )
     return "cannibal";
+
   if (
     player &&
     step.roleId &&
@@ -347,6 +424,7 @@ export function stepCardRoleId(
   ) {
     return step.roleId;
   }
+
   return player ? cardRoleId(player) : (step.roleId ?? null);
 }
 
@@ -382,11 +460,13 @@ export function shownCardText(
 ): string {
   if (hostOnlyAcquiredSetup(step) || hostOnlyInformation(info) || hostOnlyInformation(given))
     return t("ui.notSet");
+
   if (impaired || info?.needsChoice) {
     // The card shows the answer the host gave, never the engine's computation
     // and never a poisoning label (States r1039).
     return given ? infoText(state, step, given, roles, t) : t("ui.notSet");
   }
+
   return infoText(state, step, given || info, roles, t);
 }
 
@@ -397,15 +477,20 @@ export function shownCardText(
 export function nextSelection(current: string[], playerId: string, max: number): string[] {
   const list = current.slice();
   const at = list.indexOf(playerId);
+
   if (at !== -1) {
     list.splice(at, 1);
+
     return list;
   }
+
   if (max > 1) {
     if (list.length >= max) list.shift();
     list.push(playerId);
+
     return list;
   }
+
   return [playerId];
 }
 
@@ -431,19 +516,19 @@ export interface JugglerGuessPair {
  * The Juggler's recorded guesses in the current pair-list shape, or in the
  * legacy player-id map a saved game may still carry.
  */
-export function normalizeJugglerGuesses(stored: unknown): JugglerGuessPair[] {
+export function normalizeJugglerGuesses(stored: ExternalValue): JugglerGuessPair[] {
   if (Array.isArray(stored)) {
     return stored.flatMap((entry) => {
-      const value = recordOf(entry);
-      return value && typeof value.playerId === "string" && typeof value.roleId === "string"
-        ? [{ playerId: value.playerId, roleId: value.roleId }]
-        : [];
+      if (!isExternalRecord(entry)) return [];
+      const { playerId, roleId } = entry;
+
+      return isString(playerId) && isString(roleId) ? [{ playerId, roleId }] : [];
     });
   }
-  const map = recordOf(stored);
-  return map
-    ? Object.entries(map).flatMap(([playerId, roleId]) =>
-        typeof roleId === "string" ? [{ playerId, roleId }] : [],
+
+  return isExternalRecord(stored)
+    ? Object.entries(stored).flatMap(([playerId, roleId]) =>
+        isString(roleId) ? [{ playerId, roleId }] : [],
       )
     : [];
 }
@@ -470,42 +555,59 @@ type DayHelpForm =
  */
 export function dayHelpForms(state: GameState): DayHelpForm[] {
   const forms: DayHelpForm[] = [];
+
   if (isManualScript(state.script)) return forms;
   const players = orderedPlayers(state);
   const open = !state.day.execution && !state.day.ended;
   const scriptRoles = Array.isArray(state.script?.roles) ? state.script.roles : [];
+
   if (open) {
     if (players.some((p) => hasTrueAbility(p, "virgin") && p.alive && !p.used.virgin)) {
       forms.push("virgin");
     }
+
     if (players.some((p) => hasAbility(p, "slayer") && p.alive && !p.used.slayer)) {
       forms.push("slayer");
     }
+
     const artist = artistProjection(state);
+
     if (artist && !artist.used) forms.push("artist");
+
     if (fishermanProjection(state)) forms.push("fisherman");
+
     if (alsaahirProjection(state)) forms.push("alsaahir");
+
     for (const holder of amnesiacProjections(state)) {
       if (!holder.guessedToday) forms.push("amnesiac");
     }
+
     for (const holder of savantProjections(state)) {
       if (!holder.visitedToday) forms.push("savant");
     }
+
     const gossip = scriptRoles.includes("gossip")
       ? players.find((player) => player.roleId === "gossip" && player.alive)
       : null;
+
     if (gossip && !(state.gossip && state.gossip.day === state.day.number)) forms.push("gossip");
     const goblins = goblinClaimCandidates(state, true);
+
     if (goblins.length) forms.push("goblin");
     forms.push(...jugglerProjections(state).map(() => "juggler" as const));
   }
+
   // A public death-triggered choice remains open even after an execution.
   if (moonchildProjection(state)) forms.push("moonchild");
+
   // The Klutz's choice follows the death, and an execution ends the day, so
   // this form must not depend on the day still being open.
   if (klutzEntryProjection(state)) forms.push("klutz");
+
   if (daySweetheartProjection(state)) forms.push("sweetheart");
+
   if (state.mastermind?.active) forms.push("mastermind");
+
   return forms;
 }
 
@@ -520,23 +622,30 @@ type DayHostAction = "madness" | "abnormal" | "tinker" | "winner";
  */
 export function dayHostActions(state: GameState): DayHostAction[] {
   const actions: DayHostAction[] = [];
+
   if (madnessReviewProjection(state).length) actions.push("madness");
+
   if (
     !state.winner &&
     (state.phase === "day" || state.phase === "night") &&
     abnormalLedgerConsumer(state)
   )
     actions.push("abnormal");
+
   if (dayTinker(state)) actions.push("tinker");
+
   if (isManualScript(state.script)) actions.push("winner");
+
   return actions;
 }
 
 /** The living Tinker whose true ability may end them on a day in progress. */
 export function dayTinker(state: GameState): Player | null {
   if (state.phase !== "day" || state.day.execution || state.day.ended || state.winner) return null;
+
   if (!state.script || !Array.isArray(state.script.roles) || !state.script.roles.includes("tinker"))
     return null;
+
   return (
     orderedPlayers(state).find((player) => hasTrueAbility(player, "tinker") && player.alive) ?? null
   );
@@ -585,21 +694,27 @@ export function consequencesOf(
 ): Consequence[] {
   if (!outcome || outcome.status !== "allowed") return [];
   const lines: Consequence[] = [];
+
   const add = (kind: ConsequenceKind, playerIds: string[] = []) => {
     const found = lines.find((line) => line.kind === kind);
+
     if (found) {
       for (const id of playerIds) if (!found.playerIds.includes(id)) found.playerIds.push(id);
+
       return;
     }
+
     lines.push({ kind, playerIds: [...playerIds] });
   };
+
   if (targetIds.length) add("target", targetIds);
+
   for (const event of outcome.events || []) {
     if (event.type === "effect.added") add("applied");
     else if (event.type === "phase.changed" || event.type === "winner.declared") add("applied");
     else if (event.type === "death.recorded") {
-      const death = event.payload.death as { playerId?: unknown } | null;
-      const id = death && typeof death.playerId === "string" ? death.playerId : "";
+      const death = isExternalRecord(event.payload.death) ? event.payload.death : null;
+      const id = death && isString(death.playerId) ? death.playerId : "";
       add("death", id ? [id] : []);
     } else if (event.type === "player.alive_changed") {
       add(event.payload.alive ? "revived" : "death", [String(event.payload.playerId)]);
@@ -607,7 +722,9 @@ export function consequencesOf(
       add("prevented", [String(event.payload.playerId)]);
     }
   }
+
   if (outcome.result?.noDeath) add("prevented", targetIds);
+
   for (const effect of outcome.future?.delayedEffects || []) {
     // `expires` alone is a poison or protection; only a `resolve` (the Pukka's
     // delayed death) is a pending death.
@@ -615,9 +732,11 @@ export function consequencesOf(
       add("scheduled", effect.targetId ? [effect.targetId] : []);
     }
   }
+
   if (!outcome.events?.length && outcome.changes?.deaths?.length) {
     add("death", outcome.changes.deaths);
   }
+
   return lines;
 }
 
@@ -631,17 +750,21 @@ export function logConsequence(entry: {
   consequence?: "death" | "prevented" | "revived";
 }): ConsequenceKind | null {
   if (entry.consequence) return entry.consequence;
+
   if (entry.kind === "winner") return null;
+
   return entry.kind === "death" || entry.kind === "execution" ? "death" : "applied";
 }
 
 export function displayName(player: Player | null | undefined, t: Translate): string {
   if (!player) return "—";
+
   return player.name || (player.seat ? t("ui.player") + " " + player.seat : "—");
 }
 
 export function roleNameOf(id: string | null | undefined, roles: RoleLookup): string {
   const role = roles(id || "");
+
   return role ? role.name : roleLabel(id || "");
 }
 
@@ -660,12 +783,15 @@ export function grimoireBadges(
 ): string[] {
   const seat = seatProjection(state, player.id);
   const badges: string[] = [];
+
   if (player.roleId === "drunk") {
     badges.push(t("ui.drunk"));
+
     if (player.shownRoleId) {
       badges.push(t("ui.grimoireDrunkThinks", { role: roleNameOf(player.shownRoleId, roles) }));
     }
   }
+
   if (seat.drunk && player.roleId !== "drunk") {
     badges.push(
       seat.drunkSourceRoleId
@@ -673,6 +799,7 @@ export function grimoireBadges(
         : t("ui.drunk"),
     );
   }
+
   if (seat.poisoned) {
     badges.push(
       seat.poisonSourceRoleId
@@ -680,6 +807,7 @@ export function grimoireBadges(
         : t("ui.poisoned"),
     );
   }
+
   if (seat.protected) {
     badges.push(
       seat.protectionSourceRoleId
@@ -687,6 +815,7 @@ export function grimoireBadges(
         : t("ui.protected"),
     );
   }
+
   for (const madness of seat.madness) {
     // The claim flag wins: a Mutant token means "claims an Outsider" even when a
     // hand-edited save also stores a role id beside it.
@@ -696,17 +825,24 @@ export function grimoireBadges(
       badges.push(t("ui.grimoireMadness", { role: roleNameOf(madness.roleId, roles) }));
     }
   }
+
   if (seat.scheduledDeath) badges.push(t("ui.consequence.scheduled"));
+
   if (seat.registeredDead) badges.push(t("ui.registeredDead"));
+
   if (seat.butlerMasterId) {
     badges.push(t("ui.master") + displayName(state.players[seat.butlerMasterId], t));
   }
+
   if (state.setup.herringId === player.id || state.herringId === player.id) {
     badges.push(t("ui.herring"));
   }
+
   for (const reminder of player.reminders || []) badges.push(reminder);
   const used = Object.keys(player.used || {});
+
   if (used.length) badges.push(t("ui.used") + used.join(", "));
+
   return badges;
 }
 
@@ -727,11 +863,15 @@ export interface GrimoirePair {
  */
 export function grimoirePairs(state: GameState, roles: RoleLookup, t: Translate): GrimoirePair[] {
   const rows: GrimoirePair[] = [];
+
   for (const roleId of INFO_PAIR_ROLES) {
     const holder = orderedPlayers(state).find((player) => cardRoleId(player) === roleId);
     const info = state.setup.info[roleId];
-    if (!holder || !info || !("roleId" in info) || !info.roleId) continue;
+
+    if (!holder || !info || !("roleId" in info) || !isString(info.roleId) || !info.roleId) continue;
+
     const seated = info.pair.map((id) => playerById(state, id)).filter((p) => p !== null);
+
     if (seated.length !== 2) continue;
     rows.push({
       roleId,
@@ -740,11 +880,12 @@ export function grimoirePairs(state: GameState, roles: RoleLookup, t: Translate)
       names: seated.map((player) => displayName(player, t)),
     });
   }
+
   return rows;
 }
 
 // The engine hands over role ids for these variables; everything else is text.
-const ROLE_VARS: Record<string, true> = {
+const ROLE_VARS = {
   role: true,
   roleId: true,
   twinRole: true,
@@ -752,7 +893,11 @@ const ROLE_VARS: Record<string, true> = {
   demon: true,
   bluffs: true,
   outsiders: true,
-};
+} satisfies Record<string, true>;
+
+type RoleVarKey = keyof typeof ROLE_VARS;
+
+const isRoleVarKey = (key: string): key is RoleVarKey => key in ROLE_VARS;
 
 /**
  * Names every role-typed hint variable from the locale catalog, so an English
@@ -761,20 +906,28 @@ const ROLE_VARS: Record<string, true> = {
  * `roleNameOf` keeps that label when the catalog has no such id.
  */
 export function localizeVars(
-  vars: Record<string, unknown> | null | undefined,
+  vars: ExternalRecord | null | undefined,
   roles: RoleLookup,
 ): Record<string, string | number> | undefined {
   if (!vars) return undefined;
   const out: Record<string, string | number> = {};
+
   for (const [key, value] of Object.entries(vars)) {
     if (value === undefined || value === null) continue;
-    if (!ROLE_VARS[key]) {
-      out[key] = Array.isArray(value) ? value.join(", ") : (value as string | number);
+
+    if (!isRoleVarKey(key)) {
+      out[key] = Array.isArray(value)
+        ? value.join(", ")
+        : isString(value) || isNumber(value)
+          ? value
+          : String(value);
       continue;
     }
+
     const ids = Array.isArray(value) ? value.map(String) : String(value).split(",");
     out[key] = ids.map((id) => roleNameOf(id.trim(), roles)).join(", ");
   }
+
   return out;
 }
 
@@ -784,7 +937,9 @@ export function stepTitle(
   t: Translate,
 ): string {
   if (!step) return "";
+
   if (step.roleId) return roleNameOf(step.roleId, roles);
+
   return step.system ? t("system." + step.system) : t("step");
 }
 
@@ -796,6 +951,7 @@ export function targetNames(
   return (ids || [])
     .map((id) => {
       const player = playerById(state, id);
+
       return player ? displayName(player, t) : id;
     })
     .join(", ");
@@ -804,13 +960,16 @@ export function targetNames(
 /** The over-panel key for the actual win cause, not just its reason code. */
 export function winReasonKey(state: GameState, winner: { reason: string } | null): string {
   if (!winner) return "";
+
   if (winner.reason === "demon-dead") {
     const execution = state.day?.execution;
     const executed = execution ? playerById(state, execution.playerId) : null;
+
     if (executed && roleTeam(executed.roleId || "") === "demon") {
       return "winReason.demon-executed";
     }
   }
+
   return "winReason." + winner.reason;
 }
 
@@ -841,6 +1000,7 @@ export function guideForStep(
   step: NightStep,
 ): Guide {
   const actor = step.actorId ? playerById(state, step.actorId) : null;
+
   if ((actor?.roleId === "drunk" || actor?.roleId === "marionette") && step.kind !== "system") {
     return {
       host: t("guide.drunk.host"),
@@ -851,7 +1011,9 @@ export function guideForStep(
       roleCheck: false,
     };
   }
+
   const regular = guide(step);
+
   if (
     step.roleId === "lunatic" &&
     state.night.number > 1 &&
@@ -863,6 +1025,7 @@ export function guideForStep(
       check: t("note.bmr.lunaticReportSuppressed"),
     };
   }
+
   return regular;
 }
 
@@ -871,6 +1034,7 @@ export function timerText(end: number | null, now: number): string {
   const left = Math.ceil(Math.max(0, end - now) / 1000);
   const minutes = Math.floor(left / 60);
   const seconds = left % 60;
+
   return String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
 }
 
@@ -882,6 +1046,7 @@ export function infoText(
   t: Translate,
 ): string {
   if (!info) return t("none");
+
   // The Storyteller's own words are exactly what the player hears; the
   // structured answer stays in the record for the journal and replay.
   if (info.answerText && info.answerText.trim()) return info.answerText;
@@ -890,6 +1055,7 @@ export function infoText(
   // fallback for results saved before that key existed. Role-typed variables
   // arrive as ids and are named from the catalog here.
   const hintVars = localizeVars(info.textVars, roles);
+
   const hint = info.textKey
     ? t(info.textKey, hintVars) +
       (info.falsifiedSuffix
@@ -898,79 +1064,110 @@ export function infoText(
           ? " " + t("note.sv.mayBeFalseSuffix")
           : "")
     : info.text;
+
   if (info.kind === "note") {
     // A computed note (the Lunatic report attached to the Demon's step) is the
     // live information. A step whose computed text is just its static note
     // keeps the localized key.
     if (hint && (hint !== step.note || !step.noteKey)) return hint;
+
     if (step.noteKey) return t(step.noteKey, localizeVars(step.noteVars, roles));
+
     return hint || t("none");
   }
+
   if (info.kind === "role-pair") {
     const pair = (info.pair || []).map((id) => roleName(String(id)));
+
     return pair.length === 2 ? pair.join(" / ") : hint || t("ui.notSet");
   }
+
   if (info.kind === "player-pair") {
     const pair = (info.pair || []).map((id) => {
       const player = playerById(state, String(id));
+
       return player ? `${displayName(player, t)} (${player.seat})` : String(id);
     });
+
     return pair.length === 2 ? pair.join(" / ") : hint || t("ui.notSet");
   }
+
   if (info.kind === "one-of-two") {
     if (info.zero) return t("ui.zero");
+
     if (!info.roleId) return hint || t("ui.notSet");
+
     const pair = (info.pair || []).map((id) => {
       const player = playerById(state, id);
+
       return player ? `${displayName(player, t)} (${player.seat})` : id;
     });
+
     return t("infoPairResult", { role: roleName(info.roleId), pair: pair.join(t("ui.or")) });
   }
+
   if (info.kind === "number") return t("numberResult", { value: String(info.value) });
+
   if (info.kind === "yes-no") {
     // A host question that has no computed answer yet shows its reason, not
     // the "no" a missing boolean would read as.
     if (info.needsChoice && info.value === undefined) return hint || t("ui.notSet");
+
     return t("answerResult", { value: info.value ? t("yes") : t("no") });
   }
+
   if (info.kind === "character") {
     const player = info.playerId ? playerById(state, info.playerId) : null;
+
     return `${player ? displayName(player, t) : t("ui.player")} — ${
       info.roleId ? roleName(info.roleId) : t("ui.unknown")
     }.`;
   }
+
   if (info.kind === "player") {
-    const player = typeof info.value === "string" ? playerById(state, info.value) : null;
+    const player = isString(info.value) ? playerById(state, info.value) : null;
+
     if (!player) return hint || t("ui.notSet");
     const name = displayName(player, t);
+
     // Balloonist r3392: point at a player, without revealing type or alignment.
     return step.roleId === "balloonist" ? name : t("infoPlayerResult", { player: name });
   }
+
   if (info.kind === "alignment") return t(alignmentLabelKey(String(info.value)));
+
   if (info.kind === "grimoire") return t("ui.showGrimoireHint");
+
   if (info.kind === "minion-info") {
     const demon = info.demonId ? playerById(state, info.demonId) : null;
+
     return t("demonResult", { name: demon ? displayName(demon, t) : "—" });
   }
+
   if (info.kind === "demon-info") {
     const minions = livingPlayers(state)
       .filter((player) => roleTeam(player.roleId || "") === "minion")
       .map((player) => displayName(player, t))
       .join(", ");
+
     const bluffs = (info.bluffs || state.bluffs || []).map(roleName).join(", ");
     const base = t("demonInfoResult", { minions: minions || "—", bluffs: bluffs || "—" });
     const lunatic = info.lunaticId ? playerById(state, info.lunaticId) : null;
     const marionette = info.marionetteId ? playerById(state, info.marionetteId) : null;
     let text = lunatic ? base + " " + t("lunaticReveal", { name: displayName(lunatic, t) }) : base;
+
     if (marionette) text += " " + t("marionetteReveal", { name: displayName(marionette, t) });
+
     return text;
   }
+
   return hint || t("none");
 }
 
 /** The command payload keeps an information result as a plain record. */
-export function infoPayload(info: StepInfo | null | undefined): Record<string, unknown> | null {
-  return info ? Object.fromEntries(Object.entries(info)) : null;
+export function infoPayload(info: StepInfo | null | undefined): ExternalRecord | null {
+  // SAFETY: InfoResult carries only JSON-serializable engine values copied into the command payload.
+  return info ? (Object.fromEntries(Object.entries(info)) as ExternalRecord) : null;
 }
 
 /**
@@ -983,9 +1180,13 @@ export function infoPayload(info: StepInfo | null | undefined): Record<string, u
  */
 export function givenLabelKey(info: StepInfo): "falseInfo" | "registration" | "ui.hostAnswer" {
   if (info.impaired || info.falsifiedSuffix) return "falseInfo";
+
   if (info.hostAnswer) return "ui.hostAnswer";
+
   if (info.kind === "player") return "ui.hostAnswer";
+
   if (info.kind === "alignment") return "ui.hostAnswer";
+
   return "registration";
 }
 
@@ -1003,28 +1204,40 @@ export function applyGiven(
   kind: string,
 ): StepInfo | null | undefined {
   if (!info) return info;
+
   if (kind === "number") return { ...info, value: Number(raw), needsChoice: false };
+
   if (kind === "bool") return { ...info, value: raw === "true", needsChoice: false };
+
   if (kind === "pair") return { ...info, pair: raw.split("|"), needsChoice: false };
+
   if (kind === "player") return { ...info, value: raw, needsChoice: false };
+
   if (kind === "alignment") return { ...info, value: raw, needsChoice: false };
+
   if (kind === "role" && raw === "zero") {
     return { ...info, zero: true, roleId: null, needsChoice: false };
   }
+
   if (kind === "role") {
     // A role answer contradicts the truthful zero flag: remove it, or the
     // projection and the journal would still read the zero answer.
     const next: StepInfo = { ...info, roleId: raw, needsChoice: false };
     delete next.zero;
+
     return next;
   }
+
   return info;
 }
 
 export function defaultCorrectionValue(kind: string, player: Player | null | undefined): string {
   if (kind === "role") return (player && player.roleId) || RULE_ROLES[0] || "";
+
   if (kind === "shown")
     return (player && (player.shownRoleId || player.roleId)) || RULE_ROLES[0] || "";
+
   if (kind === "alive") return player && player.alive ? "dead" : "alive";
+
   return "";
 }

@@ -18,6 +18,7 @@ export const role = {
       step: { target: "any", noteKey: "note.carousel.yaggababble" },
       resolve({ targetIds, impaired }) {
         if (!targetIds.length) return { kind: "no-effect" };
+
         if (impaired) {
           return {
             kind: "suppressed",
@@ -25,10 +26,12 @@ export const role = {
             text: "Яггабаббл отравлен или пьян: никто не умирает.",
           };
         }
+
         const effects: RoleEffect[] = targetIds.map((playerId) => ({
           kind: "kill",
           playerId,
         }));
+
         return { kind: "effects", effects };
       },
     },

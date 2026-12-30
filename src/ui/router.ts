@@ -29,12 +29,15 @@ export function createRouteStore(source: RouteSource): RouteStore {
     // A dispatch to the same path (the language change calls `go(current())`)
     // advances the version but not the navigation history.
     snapshot = { path, version: snapshot.version + 1 };
+
     for (const listener of listeners) listener();
   });
+
   return {
     getSnapshot: () => snapshot,
     subscribe(listener) {
       listeners.add(listener);
+
       return () => listeners.delete(listener);
     },
   };

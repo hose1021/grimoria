@@ -38,6 +38,7 @@ function context(
 function resolve(facts: InformationContext): InformationDecision {
   const information = informationOf(role);
   assert.ok(information, "the module owns the answer");
+
   return information.resolve(facts);
 }
 
@@ -74,12 +75,15 @@ test("the Fortune Teller reads who registers as a Demon, not the character (TB-F
     { demons: ["2"] },
     { actualRoleOf: (playerId) => (playerId === "2" ? "recluse" : "chef") },
   );
+
   assert.deepEqual(resolve(recluse), yes, "a Recluse the host registered as the Demon");
+
   const unregistered = context(
     ["2", "4"],
     {},
     { actualRoleOf: (playerId) => (playerId === "2" ? "recluse" : "chef") },
   );
+
   assert.deepEqual(resolve(unregistered), no);
 });
 

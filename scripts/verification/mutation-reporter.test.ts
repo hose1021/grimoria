@@ -8,8 +8,10 @@ import { fileURLToPath } from "node:url";
 import { runMutationSuite } from "./mutation-reporter.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
+
 function fixture(source: string) {
   const directory = mkdtempSync(join(tmpdir(), "grimoria-mutation-proof-"));
+
   try {
     const file = join(directory, "fixture.test.mjs");
     writeFileSync(
@@ -17,6 +19,7 @@ function fixture(source: string) {
       'import test,{beforeEach,afterEach} from "node:test"; import assert from "node:assert/strict";\n' +
         source,
     );
+
     return runMutationSuite(root, file);
   } finally {
     rmSync(directory, { recursive: true, force: true });
@@ -42,6 +45,7 @@ test("a mutation is detected only by an executed assertion and a complete failed
     true,
   );
 });
+
 test("module, syntax, thrown errors and skipped assertions never count as mutation detection", () => {
   for (const source of [
     'import "grimoria-no-such-module";',

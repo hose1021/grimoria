@@ -54,14 +54,22 @@ const KEY = "pg.game.v4";
 
 function memoryStorage(initial: string | null = null, legacy: Record<string, string> = {}) {
   const values = new Map<string, string>(Object.entries(legacy));
+
   if (initial !== null) values.set(KEY, initial);
+
   return {
     fail: false,
     writes: 0,
+    // SAFETY: backupText starts null and only stores the string key returned by backup().
     backupText: null as string | null,
     values,
+    // SAFETY: listeners is initialized as a mutable list of void callbacks.
     listeners: [] as (() => void)[],
-    read: () => (values.has(KEY) ? JSON.parse(values.get(KEY) as string) : null),
+    read: () => {
+      const raw = values.get(KEY);
+
+      return raw === undefined ? null : JSON.parse(raw);
+    },
     readRaw: () => values.get(KEY) ?? null,
     write(text: string) {
       if (this.fail) throw new Error("quota exceeded");
@@ -73,6 +81,7 @@ function memoryStorage(initial: string | null = null, legacy: Record<string, str
     },
     backup(text: string) {
       this.backupText = text;
+
       return "pg.game.broken.1";
     },
     readFallback() {
@@ -81,11 +90,13 @@ function memoryStorage(initial: string | null = null, legacy: Record<string, str
     readFallbacks(this: { values: Map<string, string> }) {
       return ["pg.game.v3", "pg.game.v2"].flatMap((key) => {
         const value = this.values.get(key);
+
         return value ? [{ key, value }] : [];
       });
     },
     watch: function (this: { listeners: (() => void)[] }, listener: () => void) {
       this.listeners.push(listener);
+
       return () => {};
     },
     emit(this: { listeners: (() => void)[] }) {
@@ -95,6 +106,7 @@ function memoryStorage(initial: string | null = null, legacy: Record<string, str
 }
 
 let sequence = 0;
+
 function ports(storage = memoryStorage()): StorePorts {
   return {
     storage,
@@ -110,7 +122,9 @@ function store(storage = memoryStorage()) {
 
 function command(game: GameStore, input: Parameters<GameStore["prepare"]>[0]) {
   const prepared = game.prepare(input);
+
   if (!prepared.ok) throw new Error(prepared.reason);
+
   return prepared.command;
 }
 
@@ -129,6 +143,7 @@ function duplicateSource() {
 
 test("a verified v0.20.0 duplicate yields a private copy, never a silent replacement (#893)", () => {
   const source = duplicateSource();
+  // SAFETY: source is an exported valid game fixture whose game field is a GameState.
   const original = JSON.parse(source).game as GameState;
   const strict = importSavedGame(source);
   assert.ok(!strict.ok);
@@ -216,7 +231,9 @@ test("a blocked local save survives reload, explicit copy and a competing tab (#
     revision: 3,
     updatedAt: "2026-12-12T12:34:00.000Z",
   });
+
   const storage = memoryStorage(original);
+
   for (let i = 0; i < 2; i++) {
     const { game } = store(storage);
     assert.equal(game.loadStatus.ok, false);
@@ -228,12 +245,14 @@ test("a blocked local save survives reload, explicit copy and a competing tab (#
     assert.equal(storage.readRaw(), original);
     assert.equal(storage.backupText, original);
     assert.equal(storage.writes, 0);
+
     if (i === 1) {
       const other = JSON.stringify(createGame(7));
       storage.values.set(KEY, other);
       assert.equal(preview.download("stale copy"), null);
       assert.equal(storage.readRaw(), other);
     }
+
     game.dispose();
   }
 });
@@ -242,10 +261,12 @@ test("a backup retry must not overwrite a rejected duplicate with the placeholde
   const source = JSON.stringify(JSON.parse(duplicateSource()).game);
   const storage = memoryStorage(source);
   let blocked = true;
+
   const game = createGameStore({
     ...ports(storage),
     storage: { ...storage, backup: (text) => (blocked ? null : storage.backup(text)) },
   });
+
   assert.equal(game.hasLocalChanges(), true);
   assert.equal(game.persist().ok, false);
   assert.equal(game.getSnapshot().duplicateSave, true);
@@ -278,6 +299,7 @@ test("a failed confirmed copy import keeps its protected source across quota ret
   assert.equal(game.previewDuplicateCopy()?.status, "ready");
   assert.equal(game.hasLocalChanges(), true);
   blocked = false;
+
   if (game.hasLocalChanges()) assert.equal(game.persist().ok, true);
   assert.equal(storage.readRaw(), source);
   assert.equal(storage.writes, 0);
@@ -302,10 +324,12 @@ test("duplicate recovery follows external primaries, not ordinary storage errors
   const valid = JSON.stringify(createGame(7));
   const storage = memoryStorage(valid);
   const { game } = store(storage);
+
   const external = (value: string) => {
     storage.values.set(KEY, value);
     storage.emit();
   };
+
   external(source);
   assert.equal(game.state.order.length, 7);
   assert.equal(game.getSnapshot().duplicateSave, true);
@@ -334,9 +358,11 @@ test("a role whose earlier identity affects play cannot be restored by an ordina
   state.script = sectsAndVioletsScript();
   state.scriptId = "snv";
   state.setup.roles = ["sweetheart", "juggler", "seamstress", "witch", "fanggu"];
+
   const assignment = Object.fromEntries(
     state.order.map((id, index) => [id, state.setup.roles[index]!]),
   );
+
   assert.ok(dealGame(state, { assignment }).ok);
   state.phase = "day";
   state.day.number = 2;
@@ -346,14 +372,17 @@ test("a role whose earlier identity affects play cannot be restored by an ordina
     game.dispatch(command(game, { type: "setNotes", payload: { notes: "day two" } })).status,
     "allowed",
   );
+
   // A synthetic historical command is replayed without asking the live
   // correction API to accept an impossible duplicate.
   for (const playerId of ["2", "5"]) {
     const journal = clone(game.state.journal);
+
     const correction = command(game, {
       type: "manualCorrection",
       payload: { change: { kind: "role", playerId, value: "sweetheart", reason: "legacy" } },
     });
+
     journal.entries.push({ ...correction, undoable: true });
     const historical = replay(journal);
     assert.ok(historical.ok);
@@ -365,6 +394,7 @@ test("a role whose earlier identity affects play cannot be restored by an ordina
 });
 
 test("no copy for malformed, divergent or later history and no recovery for ordinary saves (#893)", () => {
+  // SAFETY: duplicateSource is an exported valid game fixture whose game field is a GameState.
   const input = JSON.parse(duplicateSource()).game as GameState;
   const { game, storage } = store();
   const before = game.getSnapshot();
@@ -372,6 +402,7 @@ test("no copy for malformed, divergent or later history and no recovery for ordi
   assert.ok(earlier.ok);
   assert.equal(game.previewDuplicateCopy(exportSavedGame(earlier.state)), null);
   assert.equal(game.previewDuplicateCopy("not a game"), null);
+
   const invalid = [
     (s: GameState) => (s.journal.base = null),
     (s: GameState) => s.journal.entries.pop(),
@@ -389,6 +420,7 @@ test("no copy for malformed, divergent or later history and no recovery for ordi
         "allowed",
       ),
   ];
+
   for (const mutate of invalid) {
     const s = clone(input);
     mutate(s);
@@ -396,6 +428,7 @@ test("no copy for malformed, divergent or later history and no recovery for ordi
     assert.notEqual(game.previewDuplicateCopy(text)?.status, "ready", mutate.toString());
     assert.equal(game.importGame(text).ok, false);
   }
+
   assert.equal(storage.writes, 0);
   assert.equal(game.getSnapshot(), before);
 });
@@ -414,9 +447,11 @@ test("Juggler guesses keep their holder through preview, reload, undo and redo (
   state.script = sectsAndVioletsScript();
   state.scriptId = "snv";
   state.setup.roles = ["philosopher", "juggler", "artist", "witch", "vortox"];
+
   const assignment = Object.fromEntries(
     state.order.map((id, index) => [id, state.setup.roles[index]!]),
   );
+
   assert.ok(dealGame(state, { assignment }).ok);
   state.players["1"].used.philosopherAbility = "juggler";
   state.phase = "day";
@@ -433,10 +468,12 @@ test("Juggler guesses keep their holder through preview, reload, undo and redo (
   assert.deepEqual(first.guesses, []);
   const payload = { actorId: "2", playerId: "3", roleId: "artist" };
   const guess = command(game, { type: "jugglerGuess", payload });
+
   const wrongHolder = command(game, {
     type: "jugglerGuess",
     payload: { ...payload, actorId: "3" },
   });
+
   const writes = storage.writes;
   assert.equal(game.dispatch(wrongHolder).status, "rejected");
   assert.equal(game.preview(guess).status, "allowed");
@@ -450,6 +487,7 @@ test("Juggler guesses keep their holder through preview, reload, undo and redo (
     guesses: [{ playerId: "3", roleId: "artist" }],
     correct: 1,
   };
+
   const { game: reloaded } = store(storage);
   assert.deepEqual(reloaded.state.jugglers, { "1": first, "2": second });
   assert.ok(reloaded.undo().ok);
@@ -469,9 +507,11 @@ test("the Harpy's carousel step survives undo and redo (SYS-STATE-03)", () => {
   state.scriptId = "alvsal";
   state.setup.roles = ["harpy", "chef", "empath", "dreamer", "alhadikhia"];
   state.setup.bluffs = [];
+
   const assignment = Object.fromEntries(
     state.order.map((id, index) => [id, state.setup.roles[index]!]),
   );
+
   const dealt = dealGame(state, { assignment });
   assert.ok(dealt.ok, JSON.stringify(dealt));
   autoSecrets(state);
@@ -481,10 +521,12 @@ test("the Harpy's carousel step survives undo and redo (SYS-STATE-03)", () => {
   const step = game.state.night.queue.find((entry) => entry.roleId === "harpy");
   assert.ok(step, "the Harpy wakes on the first night");
   const madness = () => game.state.effects.find((effect) => effect.madness === "harpy");
+
   const night = command(game, {
     type: "completeNightStep",
     payload: { key: step.key, targetIds: ["2", "3"] },
   });
+
   const writes = storage.writes;
   assert.equal(game.dispatch(night).status, "allowed");
   assert.ok(madness(), "the step writes the Harpy madness token");
@@ -512,6 +554,7 @@ test("an accepted command persists, publishes once and advances the revision", (
   assert.equal(after.gameRevision, before.gameRevision + 1);
   assert.notEqual(after, before);
   assert.equal(storage.writes, 1);
+  // SAFETY: the dispatched command above wrote the KEY entry, so its JSON text exists.
   assert.equal(JSON.parse(storage.values.get(KEY) as string).revision, after.gameRevision);
 });
 
@@ -564,11 +607,14 @@ test("a rejected, Storyteller-choice or preview command cannot mutate or persist
     ).status,
     "allowed",
   );
+
   const step = (roleId: string) => {
     const found = game.state.night.queue.find((candidate) => candidate.roleId === roleId);
     assert.ok(found, roleId + " wakes");
+
     return found.key;
   };
+
   assert.equal(
     game.dispatch(
       command(game, {
@@ -590,14 +636,19 @@ test("a rejected, Storyteller-choice or preview command cannot mutate or persist
   const rejected = game.dispatch(
     command(game, { type: "completeNightStep", payload: { key: "missing-step" } }),
   );
+
   assert.equal(rejected.status, "rejected");
+
   const choice = game.dispatch(
     command(game, { type: "completeNightStep", payload: { key: step("chef") } }),
   );
+
   assert.equal(choice.status, "requires-storyteller-choice");
+
   const preview = game.preview(
     command(game, { type: "completeNightStep", payload: { key: step("empath") } }),
   );
+
   assert.equal(preview.status, "allowed");
 
   assert.equal(
@@ -618,14 +669,17 @@ test("a compatible draft save imports and an ambiguous .11 save is refused witho
     ),
     "utf8",
   );
+
   const svText = readFileSync(
     new URL("../../../src/core/engine/fixtures/draft-sv-contracts-11-game.json", import.meta.url),
     "utf8",
   );
+
   const incompatibleText = readFileSync(
     new URL("../../../src/core/engine/fixtures/draft-merged-629-11-game.json", import.meta.url),
     "utf8",
   );
+
   const { game, storage } = store();
   const before = game.getSnapshot();
   const raw = storage.readRaw();
@@ -650,6 +704,7 @@ test("a compatible draft save imports and an ambiguous .11 save is refused witho
   assert.equal(token.ok, true, token.ok ? "" : token.error);
   const tokenState = importSavedGame(tokenText);
   assert.equal(tokenState.ok, true, "the #626 save is a valid state");
+
   if (tokenState.ok) {
     assert.equal(
       tokenState.state.journal?.entries.at(-1)?.rulesetVersion,
@@ -657,10 +712,12 @@ test("a compatible draft save imports and an ambiguous .11 save is refused witho
       "the #626 draft keeps its own identity",
     );
   }
+
   const sv = game.importGame(svText);
   assert.equal(sv.ok, true, sv.ok ? "" : sv.error);
   const svState = importSavedGame(svText);
   assert.equal(svState.ok, true, "the #647 save is a valid state");
+
   if (svState.ok) {
     assert.equal(
       svState.state.journal?.entries.at(-1)?.rulesetVersion,
@@ -677,6 +734,7 @@ test("a retired mixed Pit-Hag draft is refused without changing the table or fil
     "../../../fixtures/regression/draft-mixed-pithag-17-2.json",
     import.meta.url,
   );
+
   const source = readFileSync(file, "utf8");
   const decoded = importSavedGame(source);
   assert.ok(decoded.ok);
@@ -715,6 +773,7 @@ test("a repeated id with another payload or a foreign ruleset version is rejecte
   const conflict = game.dispatch(
     command(game, { type: "setOrder", payload: { order: [...order].reverse() }, id: accepted.id }),
   );
+
   assert.equal(conflict.status, "rejected");
   assert.equal(conflict.errorCode, "command-id-conflict");
 
@@ -757,9 +816,11 @@ test("a failed legacy run never publishes the uncommitted mutation", () => {
   const published: string[] = [];
   game.subscribe(() => published.push(game.getSnapshot().state.notes));
   storage.fail = true;
+
   const result = game.run((state) => {
     state.notes = "unsaved";
   });
+
   assert.equal(result.ok, false);
   assert.equal(published.includes("unsaved"), false, "the draft is never published");
   assert.equal(published.at(-1), notes, "only the rolled-back state is published");
@@ -774,9 +835,11 @@ test("a stale-disk legacy run publishes only the rolled-back state", () => {
   const published: string[] = [];
   game.subscribe(() => published.push(game.getSnapshot().state.notes));
   storage.values.set(KEY, JSON.stringify({ ...before.state, revision: 99, notes: "another tab" }));
+
   const result = game.run((state) => {
     state.notes = "unsaved";
   });
+
   assert.equal(result.ok, false);
   assert.equal(published.includes("unsaved"), false);
   assert.equal(game.getSnapshot().state.notes, before.state.notes);
@@ -787,9 +850,11 @@ test("a failed legacy run write restores the state and history", () => {
   const { game, storage } = store();
   const before = game.getSnapshot();
   storage.fail = true;
+
   const result = game.run((state) => {
     state.notes = "legacy failed";
   });
+
   assert.equal(result.ok, false);
   assert.equal(result.persisted, false);
   assert.equal(game.getSnapshot().state.notes, before.state.notes);
@@ -819,6 +884,7 @@ test("a failed write publishes only the save status and keeps the game", () => {
 test("a failed write after a winning command rolls back the death and the winner", () => {
   const { game, storage } = store();
   const state = createGame(7);
+
   const assignment = {
     1: "slayer",
     2: "chef",
@@ -828,6 +894,7 @@ test("a failed write after a winning command rolls back the death and the winner
     6: "poisoner",
     7: "imp",
   };
+
   Object.keys(assignment).forEach((id) => {
     state.players[id].name = "P" + id;
   });
@@ -838,8 +905,10 @@ test("a failed write after a winning command rolls back the death and the winner
   assert.equal(dealt.ok, true, JSON.stringify(dealt));
   autoSecrets(state);
   assert.equal(startNight(state).ok, true);
+
   while (state.night.queue.some((step) => !step.done && !step.skipped)) {
     const step = state.night.queue.find((candidate) => !candidate.done && !candidate.skipped)!;
+
     // Fixture setup, not a host action: skip as the recorded ruleset did.
     const skipped = skipStep(state, step.key, "fixture").ok
       ? true
@@ -847,16 +916,21 @@ test("a failed write after a winning command rolls back the death and the winner
           ...systemPorts,
           rulesetVersion: ANY_STEP_RESURRECTS_RULESET_VERSION,
         }).ok;
+
     assert.equal(skipped, true);
   }
+
   assert.equal(endNight(state).ok, true);
   assert.equal(game.replaceState(state).ok, true);
   const before = game.getSnapshot();
+
   const prepared = game.prepare({
     type: "useSlayer",
     payload: { slayerId: "1", targetId: "7" },
   });
+
   assert.equal(prepared.ok, true);
+
   if (!prepared.ok) return;
   storage.fail = true;
   const outcome = game.dispatch(prepared.command);
@@ -963,12 +1037,14 @@ test("a record-only command keeps the redo step", () => {
 
   const notes = game.prepare({ type: "setNotes", payload: { notes: "kept" } });
   assert.equal(notes.ok, true);
+
   if (!notes.ok) return;
   assert.equal(game.dispatch(notes.command).status, "allowed");
   assert.equal(game.canRedo(), true, "a note does not discard the forward step");
 
   const review = game.prepare({ type: "setReviewOpen", payload: { open: true } });
   assert.equal(review.ok, true);
+
   if (!review.ok) return;
   assert.equal(game.dispatch(review.command).status, "allowed");
   assert.equal(game.canRedo(), true, "opening the review does not discard it either");
@@ -983,6 +1059,7 @@ test("a record-only command keeps the redo step", () => {
 test("undo and redo cross the winning command", () => {
   const { game } = store();
   const state = createGame(7);
+
   const assignment = {
     1: "slayer",
     2: "chef",
@@ -992,6 +1069,7 @@ test("undo and redo cross the winning command", () => {
     6: "poisoner",
     7: "imp",
   };
+
   Object.keys(assignment).forEach((id) => {
     state.players[id].name = "P" + id;
   });
@@ -1002,16 +1080,20 @@ test("undo and redo cross the winning command", () => {
   assert.equal(dealt.ok, true, JSON.stringify(dealt));
   autoSecrets(state);
   assert.equal(startNight(state).ok, true);
+
   while (state.night.queue.some((step) => !step.done && !step.skipped)) {
     const step = state.night.queue.find((candidate) => !candidate.done && !candidate.skipped)!;
+
     const skipped = skipStep(state, step.key, "fixture").ok
       ? true
       : skipStep(state, step.key, "fixture", {
           ...systemPorts,
           rulesetVersion: ANY_STEP_RESURRECTS_RULESET_VERSION,
         }).ok;
+
     assert.equal(skipped, true);
   }
+
   assert.equal(endNight(state).ok, true);
   assert.equal(game.replaceState(state).ok, true);
 
@@ -1019,7 +1101,9 @@ test("undo and redo cross the winning command", () => {
     type: "useSlayer",
     payload: { slayerId: "1", targetId: "7" },
   });
+
   assert.equal(prepared.ok, true);
+
   if (!prepared.ok) return;
   assert.equal(game.dispatch(prepared.command).status, "allowed");
   assert.equal(game.getSnapshot().state.winner?.team, "good");
@@ -1046,22 +1130,28 @@ test("undo and redo persist the replayed game instead of skipping the save", () 
 
   assert.equal(game.undo().ok, true);
   assert.equal(storage.writes, writes + 1, "undo writes the replayed game");
+
+  // SAFETY: the test has persisted a save, so readRaw returns that JSON text to inspect.
   const undone = JSON.parse(storage.readRaw() as string) as {
     order: string[];
     revision: number;
     journal: { entries: unknown[] };
   };
+
   assert.deepEqual(undone.order, original);
   assert.equal(undone.revision, revision + 1);
   assert.equal(undone.journal.entries.length, 0, "the journal stays coherent after undo");
 
   assert.equal(game.redo().ok, true);
   assert.equal(storage.writes, writes + 2, "redo writes the replayed game");
+
+  // SAFETY: the test has persisted a save, so readRaw returns that JSON text to inspect.
   const redone = JSON.parse(storage.readRaw() as string) as {
     order: string[];
     revision: number;
     journal: { entries: unknown[] };
   };
+
   assert.deepEqual(redone.order, changed);
   assert.equal(redone.revision, revision + 2);
   assert.equal(redone.journal.entries.length, 1);
@@ -1085,6 +1175,7 @@ test("a reload undoes the last command when the loaded journal reproduces the st
   assert.equal(undone.ok, true, undone.ok ? "" : `${undone.errorCode}: ${undone.error}`);
   assert.deepEqual(second.getSnapshot().state.order, original);
   assert.equal(storage.writes, writes + 1, "the undo writes the replayed game");
+  // SAFETY: the test has persisted a save, so readRaw returns that JSON text to inspect.
   assert.equal(JSON.parse(storage.readRaw() as string).revision, revision + 1);
   assert.equal(second.canRedo(), true);
 
@@ -1098,7 +1189,8 @@ test("a loaded journal that no longer reproduces its state keeps undo off and na
   const original = [...first.getSnapshot().state.order];
   assert.equal(first.dispatch(orderCommand(first, [...original].reverse())).status, "allowed");
   const changed = [...first.getSnapshot().state.order];
-  const saved = JSON.parse(storage.readRaw() as string) as Record<string, unknown>;
+  // SAFETY: the game wrote this save; its parsed JSON is the external record shape.
+  const saved = JSON.parse(storage.readRaw() as string) as ExternalRecord;
   saved.notes = "edited outside the journal";
   storage.values.set(KEY, JSON.stringify(saved));
 
@@ -1119,7 +1211,8 @@ test("undo after a divergent loaded journal preserves external top-level edits",
   const original = [...first.getSnapshot().state.order];
   assert.equal(first.dispatch(orderCommand(first, [...original].reverse())).status, "allowed");
   const loaded = [...first.getSnapshot().state.order];
-  const saved = JSON.parse(storage.readRaw() as string) as Record<string, unknown>;
+  // SAFETY: the game wrote this save; its parsed JSON is the external record shape.
+  const saved = JSON.parse(storage.readRaw() as string) as ExternalRecord;
   saved.notes = "edited outside the journal";
   storage.values.set(KEY, JSON.stringify(saved));
 
@@ -1152,7 +1245,8 @@ test("commands after a divergent loaded journal stay undoable across reload and 
   const original = [...first.getSnapshot().state.order];
   const loadedOrder = [...original].reverse();
   assert.equal(first.dispatch(orderCommand(first, loadedOrder)).status, "allowed");
-  const saved = JSON.parse(storage.readRaw() as string) as Record<string, unknown>;
+  // SAFETY: the game wrote this save; its parsed JSON is the external record shape.
+  const saved = JSON.parse(storage.readRaw() as string) as ExternalRecord;
   saved.notes = "edited outside the journal";
   storage.values.set(KEY, JSON.stringify(saved));
 
@@ -1207,10 +1301,13 @@ test("legacy run undo restores the loaded undo floor", () => {
 
   const second = createGameStore(ports(storage));
   assert.equal(second.canUndo(), true, "a replayable loaded journal is undoable");
+
   const result = second.run((state) => {
     state.notes = "legacy change";
+
     return { ok: true };
   });
+
   assert.equal(result.ok, true);
   assert.equal(second.canUndo(), true);
   assert.equal(second.undo().ok, true);
@@ -1221,14 +1318,18 @@ test("legacy run undo restores the loaded undo floor", () => {
 
 test("a reset command clears the legacy undo snapshot", () => {
   const { game } = store();
+
   const result = game.run((state) => {
     state.notes = "legacy change";
+
     return { ok: true };
   });
+
   assert.equal(result.ok, true);
   assert.equal(game.canUndo(), true);
   const prepared = game.prepare({ type: "newGame", payload: { count: 6 } });
   assert.equal(prepared.ok, true);
+
   if (!prepared.ok) return;
   const reset = game.dispatch(prepared.command);
   assert.equal(reset.status, "allowed", JSON.stringify(reset));
@@ -1248,7 +1349,7 @@ test("a legacy save without a journal keeps its log and accepts a command", () =
     playerId: null,
     secret: false,
   });
-  delete (saved as Partial<typeof saved>).journal;
+  Reflect.deleteProperty(saved, "journal");
   const { game } = store(memoryStorage(JSON.stringify(saved)));
   assert.equal(game.getSnapshot().state.log.length, 1, "the narrative log survives the load");
   assert.deepEqual(game.getSnapshot().state.journal, { base: null, entries: [] });
@@ -1296,6 +1397,7 @@ test("a failed replacement operation never publishes the uncommitted game", () =
       apply: (game: GameStore) => {
         const next = createGame(7);
         next.notes = "replacement";
+
         return game.replaceState(next);
       },
     },
@@ -1305,10 +1407,12 @@ test("a failed replacement operation never publishes the uncommitted game", () =
       apply: (game: GameStore) => {
         const next = createGame(7);
         next.notes = "imported";
+
         return game.importGame(exportSavedGame(next));
       },
     },
   ];
+
   for (const operation of operations) {
     for (const mode of ["thrown", "stale"] as const) {
       const storage = memoryStorage();
@@ -1319,6 +1423,7 @@ test("a failed replacement operation never publishes the uncommitted game", () =
       );
       const published: string[] = [];
       game.subscribe(() => published.push(game.getSnapshot().state.notes));
+
       if (mode === "thrown") {
         storage.fail = true;
       } else {
@@ -1327,6 +1432,7 @@ test("a failed replacement operation never publishes the uncommitted game", () =
         disk.revision = 99;
         storage.values.set(KEY, JSON.stringify(disk));
       }
+
       const result = operation.apply(game);
       assert.equal(result.ok, false, operation.name + " / " + mode);
       assert.equal(
@@ -1363,9 +1469,11 @@ test("a dispatch from a tab whose disk moved cannot publish or overwrite", () =>
   const disk = storage.readRaw();
   const published: string[] = [];
   second.subscribe(() => published.push(second.getSnapshot().state.notes));
+
   const result = second.dispatch(
     command(second, { type: "setNotes", payload: { notes: "second" } }),
   );
+
   assert.equal(result.status, "rejected");
   assert.equal(result.errorCode, "persist-failed");
   assert.equal(second.getSnapshot().state.notes, "initial");
@@ -1384,9 +1492,11 @@ test("a command that violates invariants is rejected without mutation or publica
   game.subscribe(() => {
     published += 1;
   });
+
   const result = game.dispatch(
     command(game, { type: "setOrder", payload: { order: [...game.state.order].reverse() } }),
   );
+
   assert.equal(result.status, "rejected");
   assert.equal(result.errorCode, "invariant-violation");
   assert.equal(JSON.stringify(game.state), serialized);
@@ -1419,10 +1529,12 @@ test("an accepted record-only id survives coalescing and an undo replay", () => 
     game.dispatch(command(game, { type: "setNotes", payload: { notes: "two" } })).status,
     "allowed",
   );
+
   const order = command(game, {
     type: "setOrder",
     payload: { order: [...game.state.order].reverse() },
   });
+
   assert.equal(game.dispatch(order).status, "allowed");
   assert.equal(Object.keys(game.state.applied).length, 3);
   assert.equal(game.undo().ok, true);
@@ -1448,10 +1560,12 @@ test("redo restores the undone id without losing a coalesced accepted id", () =>
     "allowed",
   );
   const original = [...game.state.order];
+
   const order = command(game, {
     type: "setOrder",
     payload: { order: [...original].reverse() },
   });
+
   assert.equal(game.dispatch(order).status, "allowed");
   assert.equal(game.undo().ok, true);
   assert.equal(game.redo().ok, true);
@@ -1463,6 +1577,7 @@ test("redo restores the undone id without losing a coalesced accepted id", () =>
   const repeatedOrder = game.dispatch(order);
   assert.equal(repeatedFirst.status, "allowed");
   assert.equal(repeatedOrder.status, "allowed");
+
   if (repeatedFirst.status !== "allowed" || repeatedOrder.status !== "allowed") return;
   assert.equal(repeatedFirst.idempotent, true);
   assert.equal(repeatedOrder.idempotent, true);
@@ -1472,10 +1587,12 @@ test("redo restores the undone id without losing a coalesced accepted id", () =>
 
 test("an undone id leaves the ledger and applies again", () => {
   const { game, storage } = store();
+
   const order = command(game, {
     type: "setOrder",
     payload: { order: [...game.state.order].reverse() },
   });
+
   assert.equal(game.dispatch(order).status, "allowed");
   assert.equal(game.undo().ok, true);
   assert.equal(Object.hasOwn(game.state.applied, order.id), false);
@@ -1519,6 +1636,7 @@ test("an accepted id survives undo, save and reload", () => {
   const conflict = reloaded.dispatch(
     command(reloaded, { id: first.id, type: "setNotes", payload: { notes: "other" } }),
   );
+
   assert.equal(conflict.status, "rejected");
   assert.equal(conflict.errorCode, "command-id-conflict");
 });
@@ -1546,10 +1664,12 @@ test("a legacy full fingerprint coexists with a compact identity", () => {
   const { game, storage } = store();
   const first = command(game, { type: "setNotes", payload: { notes: "legacy" } });
   assert.equal(game.dispatch(first).status, "allowed");
+
   const order = command(game, {
     type: "setOrder",
     payload: { order: [...game.state.order].reverse() },
   });
+
   assert.equal(game.dispatch(order).status, "allowed");
 
   const entry = game.state.applied[first.id];
@@ -1566,14 +1686,17 @@ test("a legacy full fingerprint coexists with a compact identity", () => {
   const repeatedOrder = reloaded.dispatch(order);
   assert.equal(repeatedOrder.status, "allowed");
   assert.equal(repeatedOrder.idempotent, true);
+
   const conflict = reloaded.dispatch(
     command(reloaded, { id: first.id, type: "setNotes", payload: { notes: "other" } }),
   );
+
   assert.equal(conflict.status, "rejected");
   assert.equal(conflict.errorCode, "command-id-conflict");
 
   const replayed = replay(reloaded.state.journal);
   assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+
   if (!replayed.ok) return;
   assert.deepEqual(canonicalState(replayed.state), canonicalState(reloaded.state));
 });
@@ -1610,10 +1733,13 @@ test("a malformed import is rejected without a write", () => {
 
 test("an imported own __proto__ key stays data and never changes the prototype", () => {
   const { game } = store();
-  const text = JSON.stringify(JSON.parse(game.exportGame()) as Record<string, unknown>).replace(
+
+  // SAFETY: exportGame emits a JSON object conforming to the ExternalRecord contract.
+  const text = JSON.stringify(JSON.parse(game.exportGame()) as ExternalRecord).replace(
     '"game":{',
     '"game":{"__proto__":{"notes":"POLLUTED"},',
   );
+
   const result = game.importGame(text);
   assert.equal(result.ok, true, result.ok ? "" : result.error);
   assert.equal(Object.getPrototypeOf(game.state), Object.prototype);
@@ -1621,7 +1747,8 @@ test("an imported own __proto__ key stays data and never changes the prototype",
   assert.deepEqual(Object.getOwnPropertyDescriptor(game.state, "__proto__")?.value, {
     notes: "POLLUTED",
   });
-  const exported = JSON.parse(game.exportGame()) as { game: Record<string, unknown> };
+  // SAFETY: exportGame emits JSON with a top-level game object and exportedAt string.
+  const exported = JSON.parse(game.exportGame()) as { game: ExternalRecord };
   assert.equal(Object.hasOwn(exported.game, "__proto__"), true);
   assert.deepEqual(exported.game["__proto__"], { notes: "POLLUTED" });
 });
@@ -1632,6 +1759,7 @@ test("replaceState with the live state object keeps the game instead of emptying
     game.dispatch(command(game, { type: "setNotes", payload: { notes: "kept" } })).status,
     "allowed",
   );
+  // SAFETY: JSON round-trip of the current validated state yields the same GameState.
   const before = JSON.parse(JSON.stringify(game.state)) as GameState;
   const result = game.replaceState(game.state);
   assert.equal(result.ok, true, result.ok ? "" : result.error);
@@ -1656,6 +1784,7 @@ test("an invalid replacement is rejected without writing or publishing", () => {
     published += 1;
   });
 
+  // SAFETY: an empty object is deliberately passed as an invalid state to test rejection.
   const malformed = game.replaceState({} as GameState);
   assert.equal(malformed.ok, false);
   assert.match(malformed.ok ? "" : malformed.error, /Unsupported schema version|Invalid phase/);
@@ -1684,6 +1813,7 @@ test("a legacy run that breaks state validation rolls back without saving or pub
       Object.assign(state, { effects: {} });
     },
   ];
+
   for (const mutate of cases) {
     const { game, storage } = store();
     const before = game.getSnapshot();
@@ -1713,16 +1843,21 @@ test("fresh, reset, export and legacy migration use the injected clock and ids",
 
   const reset = game.reset(7);
   assert.equal(reset.ok, true, reset.ok ? "" : reset.error);
+
   if (!reset.ok) return;
   assert.equal(reset.snapshot.state.createdAt, fixed);
   assert.equal(reset.snapshot.state.updatedAt, fixed);
 
+  // SAFETY: exportGame emits a top-level exportedAt string field.
   const exported = JSON.parse(game.exportGame()) as { exportedAt: string };
   assert.equal(exported.exportedAt, fixed);
+
+  // SAFETY: exportGame emits JSON carrying exportedAt and the current GameState.
   const edited = JSON.parse(game.exportGame("pending notes")) as {
     exportedAt: string;
     game: GameState;
   };
+
   assert.equal(edited.exportedAt, fixed);
   assert.equal(edited.game.notes, "pending notes");
 
@@ -1730,12 +1865,16 @@ test("fresh, reset, export and legacy migration use the injected clock and ids",
     ...ports(storage),
     ids: { next: () => "cmd-fixed" },
   });
+
+  // SAFETY: exportGame emits JSON whose game journal entries carry string ids.
   const withNotes = JSON.parse(fixedId.exportGame("pending")) as {
     game: { journal: { entries: Array<{ id: string }> } };
   };
+
   assert.equal(withNotes.game.journal.entries[0]?.id, "cmd-fixed");
 
-  const legacy = { ...createGame(7), v: 2, night: 1, notes: "legacy" } as Record<string, unknown>;
+  // SAFETY: the fixture is a serialized legacy game record whose values are all external.
+  const legacy = { ...createGame(7), v: 2, night: 1, notes: "legacy" } as ExternalRecord;
   Reflect.deleteProperty(legacy, "createdAt");
   Reflect.deleteProperty(legacy, "updatedAt");
   const migratedStorage = memoryStorage(null, { "pg.game.v2": JSON.stringify(legacy) });
@@ -1762,7 +1901,8 @@ test("an import whose journal does not reproduce its state is rejected", () => {
     game.dispatch(command(game, { type: "setNotes", payload: { notes: "recorded" } })).status,
     "allowed",
   );
-  const exported = JSON.parse(game.exportGame()) as { game: Record<string, unknown> };
+  // SAFETY: exportGame emits JSON with a top-level game object and exportedAt string.
+  const exported = JSON.parse(game.exportGame()) as { game: ExternalRecord };
   exported.game.notes = "edited without a command";
   const before = game.getSnapshot().state;
   const disk = storage.readRaw();
@@ -1781,13 +1921,16 @@ test("the import command rejects a non-reproducing journal", () => {
     game.dispatch(command(game, { type: "setNotes", payload: { notes: "recorded" } })).status,
     "allowed",
   );
-  const exported = JSON.parse(game.exportGame()) as { game: Record<string, unknown> };
+  // SAFETY: exportGame emits JSON with a top-level game object and exportedAt string.
+  const exported = JSON.parse(game.exportGame()) as { game: ExternalRecord };
   exported.game.notes = "edited without a command";
   const before = game.getSnapshot().state;
   const writes = storage.writes;
+
   const outcome = game.dispatch(
     command(game, { type: "importGame", payload: { text: JSON.stringify(exported) } }),
   );
+
   assert.equal(outcome.status, "rejected");
   assert.equal(game.getSnapshot().state, before);
   assert.equal(storage.writes, writes, "a rejected import writes nothing");
@@ -1799,9 +1942,12 @@ test("an import whose journal has entries but no base is rejected", () => {
     game.dispatch(command(game, { type: "setNotes", payload: { notes: "recorded" } })).status,
     "allowed",
   );
+
+  // SAFETY: exportGame emits JSON with a game journal containing base and entries.
   const exported = JSON.parse(game.exportGame()) as {
     game: { journal: { base: unknown; entries: unknown[] } };
   };
+
   exported.game.journal.base = null;
   const before = game.getSnapshot().state;
   const disk = storage.readRaw();
@@ -1828,6 +1974,7 @@ test("export and import round-trip the canonical state and the journal", () => {
 
   const decoded = importSavedGame(exported);
   assert.equal(decoded.ok, true);
+
   if (!decoded.ok) return;
   assert.deepEqual(canonicalState(decoded.state), canonicalState(game.state));
   assert.deepEqual(decoded.state.journal, game.state.journal, "the codec keeps the journal");
@@ -1858,7 +2005,9 @@ test("a throwing listener does not block the others", () => {
 });
 
 test("the store works without browser globals", () => {
-  assert.equal(typeof globalThis.localStorage, "undefined");
+  const noStorage = typeof globalThis.localStorage === "undefined";
+
+  assert.equal(noStorage, true);
   const { game } = store();
   assert.equal(game.getSnapshot().save.status, "saved");
   assert.equal(game.getSnapshot().state.v, 4);
@@ -1880,15 +2029,18 @@ test("a replayable save adopted from another window keeps its history read-only"
 test("a newer save from another window is adopted and clears history", () => {
   const storage = memoryStorage();
   const { game } = store(storage);
+
   const prepared = game.prepare({
     type: "manualCorrection",
     payload: { change: { kind: "alive", playerId: "1", value: false, reason: "test" } },
   });
+
   if (!prepared.ok) throw new Error(prepared.reason);
   game.dispatch(prepared.command);
   assert.equal(game.canUndo(), true);
 
-  const newer = JSON.parse(JSON.stringify(game.getSnapshot().state)) as Record<string, unknown>;
+  // SAFETY: JSON round-trip of the validated state is an external record for storage.
+  const newer = JSON.parse(JSON.stringify(game.getSnapshot().state)) as ExternalRecord;
   newer.notes = "newer window";
   newer.revision = 9;
   storage.values.set(KEY, JSON.stringify(newer));
@@ -1901,9 +2053,11 @@ test("a newer save from another window is adopted and clears history", () => {
 
 test("a legacy save migrates once, validates and a second load is unchanged", () => {
   for (const version of [3, 2] as const) {
-    const legacy: Record<string, unknown> = { ...createGame(7), v: version };
+    const legacy: ExternalRecord = { ...createGame(7), v: version };
     // The v3 seat screen saved a reordered list without renumbering the seats.
+    // SAFETY: the fixture starts from createGame, so legacy.order is the state's string list.
     legacy.order = (legacy.order as string[]).slice().reverse();
+
     if (version === 3) delete legacy.script;
     else legacy.night = 1;
     const storage = memoryStorage(null, { [`pg.game.v${version}`]: JSON.stringify(legacy) });
@@ -1934,6 +2088,7 @@ test("an empty primary is backed up before a usable legacy game replaces it", ()
   const storage = memoryStorage("", { "pg.game.v3": legacy });
   let allowed = false;
   let copy: string | null = null;
+
   const game = createGameStore({
     ...ports(storage),
     storage: {
@@ -1941,10 +2096,12 @@ test("an empty primary is backed up before a usable legacy game replaces it", ()
       backup(text) {
         if (!allowed) return null;
         copy = text;
+
         return "copy";
       },
     },
   });
+
   assert.equal(game.state.notes, "legacy table");
   assert.equal(storage.readRaw(), "");
   assert.equal(game.loadStatus.ok, false);
@@ -2006,6 +2163,7 @@ test("an unknown schema version is rejected instead of migrated", () => {
   for (const version of [1, 5]) {
     const decoded = importSavedGame({ ...createGame(7), v: version });
     assert.equal(decoded.ok, false, `v${version} is not a version this build reads`);
+
     if (decoded.ok) return;
     assert.match(decoded.error, /Unsupported schema version/);
   }
@@ -2029,11 +2187,13 @@ test("two stores keep their journals, ledgers and publications separate", () => 
   });
 
   const order = [...first.game.state.order].reverse();
+
   const shared = command(first.game, {
     type: "setOrder",
     payload: { order },
     id: "shared-order",
   });
+
   assert.equal(first.game.dispatch(shared).status, "allowed");
 
   assert.equal(second.game.state.journal.entries.length, 0, "the other journal is untouched");
@@ -2081,6 +2241,7 @@ test("a game saved before the zero became the Librarian's alone continues, and u
     new URL("../../core/engine/fixtures/legacy-setup-zero-game.json", import.meta.url),
     "utf8",
   );
+
   const storage = memoryStorage(text);
   const { game } = store(storage);
   const loaded = canonicalState(game.getSnapshot().state);
@@ -2096,9 +2257,11 @@ test("a game saved before the zero became the Librarian's alone continues, and u
 
   const open = currentStep(game.state);
   assert.equal(open?.roleId, "chef");
+
   const sent = game.dispatch(
     command(game, { type: "completeNightStep", payload: { key: open!.key } }),
   );
+
   assert.equal(sent.status, "allowed", JSON.stringify(sent));
   assert.equal(game.state.journal.entries.at(-1)?.rulesetVersion, RULESET_VERSION);
   const continued = canonicalState(game.getSnapshot().state);
@@ -2121,6 +2284,7 @@ test("a game saved after a mid-game seat reorder keeps that order through replay
     new URL("../../core/engine/fixtures/legacy-seat-order-game.json", import.meta.url),
     "utf8",
   );
+
   const storage = memoryStorage(text);
   const { game } = store(storage);
   const loaded = canonicalState(game.getSnapshot().state);
@@ -2137,6 +2301,7 @@ test("a game saved after a mid-game seat reorder keeps that order through replay
 
   const replayed = replay(game.state.journal);
   assert.equal(replayed.ok, true, JSON.stringify(replayed));
+
   if (!replayed.ok) return;
   assert.deepEqual(canonicalState(replayed.state), loaded);
 
@@ -2161,9 +2326,12 @@ test("a game saved the day after an Imp self-kill by an older ruleset does not w
       "utf8",
     ),
   );
+
   assert.equal(fixture.ok, true);
+
   if (!fixture.ok) return;
   const entries = fixture.state.journal.entries;
+
   const day2 = replay({
     ...fixture.state.journal,
     entries: entries.slice(
@@ -2171,7 +2339,9 @@ test("a game saved the day after an Imp self-kill by an older ruleset does not w
       entries.findLastIndex((entry) => entry.type === "endDay"),
     ),
   });
+
   assert.equal(day2.ok, true, JSON.stringify(day2));
+
   if (!day2.ok) return;
   const storage = memoryStorage(JSON.stringify(day2.state));
   const { game } = store(storage);
@@ -2219,16 +2389,22 @@ test("a game whose older ruleset let a drunk Tinker die on their step refuses th
       "utf8",
     ),
   );
+
   assert.equal(fixture.ok, true);
+
   if (!fixture.ok) return;
   const entries = fixture.state.journal.entries;
+
   const tinkerAt = entries.findLastIndex(
     (entry) =>
       entry.type === "completeNightStep" &&
+      // SAFETY: completeNightStep journal payloads carry the step key as a string.
       String((entry.payload as { key?: string } | undefined)?.key).includes("-tinker-"),
   );
+
   const night3 = replay({ ...fixture.state.journal, entries: entries.slice(0, tinkerAt) });
   assert.equal(night3.ok, true, JSON.stringify(night3));
+
   if (!night3.ok) return;
   const storage = memoryStorage(JSON.stringify(night3.state));
   const { game } = store(storage);
@@ -2242,11 +2418,13 @@ test("a game whose older ruleset let a drunk Tinker die on their step refuses th
     ),
     true,
   );
+  // SAFETY: the located completeNightStep journal entry stores its step key as a string.
   const key = String((entries[tinkerAt]!.payload as { key: string }).key);
 
   const marked = game.dispatch(
     command(game, { type: "completeNightStep", payload: { key, deathIds: ["1"] } }),
   );
+
   assert.equal(marked.status, "rejected", JSON.stringify(marked));
   assert.equal("errorCode" in marked ? marked.errorCode : null, "error.59");
   assert.equal(game.state.players["1"].alive, true, "the drunk Tinker does not die");
@@ -2279,16 +2457,22 @@ test("a game whose older ruleset brought a player back on the Tinker's step refu
       "utf8",
     ),
   );
+
   assert.equal(fixture.ok, true);
+
   if (!fixture.ok) return;
   const entries = fixture.state.journal.entries;
+
   const resurrectAt = entries.findIndex(
     (entry) =>
       entry.type === "completeNightStep" &&
+      // SAFETY: completeNightStep journal payloads carry an optional string resurrectId.
       (entry.payload as { resurrectId?: string } | undefined)?.resurrectId === "4",
   );
+
   const night2 = replay({ ...fixture.state.journal, entries: entries.slice(0, resurrectAt) });
   assert.equal(night2.ok, true, JSON.stringify(night2));
+
   if (!night2.ok) return;
   const storage = memoryStorage(JSON.stringify(night2.state));
   const { game } = store(storage);
@@ -2302,12 +2486,14 @@ test("a game whose older ruleset brought a player back on the Tinker's step refu
     ),
     true,
   );
+  // SAFETY: the located completeNightStep journal entry stores its step key as a string.
   const key = String((entries[resurrectAt]!.payload as { key: string }).key);
   assert.match(key, /-tinker-/);
 
   const brought = game.dispatch(
     command(game, { type: "completeNightStep", payload: { key, resurrectId: "4" } }),
   );
+
   assert.equal(brought.status, "rejected", JSON.stringify(brought));
   assert.equal("errorCode" in brought ? brought.errorCode : null, "error.51");
   assert.equal(game.state.players["4"].alive, false, "the Gossip stays dead");
@@ -2335,6 +2521,8 @@ function malformedNominationSave(): GameState {
     new URL("../../../fixtures/regression/v0.22.2-dreamer-imp.json", import.meta.url),
     "utf8",
   );
+
+  // SAFETY: text is an exported valid game fixture whose game field is a GameState.
   const saved = JSON.parse(text).game as GameState;
   saved.phase = "day";
   saved.day.number = 1;
@@ -2354,6 +2542,7 @@ function malformedNominationSave(): GameState {
     },
   ];
   saved.day.activeNominationId = "n1";
+
   return saved;
 }
 
@@ -2395,17 +2584,20 @@ test("an invalid nomination in the primary save is backed up without loading the
 });
 
 function draftJournalFixtures(status: "compatible" | "incompatible") {
+  // SAFETY: the checked-in draft-saves manifest has a saves array with these fields.
   const manifest = JSON.parse(
     readFileSync(
       new URL("../../../fixtures/persistence/draft-saves.json", import.meta.url),
       "utf8",
     ),
   ) as { saves: { id: string; path: string; rulesetVersion: string; status: string }[] };
+
   return manifest.saves
     .filter((entry) => entry.status === status)
     .map((entry) => {
       const text = readFileSync(new URL("../../../" + entry.path, import.meta.url), "utf8");
       const value = JSON.parse(text);
+
       return { ...entry, text, raw: JSON.stringify(value.game ?? value) };
     });
 }
@@ -2413,6 +2605,7 @@ function draftJournalFixtures(status: "compatible" | "incompatible") {
 test("every incompatible committed draft is refused at startup without overwriting its primary (#998)", () => {
   const fixtures = draftJournalFixtures("incompatible");
   assert.equal(fixtures.length, 9);
+
   for (const { id, text, raw, rulesetVersion } of fixtures) {
     const explicitlyImported = store();
     assert.equal(explicitlyImported.game.importGame(text).ok, false, id);
@@ -2443,7 +2636,9 @@ test("non-string recorded ruleset identities cannot silently rebase a saved hist
       "utf8",
     ),
   );
+
   assert.ok(fixture.game.journal.entries.length > 0);
+
   for (const version of [42, {}, true, [], 0, false, ""]) {
     const corrupted = structuredClone(fixture);
     corrupted.game.journal.entries[0].rulesetVersion = version;
@@ -2467,6 +2662,7 @@ test("non-string recorded ruleset identities cannot silently rebase a saved hist
     assert.equal(storage.readRaw(), raw);
     assert.equal(storage.writes, 0);
   }
+
   // Null or absent versions are historical implicit identities, not unsupported drafts.
   for (const missing of [null, undefined]) {
     const legacy = structuredClone(fixture.game);
@@ -2482,9 +2678,11 @@ test("an incompatible draft remains protected through failed backup and explicit
   const raw = draftJournalFixtures("incompatible").find(
     (entry) => entry.id === "widow-isolated-25-7",
   )!.raw;
+
   const storage = memoryStorage(raw);
   let backupAllowed = false;
   const copies: string[] = [];
+
   const game = createGameStore({
     ...ports(storage),
     storage: {
@@ -2493,10 +2691,12 @@ test("an incompatible draft remains protected through failed backup and explicit
       backup: (text) => {
         if (!backupAllowed) return null;
         copies.push(text);
+
         return "pg.game.broken.1";
       },
     },
   });
+
   assert.equal(game.getSnapshot().incompatibleJournalSave, true);
   assert.equal(game.loadStatus.backupKey, null);
   assert.equal(game.persist().ok, false);
@@ -2528,9 +2728,11 @@ test("a foreign incompatible draft cannot replace another tab's live table (#998
   const before = canonicalState(game.state);
   const writes = storage.writes;
   const healthy = game.exportGame();
+
   const raw = draftJournalFixtures("incompatible").find(
     (entry) => entry.id === "goblin-isolated-25-2",
   )!.raw;
+
   storage.values.set(KEY, raw);
   storage.emit();
   assert.deepEqual(canonicalState(game.state), before);
@@ -2552,20 +2754,24 @@ test("a foreign incompatible draft cannot replace another tab's live table (#998
 });
 
 test("compatible captured drafts and released journals still load from primary storage (#998)", () => {
+  // SAFETY: the checked-in released-saves manifest has a released array with id/path.
   const manifest = JSON.parse(
     readFileSync(
       new URL("../../../fixtures/persistence/released-saves.json", import.meta.url),
       "utf8",
     ),
   ) as { released: { id: string; path: string }[] };
+
   const sources = [
     ...draftJournalFixtures("compatible"),
     ...manifest.released.map(({ id, path }) => {
       const text = readFileSync(new URL("../../../" + path, import.meta.url), "utf8");
       const value = JSON.parse(text);
+
       return { id, raw: JSON.stringify(value.game ?? value) };
     }),
   ];
+
   for (const { id, raw } of sources) {
     const storage = memoryStorage(raw);
     const { game } = store(storage);
@@ -2604,6 +2810,7 @@ test("a damaged primary stays intact across every write path until its backup su
   const storage = memoryStorage(original);
   let backupAllowed = false;
   const copies: string[] = [];
+
   const game = createGameStore({
     ...ports(storage),
     storage: {
@@ -2612,10 +2819,12 @@ test("a damaged primary stays intact across every write path until its backup su
       backup: (text) => {
         if (!backupAllowed) return null;
         copies.push(text);
+
         return "pg.game.broken.1";
       },
     },
   });
+
   const replacement = createGame(6);
   const note = command(game, { type: "setNotes", payload: { notes: "new edit" } });
   assert.equal(game.loadStatus.backupKey, null);
@@ -2663,7 +2872,7 @@ test("a damaged legacy save remains recoverable when a duplicate backup cannot f
   assert.equal(JSON.parse(storage.readRaw()!).setup.count, 5);
 });
 
-const malformedSaves: { name: string; patch: Record<string, unknown> }[] = [
+const malformedSaves: { name: string; patch: ExternalRecord }[] = [
   { name: "a malformed effect collection", patch: { effects: {} } },
   { name: "an invalid journal base", patch: { journal: { base: {}, entries: [] } } },
 ];
@@ -2731,7 +2940,8 @@ test("damage reported by another window keeps the playable game, its export and 
 
 test("an unedited window adopts a valid external repair after loading a damaged or normalized primary", () => {
   const legacy = createGame(6);
-  delete (legacy as Partial<typeof legacy>).journal;
+  Reflect.deleteProperty(legacy, "journal");
+
   for (const original of ['{"broken"', JSON.stringify(legacy)]) {
     const { game, storage } = store(memoryStorage(original));
     const repaired = { ...createGame(7), notes: "repaired in another tab" };
@@ -2751,6 +2961,7 @@ test("the live game can retry a repair after multiple external damaged writes wh
   const storage = memoryStorage(JSON.stringify({ ...createGame(7), notes: "keep this game" }));
   const copies: string[] = [];
   let blocked = true;
+
   const game = createGameStore({
     ...ports(storage),
     storage: {
@@ -2758,10 +2969,12 @@ test("the live game can retry a repair after multiple external damaged writes wh
       backup(text) {
         if (blocked) return null;
         copies.push(text);
+
         return "copy-" + copies.length;
       },
     },
   });
+
   for (const text of ['{"first"', '{"second"']) {
     storage.values.set(KEY, text);
     storage.emit();
@@ -2769,6 +2982,7 @@ test("the live game can retry a repair after multiple external damaged writes wh
     assert.equal(game.persist().ok, false);
     assert.equal(storage.readRaw(), text);
   }
+
   blocked = false;
   assert.equal(game.persist().ok, true);
   assert.deepEqual(copies, ['{"first"', '{"second"']);
@@ -2779,6 +2993,7 @@ test("a valid repair remains usable while the previous damaged bytes are waiting
   const storage = memoryStorage('{"previous"');
   let backupAllowed = false;
   const backedUp: string[] = [];
+
   const game = createGameStore({
     ...ports(storage),
     storage: {
@@ -2786,10 +3001,12 @@ test("a valid repair remains usable while the previous damaged bytes are waiting
       backup(text) {
         if (!backupAllowed) return null;
         backedUp.push(text);
+
         return "backup";
       },
     },
   });
+
   storage.values.set(KEY, JSON.stringify({ ...createGame(7), notes: "repaired" }));
   storage.emit();
   assert.equal(game.state.notes, "repaired");
@@ -2835,8 +3052,10 @@ test("a local edit before the first save protects the draft from another window"
 
 test("export recovers pending notes in the replayable backup without saving the live draft", () => {
   const { game, storage } = store();
+
   const saveNote = (notes: string) =>
     game.dispatch(command(game, { type: "setNotes", payload: { notes } }));
+
   assert.equal(saveNote("stored").status, "allowed");
   storage.fail = true;
   assert.equal(saveNote("latest draft").status, "rejected");
@@ -2870,9 +3089,11 @@ test("the committed state stays visible throughout a dispatch that fails its sto
     observed = game.getSnapshot().state.notes;
     throw new Error("quota exceeded");
   };
+
   const sent = game.dispatch(
     command(game, { type: "setNotes", payload: { notes: "uncommitted" } }),
   );
+
   assert.equal(sent.status, "rejected");
   assert.equal(observed, "committed");
   assert.equal(game.getSnapshot().state.notes, "committed");
@@ -2922,6 +3143,7 @@ test("storage denying reads cannot overwrite an unread save even if writes are a
   storage.readRaw = () => {
     throw new Error("read denied");
   };
+
   const { game } = store(storage);
   assert.equal(game.loadStatus.ok, false);
   assert.equal(game.persist().ok, false);
@@ -2959,6 +3181,7 @@ test("a pristine window losing its first command adopts the winning save without
 // command, the pending choice and the outcome all have a replayable history.
 function mixedMayorNight(poisonId = "4", protectedId = "4") {
   const { game, storage } = store();
+
   const assignment = {
     1: "mayor",
     2: "monk",
@@ -2968,19 +3191,25 @@ function mixedMayorNight(poisonId = "4", protectedId = "4") {
     6: "poisoner",
     7: "vortox",
   };
+
   const roles = Object.values(assignment);
   const bluffs = ["ravenkeeper", "undertaker", "chef"];
+
   const run = (input: Parameters<GameStore["prepare"]>[0]) => {
     const outcome = game.dispatch(command(game, input));
     assert.equal(outcome.status, "allowed", JSON.stringify(outcome));
   };
+
   const key = (id: string) => {
     const step = game.state.night.queue.find(
       (candidate) => candidate.roleId === id || candidate.system === id,
     );
+
     assert.ok(step, id + " has a night step");
+
     return step.key;
   };
+
   run({
     type: "bagUpdate",
     payload: {
@@ -3008,6 +3237,7 @@ function mixedMayorNight(poisonId = "4", protectedId = "4") {
   run({ type: "endDay", payload: {} });
   run({ type: "completeNightStep", payload: { key: key("poisoner"), targetIds: [poisonId] } });
   run({ type: "completeNightStep", payload: { key: key("monk"), targetIds: [protectedId] } });
+
   return { game, storage, attack: { key: key("vortox"), targetIds: ["1"], deathIds: ["1"] } };
 }
 
@@ -3022,8 +3252,10 @@ test("a mixed Vortox attack on a Mayor waits without writing until the Storytell
   const choice = game.dispatch(ask);
   assert.equal(preview.status, "requires-storyteller-choice");
   assert.equal(choice.status, "requires-storyteller-choice");
+
   if (choice.status !== "requires-storyteller-choice") return;
   assert.equal(choice.choice.kind, "redirect");
+  // SAFETY: this choice's options are player records carrying a string id field.
   assert.deepEqual((choice.choice.options as { id: string }[]).map(({ id }) => id).sort(), [
     "2",
     "3",
@@ -3053,6 +3285,7 @@ test("a mixed Vortox attack on a Mayor waits without writing until the Storytell
   const live = canonicalState(game.state);
   const replayed = replay(loaded.state.journal);
   assert.equal(replayed.ok, true);
+
   if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), live);
   assert.equal(loaded.undo().ok, true);
   assert.deepEqual(canonicalState(loaded.state), before);
@@ -3068,9 +3301,11 @@ test("the Storyteller can let the Mayor die or redirect the Vortox attack onto a
     assert.equal(outcome.status, "allowed", JSON.stringify(outcome));
     assert.equal(game.state.players["1"].alive, redirectId !== "none");
     assert.equal(game.state.players["3"].alive, true);
+
     const deaths = game.state.deaths
       .filter((death) => death.phase === "night")
       .map((death) => death.playerId);
+
     assert.deepEqual(deaths, redirectId === "none" ? ["1"] : []);
     assert.equal(game.state.journal.entries.at(-1)?.payload?.redirectId, redirectId);
     const dawn = game.dispatch(command(game, { type: "endNight", payload: {} }));
@@ -3101,27 +3336,32 @@ test("the Vortox kills a poisoned Mayor and leaves a Monk-protected Mayor alive 
 
 test("a recorded Vortox attack from before mixed Mayor redirects replays the original Mayor death (TB-MAYOR-01, SNV-VORTOX-01)", () => {
   const { game, attack } = mixedMayorNight();
+
   const old = command(game, {
     type: "completeNightStep",
     payload: attack,
     rulesetVersion: REGISTERED_DEAD_NOMINATOR_RULESET_VERSION,
   });
+
   const result = game.dispatch(old);
   assert.equal(result.status, "allowed", JSON.stringify(result));
   assert.equal(game.state.players["1"].alive, false);
   const replayed = replay(game.state.journal);
   assert.equal(replayed.ok, true);
+
   if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(game.state));
 });
 
 test("a split Vortox outcome asks before applying the Mayor's redirection (TB-MAYOR-01, SNV-VORTOX-01)", () => {
   const { game, storage, attack } = mixedMayorNight();
+
   // A historic split command can leave the Demon target recorded before the outcome.
   const targeted = command(game, {
     type: "completeStep",
     rulesetVersion: TOKEN_REVEALS_RULESET_VERSION,
     payload: { key: attack.key, options: { targetIds: attack.targetIds } },
   });
+
   assert.equal(game.dispatch(targeted).status, "allowed");
   const writes = storage.writes;
   const before = game.getSnapshot();
@@ -3137,12 +3377,14 @@ test("a split Vortox outcome asks before applying the Mayor's redirection (TB-MA
   assert.equal(game.state.players["3"].alive, false);
   assert.deepEqual(game.state.journal.entries.at(-1)?.payload, payload);
   const acceptedWrites = storage.writes;
+
   const retry = game.dispatch(
     command(game, {
       type: "recordSvOutcome",
       payload: { ...outcome, options: { ...outcome.options, redirectId: "2" } },
     }),
   );
+
   assert.equal(retry.status, "rejected", "a second outcome cannot redirect the same attack again");
   assert.equal(game.state.players["2"].alive, true);
   assert.equal(storage.writes, acceptedWrites);
@@ -3158,6 +3400,7 @@ test("an old mixed Vortox save imports with undo available (SNV-VORTOX-02)", () 
     "6": "poisoner",
     "7": "vortox",
   } as const;
+
   const state = createGame(7);
   state.script = {
     id: "custom-mixed-vortox-save",
@@ -3171,16 +3414,19 @@ test("an old mixed Vortox save imports with undo available (SNV-VORTOX-02)", () 
   state.setup.roles = Object.values(assignment);
   state.phase = "night";
   state.night.number = 1;
+
   for (const [id, roleId] of Object.entries(assignment)) {
     const player = state.players[id];
     player.roleId = roleId;
     player.shownRoleId = roleId;
     player.team = roleTeam(roleId) === "minion" || roleTeam(roleId) === "demon" ? "evil" : "good";
   }
+
   state.setup.info.washerwoman = { roleId: "chef", pair: ["2", "3"], matchIndex: 0 };
   state.night.queue = buildMixedNightQueue(state);
   const step = state.night.queue.find((entry) => entry.roleId === "washerwoman");
   assert.ok(step);
+
   const applied = applyCommand(
     state,
     {
@@ -3195,12 +3441,14 @@ test("an old mixed Vortox save imports with undo available (SNV-VORTOX-02)", () 
     },
     createRuntime(),
   );
+
   assert.equal(applied.status, "allowed", JSON.stringify(applied));
 
   const { game } = store(memoryStorage(JSON.stringify({ ...state, revision: 1 })));
   assert.equal(game.canUndo(), true, "a replayable old journal stays undoable");
   const exported = game.exportGame();
   const imported = game.importGame(exported);
+
   if (!imported.ok) assert.fail(imported.error);
   const { game: restored } = store(memoryStorage(exported));
   assert.equal(restored.canUndo(), true, "the reloaded old journal stays undoable");
@@ -3211,18 +3459,23 @@ test("a save with the pre-gate Witch effect id loads and stays undoable (SNV-WIT
   state.script = sectsAndVioletsScript();
   state.scriptId = "snv";
   state.setup.roles = ["philosopher", "juggler", "artist", "witch", "vortox"];
+
   const assignment = Object.fromEntries(
     state.order.map((id, index) => [id, state.setup.roles[index]!]),
   );
+
   assert.ok(dealGame(state, { assignment }).ok);
   startNight(state);
   const witch = state.night.queue.find((step) => step.roleId === "witch")!;
+
+  // SAFETY: the historical Witch command payload matches the engine's older ruleset shape.
   const applied = applyCommand(state, {
     id: "legacy-witch",
     type: "completeNightStep",
     payload: { key: witch.key, targetIds: [state.order[0]!] },
     rulesetVersion: VORTOX_FALSE_FOREIGN_INFO_RULESET_VERSION,
   } as never);
+
   assert.equal(applied.status, "allowed", JSON.stringify(applied).slice(0, 300));
   const curse = state.effects.find((effect) => effect.kind === "witch" && effect.active)!;
   assert.match(curse.id, /^eff-witch-\d+-\d+$/, "the old journal keeps the old id");
@@ -3238,6 +3491,7 @@ test("a save with the pre-gate Witch effect id loads and stays undoable (SNV-WIT
 test("a manual correction cannot write a second living holder to disk (#909)", () => {
   const { game, storage } = store();
   const assignment = { 1: "chef", 2: "empath", 3: "soldier", 4: "poisoner", 5: "imp" } as const;
+
   const prepare = (
     change: { kind: "role" | "shown"; value: string } | { kind: "alive"; value: boolean },
   ) =>
@@ -3245,6 +3499,7 @@ test("a manual correction cannot write a second living holder to disk (#909)", (
       type: "manualCorrection",
       payload: { change: { playerId: "2", reason: "host correction", ...change } },
     });
+
   const rejected = (action: ReturnType<typeof prepare>) => {
     const before = game.getSnapshot();
     const state = JSON.stringify(before.state);
@@ -3253,6 +3508,7 @@ test("a manual correction cannot write a second living holder to disk (#909)", (
     assert.equal(game.preview(action).status, "rejected");
     const result = game.dispatch(action);
     assert.equal(result.status, "rejected");
+
     if (result.status !== "rejected") return;
     assert.equal(result.errorCode, "duplicateLivingRole");
     assert.equal(game.getSnapshot(), before);
@@ -3264,6 +3520,7 @@ test("a manual correction cannot write a second living holder to disk (#909)", (
     assert.deepEqual(canonicalState(loaded.getSnapshot().state), canonicalState(before.state));
     assert.equal(storage.backupText, null);
   };
+
   assert.equal(
     game.dispatch(
       command(game, {
@@ -3291,6 +3548,7 @@ test("a manual correction cannot write a second living holder to disk (#909)", (
   journal.entries.push({ ...old, undoable: true });
   const historical = replay(journal);
   assert.equal(historical.ok, true);
+
   if (historical.ok) assert.equal(historical.state.players["2"]!.roleId, "chef");
 
   assert.equal(game.dispatch(prepare({ kind: "shown", value: "chef" })).status, "allowed");
@@ -3313,10 +3571,12 @@ test("a manual correction cannot write a second living holder to disk (#909)", (
 test("Revolutionary pair and one-time registration persist through undo, redo, reload and imported saves (#956)", () => {
   const { game, storage } = store();
   const assignment = { "1": "noble", "2": "empath", "3": "dreamer", "4": "spy", "5": "pukka" };
+
   const send = (input: Parameters<GameStore["prepare"]>[0]) => {
     const result = game.dispatch(command(game, input));
     assert.equal(result.status, "allowed", JSON.stringify(result));
   };
+
   send({
     type: "bagUpdate",
     payload: {
@@ -3362,6 +3622,7 @@ test("Revolutionary pair and one-time registration persist through undo, redo, r
   assert.equal(imported.importGame(JSON.stringify(forged)).ok, false);
   assert.equal(importedStorage.readRaw(), bytes);
   assert.deepEqual(canonicalState(imported.state), after);
+
   for (const mutate of [
     (file: { game: GameState }) => {
       file.game.setup.revolutionary!.pair = ["1", "5"];
@@ -3388,6 +3649,7 @@ test("Revolutionary pair and one-time registration persist through undo, redo, r
     assert.equal(importedStorage.readRaw(), bytes);
     assert.deepEqual(canonicalState(imported.state), after);
   }
+
   const forgedBase = JSON.parse(game.exportGame());
   forgedBase.game.journal.base.setup.revolutionary = structuredClone(
     game.state.setup.revolutionary,
@@ -3398,6 +3660,7 @@ test("Revolutionary pair and one-time registration persist through undo, redo, r
 
 test("joining a Traveller after a nomination on a 15-player table preserves the saved votes and replay", () => {
   const { game, storage } = store();
+
   const assignment = {
     1: "washerwoman",
     2: "librarian",
@@ -3415,6 +3678,7 @@ test("joining a Traveller after a nomination on a 15-player table preserves the 
     14: "scarletwoman",
     15: "imp",
   };
+
   const state = createGame(15);
   state.setup.roles = Object.values(assignment);
   state.setup.bluffs = ["mayor", "soldier", "slayer"];
@@ -3424,10 +3688,12 @@ test("joining a Traveller after a nomination on a 15-player table preserves the 
   state.day.number = 1;
   state.day.open = true;
   assert.equal(game.replaceState(state).ok, true);
+
   const send = (input: Parameters<GameStore["prepare"]>[0]) => {
     const result = game.dispatch(command(game, input));
     assert.equal(result.status, "allowed", JSON.stringify(result));
   };
+
   send({ type: "nominate", payload: { nominatorId: "1", nomineeId: "2" } });
   send({
     type: "recordVotes",

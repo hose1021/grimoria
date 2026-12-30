@@ -10,6 +10,7 @@ import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "
 import { dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { KNOWN_CHARACTER_IDS } from "../src/core/model/known-characters.ts";
+import { isExternalArray, isExternalRecord, isString } from "../src/core/model/external.ts";
 import { parsePinnedRevisions, snapshotPath } from "./official-pins.ts";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -23,6 +24,7 @@ const fail = (message: string): number => failures.push(message);
 
 function argument(name: string): string | null {
   const index = process.argv.indexOf(name);
+
   return index === -1 ? null : process.argv[index + 1] || null;
 }
 
@@ -32,13 +34,16 @@ const manifestPath = resolve(officialDir, "manifest.json");
 
 function readRosterIds(path: string): string[] | null {
   let parsed: unknown;
+
   try {
     parsed = JSON.parse(readFileSync(path, "utf8"));
   } catch {
     return null;
   }
-  if (!Array.isArray(parsed)) return null;
-  return parsed.map((entry) => (typeof entry?.id === "string" ? entry.id : ""));
+
+  if (!isExternalArray(parsed)) return null;
+
+  return parsed.map((entry) => (isExternalRecord(entry) && isString(entry.id) ? entry.id : ""));
 }
 
 function renderKnownRoster(ids: readonly string[]): string {
@@ -54,6 +59,7 @@ function renderKnownRoster(ids: readonly string[]): string {
 
 function checkRoster(ids: readonly string[]): void {
   const length = Math.max(ids.length, KNOWN_CHARACTER_IDS.length);
+
   for (let index = 0; index < length; index += 1) {
     if (ids[index] === KNOWN_CHARACTER_IDS[index]) continue;
     const actual = JSON.stringify(ids[index] ?? null);
@@ -62,6 +68,7 @@ function checkRoster(ids: readonly string[]): void {
       `${OFFICIAL}/roles.json differs from ${KNOWN_ROSTER} at id ${index + 1}: ` +
         `${actual} vs ${known}; regenerate with \`${ROSTER_COMMAND}\``,
     );
+
     return;
   }
 }
@@ -73,19 +80,23 @@ if (process.argv.includes("--write-known-roster")) {
     );
   } else {
     const ids = readRosterIds(resolve(root, OFFICIAL, "roles.json"));
+
     if (!ids) {
       console.error(`${OFFICIAL}/roles.json has no readable id array`);
       process.exit(1);
     }
+
     writeFileSync(resolve(root, KNOWN_ROSTER), renderKnownRoster(ids));
     console.log(`Wrote ${KNOWN_ROSTER} with ${ids.length} ids.`);
   }
+
   process.exit(0);
 }
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((entry) => {
     const path = resolve(dir, entry);
+
     return statSync(path).isDirectory() ? walk(path) : [path];
   });
 }
@@ -133,27 +144,36 @@ export function normalizeAbility(text: string): string {
 export function summaryAbility(text: string): string | null {
   const lines = text.split(/\r?\n/);
   const index = lines.findIndex((line) => /^\s*==\s*Summary\s*==\s*$/.test(line));
+
   if (index < 0) return null;
+
   for (let cursor = index + 1; cursor < Math.min(index + 6, lines.length); cursor += 1) {
     const line = lines[cursor].trim();
+
     if (line) return line;
   }
+
   return null;
 }
 
 /** Every matrix row that names a role and pins its wiki page. */
 export function matrixAbilityRows(matrix: string): MatrixAbilityRow[] {
   const rows: MatrixAbilityRow[] = [];
+
   for (const [index, line] of matrix.split("\n").entries()) {
     const trimmed = line.trim();
+
     if (!trimmed.startsWith("|") || !trimmed.endsWith("|")) continue;
+
     const cells = trimmed
       .slice(1, -1)
       .split("|")
       .map((cell) => cell.trim());
+
     if (cells.length < 2) continue;
     const link = /index\.php\?title=([^&)\s"'<>]+)&(?:amp;)?oldid=(\d+)/.exec(cells[0]);
     const role = /`([a-z]+)`/.exec(cells[0]);
+
     if (!link || !role) continue;
     rows.push({
       ability: cells[1],
@@ -163,6 +183,7 @@ export function matrixAbilityRows(matrix: string): MatrixAbilityRow[] {
       title: decodeURIComponent(link[1]).replace(/_/g, " "),
     });
   }
+
   return rows;
 }
 
@@ -172,23 +193,29 @@ export function abilityMismatches(
   readSnapshot: (title: string, revid: number) => string | null,
 ): string[] {
   const failures: string[] = [];
+
   for (const row of matrixAbilityRows(matrix)) {
     const text = readSnapshot(row.title, row.revid);
+
     if (text === null) {
       failures.push(
         `matrix line ${row.line} pins ${row.title} r${row.revid}, but its snapshot is missing`,
       );
       continue;
     }
+
     const summary = summaryAbility(text);
+
     if (summary === null) {
       failures.push(
         `matrix line ${row.line} pins ${row.title} r${row.revid}, which has no Summary`,
       );
       continue;
     }
+
     const expected = normalizeAbility(row.ability.replace(/^["\u201c]|["\u201d]$/g, ""));
     const actual = normalizeAbility(summary.replace(/^["\u201c]|["\u201d]$/g, ""));
+
     if (expected !== actual) {
       failures.push(
         `matrix line ${row.line} ability for ${row.role} differs from ${row.title} r${row.revid}: ` +
@@ -196,52 +223,77 @@ export function abilityMismatches(
       );
     }
   }
+
   return failures;
 }
 
 function readManifest(): ManifestEntry[] {
   if (!existsSync(manifestPath)) {
     fail(`${OFFICIAL}/manifest.json is missing`);
+
     return [];
   }
+
   let manifest: { files?: ManifestEntry[]; version?: number };
+
   try {
     manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   } catch (error) {
-    fail(`${OFFICIAL}/manifest.json is not valid JSON: ${(error as Error).message}`);
+    fail(
+      `${OFFICIAL}/manifest.json is not valid JSON: ${error instanceof Error ? error.message : String(error)}`,
+    );
+
     return [];
   }
+
   if (manifest?.version !== 1) fail(`${OFFICIAL}/manifest.json must declare version 1`);
+
   if (!Array.isArray(manifest?.files)) {
     fail(`${OFFICIAL}/manifest.json must have a files array`);
+
     return [];
   }
+
   return manifest.files;
 }
 
 function checkEntry(entry: ManifestEntry): string | null {
-  const path = typeof entry?.path === "string" ? entry.path : "";
+  const path = isString(entry?.path) ? entry.path : "";
+
   if (!path.startsWith(`${OFFICIAL}/`)) {
     fail(`manifest entry with an invalid path: ${JSON.stringify(entry?.path)}`);
+
     return null;
   }
+
   for (const field of ["source", "retrieved", "sha256"] as const) {
-    if (typeof entry[field] !== "string" || entry[field] === "") fail(`${path} has no ${field}`);
+    const value = entry[field];
+
+    if (!isString(value) || value === "") fail(`${path} has no ${field}`);
   }
+
   const file = resolve(root, path);
+
   if (!file.startsWith(officialDir + sep)) {
     fail(`${path} resolves outside ${OFFICIAL}/`);
+
     return null;
   }
+
   if (entry.localOnly === true)
     fail(`${path} is a committed snapshot and must not be marked localOnly`);
+
   if (!existsSync(file)) {
     fail(`${path} is missing from the working tree`);
+
     return path;
   }
+
   const actual = createHash("sha256").update(readFileSync(file)).digest("hex");
+
   if (actual !== entry.sha256)
     fail(`${path} hash mismatch: manifest ${entry.sha256}, file ${actual}`);
+
   return path;
 }
 
@@ -249,8 +301,10 @@ const entries = readManifest();
 const listed = new Set(entries.map(checkEntry).filter(Boolean));
 
 const rolesPath = resolve(officialDir, "roles.json");
+
 if (existsSync(rolesPath)) {
   const ids = readRosterIds(rolesPath);
+
   if (ids) checkRoster(ids);
   else fail(`${OFFICIAL}/roles.json has no readable id array`);
 }
@@ -259,28 +313,37 @@ if (existsSync(officialDir)) {
   for (const file of walk(officialDir)) {
     const path = relative(root, file).split(sep).join("/");
     const name = relative(officialDir, file).split(sep).join("/");
+
     if (!name.includes("/") && EXEMPT.has(name)) continue;
+
     if (!listed.has(path)) fail(`${path} has no manifest entry`);
   }
 }
 
 const matrixPath = resolve(root, "docs", "rules-matrix.md");
+
 if (existsSync(matrixPath)) {
   const matrixText = readFileSync(matrixPath, "utf8");
+
   const covered = new Set(
     entries
-      .filter((entry) => typeof entry?.title === "string" && Number.isInteger(entry?.revid))
+      .filter((entry) => isString(entry?.title) && Number.isInteger(entry?.revid))
       .map((entry) => `${entry.title}\u0000${entry.revid}\u0000${entry.path}`),
   );
+
   for (const pin of parsePinnedRevisions(matrixText)) {
     const key = `${pin.title}\u0000${pin.revid}\u0000${snapshotPath(pin.title, pin.revid)}`;
+
     if (!covered.has(key)) fail(`pinned revision ${pin.title} r${pin.revid} has no manifest entry`);
     const file = resolve(root, snapshotPath(pin.title, pin.revid));
+
     if (!existsSync(file))
       fail(`pinned revision ${pin.title} r${pin.revid} has no committed snapshot`);
   }
+
   for (const failure of abilityMismatches(matrixText, (title, revid) => {
     const file = resolve(root, snapshotPath(title, revid));
+
     return existsSync(file) ? readFileSync(file, "utf8") : null;
   })) {
     fail(failure);
@@ -289,9 +352,11 @@ if (existsSync(matrixPath)) {
 
 if (failures.length) {
   console.error(`Official provenance check failed with ${failures.length} problem(s):`);
+
   for (const failure of failures) console.error(`  - ${failure}`);
   process.exit(1);
 }
+
 console.log(
   `Official provenance check passed: ${listed.size} entr${listed.size === 1 ? "y" : "ies"}.`,
 );

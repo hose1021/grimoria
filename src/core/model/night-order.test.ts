@@ -22,6 +22,8 @@ import {
 import { CAROUSEL_ROLE_IDS, SUPPORTED_ROLE_IDS } from "./role-ids.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+
+// SAFETY: the checked-in official nightsheet snapshot has these array fields.
 const SNAPSHOT = JSON.parse(readFileSync(join(ROOT, "docs/official/nightsheet.json"), "utf8")) as {
   firstNight: string[];
   otherNight: string[];
@@ -70,6 +72,7 @@ test("each supported edition keeps its published night order", () => {
       other: rolesOnly(CAROUSEL_NIGHT_OTHER),
     },
   ];
+
   for (const edition of editions) {
     const pool = new Set(edition.pool);
     assert.deepEqual(
@@ -89,6 +92,7 @@ test("every ordered character is a supported character and the system steps lead
   for (const id of [...NIGHT_FIRST_ORDER, ...NIGHT_OTHER_ORDER]) {
     assert.ok(id === "minioninfo" || id === "demoninfo" || supported.has(id), id);
   }
+
   assert.ok(NIGHT_FIRST_ORDER.indexOf("minioninfo") < NIGHT_FIRST_ORDER.indexOf("demoninfo"));
   assert.equal(nightOrderRank("imp", 1), -1);
   assert.ok(nightOrderRank("imp", 2) > nightOrderRank("poisoner", 2));

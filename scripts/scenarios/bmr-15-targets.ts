@@ -49,9 +49,11 @@ const quiet = { courtier: { skip: true }, gambler: { skip: true } };
 async function queuedStep(page: Page, roleId: string) {
   return page.evaluate(async (id) => {
     const { store } = await window.PG_MODULES();
+
     const step = store.state.night.queue.find(
       (candidate) => candidate.roleId === id && !candidate.done && !candidate.skipped,
     );
+
     return step ? { min: step.minTargets, max: step.maxTargets } : null;
   }, roleId);
 }
@@ -59,6 +61,7 @@ async function queuedStep(page: Page, roleId: string) {
 async function poChoseNoOne(page: Page) {
   return page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
+
     return store.state.players["15"]?.used?.poNoOne === true;
   });
 }
@@ -66,6 +69,7 @@ async function poChoseNoOne(page: Page) {
 async function foolAbilityUsed(page: Page) {
   return page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
+
     return Boolean(store.state.players["4"]?.used?.fool);
   });
 }
@@ -73,6 +77,7 @@ async function foolAbilityUsed(page: Page) {
 async function mastermindState(page: Page) {
   return page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
+
     return store.state.mastermind;
   });
 }

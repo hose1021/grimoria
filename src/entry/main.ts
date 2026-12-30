@@ -56,6 +56,7 @@ function applyLocale(code: string): void {
   setLang(code);
   setUiLang(code);
   const status = document.getElementById("language-status");
+
   if (status) status.hidden = true;
 }
 
@@ -67,14 +68,17 @@ async function changeLanguage(code: string): Promise<void> {
     const status = document.getElementById("language-status");
     const message = status?.querySelector("[role=alert]");
     const retry = status?.querySelector("button");
+
     if (status && message && retry) {
       message.textContent = t("languageLoadFailed", { language: code.toUpperCase() });
       retry.textContent = t("retry");
       retry.onclick = () => void changeLanguage(code);
       status.hidden = false;
     }
+
     return;
   }
+
   // The sheet takes its language from the path, so a language change there must
   // move the path too; every other route keeps its own name.
   const route = current();
@@ -113,14 +117,17 @@ async function boot(): Promise<void> {
   let notify: (() => void) | null = null;
   start({ root: import.meta.env?.BASE_URL || "/", handler: () => notify?.(), guard: "/player" });
   const language = parseSheetRoute(current())?.lang ?? savedLang;
+
   try {
     await loadLocale(language);
   } catch (error) {
     console.error("Could not load initial language", language, error);
+
     try {
       await loadLocale(language === "ru" ? "en" : "ru");
     } catch {
       const root = document.getElementById("screen");
+
       if (root) {
         setUiLang(language);
         const message = document.createElement("p");
@@ -131,9 +138,11 @@ async function boot(): Promise<void> {
         retry.addEventListener("click", () => location.reload());
         root.replaceChildren(message, retry);
       }
+
       return;
     }
   }
+
   applyLocale(currentLang());
 
   const route = createRouteStore({
@@ -143,15 +152,19 @@ async function boot(): Promise<void> {
         recordNavVisit(screenFromPath(current()), store.state.phase, writePreference);
         listener();
       };
+
       notify = handler;
+
       return () => {
         if (notify === handler) notify = null;
       };
     },
   });
+
   recordNavVisit(screenFromPath(current()), store.state.phase, writePreference);
 
   const notebookIds = createSystemPorts().ids;
+
   const ports: ShellPorts = {
     intel: { storage: createIntelNotebookStorage(), newId: () => notebookIds.next("intel") },
     notes: store.notes,
@@ -228,6 +241,7 @@ async function boot(): Promise<void> {
   };
 
   const screen = document.getElementById("screen");
+
   if (!screen) throw new Error("The application root is missing.");
   mountShell(screen, ports, route);
 
@@ -237,6 +251,7 @@ async function boot(): Promise<void> {
   });
 
   const status = document.getElementById("storage-status");
+
   if (status) {
     const paint = () => paintStorageStatus(status);
     store.subscribe(paint);
@@ -248,6 +263,7 @@ async function boot(): Promise<void> {
       (notes) =>
         ports.commands.dispatch({ type: "setNotes", payload: { notes } }).status === "allowed",
     );
+
   watchNotesLifecycle(window, document, flushNotes);
   void prepareOffline(flushNotes);
 }

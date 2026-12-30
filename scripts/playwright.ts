@@ -81,8 +81,8 @@ export interface Page {
   evaluate<R>(pageFunction: () => R | Promise<R>): Promise<R>;
   evaluate<A, R>(pageFunction: (arg: A) => R | Promise<R>, arg: A): Promise<R>;
   getByRole(role: string, options?: { name?: string | RegExp; exact?: boolean }): PageHandle;
-  goBack(options?: { timeout?: number }): Promise<unknown>;
-  goto(url: string, options?: { timeout?: number }): Promise<unknown>;
+  goBack(options?: { timeout?: number }): Promise<void>;
+  goto(url: string, options?: { timeout?: number }): Promise<void>;
   hover(selector: string): Promise<void>;
   keyboard: { press(key: string): Promise<void> };
   locator(selector: string): PageHandle;
@@ -98,27 +98,26 @@ export interface Page {
   on(event: "response", listener: (response: PageResponse) => void): void;
   once(event: "dialog", listener: (dialog: PageDialog) => void): void;
   once(event: string, listener: (payload: never) => void): void;
-  reload(): Promise<unknown>;
-  screenshot(options?: { fullPage?: boolean; path?: string }): Promise<unknown>;
+  reload(): Promise<void>;
+  screenshot(options?: { fullPage?: boolean; path?: string }): Promise<void>;
   selectOption(selector: string, value: string | string[]): Promise<string[]>;
   setViewportSize(size: { height: number; width: number }): Promise<void>;
   title(): Promise<string>;
   url(): string;
   viewportSize(): { height: number; width: number } | null;
   waitForEvent(event: "download", options?: { timeout?: number }): Promise<Download>;
-  waitForEvent(event: string, options?: { timeout?: number }): Promise<unknown>;
   waitForFunction<A>(
-    pageFunction: (arg: A) => unknown,
+    pageFunction: (arg: A) => boolean | undefined | Promise<boolean | undefined>,
     arg?: A,
     options?: { polling?: number; timeout?: number },
-  ): Promise<unknown>;
+  ): Promise<void>;
   waitForLoadState(state?: "load" | "domcontentloaded" | "networkidle"): Promise<void>;
   waitForSelector(
     selector: string,
     options?: { state?: "attached" | "detached" | "visible" | "hidden"; timeout?: number },
-  ): Promise<unknown>;
+  ): Promise<void>;
   waitForTimeout(timeout: number): Promise<void>;
-  waitForURL(pattern: string | RegExp, options?: { timeout?: number }): Promise<unknown>;
+  waitForURL(pattern: string | RegExp, options?: { timeout?: number }): Promise<void>;
 }
 
 export interface BrowserContext {

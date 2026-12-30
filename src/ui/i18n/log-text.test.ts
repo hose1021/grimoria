@@ -14,11 +14,11 @@ import {
   recordVotes,
   startNight,
 } from "../../core/engine/index.ts";
-import type { GameState } from "../../core/model/types.ts";
+import type { GameState, LogEntry } from "../../core/model/types.ts";
 import { localizeLogText } from "./log-text.ts";
 import { setUiLang, t } from "./strings.ts";
 
-const ASSIGNMENT: Record<string, string> = {
+const ASSIGNMENT = {
   1: "washerwoman",
   2: "chef",
   3: "empath",
@@ -33,6 +33,7 @@ const ASSIGNMENT: Record<string, string> = {
 
 function demoGame(): GameState {
   const game = createGame(10);
+
   for (const id of Object.keys(ASSIGNMENT)) game.players[id]!.name = `Player ${id}`;
   game.setup.count = 10;
   game.setup.roles = Object.values(ASSIGNMENT);
@@ -42,18 +43,23 @@ function demoGame(): GameState {
   autoSecrets(game);
   game.setup.info.washerwoman = { roleId: "chef", pair: ["2", "1"], matchIndex: 0 };
   assert.equal(startNight(game).ok, true);
+
   const roleStep = (id: string) =>
     game.night.queue.find((step) => step.roleId === id && !step.done)!;
+
   const systemStep = (name: string) =>
     game.night.queue.find((step) => step.system === name && !step.done)!;
-  const complete = (id: string, options: Record<string, unknown> = {}) => {
+
+  const complete = (id: string, options: ExternalRecord = {}) => {
     const result = completeStep(game, roleStep(id).key, options);
     assert.equal(result.ok, true, `${id}: ${JSON.stringify(result)}`);
   };
+
   for (const name of ["minioninfo", "demoninfo"]) {
     const result = completeStep(game, systemStep(name).key, {});
     assert.equal(result.ok, true, `${name}: ${JSON.stringify(result)}`);
   }
+
   complete("poisoner", { targetIds: ["3"] });
   complete("washerwoman");
   complete("chef", { given: { kind: "number", value: 2 } });
@@ -83,6 +89,7 @@ function demoGame(): GameState {
     true,
   );
   assert.equal(executeGame(game, game.day.nominations.at(-1)!.id).ok, true);
+
   return game;
 }
 
@@ -91,14 +98,17 @@ const roleName = (id: string | null | undefined) => (id ? `[${id}]` : "—");
 test("demo engine logs localize into English and Azerbaijani", (ctx) => {
   const game = demoGame();
   ctx.after(() => setUiLang("ru"));
+
   for (const lang of ["en", "az"]) {
     setUiLang(lang);
     const lines = game.log.map((entry) => localizeLogText(entry, game, roleName));
     assert.ok(lines.length > 20, "the demo writes narrative log lines");
+
     for (const line of lines) {
       const text = [line.phase, line.title, line.detail].join(" | ");
       assert.doesNotMatch(text, /[А-Яа-яЁё]/, `${lang} line contains Russian: ${text}`);
     }
+
     const text = lines.map((line) => `${line.title} | ${line.detail}`).join("\n");
     assert.ok(text.includes(t("logSetupTitle")), `${lang}: setup line`);
     assert.ok(text.includes(t("logMinionInfo")), `${lang}: system info line`);
@@ -109,6 +119,7 @@ test("demo engine logs localize into English and Azerbaijani", (ctx) => {
 
 test("an unknown log line keeps its stored text and localized phase", () => {
   setUiLang("en");
+
   const line = localizeLogText(
     {
       id: "log-x",
@@ -123,6 +134,7 @@ test("an unknown log line keeps its stored text and localized phase", () => {
     { players: {}, winner: null },
     roleName,
   );
+
   assert.equal(line.phase, "Night 1");
   assert.equal(line.title, "Хроника: проверка");
   assert.equal(line.detail, "Ночная запись.");
@@ -130,28 +142,33 @@ test("an unknown log line keeps its stored text and localized phase", () => {
 });
 
 test("Fisherman oral confirmation localizes only the explicit generic record", () => {
-  const entry = {
+  const entry: LogEntry = {
+    id: "fisherman",
+    at: "",
     kind: "ability",
     phase: "День 1",
     title: "Рыбак: совет",
     detail: "Совет передан устно.",
+    playerId: null,
     secret: true,
-  } as const;
+  };
+
   for (const lang of ["ru", "en", "az"]) {
     setUiLang(lang);
-    const line = localizeLogText(
-      entry as Parameters<typeof localizeLogText>[0],
-      {},
-      (id) => id ?? "",
-    );
+
+    const line = localizeLogText(entry, {}, (id) => id ?? "");
+
     assert.equal(line.title, t("fishermanLogTitle"));
     assert.equal(line.detail, t("fishermanOralRecorded"));
+
     const note = localizeLogText(
-      { ...entry, detail: "A real optional note" } as Parameters<typeof localizeLogText>[0],
+      { ...entry, detail: "A real optional note" },
       {},
       (id) => id ?? "",
     );
+
     assert.equal(note.detail, "A real optional note");
   }
+
   setUiLang("ru");
 });

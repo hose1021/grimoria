@@ -31,6 +31,7 @@ const BMR_BAG = {
   7: "tinker",
   8: "assassin",
 };
+
 const BMR_BLUFFS = ["innkeeper", "professor", "courtier"];
 
 // S&V 8p with the Pit-Hag as the only Minion: she wakes first on night 2.
@@ -45,15 +46,13 @@ const PITHAG_BAG = {
   7: "barber",
   8: "fanggu",
 };
+
 const PITHAG_BLUFFS = ["seamstress", "savant", "artist"];
 
 // S&V 5p: the Vortox ends a day without an execution.
 const VORTOX_BAG = { 1: "clockmaker", 2: "dreamer", 3: "oracle", 4: "witch", 5: "vortox" };
 
-const EXPECT: Record<
-  string,
-  { blocker: string; bmrNote: string; computed: RegExp; inPlay: string; winReason: string }
-> = {
+const EXPECT = {
   en: {
     blocker: "Choose 1 target(s) first.",
     bmrNote: "No one died today, so the Zombuul may choose a player: they die.",
@@ -68,7 +67,10 @@ const EXPECT: Record<
     computed: /hesablan/i,
     inPlay: "artıq oyundadır: heç nə baş vermir.",
   },
-};
+} satisfies Record<
+  string,
+  { blocker: string; bmrNote: string; computed: RegExp; inPlay: string; winReason: string }
+>;
 
 async function openLang(page: Page, url: string, lang: string) {
   await page.evaluate((value: string) => localStorage.setItem("pg.lang", value), lang);
@@ -100,7 +102,8 @@ function noRawKey(text: string, lang: string, surface: string) {
 /** The step sheet collapses its host hints; the note lives inside them. */
 async function openHints(page: Page) {
   const guide = page.locator("[data-guide]").first();
-  if (!(await guide.evaluate((node) => (node as HTMLDetailsElement).open))) {
+
+  if (!(await guide.evaluate((node) => node instanceof HTMLDetailsElement && node.open))) {
     await guide.locator("summary").click();
     await settle(page);
   }
@@ -108,7 +111,8 @@ async function openHints(page: Page) {
 
 await runScenario("languages", async ({ page, url }) => {
   const leaks: string[] = [];
-  for (const lang of ["en", "az"]) {
+
+  for (const lang of ["en", "az"] as const) {
     const copy = EXPECT[lang];
     await openLang(page, url, lang);
 
@@ -135,10 +139,13 @@ await runScenario("languages", async ({ page, url }) => {
     await page.locator('[data-seat="5"]').click();
     await page.waitForSelector(".player-card");
     const card = await page.locator(".player-card").innerText();
+
     const [shownRole, shownAbility] = await page.evaluate(() => {
       const role = window.PG?.roles?.find((candidate) => candidate.id === "pacifist");
+
       return [role?.name ?? "", role?.ability ?? ""];
     });
+
     assert.ok(
       card.includes(shownRole) && card.includes(shownAbility),
       `${lang}: the player card shows the shown role and its ability -> ${JSON.stringify(card)}`,
@@ -178,9 +185,11 @@ await runScenario("languages", async ({ page, url }) => {
     await gotoRoute(page, "sheet/" + lang);
     await page.waitForSelector('[data-role-id="zombuul"]');
     const sheet = await visibleText(page);
+
     const sheetAbility = await page.evaluate(
       () => window.PG?.roles?.find((candidate) => candidate.id === "zombuul")?.ability ?? "",
     );
+
     assert.ok(
       sheet.includes(sheetAbility),
       `${lang}: the role sheet shows a localized ability -> ${JSON.stringify(sheet.slice(0, 200))}`,
@@ -220,9 +229,11 @@ await runScenario("languages", async ({ page, url }) => {
     const pithagCard = await page.locator("[data-step-sheet]").innerText();
     assert.match(pithagCard, copy.computed, `${lang}: the Pit-Hag card shows the computed hint`);
     noRawKey(pithagCard, lang, "the Pit-Hag night card");
+
     const pithagHint = await page
       .locator('[data-step-sheet] div[class*="bg-accent-dim"]')
       .innerText();
+
     if (CYRILLIC.test(pithagHint)) leaks.push(`${lang} card hint: ${JSON.stringify(pithagHint)}`);
 
     // Naming a character already in play records `note.pithagInPlay`, which the
@@ -233,14 +244,17 @@ await runScenario("languages", async ({ page, url }) => {
     await page.locator('[data-act="menu"]').click();
     await page.waitForSelector("[data-menu]");
     const log = await page.locator("[data-menu]").innerText();
+
     const noteLine = log
       .split("\n")
       .find((line) => /already in play|уже в игре|artıq oyundadır/i.test(line));
+
     assert.ok(
       noteLine,
       `${lang}: the in-play note reaches the event log -> ${JSON.stringify(log)}`,
     );
     noRawKey(noteLine, lang, "the in-play note");
+
     if (!noteLine.includes(copy.inPlay)) {
       leaks.push(`${lang} in-play note: ${JSON.stringify(noteLine)}`);
     }

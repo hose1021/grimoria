@@ -46,6 +46,8 @@ import { OFFICIAL_SCRIPTS } from "../../../core/model/scripts.ts";
 import { isTravellerRole } from "../../../core/model/travellers.ts";
 import { roleSupportEntries } from "../../../core/model/support.ts";
 import type { ArtistAnswer, NightStep, SavantTruth } from "../../../core/model/types.ts";
+import type { CommandPayloads } from "../../../core/commands/contracts.ts";
+import { isBoolean, isExternalRecord, isNumber, isString } from "../../../core/model/external.ts";
 import {
   alignmentLabelKey,
   applyGiven,
@@ -112,20 +114,41 @@ import {
 
 type PendingOption = { id: string; name: string; roleId: string };
 
+const isScalarOption = (value: unknown): value is string | number | boolean =>
+  isString(value) || isNumber(value) || isBoolean(value);
+
+function isScalarOptions(value: unknown): value is Array<string | number | boolean> {
+  return Array.isArray(value) && value.every(isScalarOption);
+}
+
+function pendingOptions(options: ExternalValue[] | undefined): PendingOption[] {
+  return (options ?? []).flatMap((option) => {
+    if (!isExternalRecord(option)) return [];
+    const { id, name, roleId } = option;
+
+    return isString(id) && isString(name) && isString(roleId) ? [{ id, name, roleId }] : [];
+  });
+}
+
 function effectName(kind: string, t: TableView["ports"]["strings"]["t"]): string {
   const key = "ui.effect." + kind;
   const label = t(key);
+
   return label === key ? kind : label;
 }
 
 export function MainCard({ view }: { view: TableView }) {
   const { state } = view;
+
   if (state.phase === "over") return <OverCard view={view} />;
+
   if (state.phase === "night") return <NightCard view={view} />;
+
   // A new day or a new game remounts the card, so its execution drafts start
   // clean instead of carrying a survival choice from the previous one.
   if (state.phase === "day")
     return <DayCard key={`${state.createdAt}:${state.day.number}`} view={view} />;
+
   return <SetupBoard view={view} />;
 }
 
@@ -135,7 +158,8 @@ export function MainCard({ view }: { view: TableView }) {
  */
 export function HeirChoice({ view, pending }: { view: TableView; pending: NightStep }) {
   const { ports, actions } = view;
-  const options = (pending.pending?.options || []) as PendingOption[];
+  const options = pendingOptions(pending.pending?.options);
+
   return (
     <div className={TARGET_GRID}>
       {options.map((option) => (
@@ -221,6 +245,7 @@ function StepCard({
   const needsSetup = Boolean(info.missing);
   const targetIsMayor = context.targetsMayor;
   const stepEffects = derived.effects;
+
   const pitHagAlignment = useMemo(
     () =>
       pitHagDemonAlignment(step.roleId, context.selectedPlayer, context.payload.roleId, () =>
@@ -228,6 +253,7 @@ function StepCard({
       ),
     [actions.preview, step.roleId, view.viewVersion, JSON.stringify(context.payload)],
   );
+
   const pitHagPreview =
     pitHagAlignment && context.selectedPlayer && context.payload.roleId
       ? t(pitHagAlignment === "good" ? "ui.pitHagDemonGood" : "ui.pitHagDemonEvil", {
@@ -252,6 +278,7 @@ function StepCard({
     bmrPoison: context.payload.poisonId ?? null,
     alhadikhiaChoices: drafts.alhadikhiaChoices.get(draftKey) || null,
   };
+
   const storedDraftText = JSON.stringify(storedDraft);
   useEffect(() => {
     if (state.phase !== "night" || state.winner) return;
@@ -457,6 +484,7 @@ function StepCard({
             </option>
             {context.knowChoices.map((id) => {
               const player = playerById(state, id);
+
               return (
                 <option key={id} value={id}>
                   {player ? displayName(player, t) : id}
@@ -520,6 +548,7 @@ function StepCard({
                         const text = event.target.value;
                         const base = drafts.givens.get(draftKey) || info;
                         const next = { ...base, needsChoice: false };
+
                         if (text.trim()) next.answerText = text;
                         else delete next.answerText;
                         drafts.putGiven(draftKey, next);
@@ -593,7 +622,9 @@ function guideRow(label: string, text: string | undefined) {
 
 function manualWarning(view: TableView) {
   const { state, ports } = view;
+
   if (!isManualScript(state.script)) return null;
+
   return (
     <Warn title={ports.strings.t("manualOnlyTitle")} className="manual-warning">
       <p>{ports.strings.t("manualOnlyWarning")}</p>
@@ -604,7 +635,9 @@ function manualWarning(view: TableView) {
 function bmrWarning(view: TableView) {
   const { state, ports } = view;
   const edition = state.script ? state.script.edition : "tb";
+
   if (edition !== "bmr" && edition !== "snv") return null;
+
   return (
     <Warn title={ports.strings.t("bmrHostWarningTitle")} className="bmr-warning">
       <p>{ports.strings.t(edition === "snv" ? "svHostWarning" : "bmrHostWarning")}</p>
@@ -624,13 +657,17 @@ function RegistrationStep({
   const { drafts, ports } = view;
   const { draftKey, registrationChoices, registrations } = context;
   const t = ports.strings.t;
+
   if (!registrationChoices.length) return null;
+
   const setReg = (playerId: string, value: string, checked: boolean) => {
     const next = { ...registrations };
+
     if (checked) next[playerId] = value;
     else delete next[playerId];
     drafts.putRegistrations(draftKey, next);
   };
+
   return (
     <div className="mb-2 grid gap-1">
       <span className="label">{t("registration")}</span>
@@ -671,7 +708,9 @@ function RegistrationStep({
         const items = registrationChoices.filter(
           (choice) => choice.player.id === id && choice.value.startsWith("rev:"),
         );
+
         const chosen = registrations[id]?.startsWith("rev:") ? registrations[id] : "";
+
         return (
           <label key={"rev-" + id} className={FIELD_BOX}>
             <span className="label">
@@ -685,6 +724,7 @@ function RegistrationStep({
                 const next = Object.fromEntries(
                   Object.entries(registrations).filter(([, value]) => !value.startsWith("rev:")),
                 );
+
                 if (event.target.value) next[id] = event.target.value;
                 drafts.putRegistrations(draftKey, next);
                 drafts.dropGiven(draftKey);
@@ -693,6 +733,7 @@ function RegistrationStep({
               <option value="">{t("revolutionaryNoRegistration")}</option>
               {items.map(({ value }) => {
                 const rev = decodeRevolutionaryRegistration(value)!;
+
                 return (
                   <option key={value} value={value}>
                     {[
@@ -725,11 +766,14 @@ function GivenSelect({
 }) {
   const { state, drafts, ports } = view;
   const t = ports.strings.t;
+
   if (!info.needsChoice) return null;
+
   if (info.kind === "note") {
     // The host decides what a note-style role learns (Dreamer, Sage,
     // Mathematician under a Vortox): the recorded text is the decision.
     const current = drafts.givens.get(draftKey);
+
     return (
       <label className={FIELD_BOX}>
         <span className="label">{t("falseInfo")}</span>
@@ -741,73 +785,76 @@ function GivenSelect({
           placeholder={info.text || t("computed")}
           onChange={(event) => {
             const text = event.target.value.trim();
+
             if (!text) {
               drafts.dropGiven(draftKey);
+
               return;
             }
+
             drafts.putGiven(draftKey, { ...info, text, needsChoice: false });
           }}
         />
       </label>
     );
   }
+
+  const provided = isScalarOptions(info.options) ? info.options : null;
   let options: Array<string | number | boolean> = [];
   let kind = "number";
+
   if (info.kind === "number") {
-    options = info.options ? (info.options as Array<string | number | boolean>) : [];
+    options = provided ?? [];
   } else if (info.kind === "yes-no") {
     kind = "bool";
-    options =
-      info.options && info.options.length
-        ? (info.options as Array<string | number | boolean>)
-        : [true, false];
+    options = provided?.length ? provided : [true, false];
   } else if (info.kind === "character") {
     kind = "role";
-    options =
-      info.options && info.options.length
-        ? (info.options as Array<string | number | boolean>)
-        : info.playerId
-          ? shownRoleChoices(state, info.playerId)
-          : ALL_ROLES;
+    options = provided?.length
+      ? provided
+      : info.playerId
+        ? shownRoleChoices(state, info.playerId)
+        : ALL_ROLES;
   } else if (info.kind === "player") {
     kind = "player";
-    options = info.options ? (info.options as Array<string | number | boolean>) : [];
+    options = provided ?? [];
   } else if (info.kind === "alignment") {
     kind = "alignment";
-    options =
-      info.options && info.options.length
-        ? (info.options as Array<string | number | boolean>)
-        : ["good", "evil", "neither"];
+    options = provided?.length ? provided : ["good", "evil", "neither"];
   } else if (info.kind === "one-of-two") {
     kind = "role";
-    options =
-      info.options && info.options.length
-        ? (info.options as Array<string | number | boolean>)
-        : ALL_ROLES;
+    options = provided?.length ? provided : ALL_ROLES;
   } else if (info.kind === "role-pair" || info.kind === "player-pair") {
     kind = "pair";
-    options = info.options ? (info.options as Array<string | number | boolean>) : [];
+    options = provided ?? [];
   }
+
   if (!options.length) return null;
+
   // A shown pair names its characters or seats so the host reads the same
   // answer they gave at the table.
   const pairText = (raw: string): string => {
     const ids = raw.split("|");
+
     if (info.kind === "player-pair") {
       return ids
         .map((id) => {
           const player = playerById(state, id);
+
           return player ? `${displayName(player, t)} (${player.seat})` : id;
         })
         .join(" / ");
     }
+
     return ids.map((id) => roleNameOf(id, ports.roles.byId)).join(" / ");
   };
+
   // A healthy answer that depends on a registration (the Undertaker's
   // character, the Chef's count) is a registration decision, and a missing
   // data source is a plain host answer; only a false-information decision
   // gets the false-information label.
   const label = t(givenLabelKey(info));
+
   const roleSelect = (
     <label className={FIELD_BOX}>
       <span className="label">{label}</span>
@@ -818,15 +865,19 @@ function GivenSelect({
         value=""
         onChange={(event) => {
           const raw = event.target.value;
+
           if (!raw) {
             drafts.dropGiven(draftKey);
+
             return;
           }
+
           const next = applyGiven(
             kind === "player" ? info : drafts.givens.get(draftKey) || info,
             raw,
             kind,
           );
+
           if (next) drafts.putGiven(draftKey, next);
         }}
       >
@@ -846,6 +897,7 @@ function GivenSelect({
                 : kind === "player"
                   ? (() => {
                       const player = playerById(state, String(value));
+
                       return player ? `${displayName(player, t)} (${player.seat})` : String(value);
                     })()
                   : kind === "alignment"
@@ -860,20 +912,24 @@ function GivenSelect({
       </select>
     </label>
   );
+
   if (info.kind !== "one-of-two") return roleSelect;
   // A false one-of-two answer may name any two players, not only the prepared
   // pair: the Storyteller decides what the player hears (Washerwoman r2630).
   const base = drafts.givens.get(draftKey) || info;
+
   const pair = Array.isArray(base.pair)
     ? base.pair.map(String)
     : Array.isArray(info.pair)
       ? info.pair.map(String)
       : ["", ""];
+
   const choosePlayer = (index: 0 | 1, id: string) => {
     const nextPair: [string, string] = [pair[0] ?? "", pair[1] ?? ""];
     nextPair[index] = id;
     drafts.putGiven(draftKey, { ...base, pair: nextPair, needsChoice: false });
   };
+
   return (
     <div className="grid gap-2" data-one-of-two>
       {roleSelect}
@@ -885,7 +941,7 @@ function GivenSelect({
               className="field"
               data-player-pair={index}
               value={pair[index] ?? ""}
-              onChange={(event) => choosePlayer(index as 0 | 1, event.target.value)}
+              onChange={(event) => choosePlayer(index === 0 ? 0 : 1, event.target.value)}
             >
               <option value="">{t("ui.choosePlayer")}</option>
               {orderedPlayers(state).map((player) => (
@@ -932,14 +988,18 @@ function BmrOutcome({
 }) {
   const { state, drafts, ports, actions } = view;
   const t = ports.strings.t;
+
   if (!step.bmr && !step.sv) return null;
   const dead = orderedPlayers(state).filter((player) => !player.alive);
+
   const deathSeats =
     deathChoices === null
       ? orderedPlayers(state).filter((player) => player.alive)
       : orderedPlayers(state).filter((player) => deathChoices.includes(player.id));
+
   const chosenDeath = drafts.bmrResurrect.get(draftKey) || "";
   const key = step.key;
+
   return (
     <div className={`${SECTION} grid gap-1`}>
       <span className="label">{t("bmrOutcome")}</span>
@@ -961,7 +1021,7 @@ function BmrOutcome({
               onChange={(event) => drafts.putBmrRole(draftKey, event.target.value || null)}
             >
               <option value="">{t("ui.chooseRole")}</option>
-              {(step.roleChoices as unknown[]).map((id) => (
+              {step.roleChoices.map((id) => (
                 <option key={String(id)} value={String(id)}>
                   {roleNameOf(String(id), ports.roles.byId)}
                 </option>
@@ -1022,6 +1082,7 @@ function BmrOutcome({
                 onClick={() => {
                   const list = deaths.slice();
                   const at = list.indexOf(player.id);
+
                   if (at === -1) {
                     if (list.length >= maxDeaths) return;
                     list.push(player.id);
@@ -1029,10 +1090,12 @@ function BmrOutcome({
                     if (list.length <= minDeaths) return;
                     list.splice(at, 1);
                   }
+
                   if (sourceTarget === player.id) {
                     drafts.dropTargetDeath(draftKey);
                     drafts.putBmrPoison(draftKey, null);
                   }
+
                   drafts.putBmrDeaths(draftKey, list);
                 }}
               >
@@ -1067,6 +1130,7 @@ function BmrOutcome({
             {(["attack", "discretion"] as const).map((source) => {
               const selected = drafts.targetDeaths.get(draftKey);
               const active = selected?.playerId === sourceTarget && selected.source === source;
+
               return (
                 <button
                   key={source}
@@ -1101,6 +1165,7 @@ function BmrOutcome({
             </option>
             {poisonChoices.map((id) => {
               const player = playerById(state, id);
+
               return (
                 <option key={id} value={id}>
                   {player ? displayName(player, t) : id}
@@ -1130,6 +1195,7 @@ function BmrOutcome({
               .filter((id): id is string => Boolean(id))
               .map((id) => {
                 const player = playerById(state, id);
+
                 return (
                   <option key={id} value={id}>
                     {player ? displayName(player, t) : id}
@@ -1148,6 +1214,7 @@ function BmrOutcome({
             value={chosenDeath}
             onChange={(event) => {
               drafts.putBmrResurrect(draftKey, event.target.value || null);
+
               // Regurgitation changes health, protection and eligible deaths.
               // Return to the recomputed defaults rather than a stale draft.
               if (step.roleId === "shabaloth") drafts.dropBmrDeaths(draftKey);
@@ -1156,6 +1223,7 @@ function BmrOutcome({
             <option value="">{t("none")}</option>
             {resurrectChoices(state, step, drafts.targets.get(draftKey) || []).map((id) => {
               const player = playerById(state, id);
+
               return (
                 <option key={id} value={id}>
                   {player ? displayName(player, t) : id} ·{" "}
@@ -1179,6 +1247,7 @@ function BmrOutcome({
                 options: { resurrectId: chosenDeath },
               },
             });
+
             if (result.status === "allowed") {
               drafts.clearStep(draftKey);
               actions.closeOverlay();
@@ -1201,20 +1270,24 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
   const executed = day.execution ? playerById(state, day.execution.playerId) : null;
   const living = nominatorChoices(state);
   const manual = isManualScript(state.script);
+
   const pacifistSupport = roleSupportEntries(state.setup.roles || []).find(
     (entry) => entry.roleId === "pacifist",
   );
+
   const virgin = !manual
     ? orderedPlayers(state).find(
         (player) => hasTrueAbility(player, "virgin") && player.alive && !player.used.virgin,
       )
     : null;
+
   const slayer =
     !manual && !day.execution && !day.ended
       ? orderedPlayers(state).find(
           (player) => hasAbility(player, "slayer") && player.alive && !player.used.slayer,
         )
       : null;
+
   const artist = !manual ? artistProjection(state) : null;
   const fisherman = !manual ? fishermanProjection(state) : null;
   const alsaahir = !manual ? alsaahirProjection(state) : null;
@@ -1222,6 +1295,7 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
   const savants = !manual ? savantProjections(state) : [];
   const forms = dayHelpForms(state);
   const jugglers = forms.includes("juggler") ? jugglerProjections(state) : [];
+
   const canExecute =
     Boolean(drafts.executeTarget) &&
     Boolean(playerById(state, drafts.executeTarget)) &&
@@ -1267,6 +1341,7 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
               disabled={!canExecute}
               onClick={() => {
                 if (!drafts.executeTarget) return;
+
                 const result = actions.run({
                   type: "executeByDecision",
                   payload: {
@@ -1274,6 +1349,7 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
                     options: { survives: drafts.executeSurvives },
                   },
                 });
+
                 if (result.status === "allowed") {
                   drafts.setExecuteTarget("");
                   drafts.setExecuteSurvives(false);
@@ -1423,13 +1499,16 @@ function CerenovusReview({
   const t = ports.strings.t;
   const [failed, setFailed] = useState(false);
   const canExecute = state.phase === "night" || (!state.day.execution && !state.day.ended);
+
   const decide = (penalty: "execute" | "none", reason: string) => {
     const result = actions.run({
       type: "madnessPenalty",
       payload: { playerId, effectId, penalty, reason },
     });
+
     if (result.status === "allowed") setFailed(false);
   };
+
   return (
     <>
       {pending ? (
@@ -1519,12 +1598,14 @@ export function DayActionsPanel({ view }: { view: TableView }) {
   // One projection decides which sections exist, so the dock count and the
   // sheet cannot disagree about an action that is offered here.
   const hostActions = dayHostActions(state);
+
   if (!hostActions.length) return null;
   const madnessReviews = madnessReviewProjection(state);
   const night = state.phase === "night";
   const abnormalMarks = state.abnormal || [];
   const day = state.day;
   const tinker = hostActions.includes("tinker") ? dayTinker(state) : null;
+
   return (
     <>
       {hostActions.includes("abnormal") ? (
@@ -1563,6 +1644,7 @@ export function DayActionsPanel({ view }: { view: TableView }) {
                 type: "recordAbnormal",
                 payload: { playerId: abnormalPlayer, reason: abnormalReason },
               });
+
               if (result.status === "allowed") {
                 setAbnormalPlayer("");
                 setAbnormalReason("");
@@ -1610,6 +1692,7 @@ export function DayActionsPanel({ view }: { view: TableView }) {
             const playerName = displayName(playerById(state, playerId), t);
             const harpy = effect.madness === "harpy";
             const evil = harpy ? playerById(state, String(effect.evilPlayerId || "")) : null;
+
             const condition = harpy
               ? t("ui.madnessHarpy", {
                   name: playerName,
@@ -1621,8 +1704,10 @@ export function DayActionsPanel({ view }: { view: TableView }) {
                     name: playerName,
                     role: roleNameOf(String(effect.roleId || ""), ports.roles.byId),
                   });
+
             const reason = madnessReasons[effect.id] || "";
             const executed = effect.decidedPenalty === "execute";
+
             if (effect.madness === "cerenovus" && !executed) {
               return (
                 <div
@@ -1642,17 +1727,22 @@ export function DayActionsPanel({ view }: { view: TableView }) {
                 </div>
               );
             }
+
             const killed = harpy && effect.decidedPenalty === "kill";
+
             const decidedKills = Array.isArray(effect.decidedKillIds)
               ? effect.decidedKillIds.map(String)
               : [];
+
             const pair = harpy
               ? [effect.targetId, effect.evilPlayerId].filter(
                   (id): id is string => typeof id === "string" && id.length > 0,
                 )
               : [];
+
             const livingPair = pair.filter((id) => playerById(state, id)?.alive);
             const chosenKills = harpyKills[effect.id] || [];
+
             const toggleKill = (id: string) =>
               setHarpyKills((current) => ({
                 ...current,
@@ -1660,6 +1750,7 @@ export function DayActionsPanel({ view }: { view: TableView }) {
                   ? chosenKills.filter((candidate) => candidate !== id)
                   : [...chosenKills, id],
               }));
+
             return (
               <div
                 key={effect.id}
@@ -1707,6 +1798,7 @@ export function DayActionsPanel({ view }: { view: TableView }) {
                       <div className={INLINE}>
                         {livingPair.map((id) => {
                           const chosen = chosenKills.includes(id);
+
                           return (
                             <button
                               key={id}
@@ -1754,6 +1846,7 @@ export function DayActionsPanel({ view }: { view: TableView }) {
                               reason,
                             },
                           });
+
                           if (result.status === "allowed")
                             setHarpyKills((current) => ({ ...current, [effect.id]: [] }));
                         }}
@@ -1878,6 +1971,7 @@ export function SlayerPanel({ view, slayerId }: { view: TableView; slayerId: str
   const { state, drafts, ports, actions } = view;
   const t = ports.strings.t;
   const selected = orderedPlayers(state).find((player) => player.id === drafts.slayerTarget);
+
   return (
     <div className={SECTION}>
       <span className="label">{t("slayer")}</span>
@@ -1946,6 +2040,7 @@ export function ArtistPanel({
   const t = ports.strings.t;
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<ArtistAnswer>("yes");
+
   return (
     <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5" data-artist-panel>
       <span className="label">{t("artist")}</span>
@@ -1972,7 +2067,10 @@ export function ArtistPanel({
           className="field"
           value={answer}
           data-artist-answer
-          onChange={(event) => setAnswer(event.target.value as ArtistAnswer)}
+          onChange={(event) => {
+            // SAFETY: The artist answer select only offers "yes", "no" and "unknown".
+            setAnswer(event.target.value as ArtistAnswer);
+          }}
         >
           <option value="yes">{t("answerYes")}</option>
           <option value="no">{t("answerNo")}</option>
@@ -1989,6 +2087,7 @@ export function ArtistPanel({
             type: "artistQuestion",
             payload: { playerId: artistId, question, answer },
           });
+
           if (result.status === "allowed") setQuestion("");
         }}
       >
@@ -2004,12 +2103,15 @@ export function FishermanPanel({ view, fishermanId }: { view: TableView; fisherm
   const [advice, setAdvice] = useState("");
   const [registration, setRegistration] = useState("");
   const nativeOral = fishermanOralAdvice(state);
+
   const oral =
     nativeOral ||
     (state.script.source === "official" &&
       OFFICIAL_SCRIPTS.some((script) => script.id === state.script.id && script.supported));
+
   const choices = fishermanRevolutionaryChoices(state, fishermanId);
   const selected = choices.find((item) => item.player.id + "|" + item.value === registration);
+
   return (
     <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5" data-fisherman-panel>
       <span className="label">{t("fisherman")}</span>
@@ -2036,6 +2138,7 @@ export function FishermanPanel({ view, fishermanId }: { view: TableView; fisherm
             {choices.map(({ player, value }) => {
               const rev = decodeRevolutionaryRegistration(value)!;
               const key = player.id + "|" + value;
+
               return (
                 <option key={key} value={key}>
                   {displayName(player, t)} —{" "}
@@ -2057,21 +2160,20 @@ export function FishermanPanel({ view, fishermanId }: { view: TableView; fisherm
         data-act="fisherman-advice"
         disabled={!oral && !advice.trim()}
         onClick={() => {
-          const result = actions.run({
-            type: "fishermanAdvice",
-            payload: {
-              playerId: fishermanId,
-              advice: oral && !nativeOral && !advice.trim() ? "Совет передан устно." : advice,
-              ...(selected
-                ? {
-                    revolutionaryRegistration: {
-                      playerId: selected.player.id,
-                      value: selected.value,
-                    },
-                  }
-                : {}),
-            },
-          });
+          const payload: CommandPayloads["fishermanAdvice"] = {
+            playerId: fishermanId,
+            advice: oral && !nativeOral && !advice.trim() ? "Совет передан устно." : advice,
+          };
+
+          if (selected) {
+            payload.revolutionaryRegistration = {
+              playerId: selected.player.id,
+              value: selected.value,
+            };
+          }
+
+          const result = actions.run({ type: "fishermanAdvice", payload });
+
           if (result.status === "allowed") {
             setAdvice("");
             setRegistration("");
@@ -2096,6 +2198,7 @@ export function AmnesiacPanel({
   const { state, ports } = view;
   const t = ports.strings.t;
   const player = playerById(state, playerId);
+
   return (
     <div
       className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5"
@@ -2114,12 +2217,15 @@ export function AlsaahirPanel({ view, alsaahirId }: { view: TableView; alsaahirI
   const { ports, actions, state } = view;
   const t = ports.strings.t;
   const [marks, setMarks] = useState<Record<string, "minion" | "demon">>({});
+
   const minionIds = Object.entries(marks)
     .filter(([, mark]) => mark === "minion")
     .map(([id]) => id);
+
   const demonIds = Object.entries(marks)
     .filter(([, mark]) => mark === "demon")
     .map(([id]) => id);
+
   return (
     <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5" data-alsaahir-panel>
       <span className="label">{t("alsaahir")}</span>
@@ -2136,8 +2242,10 @@ export function AlsaahirPanel({ view, alsaahirId }: { view: TableView; alsaahirI
                 const mark = event.target.value;
                 setMarks((current) => {
                   const next = { ...current };
+
                   if (mark === "minion" || mark === "demon") next[player.id] = mark;
                   else delete next[player.id];
+
                   return next;
                 });
               }}
@@ -2159,6 +2267,7 @@ export function AlsaahirPanel({ view, alsaahirId }: { view: TableView; alsaahirI
             type: "alsaahirGuess",
             payload: { playerId: alsaahirId, minionIds, demonIds },
           });
+
           if (result.status === "allowed") setMarks({});
         }}
       >
@@ -2180,11 +2289,13 @@ export function SavantPanel({
   const { ports, actions } = view;
   const holder = showHolder ? playerById(view.state, savant.playerId) : null;
   const t = ports.strings.t;
+
   const hint = savant.choices.includes("both")
     ? "savantImpairedHint"
     : savant.choices.includes("neither")
       ? "savantVortoxHint"
       : "savantHint";
+
   return (
     <div
       className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5"
@@ -2215,12 +2326,16 @@ export function SavantPanel({
 function GossipPanel({ view }: { view: TableView }) {
   const { state, ports, actions } = view;
   const t = ports.strings.t;
+
   const gossip =
     state.script && Array.isArray(state.script.roles) && state.script.roles.includes("gossip")
       ? orderedPlayers(state).find((player) => player.roleId === "gossip" && player.alive)
       : null;
+
   if (!gossip || state.day.execution || state.day.ended) return null;
+
   if (state.gossip && state.gossip.day === state.day.number) return null;
+
   return (
     <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5">
       <span className="label">{t("gossipPanel")}</span>
@@ -2252,6 +2367,7 @@ function GossipPanel({ view }: { view: TableView }) {
 function GoblinPanel({ view }: { view: TableView }) {
   const { state, ports, actions } = view;
   const t = ports.strings.t;
+
   return goblinClaimCandidates(state, true).map((goblin) => (
     <div key={goblin.id} className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5">
       <span className="label">{t("goblinPanel")}</span>
@@ -2297,6 +2413,7 @@ function JugglerPanel({
   const key = `${state.createdAt}:${state.day.number}:${actorId}`;
   const { target, role } = drafts.jugglerGuesses.get(key) ?? { target: "", role: "" };
   const full = count >= 5;
+
   return (
     <div
       className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5"
@@ -2351,6 +2468,7 @@ function JugglerPanel({
               type: "jugglerGuess",
               payload: { actorId, playerId: target, roleId: role },
             });
+
             if (result.status === "allowed") drafts.putJugglerGuess(key, { target: "", role });
           }}
         >
@@ -2370,6 +2488,7 @@ function JugglerPanel({
         <ul className="m-0 grid gap-1 pl-4">
           {guesses.map((guess, index) => {
             const player = state.players[guess.playerId];
+
             return (
               <li key={guess.playerId + "-" + index} className={MUTED}>
                 {player ? displayName(player, t) : guess.playerId}:{" "}
@@ -2388,7 +2507,9 @@ function DaySweetheartChoice({ view }: { view: TableView }) {
   const t = ports.strings.t;
   const [target, setTarget] = useState("");
   const choice = daySweetheartProjection(state);
+
   if (!choice) return null;
+
   return (
     <section
       className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5"
@@ -2424,6 +2545,7 @@ function DaySweetheartChoice({ view }: { view: TableView }) {
             type: "completeStep",
             payload: { key: choice.key, options: { targetIds: [target] } },
           });
+
           if (result.status === "allowed") setTarget("");
         }}
       >
@@ -2437,11 +2559,14 @@ function KlutzPanel({ view }: { view: TableView }) {
   const { state, drafts, ports, actions } = view;
   const t = ports.strings.t;
   const entry = klutzEntryProjection(state);
+
   if (!entry) return null;
   const { player: klutz, historical } = entry;
+
   const choices = historical
     ? orderedPlayers(state).filter((player) => player.id !== klutz.id)
     : livingPlayers(state);
+
   return (
     <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5">
       <span className="label">{t("klutzPanel")}</span>
@@ -2479,6 +2604,7 @@ function KlutzPanel({ view }: { view: TableView }) {
                     payload: { playerId: klutz.id, targetId: drafts.klutzTarget },
                   },
             );
+
             if (saved.status === "allowed") drafts.setKlutzTarget("");
           }}
         >
@@ -2496,11 +2622,14 @@ function MoonchildPanel({ view }: { view: TableView }) {
   const [revTarget, setRevTarget] = useState("");
   const [spyTarget, setSpyTarget] = useState("");
   const spyChoice = moonchildSpyRegistrationAllowed(state, drafts.moonchildTarget);
+
   const revChoice =
     state.setup.revolutionary &&
     !state.setup.revolutionary.spent &&
     state.setup.revolutionary.pair.includes(drafts.moonchildTarget);
+
   if (!moonchild) return null;
+
   return (
     <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5">
       <span className="label">{t("moonchildPanel")}</span>
@@ -2531,23 +2660,20 @@ function MoonchildPanel({ view }: { view: TableView }) {
             if (!drafts.moonchildTarget) return;
             const target = playerById(state, drafts.moonchildTarget);
             const chosen = revChoice && revTarget === drafts.moonchildTarget && target;
-            actions.run({
-              type: "moonchildChoice",
-              payload: {
-                targetId: drafts.moonchildTarget,
-                ...(spyChoice && spyTarget === drafts.moonchildTarget
-                  ? { spyRegistersGood: true }
-                  : {}),
-                ...(chosen
-                  ? {
-                      revolutionaryRegistration: encodeRevolutionaryRegistration(
-                        null,
-                        realTeamOf(target) === "good" ? "evil" : "good",
-                      ),
-                    }
-                  : {}),
-              },
-            });
+
+            const payload: CommandPayloads["moonchildChoice"] = {
+              targetId: drafts.moonchildTarget,
+            };
+
+            if (spyChoice && spyTarget === drafts.moonchildTarget) payload.spyRegistersGood = true;
+
+            if (chosen)
+              payload.revolutionaryRegistration = encodeRevolutionaryRegistration(
+                null,
+                realTeamOf(target) === "good" ? "evil" : "good",
+              );
+
+            actions.run({ type: "moonchildChoice", payload });
           }}
         >
           {t("recordChoice")}
@@ -2586,7 +2712,9 @@ function MoonchildPanel({ view }: { view: TableView }) {
 
 function mastermindPanel(view: TableView) {
   const { state, ports } = view;
+
   if (!state.mastermind || !state.mastermind.active) return null;
+
   return (
     <Warn title={ports.strings.t("mastermindActive")}>
       <p>{ports.strings.t("mastermindHint")}</p>
@@ -2595,6 +2723,7 @@ function mastermindPanel(view: TableView) {
 }
 
 const SETUP_STEPS = ["roles", "names", "seats", "secrets"] as const;
+
 type SetupStep = (typeof SETUP_STEPS)[number];
 
 // The pre-night surface: the roster, the setup rail and the one action the
@@ -2606,6 +2735,7 @@ export function SetupBoard({ view }: { view: TableView }) {
   const claimed = players.filter((player) => player.claimed).length;
   const everyoneNamed = players.length > 0 && claimed === players.length;
   const seated = state.phase === "seat";
+
   const step: SetupStep =
     state.phase === "setup" && !state.setup.roles.length
       ? "roles"
@@ -2614,22 +2744,27 @@ export function SetupBoard({ view }: { view: TableView }) {
         : !seated
           ? "seats"
           : "secrets";
+
   const current = SETUP_STEPS.indexOf(step);
   const errors = step === "secrets" ? secretsProjection(state).errors : [];
+
   const labels: Record<SetupStep, string> = {
     roles: t("ui.setupRoles"),
     names: t("ui.setupNames"),
     seats: t("seats"),
     secrets: t("secrets"),
   };
+
   const titles: Record<SetupStep, string> = {
     roles: t("noRoles"),
     names: t("ui.names"),
     seats: t("ui.arrange"),
     secrets: t("ui.checkSecrets"),
   };
+
   const route = step === "names" ? "player" : step === "seats" ? "seat" : null;
   const primaryClass = `${ACTION_PRIMARY} ${BOARD_PRIMARY}`;
+
   return (
     <section className={`host-card ${BOARD}`} data-setup-board data-setup-step={step}>
       <p className="label">{t("setup")}</p>
@@ -2638,12 +2773,14 @@ export function SetupBoard({ view }: { view: TableView }) {
       <ol className={BOARD_STEPS} aria-label={t("setup")}>
         {SETUP_STEPS.map((entry, index) => {
           const mark = index < current ? "done" : index === current ? "current" : "pending";
+
           const tone =
             mark === "current"
               ? BOARD_STEP_CURRENT
               : mark === "done"
                 ? BOARD_STEP_DONE
                 : BOARD_STEP_PENDING;
+
           return (
             <li
               key={entry}
@@ -2669,6 +2806,7 @@ export function SetupBoard({ view }: { view: TableView }) {
         <ul className={BOARD_ROSTER}>
           {players.map((player) => {
             const named = player.claimed && Boolean(player.name);
+
             return (
               <li
                 key={player.id}
@@ -2703,6 +2841,7 @@ export function SetupBoard({ view }: { view: TableView }) {
           <ul className="mt-1 list-disc pl-4">
             {errors.map((error) => {
               const localized = t(error.code);
+
               return (
                 <li key={error.code + error.message}>
                   {localized !== error.code ? localized : error.message}
@@ -2744,18 +2883,20 @@ export function SetupBoard({ view }: { view: TableView }) {
                   ["seat", t("seats")],
                   ["secrets", t("secrets")],
                 ] as const
-              )
-                .filter(([target]) => target !== route)
-                .map(([target, label]) => (
-                  <a
-                    className={ACTION_QUIET}
-                    data-board-link
-                    href={ports.router.path(target)}
-                    key={target}
-                  >
-                    {label}
-                  </a>
-                ))}
+              ).flatMap(([target, label]) =>
+                target === route
+                  ? []
+                  : [
+                      <a
+                        className={ACTION_QUIET}
+                        data-board-link
+                        href={ports.router.path(target)}
+                        key={target}
+                      >
+                        {label}
+                      </a>,
+                    ],
+              )}
           <button
             className={ACTION_QUIET}
             type="button"
@@ -2776,6 +2917,7 @@ export function OverCard({ view }: { view: TableView }) {
   const { state, ports, actions } = view;
   const t = ports.strings.t;
   const winner = state.winner;
+
   return (
     <section className={`host-card is-over ${OVER_CARD}`} data-step="over">
       <p className="label">{t("gameOver")}</p>
@@ -2818,6 +2960,7 @@ export function OverCard({ view }: { view: TableView }) {
 function ReviewTable({ view }: { view: TableView }) {
   const { state, ports } = view;
   const t = ports.strings.t;
+
   return (
     <div className="host-review mt-3 overflow-x-auto">
       <table className="w-full min-w-[680px] border-collapse text-[11px] max-[900px]:min-w-0">
@@ -2839,6 +2982,7 @@ function ReviewTable({ view }: { view: TableView }) {
           {orderedPlayers(state).map((player) => {
             const role = player.roleId ? ports.roles.byId(player.roleId) : null;
             const shown = player.shownRoleId ? ports.roles.byId(player.shownRoleId) : null;
+
             return (
               <tr key={player.id}>
                 <td className="border-b border-edge px-1.5 py-1.5 text-left">{player.seat}</td>

@@ -1,3 +1,4 @@
+import { isExternalArray, isExternalRecord, isString } from "../../core/model/external.ts";
 import { assetUrl } from "../platform/asset-url.ts";
 import { imageName } from "./role-image.ts";
 import { LOCALE_FILES } from "./locale-files.ts";
@@ -7,20 +8,26 @@ export { imageName };
 
 type CatalogWindow = Window & { PG?: { roles?: Role[] } };
 
+// SAFETY: CatalogWindow only adds the optional PG host global to the browser Window.
 const browser = window as CatalogWindow;
-function usableCatalog(value: CatalogWindow["PG"]): boolean {
+
+function isRole(value: unknown): value is Role {
   return (
-    Array.isArray(value?.roles) &&
+    isExternalRecord(value) &&
+    isString(value.id) &&
+    isString(value.name) &&
+    isString(value.edition) &&
+    isString(value.team) &&
+    (value.ability === undefined || isString(value.ability))
+  );
+}
+
+function usableCatalog(value: CatalogWindow["PG"]): value is { roles: Role[] } {
+  return (
+    value !== undefined &&
+    isExternalArray(value.roles) &&
     value.roles.length > 0 &&
-    value.roles.every(
-      (role) =>
-        role &&
-        typeof role.id === "string" &&
-        typeof role.name === "string" &&
-        typeof role.edition === "string" &&
-        typeof role.team === "string" &&
-        (role.ability === undefined || typeof role.ability === "string"),
-    )
+    value.roles.every(isRole)
   );
 }
 
@@ -49,8 +56,10 @@ export function currentLang(): string {
 export async function loadLocale(code: string, signal?: AbortSignal): Promise<boolean> {
   const next = Object.hasOwn(LOCALE_FILES, code) ? code : "en";
   const request = ++requested;
+
   if (next === lang && Array.isArray(activeCatalog?.roles)) return true;
-  const src = assetUrl("assets/data/" + LOCALE_FILES[next]! + ".js");
+  const src = assetUrl("assets/data/" + LOCALE_FILES[next] + ".js");
+
   return new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.src = src;
@@ -60,24 +69,32 @@ export async function loadLocale(code: string, signal?: AbortSignal): Promise<bo
       if (request !== requested || signal?.aborted) {
         browser.PG = activeCatalog ?? {};
         resolve(false);
+
         return;
       }
+
       const published = browser.PG;
+
       if (published === activeCatalog || !usableCatalog(published)) {
         browser.PG = activeCatalog ?? {};
         reject(new Error("Invalid language catalog: " + src));
+
         return;
       }
+
       activeCatalog = published;
       TB = filter();
       lang = next;
       resolve(true);
     };
+
     script.onerror = () => {
       browser.PG = activeCatalog ?? {};
+
       if (request === requested && !signal?.aborted) reject(new Error("Could not load " + src));
       else resolve(false);
     };
+
     document.head.append(script);
   });
 }
@@ -96,5 +113,6 @@ export function teamName(team: string | null | undefined): string {
 
 export function imageFor(role?: Role | null): string {
   const name = imageName(role);
+
   return name ? assetUrl("assets/img/roles/" + name) : "";
 }

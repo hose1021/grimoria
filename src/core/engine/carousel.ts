@@ -1,4 +1,5 @@
 import type { CommandExecutionContext } from "../model/ports.ts";
+import { isBoolean, isExternalRecord } from "../model/external.ts";
 import { roleTeam } from "../model/rules.ts";
 import { livingPlayers, playerById, seatName } from "../model/state.ts";
 import type { Death, GameState, NightStep } from "../model/types.ts";
@@ -26,6 +27,7 @@ export function bansheeAwake(state: GameState): string | null {
   const death = state.deaths.find(
     (entry) => entry.roleId === "banshee" && entry.demon === true && entry.impaired !== true,
   );
+
   return death ? death.playerId : null;
 }
 
@@ -36,25 +38,31 @@ export type AlHadikhiaOutcome =
 /** A missing, extra or non-boolean choice is rejected before any state changes. */
 export function alHadikhiaChoiceError(
   targets: readonly string[],
-  liveChoices: unknown,
+  liveChoices: ExternalValue,
 ): string | null {
   if (!targets.length) {
     if (liveChoices == null) return null;
-    return Object.keys(liveChoices as Record<string, unknown>).length
+
+    return Object.keys(Object(liveChoices)).length
       ? "Аль-Хадикха никого не выбрала: выбор жить или умереть не нужен."
       : null;
   }
-  if (liveChoices == null || typeof liveChoices !== "object" || Array.isArray(liveChoices)) {
+
+  if (!isExternalRecord(liveChoices)) {
     return "Укажите выбор каждого из трёх игроков.";
   }
-  const choices = liveChoices as Record<string, unknown>;
+
+  const choices = liveChoices;
   const keys = Object.keys(choices);
+
   if (keys.length !== targets.length || keys.some((id) => !targets.includes(id))) {
     return "Укажите выбор каждого из трёх игроков.";
   }
-  if (keys.some((id) => typeof choices[id] !== "boolean")) {
+
+  if (keys.some((id) => !isBoolean(choices[id]))) {
     return "Выбор игрока — жить или умереть.";
   }
+
   return null;
 }
 
@@ -81,10 +89,13 @@ export function recordAlHadikhiaOutcome(
   ports: CommandExecutionContext,
 ): AlHadikhiaOutcome {
   const chosen = targets.map(String);
+
   if (!chosen.length) {
     step.liveChoices = {};
+
     return { ok: true, deaths: [], resurrected: [] };
   }
+
   const at = currentAt(state);
   const deaths: Death[] = [];
   const resurrected: string[] = [];
@@ -96,24 +107,29 @@ export function recordAlHadikhiaOutcome(
     suppressesImpairedAlHadikhia(ports.rulesetVersion) &&
     step.actorId != null &&
     isImpaired(state, step.actorId, at);
+
   const affected = impaired ? [] : chosen;
+
   for (const id of affected) {
     const player = playerById(state, id);
+
     if (!player) continue;
+
     if (liveChoices[id]) {
       if (player.alive) continue;
+
       if (resurrectPlayer(state, id, { afterOrder: step.order || 0 }, ports)) resurrected.push(id);
       continue;
     }
+
     if (!player.alive) continue;
-    const death = kill(
-      state,
-      id,
-      "ability",
-      at,
-      { demon: true, ability: "alhadikhia", ...(step.actorId ? { attackerId: step.actorId } : {}) },
-      ports,
-    );
+
+    const killOptions: Parameters<typeof kill>[4] = { demon: true, ability: "alhadikhia" };
+
+    if (step.actorId) killOptions.attackerId = step.actorId;
+
+    const death = kill(state, id, "ability", at, killOptions, ports);
+
     if (!death) continue;
     deaths.push(death);
     demonDeath(state, death, ports);
@@ -123,18 +139,12 @@ export function recordAlHadikhiaOutcome(
   // player who chose death still counts as alive here.
   if (affected.length && affected.every((id) => playerById(state, id)?.alive)) {
     for (const id of affected) {
-      const death = kill(
-        state,
-        id,
-        "ability",
-        at,
-        {
-          demon: true,
-          ability: "alhadikhia",
-          ...(step.actorId ? { attackerId: step.actorId } : {}),
-        },
-        ports,
-      );
+      const killOptions: Parameters<typeof kill>[4] = { demon: true, ability: "alhadikhia" };
+
+      if (step.actorId) killOptions.attackerId = step.actorId;
+
+      const death = kill(state, id, "ability", at, killOptions, ports);
+
       if (!death) continue;
       deaths.push(death);
       demonDeath(state, death, ports);
@@ -172,5 +182,6 @@ export function recordAlHadikhiaOutcome(
     },
     ports,
   );
+
   return { ok: true, deaths, resurrected };
 }

@@ -14,24 +14,27 @@ import {
 } from "./index.ts";
 import { privateContext } from "../../ui/screens/table/handoff.ts";
 import { stepCardRoleId, hostOnlyAcquiredSetup } from "../../ui/screens/table/helpers.ts";
+
 function fixture(assignment: Record<string, RoleId>, version?: string) {
   const state = createGame(Object.keys(assignment).length),
     runtime = createRuntime();
+
   let seq = 0;
-  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
-    const r = applyCommand(
-      state,
-      {
-        id: "cat-gain-" + ++seq,
-        type,
-        payload,
-        at: "2030-01-01T00:00:00Z",
-        ...(version ? { rulesetVersion: version } : {}),
-      } as Command,
-      runtime,
-    );
+
+  const run = (type: Command["type"], payload: ExternalRecord = {}) => {
+    const command: Command = {
+      id: "cat-gain-" + ++seq,
+      type,
+      payload,
+      at: "2030-01-01T00:00:00Z",
+    };
+
+    if (version) command.rulesetVersion = version;
+    const r = applyCommand(state, command, runtime);
+
     assert.equal(r.status, "allowed", JSON.stringify({ type, payload, result: r }));
   };
+
   const roles = Object.values(assignment);
   run("bagUpdate", {
     patch: {
@@ -43,33 +46,42 @@ function fixture(assignment: Record<string, RoleId>, version?: string) {
     },
   });
   run("startGame", { options: { assignment } });
+
   const step = (roleId: string, actorId?: string) =>
     state.night.queue.find(
       (s) => s.roleId === roleId && (!actorId || s.actorId === actorId) && !s.done && !s.skipped,
     );
-  const complete = (s: NightStep, payload: Record<string, unknown> = {}) =>
+
+  const complete = (s: NightStep, payload: ExternalRecord = {}) =>
     run("completeNightStep", { key: s.key, ...payload });
+
   const finishNight = () => {
     for (let i = 0; i < 50 && currentStep(state); i++) {
       const s = currentStep(state)!;
+
       if (s.optional) {
         run("skipStep", { key: s.key });
         continue;
       }
+
       const info = infoForStep(state, s);
       assert.ok(!info.needsChoice, JSON.stringify(s));
       complete(s);
     }
+
     assert.equal(currentStep(state), null);
     run("endNight");
   };
+
   const check = () => {
     const r = replay(state.journal);
     assert.ok(r.ok);
     assert.deepEqual(canonicalState(r.state), canonicalState(state));
   };
+
   return { state, run, step, complete, finishNight, check };
 }
+
 test("Catfishing Cannibal borrowing Ravenkeeper wakes when killed at night (#995) (CAR-CANNIBAL-01, CAR-CANNIBAL-03, TB-RAVENKEEPER-01)", () => {
   const { state, run, step, complete, finishNight, check } = fixture({
     "1": "cannibal",
@@ -78,6 +90,7 @@ test("Catfishing Cannibal borrowing Ravenkeeper wakes when killed at night (#995
     "4": "pithag",
     "5": "imp",
   });
+
   finishNight();
   run("executeByDecision", { playerId: "2" });
   run("endDay");
@@ -94,6 +107,7 @@ test("Catfishing Cannibal borrowing Ravenkeeper wakes when killed at night (#995
   complete(wake, { targetIds: ["4"] });
   check();
 });
+
 test("Catfishing Cannibal borrowing Sweetheart resolves its own death drunkenness (#995) (CAR-CANNIBAL-01, CAR-CANNIBAL-03, SNV-SWEETHEART-01)", () => {
   const { state, run, step, complete, finishNight, check } = fixture({
     "1": "cannibal",
@@ -105,6 +119,7 @@ test("Catfishing Cannibal borrowing Sweetheart resolves its own death drunkennes
     "7": "pithag",
     "8": "imp",
   });
+
   finishNight();
   run("executeByDecision", { playerId: "2" });
   const death = state.deaths.find((d) => d.playerId === "2")!;
@@ -123,11 +138,13 @@ test("Catfishing Cannibal borrowing Sweetheart resolves its own death drunkennes
   assert.equal(isImpaired(state, "8"), true);
   check();
 });
+
 test("released Catfishing Cannibal borrowed death journals retain the recorded absent wake", () => {
   const { state, run, step, complete, finishNight, check } = fixture(
     { "1": "cannibal", "2": "ravenkeeper", "3": "savant", "4": "pithag", "5": "imp" },
     "tb-bmr-snv-2026-12-25.23",
   );
+
   finishNight();
   run("executeByDecision", { playerId: "2" });
   run("endDay");

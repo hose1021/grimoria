@@ -24,6 +24,7 @@ function resolve(overrides: Partial<AbilityContext> = {}): AbilityDecision {
   const facts = context(overrides);
   const resolver = nightResolverFor(role, facts.at.number);
   assert.ok(resolver, "the module owns the resolution");
+
   return resolver(facts);
 }
 
@@ -59,6 +60,7 @@ test("a healthy Butler records the master and is bound through tomorrow's votes 
 test("the first-night choice also ends at the next dusk (TB-BUTLER-01)", () => {
   const decision = resolve({ at: { phase: "night", number: 1 } });
   assert.equal(decision.kind, "effects");
+
   if (decision.kind !== "effects") return;
   assert.deepEqual(decision.effects, choice("2", 1));
 });
@@ -73,6 +75,7 @@ test("an impaired Butler still records the choice, as a suppressed ability (TB-B
 test("the Butler does not replace an earlier record: it expires by its own date (TB-BUTLER-01)", () => {
   const decision = resolve();
   assert.equal(decision.kind, "effects");
+
   if (decision.kind !== "effects") return;
   const dated = decision.effects.find((effect) => effect.kind === "timed-effect");
   assert.ok(dated);

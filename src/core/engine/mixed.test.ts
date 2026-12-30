@@ -46,6 +46,7 @@ import { moduleInfoForStep } from "./information.ts";
 import { buildSvNightQueue, svInfoForStep } from "./sv.ts";
 import { roleModule } from "../roles/registry.ts";
 import { createGame, exportGame, importGame } from "../model/state.ts";
+import { isNumber } from "../model/external.ts";
 import { nightOrderRank } from "../model/night-order.ts";
 import { roleTeam } from "../model/rules.ts";
 import { defineScript, scriptCompatibility } from "../model/script-definition.ts";
@@ -95,15 +96,19 @@ function startMixedGame(
   const state = createGame(count);
   const runtime = createRuntime();
   let sent = 0;
-  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+
+  const run = (type: Command["type"], payload: ExternalRecord = {}) => {
     const result = applyCommand(
       state,
-      { id: "mixed-" + ++sent, type, payload, at: AT, rulesetVersion } as Command,
+      { id: "mixed-" + ++sent, type, payload, at: AT, rulesetVersion },
       runtime,
     );
+
     assert.equal(result.status, "allowed", type + ": " + JSON.stringify(result));
+
     return result;
   };
+
   run("bagUpdate", {
     patch: {
       script,
@@ -114,13 +119,14 @@ function startMixedGame(
     },
   });
   run("startGame", { options: { assignment } });
+
   return { state, runtime, run };
 }
 
 // #894: seven seats, no optional wakes before the transformation. Keep the
 // command path (including both private introductions and the handoff) real.
 function mixedPitHagNight(roleId: RoleId, version = RULESET_VERSION) {
-  const assignment: Record<string, RoleId> = {
+  const assignment = {
     1: "artist",
     2: "savant",
     3: "soldier",
@@ -129,14 +135,18 @@ function mixedPitHagNight(roleId: RoleId, version = RULESET_VERSION) {
     6: "pithag",
     7: "imp",
   };
+
   const bluffs = ["ravenkeeper", "washerwoman", "chef"];
+
   const { state, run } = startMixedGame(
     { ...MIXED_SCRIPT, roles: [...Object.values(assignment), ...bluffs, roleId] },
     assignment,
     bluffs,
     version,
   );
+
   assert.equal(state.script.manualOnly, false);
+
   for (const step of state.night.queue.slice()) run("completeNightStep", { key: step.key });
   run("endNight");
   run("endDay");
@@ -152,6 +162,7 @@ function mixedPitHagNight(roleId: RoleId, version = RULESET_VERSION) {
   assert.equal(imp?.roleId, "imp");
   run("completeNightStep", { key: imp!.key, targetIds: ["1"] });
   assert.equal(journalIntegrity(state), null);
+
   return { state, run };
 }
 
@@ -168,21 +179,27 @@ test("a mixed Pit-Hag replacement takes its native future wake just once (SNV-PI
       [[roleId, "3", nightOrderRank(roleId, 2)]],
       roleId,
     );
+
     // Compare the native shape, not just the name. A stray sv flag sends
     // a foreign role's answers through the wrong validation and resolver.
     const native = buildMixedNightQueue(structuredClone(state)).find(
       (step) => step.roleId === roleId && step.actorId === "3",
     );
+
     assert.ok(native);
     assert.deepEqual(wakes[0], native);
+
     if (roleId === "dreamer" || roleId === "oracle") continue;
     const targetIds = roleId === "chambermaid" ? ["6", "7"] : [];
     const info = infoForStep(state, wakes[0]!, { targetIds });
+
     const given =
       roleId === "balloonist"
         ? { kind: "player", value: "2" }
         : { kind: "number", value: roleId === "chambermaid" ? 2 : 0 };
+
     assert.equal(info.kind, given.kind);
+
     if (given.kind === "number") assert.equal(info.value, given.value);
     run("completeNightStep", { key: wakes[0]!.key, targetIds, given });
     assert.deepEqual(remainingWakes(state), []);
@@ -210,7 +227,7 @@ test("a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation ni
   for (const roleId of ["imp", "po", "shabaloth", "zombuul", "pukka", "alhadikhia"]) {
     await t.test(roleId, () => {
       for (const deathIds of [[], ["4"]]) {
-        const assignment: Record<string, RoleId> = {
+        const assignment = {
           1: "artist",
           2: "savant",
           3: "soldier",
@@ -219,13 +236,17 @@ test("a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation ni
           6: "pithag",
           7: roleId === "imp" ? "nodashii" : "imp",
         };
+
         const bluffs = ["ravenkeeper", "washerwoman", "chef"];
+
         const { state, run } = startMixedGame(
           { ...MIXED_SCRIPT, roles: [...Object.values(assignment), ...bluffs, roleId] },
           assignment,
           bluffs,
         );
+
         assert.equal(state.script.manualOnly, false);
+
         for (const step of state.night.queue.slice()) run("completeNightStep", { key: step.key });
         run("endNight");
         run("endDay");
@@ -250,6 +271,7 @@ test("a mixed Pit-Hag leaves non-S&V Demon deaths to the host on the creation ni
         const next = remainingWakes(state).find(
           (step) => step.actorId === "7" && step.roleId === roleId,
         );
+
         assert.ok(next, "the new Demon acts normally the following night");
         assert.equal(next.arbitraryDeaths, undefined);
         const imported = importGame(exportGame(state));
@@ -308,18 +330,22 @@ test("a mixed Snake Charmer exchange transfers the upcoming Imp wake, not a seco
     6: "pithag",
     7: "imp",
   };
+
   const bluffs = ["ravenkeeper", "washerwoman", "chef"];
+
   const { state, run } = startMixedGame(
     { ...MIXED_SCRIPT, roles: [...Object.values(assignment), ...bluffs] },
     assignment,
     bluffs,
   );
+
   for (const step of state.night.queue.slice()) {
     run("completeNightStep", {
       key: step.key,
       targetIds: step.roleId === "snakecharmer" ? ["1"] : [],
     });
   }
+
   run("endNight");
   run("endDay");
   const charmer = currentStep(state);
@@ -348,17 +374,21 @@ test("a mixed Barber exchange moves the remaining Empath wake to its new holder 
     7: "imp",
     8: "artist",
   };
+
   const bluffs = ["ravenkeeper", "washerwoman", "chef"];
+
   const { state, run } = startMixedGame(
     { ...MIXED_SCRIPT, roles: [...Object.values(assignment), ...bluffs] },
     assignment,
     bluffs,
   );
+
   for (const step of state.night.queue.slice()) {
     if (step.roleId === "empath")
       run("completeNightStep", { key: step.key, given: { kind: "number", value: 0 } });
     else run("completeNightStep", { key: step.key });
   }
+
   run("endNight");
   run("endDay");
   run("completeNightStep", { key: currentStep(state)!.key, targetIds: ["2"], roleId: "soldier" });
@@ -405,13 +435,17 @@ test("a certified mixed script composes one official queue across TB, BMR and S&
 
 test("cross-edition abilities apply through the same effect graph and replay (MIXED-EFFECT-01)", () => {
   const { state, runtime, run } = startMixedGame();
+
   const step = (id: string) => {
     const found = state.night.queue.find(
       (candidate) => candidate.roleId === id || candidate.system === id,
     );
+
     assert.ok(found, id + " has no step");
+
     return found;
   };
+
   run("completeNightStep", { key: step("minioninfo").key });
   run("completeNightStep", { key: step("demoninfo").key });
   // Sailor (BMR) makes the Clockmaker (S&V) drunk.
@@ -443,6 +477,7 @@ test("cross-edition abilities apply through the same effect graph and replay (MI
 
   const replayed = replay(state.journal, runtime);
   assert.equal(replayed.ok, true, JSON.stringify(replayed));
+
   if (replayed.ok) {
     assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
   }
@@ -465,7 +500,9 @@ test("a Philosopher with the Minstrel ability makes the other seats drunk until 
       "6": "scarletwoman",
       "7": "imp",
     };
+
     const bluffs = [native ? "ravenkeeper" : "minstrel", "artist", "slayer"];
+
     const script: Script = {
       id: "custom-mixed-minstrel",
       name: "Borrowed Minstrel",
@@ -473,49 +510,60 @@ test("a Philosopher with the Minstrel ability makes the other seats drunk until 
       source: "file",
       roles: [...Object.values(assignment), ...bluffs],
     };
+
     const { state, runtime, run } = startMixedGame(script, assignment, bluffs, version);
     assert.equal(state.script.manualOnly, false);
+
     for (let step = currentStep(state); step; step = currentStep(state)) {
-      run("completeNightStep", {
-        key: step.key,
-        ...(step.roleId === "philosopher" ? { roleId: "minstrel" } : {}),
-      });
+      const payload: ExternalRecord = { key: step.key };
+
+      if (step.roleId === "philosopher") payload.roleId = "minstrel";
+      run("completeNightStep", payload);
     }
+
     run("endNight");
     assert.equal(state.players["1"].used.philosopherAbility, "minstrel");
     assert.equal(isImpaired(state, "1"), false);
+
     if (native) assert.ok(isImpaired(state, "4"), "borrowing makes the native Minstrel drunk");
 
     run("executeByDecision", { playerId: "6" });
     assert.equal(state.players["6"].alive, false);
+
     const drinks = state.effects.filter(
       (effect) => effect.kind === "drunk" && effect.start.phase === "day",
     );
+
     const others = state.order.filter((id) => id !== "1");
     assert.deepEqual(
       drinks.map((effect) => effect.targetId),
       triggers ? others : [],
     );
+
     if (triggers) {
       for (const drink of drinks) {
         assert.equal(drink.sourceId, "1");
         assert.equal(isImpaired(state, drink.targetId!), true);
       }
+
       assert.equal(isImpaired(state, "1"), false);
       run("endDay");
       assert.equal(isImpaired(state, "7"), true, "the Demon is drunk on night two");
+
       for (let step = currentStep(state); step; step = currentStep(state)) {
         run("completeNightStep", {
           key: step.key,
           targetIds: step.roleId === "imp" ? ["5"] : ["2"],
         });
       }
+
       run("endNight");
       assert.ok(state.players["5"].alive, "the drunk Imp did not kill their target");
       assert.equal(isImpaired(state, "7"), true, "the effect lasts through day two");
       run("endDay");
       assert.equal(isImpaired(state, "7"), false, "the Demon is sober at the start of night three");
     }
+
     const rebuilt = replay(state.journal, runtime);
     assert.ok(rebuilt.ok, JSON.stringify(rebuilt));
     assert.deepEqual(canonicalState(rebuilt.state), canonicalState(state));
@@ -535,7 +583,9 @@ test("the native Minstrel resolves when an execution suspends poison on a borrow
     "9": "ravenkeeper",
     "10": "slayer",
   };
+
   const bluffs = ["artist", "chef", "tealady"];
+
   const script: Script = {
     id: "custom-mixed-minstrel-cycle",
     name: "Minstrel and Poisoner",
@@ -543,9 +593,11 @@ test("the native Minstrel resolves when an execution suspends poison on a borrow
     source: "file",
     roles: [...Object.values(assignment), ...bluffs],
   };
+
   for (const version of [RULESET_VERSION, MIXED_AND_DAY_ACTION_RULESET_VERSION]) {
     const { state, runtime, run } = startMixedGame(script, assignment, bluffs, version);
     assert.equal(state.script.manualOnly, false);
+
     for (const night of [1, 2]) {
       for (let step = currentStep(state); step; step = currentStep(state)) {
         const targets =
@@ -556,21 +608,27 @@ test("the native Minstrel resolves when an execution suspends poison on a borrow
               : step.roleId === "monk"
                 ? ["3"]
                 : undefined;
-        run("completeNightStep", {
-          key: step.key,
-          ...(step.roleId === "philosopher" ? { roleId: "minstrel" } : {}),
-          ...(targets ? { targetIds: targets } : {}),
-        });
+
+        const payload: ExternalRecord = { key: step.key };
+
+        if (step.roleId === "philosopher") payload.roleId = "minstrel";
+
+        if (targets) payload.targetIds = targets;
+        run("completeNightStep", payload);
       }
+
       run("endNight");
+
       if (night === 1) run("endDay");
     }
 
     assert.equal(state.players["1"].used.philosopherAbility, "minstrel");
     assert.ok(isImpaired(state, "1"), "the Philosopher is poisoned before the execution");
     assert.equal(isImpaired(state, "4"), false, "the native Minstrel is sober");
+
     if (version === MIXED_AND_DAY_ACTION_RULESET_VERSION) {
       const before = canonicalState(state);
+
       const execution = applyCommand(
         state,
         {
@@ -582,6 +640,7 @@ test("the native Minstrel resolves when an execution suspends poison on a borrow
         },
         runtime,
       );
+
       assert.equal(execution.status, "rejected");
       assert.equal(execution.errorCode, "CYCLIC_EFFECT_DEPENDENCY");
       assert.deepEqual(canonicalState(state), before);
@@ -594,9 +653,11 @@ test("the native Minstrel resolves when an execution suspends poison on a borrow
     assert.ok(isImpaired(state, "1"), "the Philosopher is now drunk");
     assert.ok(isImpaired(state, "8"), "the Minstrel makes the Poisoner drunk");
     const graph = effectGraph(state);
+
     if (!graph.ok) assert.fail(JSON.stringify(graph));
     assert.equal(graph.activePoison.size, 0, "the Poisoner's effect is suspended");
     const afterExpiry = effectGraph(state, { phase: "night", number: 4 });
+
     if (!afterExpiry.ok) assert.fail(JSON.stringify(afterExpiry));
     assert.equal(afterExpiry.impaired.has("1"), false);
     assert.equal(afterExpiry.impaired.has("8"), false);
@@ -611,6 +672,7 @@ test("an unknown character stays explicitly unsupported (MIXED-SAFETY-01)", () =
   const state = createGame(7);
   const runtime = createRuntime();
   const bag = ["chef", "empath", "soldier", "ravenkeeper", "klutz", "scarletwoman", "fanggu"];
+
   const script: Script = {
     id: "custom-mixed-unknown",
     name: "Mixed with an unknown character",
@@ -618,6 +680,7 @@ test("an unknown character stays explicitly unsupported (MIXED-SAFETY-01)", () =
     source: "file",
     roles: [...bag, "notarole"],
   };
+
   const update = applyCommand(
     state,
     {
@@ -635,6 +698,7 @@ test("an unknown character stays explicitly unsupported (MIXED-SAFETY-01)", () =
     },
     runtime,
   );
+
   assert.equal(update.status, "rejected");
   assert.match(JSON.stringify(update), /notarole/);
 });
@@ -658,12 +722,14 @@ test("the Scarlet Woman inherits the dead Demon's character, not the Imp (MIXED-
   state.players["6"].roleId = "empath";
   state.players["7"].roleId = "clockmaker";
   state.players["1"].alive = false;
+
   const outcome = resolveDemonDeath(state, {
     playerId: "1",
     roleId: "po",
     cause: "execution",
     livingBefore: 7,
   });
+
   assert.equal(outcome.inherited, true);
   assert.equal(state.players["2"].roleId, "po", "the heir keeps the dead Demon's character");
   assert.equal(state.players["2"].shownRoleId, "po");
@@ -697,7 +763,7 @@ test("the No Dashii poison respects Soldier and Monk protection (MIXED-PROTECTIO
     start: at,
     expires: { phase: "night", number: 2 },
     active: true,
-  } as Effect);
+  });
   reconcileNoDashiiPoison(state);
   assert.equal(isImpaired(state, "1", at), false, "the Soldier is safe from the Demon's poison");
   assert.equal(isImpaired(state, "3", at), false, "the Monk's protection stops the poison");
@@ -710,6 +776,7 @@ test("the No Dashii poison respects Soldier and Monk protection (MIXED-PROTECTIO
 test("a Drunk shown an S&V townsfolk wakes on that role's step (MIXED-DRUNK-01)", () => {
   const state = createGame(6);
   const runtime = createRuntime();
+
   const script: Script = {
     id: "custom-mixed-drunk",
     name: "Mixed Drunk",
@@ -717,7 +784,9 @@ test("a Drunk shown an S&V townsfolk wakes on that role's step (MIXED-DRUNK-01)"
     source: "file",
     roles: ["sailor", "soldier", "monk", "drunk", "poisoner", "imp", "clockmaker"],
   };
+
   const bag = ["sailor", "soldier", "monk", "drunk", "poisoner", "imp"];
+
   const update = applyCommand(
     state,
     {
@@ -735,7 +804,9 @@ test("a Drunk shown an S&V townsfolk wakes on that role's step (MIXED-DRUNK-01)"
     },
     runtime,
   );
+
   assert.equal(update.status, "allowed", JSON.stringify(update));
+
   const started = applyCommand(
     state,
     {
@@ -756,6 +827,7 @@ test("a Drunk shown an S&V townsfolk wakes on that role's step (MIXED-DRUNK-01)"
     },
     runtime,
   );
+
   assert.equal(started.status, "allowed", JSON.stringify(started));
   const clockmaker = state.night.queue.find((step) => step.roleId === "clockmaker");
   assert.ok(clockmaker, "the Drunk's shown role contributes its step");
@@ -763,7 +835,7 @@ test("a Drunk shown an S&V townsfolk wakes on that role's step (MIXED-DRUNK-01)"
 });
 
 function mixedDemonState(firstRole: RoleId = "monk", demon: RoleId = "vortox"): GameState {
-  const assignment: Record<string, RoleId> = {
+  const assignment = {
     "1": firstRole,
     "2": "soldier",
     "3": "chef",
@@ -772,6 +844,7 @@ function mixedDemonState(firstRole: RoleId = "monk", demon: RoleId = "vortox"): 
     "6": demon,
     "7": "poisoner",
   };
+
   const roles = Object.values(assignment);
   const state = createGame(7);
   state.script = {
@@ -786,13 +859,16 @@ function mixedDemonState(firstRole: RoleId = "monk", demon: RoleId = "vortox"): 
   state.setup.roles = roles.slice();
   state.phase = "night";
   state.night.number = 2;
+
   for (const [id, roleId] of Object.entries(assignment)) {
     const player = state.players[id];
     player.roleId = roleId;
     player.shownRoleId = roleId;
     player.team = roleTeam(roleId) === "minion" || roleTeam(roleId) === "demon" ? "evil" : "good";
   }
+
   state.night.queue = buildMixedNightQueue(state);
+
   return state;
 }
 
@@ -800,11 +876,13 @@ test("a Minion killed by a redirected Vigormortis attack retains its ability and
   const state = mixedDemonState("mayor", "vigormortis");
   const step = state.night.queue.find((entry) => entry.roleId === "vigormortis");
   assert.ok(step);
+
   const outcome = applyCommand(state, {
     id: "redirect-vigormortis",
     type: "completeNightStep",
     payload: { key: step.key, targetIds: ["1"], deathIds: ["1"], redirectId: "7", poisonId: "5" },
   });
+
   assert.equal(outcome.status, "allowed", JSON.stringify(outcome));
   assert.equal(state.players["1"].alive, true, "the Mayor survives");
   assert.equal(state.players["7"].alive, false, "the Poisoner dies instead");
@@ -819,11 +897,13 @@ test("the No Dashii can kill its poisoned Mayor neighbour without a redirect (TB
   assert.equal(isImpaired(state, "1"), true);
   const step = state.night.queue.find((entry) => entry.roleId === "nodashii");
   assert.ok(step);
+
   const outcome = applyCommand(state, {
     id: "poisoned-mayor",
     type: "completeNightStep",
     payload: { key: step.key, targetIds: ["1"], deathIds: ["1"] },
   });
+
   assert.equal(outcome.status, "allowed", JSON.stringify(outcome));
   assert.equal(state.players["1"].alive, false);
 });
@@ -839,7 +919,7 @@ test("a mixed S&V Demon respects the Monk and the Soldier (MIXED-PROTECTION-02)"
     start: at,
     expires: { phase: "night", number: 3 },
     active: true,
-  } as Effect);
+  });
   const monkVortox = monkState.night.queue.find((step) => step.roleId === "vortox");
   assert.ok(monkVortox);
   assert.equal(completeStep(monkState, monkVortox.key, { targetIds: ["3"] }).ok, true);
@@ -887,7 +967,7 @@ test("a mixed non-Demon ability respects the Innkeeper's protection (MIXED-PROTE
     start: at,
     expires: { phase: "night", number: 3 },
     active: true,
-  } as Effect);
+  });
   assert.equal(
     kill(state, "2", "ability", at, {}),
     null,
@@ -910,7 +990,7 @@ test("a mixed execution respects the Devil's Advocate's protection (MIXED-PROTEC
     expires: null,
     active: true,
     day: 2,
-  } as Effect);
+  });
   assert.equal(kill(state, "2", "execution", at, {}), null, "the Advocate stops the death");
   assert.equal(state.players["2"].alive, true);
 });
@@ -925,7 +1005,8 @@ function mixedFangGuState(): GameState {
     "fanggu",
     "poisoner",
   ];
-  const assignment: Record<string, RoleId> = {
+
+  const assignment = {
     "1": "recluse",
     "2": "monk",
     "3": "mayor",
@@ -934,6 +1015,7 @@ function mixedFangGuState(): GameState {
     "6": "fanggu",
     "7": "poisoner",
   };
+
   const state = createGame(7);
   state.script = {
     id: "custom-mixed-fanggu",
@@ -947,13 +1029,16 @@ function mixedFangGuState(): GameState {
   state.setup.roles = roles.slice();
   state.phase = "night";
   state.night.number = 2;
+
   for (const [id, roleId] of Object.entries(assignment)) {
     const player = state.players[id];
     player.roleId = roleId;
     player.shownRoleId = roleId;
     player.team = roleTeam(roleId) === "minion" || roleTeam(roleId) === "demon" ? "evil" : "good";
   }
+
   state.night.queue = buildMixedNightQueue(state);
+
   return state;
 }
 
@@ -968,7 +1053,7 @@ test("a Monk-protected Outsider blocks the Fang Gu jump (MIXED-PROTECTION-06)", 
     start: at,
     expires: { phase: "night", number: 3 },
     active: true,
-  } as Effect);
+  });
   const fanggu = state.night.queue.find((step) => step.roleId === "fanggu" && step.actorId === "6");
   assert.ok(fanggu);
   assert.equal(completeStep(state, fanggu.key, { targetIds: ["1"] }).ok, true);
@@ -987,11 +1072,13 @@ test("a Fang Gu redirected from the Mayor onto a Monk-protected Outsider neither
   const fangGu = state.night.queue.find((entry) => entry.roleId === "fanggu");
   assert.ok(monk && fangGu);
   assert.equal(completeStep(state, monk.key, { targetIds: ["1"] }).ok, true);
+
   const outcome = applyCommand(state, {
     id: "redirect-fang-gu",
     type: "completeNightStep",
     payload: { key: fangGu.key, targetIds: ["3"], deathIds: ["3"], redirectId: "1" },
   });
+
   assert.equal(outcome.status, "allowed", JSON.stringify(outcome));
   assert.equal(state.deaths.length, 0);
   assert.equal(state.players["1"].roleId, "recluse");
@@ -1023,7 +1110,7 @@ test("the Monk's protection and the Soldier stop the Pukka's poison (TB-MONK-01,
     start: at,
     expires: { phase: "night", number: 3 },
     active: true,
-  } as Effect);
+  });
   const monkStep = monkState.night.queue.find((step) => step.roleId === "pukka");
   assert.ok(monkStep);
   assert.equal(completeStep(monkState, monkStep.key, { targetIds: ["3"] }).ok, true);
@@ -1057,7 +1144,7 @@ test("the Monk's protection prevents the Pukka's delayed death and clears the po
     start: at,
     expires: { phase: "night", number: 4 },
     active: true,
-  } as Effect);
+  });
   const second = state.night.queue.find((step) => step.roleId === "pukka");
   assert.ok(second);
   assert.equal(completeStep(state, second.key, { targetIds: ["5"] }).ok, true);
@@ -1071,7 +1158,7 @@ test("the Monk's protection prevents the Pukka's delayed death and clears the po
 });
 
 function mixedVigormortisState(thirdRole: RoleId): GameState {
-  const assignment: Record<string, RoleId> = {
+  const assignment = {
     "1": "chef",
     "2": "artist",
     "3": thirdRole,
@@ -1080,6 +1167,7 @@ function mixedVigormortisState(thirdRole: RoleId): GameState {
     "6": "clockmaker",
     "7": "sage",
   };
+
   const roles = Object.values(assignment);
   const state = createGame(7);
   state.script = {
@@ -1094,13 +1182,16 @@ function mixedVigormortisState(thirdRole: RoleId): GameState {
   state.setup.roles = roles.slice();
   state.phase = "night";
   state.night.number = 2;
+
   for (const [id, roleId] of Object.entries(assignment)) {
     const player = state.players[id];
     player.roleId = roleId;
     player.shownRoleId = roleId;
     player.team = roleTeam(roleId) === "minion" || roleTeam(roleId) === "demon" ? "evil" : "good";
   }
+
   state.night.queue = buildMixedNightQueue(state);
+
   return state;
 }
 
@@ -1131,7 +1222,7 @@ test("a Vigormortis poison respects the Soldier and the Monk's protection (TB-SO
     start: at,
     expires: { phase: "night", number: 3 },
     active: true,
-  } as Effect);
+  });
   const monkStep = monkState.night.queue.find((step) => step.roleId === "vigormortis");
   assert.ok(monkStep);
   assert.equal(completeStep(monkState, monkStep.key, { targetIds: ["4"] }).ok, true);
@@ -1140,7 +1231,7 @@ test("a Vigormortis poison respects the Soldier and the Monk's protection (TB-SO
   assert.equal(isImpaired(monkState, "6"), false, "the Monk-protected neighbor is not poisoned");
   assert.equal(isImpaired(monkState, "3"), true, "the other Townsfolk neighbor is poisoned");
 
-  const ongoing = {
+  const ongoing: Effect = {
     id: "eff-monk-empath",
     kind: "protected",
     sourceId: "1",
@@ -1148,7 +1239,8 @@ test("a Vigormortis poison respects the Soldier and the Monk's protection (TB-SO
     start: at,
     expires: { phase: "night", number: 3 },
     active: true,
-  } as Effect;
+  };
+
   monkState.effects.push(ongoing);
   reconcileVigormortisPoison(monkState);
   assert.equal(isImpaired(monkState, "3", at), false, "protection suspends the standing poison");
@@ -1168,28 +1260,34 @@ test("a Vigormortis Minion beside a Soldier and a Monk-protected Townsfolk still
   state.night.queue = buildMixedNightQueue(state);
   const monkStep = state.night.queue.find((step) => step.roleId === "monk");
   assert.ok(monkStep);
+
   const protectedTonight = applyCommand(state, {
     id: "vigormortis-monk-protects-clockmaker",
     type: "completeNightStep",
     payload: { key: monkStep.key, targetIds: ["6"] },
     rulesetVersion: RULESET_VERSION,
   });
+
   assert.equal(protectedTonight.status, "allowed", JSON.stringify(protectedTonight));
 
   const vigormortisStep = state.night.queue.find((step) => step.roleId === "vigormortis");
   assert.ok(vigormortisStep);
+
   const outcome = applyCommand(state, {
     id: "vigormortis-kills-protected-neighbour",
     type: "completeNightStep",
     payload: { key: vigormortisStep.key, targetIds: ["4"], deathIds: ["4"] },
     rulesetVersion: RULESET_VERSION,
   });
+
   assert.equal(outcome.status, "allowed", JSON.stringify(outcome));
 
   const at = { phase: "night" as const, number: 2 };
+
   const poison = state.effects.find(
     (effect) => effect.vigormortis === true && effect.targetId === "6",
   );
+
   assert.ok(poison, "the Monk-protected Townsfolk is the permanent poison target");
   assert.equal(poison.permanent, true);
   assert.equal(poison.active, false, "the Monk's protection suppresses the poison tonight");
@@ -1202,17 +1300,21 @@ test("a Vigormortis Minion beside a Soldier and a Monk-protected Townsfolk still
   assert.equal(isImpaired(state, "3", at), false, "the Soldier stays healthy");
 
   finishQueueAsFixture(state);
+
   const ended = applyCommand(state, {
     id: "vigormortis-protected-neighbour-dawn",
     type: "endNight",
     payload: {},
     rulesetVersion: RULESET_VERSION,
   });
+
   assert.equal(ended.status, "allowed", JSON.stringify(ended));
   assert.equal(state.phase, "day");
+
   const dawnPoison = state.effects.find(
     (effect) => effect.vigormortis === true && effect.targetId === "6",
   );
+
   assert.ok(dawnPoison);
   assert.equal(dawnPoison.active, true, "dawn reconciliation restores the permanent poison");
   assert.equal(isImpaired(state, "6"), true, "the neighbour is poisoned after protection ends");
@@ -1229,34 +1331,42 @@ test("an explicit Vigormortis choice of a Monk-protected neighbour is legal and 
     start: at,
     expires: { phase: "day", number: 2 },
     active: true,
-  } as Effect);
+  });
   const step = state.night.queue.find((candidate) => candidate.roleId === "vigormortis");
   assert.ok(step);
+
   const outcome = applyCommand(state, {
     id: "vigormortis-explicit-protected-neighbour",
     type: "completeNightStep",
     payload: { key: step.key, targetIds: ["4"], deathIds: ["4"], poisonId: "6" },
     rulesetVersion: RULESET_VERSION,
   });
+
   assert.equal(outcome.status, "allowed", JSON.stringify(outcome));
+
   const poison = state.effects.find(
     (effect) => effect.vigormortis === true && effect.targetId === "6",
   );
+
   assert.ok(poison, "the explicit protected neighbour choice creates the permanent effect");
   assert.equal(poison.active, false, "the protection suppresses it tonight");
   assert.equal(isImpaired(state, "6", at), false);
   assert.equal(isImpaired(state, "3", at), false, "the unprotected neighbour is not poisoned");
   finishQueueAsFixture(state);
+
   const ended = applyCommand(state, {
     id: "vigormortis-explicit-protected-neighbour-dawn",
     type: "endNight",
     payload: {},
     rulesetVersion: RULESET_VERSION,
   });
+
   assert.equal(ended.status, "allowed", JSON.stringify(ended));
+
   const dawnPoison = state.effects.find(
     (effect) => effect.vigormortis === true && effect.targetId === "6",
   );
+
   assert.ok(dawnPoison);
   assert.equal(dawnPoison.active, true);
   assert.equal(isImpaired(state, "6"), true);
@@ -1273,15 +1383,17 @@ test("the demon-protection identity keeps its recorded Vigormortis choice behavi
     start: at,
     expires: { phase: "day", number: 2 },
     active: true,
-  } as Effect);
+  });
   const step = state.night.queue.find((candidate) => candidate.roleId === "vigormortis");
   assert.ok(step);
+
   const outcome = applyCommand(state, {
     id: "legacy-vigormortis-soldier-monk",
     type: "completeNightStep",
     payload: { key: step.key, targetIds: ["4"], deathIds: ["4"] },
     rulesetVersion: DEMON_PROTECTION_RULESET_VERSION,
   });
+
   assert.equal(outcome.status, "allowed", JSON.stringify(outcome));
   assert.equal(
     state.effects.some((effect) => effect.vigormortis === true && effect.targetId === "6"),
@@ -1299,13 +1411,14 @@ function finishQueueAsFixture(state: GameState): void {
 }
 
 test("the real Monk step reconciles the No Dashii poison, which resumes at dawn (MIXED-PROTECTION-03)", () => {
-  const assignment: Record<string, RoleId> = {
+  const assignment = {
     "1": "chef",
     "2": "nodashii",
     "3": "empath",
     "4": "monk",
     "5": "soldier",
   };
+
   const roles = Object.values(assignment);
   const state = createGame(5);
   state.script = {
@@ -1320,12 +1433,14 @@ test("the real Monk step reconciles the No Dashii poison, which resumes at dawn 
   state.setup.roles = roles.slice();
   state.phase = "night";
   state.night.number = 2;
+
   for (const [id, roleId] of Object.entries(assignment)) {
     const player = state.players[id];
     player.roleId = roleId;
     player.shownRoleId = roleId;
     player.team = roleTeam(roleId) === "demon" ? "evil" : "good";
   }
+
   state.night.queue = buildMixedNightQueue(state);
   const monk = state.night.queue.find((step) => step.roleId === "monk");
   assert.ok(monk);
@@ -1353,7 +1468,7 @@ test("the real Monk step reconciles the No Dashii poison, which resumes at dawn 
 });
 
 test("the real Monk step suspends the Vigormortis standing poison and dawn restores it (MIXED-PROTECTION-04)", () => {
-  const assignment: Record<string, RoleId> = {
+  const assignment = {
     "1": "chef",
     "2": "artist",
     "3": "witch",
@@ -1362,6 +1477,7 @@ test("the real Monk step suspends the Vigormortis standing poison and dawn resto
     "6": "clockmaker",
     "7": "sage",
   };
+
   const roles = Object.values(assignment);
   const state = createGame(7);
   state.script = {
@@ -1376,12 +1492,14 @@ test("the real Monk step suspends the Vigormortis standing poison and dawn resto
   state.setup.roles = roles.slice();
   state.phase = "night";
   state.night.number = 3;
+
   for (const [id, roleId] of Object.entries(assignment)) {
     const player = state.players[id];
     player.roleId = roleId;
     player.shownRoleId = roleId;
     player.team = roleTeam(roleId) === "minion" || roleTeam(roleId) === "demon" ? "evil" : "good";
   }
+
   const death = kill(
     state,
     "3",
@@ -1390,6 +1508,7 @@ test("the real Monk step suspends the Vigormortis standing poison and dawn resto
     { demon: true, ability: "vigormortis", attackerId: "5" },
     systemPorts,
   );
+
   assert.ok(death, "the dead Minion is recorded");
   state.effects.push({
     id: "eff-vigormortis-3-2",
@@ -1401,7 +1520,7 @@ test("the real Monk step suspends the Vigormortis standing poison and dawn resto
     start: { phase: "night" as const, number: 2 },
     expires: null,
     active: true,
-  } as Effect);
+  });
   state.night.queue = buildMixedNightQueue(state);
   const at = { phase: "night" as const, number: 3 };
   const poison = state.effects.find((effect) => effect.vigormortis === true)!;
@@ -1559,12 +1678,14 @@ test("a journal recorded before the Pukka protection lifecycle identity keeps it
     const at = { phase: "night" as const, number: 3 };
     const monk = state.night.queue.find((step) => step.roleId === "monk");
     assert.ok(monk);
+
     const completed = applyCommand(state, {
       id: "legacy-pukka-monk-" + version,
       type: "completeNightStep",
       payload: { key: monk.key, targetIds: ["3"] },
       rulesetVersion: version,
     });
+
     assert.equal(completed.status, "allowed", JSON.stringify(completed));
     assert.equal(
       isImpaired(state, "3", at),
@@ -1587,15 +1708,17 @@ test("journals recorded before the demon-protection identity keep their old guar
     start: at,
     expires: { phase: "night", number: 3 },
     active: true,
-  } as Effect);
+  });
   const pukkaStep = pukkaState.night.queue.find((step) => step.roleId === "pukka");
   assert.ok(pukkaStep);
+
   const legacyPukka = applyCommand(pukkaState, {
     id: "legacy-pukka-protected",
     type: "completeNightStep",
     payload: { key: pukkaStep.key, targetIds: ["3"] },
     rulesetVersion: HARPY_MADNESS_RULESET_VERSION,
   });
+
   assert.equal(legacyPukka.status, "allowed", JSON.stringify(legacyPukka));
   assert.equal(isImpaired(pukkaState, "3", at), true, "the old journal's poison still lands");
 
@@ -1611,7 +1734,7 @@ test("journals recorded before the demon-protection identity keep their old guar
     start: at,
     expires: { phase: "night", number: 3 },
     active: true,
-  } as Effect);
+  });
   reconcileNoDashiiPoison(nodashiiState, HARPY_MADNESS_RULESET_VERSION);
   assert.equal(isImpaired(nodashiiState, "1", at), false, "the old safety kept the seat healthy");
   reconcileNoDashiiPoison(nodashiiState);
@@ -1620,9 +1743,11 @@ test("journals recorded before the demon-protection identity keep their old guar
   // Vigormortis at the old identity ignored protection for its poison choices
   // and its standing poison.
   const vigormortisState = mixedVigormortisState("empath");
+
   const vigormortisStep = vigormortisState.night.queue.find(
     (step) => step.roleId === "vigormortis",
   );
+
   assert.ok(vigormortisStep);
   vigormortisState.effects.push({
     id: "eff-monk-clockmaker",
@@ -1632,17 +1757,21 @@ test("journals recorded before the demon-protection identity keep their old guar
     start: at,
     expires: { phase: "night", number: 3 },
     active: true,
-  } as Effect);
+  });
+
   const legacyOutcome = applyCommand(vigormortisState, {
     id: "legacy-vigormortis-protected",
     type: "completeNightStep",
     payload: { key: vigormortisStep.key, targetIds: ["4"], deathIds: ["4"], poisonId: "6" },
     rulesetVersion: HARPY_MADNESS_RULESET_VERSION,
   });
+
   assert.equal(legacyOutcome.status, "allowed", JSON.stringify(legacyOutcome));
+
   const legacyPoison = vigormortisState.effects.find(
     (effect) => effect.vigormortis === true && effect.targetId === "6",
   );
+
   assert.ok(legacyPoison, "the old Vigormortis choice ignored protection");
   reconcileVigormortisPoison(vigormortisState, HARPY_MADNESS_RULESET_VERSION);
   assert.equal(legacyPoison.active, true, "the old standing poison ignored protection");
@@ -1685,7 +1814,7 @@ test("the No Dashii poison ignores the Innkeeper's death-only safety", () => {
     start: at,
     expires: { phase: "night", number: 3 },
     active: true,
-  } as Effect);
+  });
   reconcileNoDashiiPoison(state);
   assert.equal(isImpaired(state, "1", at), true, "the Innkeeper cannot prevent the poison");
   assert.equal(isImpaired(state, "5", at), true, "the other Townsfolk neighbor is poisoned too");
@@ -1703,7 +1832,8 @@ test("a living Vortox wins a mixed day with no execution (MIXED-VICTORY-01)", ()
 
 test("a mixed Mastermind execution arms the extra day (MIXED-VICTORY-02)", () => {
   const roles: RoleId[] = ["mastermind", "imp", "chef", "empath", "soldier", "monk", "clockmaker"];
-  const assignment: Record<string, RoleId> = {
+
+  const assignment = {
     "1": "mastermind",
     "2": "imp",
     "3": "chef",
@@ -1712,6 +1842,7 @@ test("a mixed Mastermind execution arms the extra day (MIXED-VICTORY-02)", () =>
     "6": "monk",
     "7": "clockmaker",
   };
+
   const state = createGame(7);
   state.script = {
     id: "custom-mixed-mastermind",
@@ -1725,12 +1856,14 @@ test("a mixed Mastermind execution arms the extra day (MIXED-VICTORY-02)", () =>
   state.setup.roles = roles.slice();
   state.phase = "day";
   state.day.number = 2;
+
   for (const [id, roleId] of Object.entries(assignment)) {
     const player = state.players[id];
     player.roleId = roleId;
     player.shownRoleId = roleId;
     player.team = roleTeam(roleId) === "minion" || roleTeam(roleId) === "demon" ? "evil" : "good";
   }
+
   const death = kill(state, "2", "execution", dayAt(state), {});
   state.day.execution = {
     playerId: "2",
@@ -1788,6 +1921,7 @@ test("a mixed pool applies the shared Demon-dead and two-alive win checks (MIXED
   assert.equal(good?.reason, "demon-dead");
 
   const twoAlive = startMixedGame().state;
+
   for (const id of ["1", "2", "3", "4", "5"]) twoAlive.players[id].alive = false;
   const evil = checkWin(twoAlive);
   assert.equal(evil?.team, "evil");
@@ -1796,7 +1930,8 @@ test("a mixed pool applies the shared Demon-dead and two-alive win checks (MIXED
 
 test("a mixed Barber swaps a TB and an S&V character (MIXED-TRANSFORM-01)", () => {
   const roles: RoleId[] = ["chef", "barber", "clockmaker", "monk", "soldier", "imp", "poisoner"];
-  const assignment: Record<string, RoleId> = {
+
+  const assignment = {
     "1": "chef",
     "2": "barber",
     "3": "clockmaker",
@@ -1805,6 +1940,7 @@ test("a mixed Barber swaps a TB and an S&V character (MIXED-TRANSFORM-01)", () =
     "6": "imp",
     "7": "poisoner",
   };
+
   const state = createGame(7);
   state.script = {
     id: "custom-mixed-barber",
@@ -1818,12 +1954,14 @@ test("a mixed Barber swaps a TB and an S&V character (MIXED-TRANSFORM-01)", () =
   state.setup.roles = roles.slice();
   state.phase = "night";
   state.night.number = 2;
+
   for (const [id, roleId] of Object.entries(assignment)) {
     const player = state.players[id];
     player.roleId = roleId;
     player.shownRoleId = roleId;
     player.team = roleTeam(roleId) === "minion" || roleTeam(roleId) === "demon" ? "evil" : "good";
   }
+
   state.night.queue = buildMixedNightQueue(state);
   assert.ok(
     kill(
@@ -1863,18 +2001,23 @@ test("a definition-only mixed script sets up, wakes, saves and replays (MIXED-DE
       "undertaker",
     ],
   };
+
   const state = createGame(8);
   const runtime = createRuntime();
   let sent = 0;
-  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+
+  const run = (type: Command["type"], payload: ExternalRecord = {}) => {
     const result = applyCommand(
       state,
-      { id: "definition-" + ++sent, type, payload, at: AT } as Command,
+      { id: "definition-" + ++sent, type, payload, at: AT },
       runtime,
     );
+
     assert.equal(result.status, "allowed", type + ": " + JSON.stringify(result));
+
     return result;
   };
+
   run("bagUpdate", {
     patch: {
       script,
@@ -1923,9 +2066,11 @@ test("a definition-only mixed script sets up, wakes, saves and replays (MIXED-DE
   assert.equal(importGame(exported).ok, true);
   const replayed = replay(state.journal, runtime);
   assert.equal(replayed.ok, true, JSON.stringify(replayed));
+
   if (replayed.ok) {
     assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
   }
+
   assert.ok(
     scriptCompatibility(script).interactions.some(
       (entry) => entry.id === "jinx:recluse+sage" && entry.status === "verified",
@@ -1951,9 +2096,11 @@ test("the script composition selects the night path, not the edition label (MIXE
   });
   state.phase = "night";
   state.night.number = 1;
+
   const roleOrder = buildNightQueue(state)
     .flatMap((step) => (step.roleId ? [step.roleId] : []))
     .filter((id) => id === "poisoner" || id === "empath" || id === "butler");
+
   assert.deepEqual(
     roleOrder,
     ["poisoner", "empath", "butler"],
@@ -1966,13 +2113,15 @@ test("the script composition selects the night path, not the edition label (MIXE
 // silently loses a card the pinned rules require (Godfather r3279).
 function mixedGodfatherState() {
   const roles: RoleId[] = ["godfather", "clockmaker", "oracle", "sweetheart", "imp"];
-  const assignment: Record<string, RoleId> = {
+
+  const assignment = {
     "1": "godfather",
     "2": "clockmaker",
     "3": "oracle",
     "4": "sweetheart",
     "5": "imp",
   };
+
   const state = createGame(5);
   state.script = {
     id: "custom-mixed-godfather",
@@ -1987,13 +2136,16 @@ function mixedGodfatherState() {
   state.setup.bluffs = [];
   state.phase = "night";
   state.night.number = 1;
+
   for (const [id, roleId] of Object.entries(assignment)) {
     const player = state.players[id];
     player.roleId = roleId;
     player.shownRoleId = roleId;
     player.team = roleTeam(roleId) === "minion" || roleTeam(roleId) === "demon" ? "evil" : "good";
   }
+
   state.night.queue = buildMixedNightQueue(state);
+
   return state;
 }
 
@@ -2052,8 +2204,10 @@ test("a mixed-script Seamstress ignores the registration of an impaired registra
     7: "spy",
     8: "imp",
   } as const;
+
   const roles = Object.values(assignment);
   const bluffs = ["savant", "sage", "oracle"] as const;
+
   const script: Script = {
     id: "custom-seamstress-impaired-proof",
     name: "Seamstress impaired registration proof",
@@ -2061,22 +2215,27 @@ test("a mixed-script Seamstress ignores the registration of an impaired registra
     source: "file",
     roles: [...roles, ...bluffs],
   };
+
   const build = (poisonRecluse: boolean): GameState => {
     const state = createGame(8);
     let sent = 0;
-    const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+
+    const run = (type: Command["type"], payload: ExternalRecord = {}) => {
       const apply = applyCommand(state, {
         id: "impaired-" + ++sent,
         type,
         payload,
         at: AT,
-      } as Command);
+      });
+
       assert.equal(apply.status, "allowed", JSON.stringify(apply));
     };
+
     run("bagUpdate", {
       patch: { script, count: 8, resetRoster: true, roles, bluffs: [...bluffs] },
     });
     run("startGame", { options: { assignment } });
+
     if (poisonRecluse) {
       state.effects.push({
         id: "recluse-poison",
@@ -2088,41 +2247,52 @@ test("a mixed-script Seamstress ignores the registration of an impaired registra
         active: true,
       });
     }
+
     return state;
   };
+
   const stepOf = (state: GameState) => {
     const step = state.night.queue.find((entry) => entry.roleId === "seamstress");
     assert.ok(step);
+
     return step;
   };
 
   const healthy = build(false);
+
   const healthyInfo = infoForStep(healthy, stepOf(healthy), {
     targetIds: ["6", "2"],
     registrations: { 6: "evil" },
   });
+
   assert.equal(healthyInfo.value, false, "a healthy Recluse registers as evil");
 
   const impaired = build(true);
   const impairedStep = stepOf(impaired);
   assert.equal(isImpaired(impaired, "6"), true);
+
   const impairedInfo = infoForStep(impaired, impairedStep, {
     targetIds: ["6", "2"],
     registrations: { 6: "evil" },
   });
+
   assert.equal(impairedInfo.value, true, "the impaired Recluse keeps its printed good alignment");
+
   const rejected = applyCommand(impaired, {
     id: "impaired-registration",
     type: "completeNightStep",
     payload: { key: impairedStep.key, targetIds: ["6", "2"], registrations: { 6: "evil" } },
-  } as Command);
+  });
+
   assert.equal(rejected.status, "rejected");
   assert.equal(rejected.status === "rejected" ? rejected.errorCode : null, "error.67");
+
   const accepted = applyCommand(impaired, {
     id: "impaired-no-registration",
     type: "completeNightStep",
     payload: { key: impairedStep.key, targetIds: ["6", "2"] },
-  } as Command);
+  });
+
   assert.equal(accepted.status, "allowed", JSON.stringify(accepted));
   assert.equal(
     impaired.night.queue.find((entry) => entry.key === impairedStep.key)?.given?.value,
@@ -2147,8 +2317,10 @@ test("a mixed-script Seamstress compares registered alignments for this answer (
       7: "spy",
       8: "imp",
     } as const;
+
     const roles = Object.values(assignment);
     const bluffs = ["savant", "sage", "oracle"] as const;
+
     const script: Script = {
       id: "custom-seamstress-proof",
       name: "Seamstress registration proof",
@@ -2156,18 +2328,25 @@ test("a mixed-script Seamstress compares registered alignments for this answer (
       source: "file",
       roles: [...roles, ...bluffs],
     };
+
     const state = createGame(8);
-    const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
-      const apply = applyCommand(state, {
+
+    const run = (type: Command["type"], payload: ExternalRecord = {}) => {
+      const command: Command = {
         id: "registrant-" + type,
         type,
         payload,
         at: AT,
-        ...(type === "completeNightStep" && version ? { rulesetVersion: version } : {}),
-      } as Command);
+      };
+
+      if (type === "completeNightStep" && version) command.rulesetVersion = version;
+      const apply = applyCommand(state, command);
+
       assert.equal(apply.status, "allowed", JSON.stringify(apply));
+
       return apply;
     };
+
     run("bagUpdate", {
       patch: { script, count: 8, resetRoster: true, roles, bluffs: [...bluffs] },
     });
@@ -2177,24 +2356,27 @@ test("a mixed-script Seamstress compares registered alignments for this answer (
     assert.ok(step);
     const targetIds = [target, "2"];
     const registrations = registration ? { [target]: registration } : {};
+
     const info = infoForStep(
       state,
       step,
       { targetIds, registrations },
       { ...systemPorts, rulesetVersion: version },
     );
+
     assert.equal(info.kind, "yes-no");
     assert.equal(info.value, same);
     run("completeNightStep", { key: step.key, targetIds, registrations });
     assert.equal(state.night.queue.find((entry) => entry.key === step.key)?.given?.value, same);
     const restored = importGame(exportGame(state));
+
     if (!restored.ok) assert.fail(restored.error);
     assert.deepEqual(canonicalState(restored.state), canonicalState(state));
   }
 });
 
 test("a dealt Vortox hides a foreign information answer and asks the host (SNV-VORTOX-02)", () => {
-  const assignment: Record<string, RoleId> = {
+  const assignment = {
     "1": "chambermaid",
     "2": "chef",
     "3": "soldier",
@@ -2203,7 +2385,9 @@ test("a dealt Vortox hides a foreign information answer and asks the host (SNV-V
     "6": "fortuneteller",
     "7": "vortox",
   };
+
   const bluffs: RoleId[] = ["ravenkeeper", "oracle", "sage"];
+
   const { state } = startMixedGame(
     {
       id: "custom-mixed-vortox-info",
@@ -2215,12 +2399,15 @@ test("a dealt Vortox hides a foreign information answer and asks the host (SNV-V
     assignment,
     bluffs,
   );
+
   const step = state.night.queue.find((entry) => entry.roleId === "chambermaid");
   assert.ok(step);
+
   const truth = moduleInfoForStep(state, roleModule("chambermaid"), step, {
     targetIds: ["2", "3"],
   });
-  assert.equal(typeof truth?.value, "number", "the role still computes its own answer");
+
+  assert.ok(isNumber(truth?.value), "the role still computes its own answer");
   const info = infoForStep(state, step, { targetIds: ["2", "3"] });
   assert.equal(info.needsChoice, true);
   assert.equal(info.value, undefined, "the true count is not stored as the answer");
@@ -2230,7 +2417,7 @@ test("a dealt Vortox hides a foreign information answer and asks the host (SNV-V
 });
 
 test("a Vortox the Pit-Hag creates during play hides the next information answer (SNV-VORTOX-02)", () => {
-  const assignment: Record<string, RoleId> = {
+  const assignment = {
     "1": "chambermaid",
     "2": "soldier",
     "3": "monk",
@@ -2239,6 +2426,7 @@ test("a Vortox the Pit-Hag creates during play hides the next information answer
     "6": "imp",
     "7": "recluse",
   };
+
   const state = createGame(7);
   state.script = {
     id: "custom-mixed-pithag-vortox",
@@ -2252,18 +2440,20 @@ test("a Vortox the Pit-Hag creates during play hides the next information answer
   state.setup.roles = Object.values(assignment);
   state.phase = "night";
   state.night.number = 2;
+
   for (const [id, roleId] of Object.entries(assignment)) {
     const player = state.players[id];
     player.roleId = roleId;
     player.shownRoleId = roleId;
     player.team = roleTeam(roleId) === "minion" || roleTeam(roleId) === "demon" ? "evil" : "good";
   }
+
   state.night.queue = buildMixedNightQueue(state);
   const chambermaid = state.night.queue.find((entry) => entry.roleId === "chambermaid");
   assert.ok(chambermaid);
   const before = infoForStep(state, chambermaid, { targetIds: ["2", "3"] });
   assert.equal(before.needsChoice, false, "no Vortox in play yet");
-  assert.equal(typeof before.value, "number");
+  assert.ok(isNumber(before.value));
 
   const pithag = state.night.queue.find((entry) => entry.roleId === "pithag");
   assert.ok(pithag);
@@ -2279,7 +2469,7 @@ test("a Vortox the Pit-Hag creates during play hides the next information answer
 });
 
 test("a Sects & Violets information role keeps its own Vortox answer (SNV-VORTOX-02)", () => {
-  const assignment: Record<string, RoleId> = {
+  const assignment = {
     "1": "clockmaker",
     "2": "soldier",
     "3": "monk",
@@ -2288,6 +2478,7 @@ test("a Sects & Violets information role keeps its own Vortox answer (SNV-VORTOX
     "6": "recluse",
     "7": "savant",
   };
+
   const state = createGame(7);
   state.script = {
     id: "custom-snv-vortox",
@@ -2301,18 +2492,20 @@ test("a Sects & Violets information role keeps its own Vortox answer (SNV-VORTOX
   state.setup.roles = Object.values(assignment);
   state.phase = "night";
   state.night.number = 1;
+
   for (const [id, roleId] of Object.entries(assignment)) {
     const player = state.players[id];
     player.roleId = roleId;
     player.shownRoleId = roleId;
     player.team = roleTeam(roleId) === "minion" || roleTeam(roleId) === "demon" ? "evil" : "good";
   }
+
   state.night.queue = buildSvNightQueue(state);
   const clockmaker = state.night.queue.find((entry) => entry.roleId === "clockmaker");
   assert.ok(clockmaker);
   const info = infoForStep(state, clockmaker);
   assert.equal(info.needsChoice, true);
-  assert.equal(typeof info.value, "number", "the SV path keeps the computed distance");
+  assert.ok(isNumber(info.value), "the SV path keeps the computed distance");
   assert.equal(info.falsifiedSuffix, true);
   assert.equal(info.options!.includes(info.value), false, "the true distance is not offered");
 });
@@ -2335,18 +2528,21 @@ function mixedInfoState(
   state.setup.roles = Object.values(assignment);
   state.phase = "night";
   state.night.number = night;
+
   for (const [id, roleId] of Object.entries(assignment)) {
     const player = state.players[id];
     player.roleId = roleId;
     player.shownRoleId = roleId;
     player.team = roleTeam(roleId) === "minion" || roleTeam(roleId) === "demon" ? "evil" : "good";
   }
+
   state.night.queue = buildMixedNightQueue(state);
+
   return state;
 }
 
 test("every numeric information path names values when it asks the host", () => {
-  const assignment: Record<string, RoleId> = {
+  const assignment = {
     "1": "chambermaid",
     "2": "chef",
     "3": "clockmaker",
@@ -2356,6 +2552,7 @@ test("every numeric information path names values when it asks the host", () => 
     "7": "soldier",
     "8": "poisoner",
   };
+
   for (const id of [
     "chambermaid",
     "chef",
@@ -2365,6 +2562,7 @@ test("every numeric information path names values when it asks the host", () => 
     "oracle",
   ] as const) {
     const state = mixedInfoState(assignment, id === "oracle" ? 2 : 1);
+
     const step: NightStep = {
       key: "n1-1-" + id,
       kind: "night",
@@ -2372,6 +2570,7 @@ test("every numeric information path names values when it asks the host", () => 
       actorId: "1",
       targetIds: ["2", "3"],
     };
+
     const info = moduleInfoForStep(
       state,
       roleModule(id),
@@ -2380,6 +2579,7 @@ test("every numeric information path names values when it asks the host", () => 
       systemPorts,
       true,
     );
+
     assert.equal(info?.kind, "number", id + " answers with a number");
     assert.equal(info?.needsChoice, true, id + " asks the host");
     assert.ok((info?.options?.length ?? 0) > 0, id + " names at least one possible value");
@@ -2395,12 +2595,14 @@ test("every numeric information path names values when it asks the host", () => 
     expires: null,
     active: true,
   });
+
   const juggler = svInfoForStep(
     jugglerState,
     { key: "n1-1-juggler", kind: "night", roleId: "juggler", actorId: "1", sv: true },
     {},
     RULESET_VERSION,
   );
+
   assert.equal(juggler.kind, "number");
   assert.equal(juggler.needsChoice, true);
   assert.ok(juggler.options!.length > 0, "the Juggler names at least one possible value");
@@ -2419,6 +2621,7 @@ test("every numeric information path names values when it asks the host", () => 
       },
       1,
     );
+
     state.effects.push({
       id: "test-poison-" + id,
       kind: "poison",
@@ -2428,19 +2631,21 @@ test("every numeric information path names values when it asks the host", () => 
       expires: null,
       active: true,
     });
+
     const info = svInfoForStep(
       state,
       { key: "n1-1-" + id, kind: "night", roleId: id, actorId: "1", sv: true },
       {},
       RULESET_VERSION,
     );
+
     assert.equal(info.needsChoice, true, id + " asks the host when impaired");
     assert.ok(info.options!.length > 0, id + " names at least one possible value");
   }
 });
 
 test("a Vortox false pair never names a character a chosen player has (SNV-VORTOX-02)", () => {
-  const assignment: Record<string, RoleId> = {
+  const assignment = {
     "1": "washerwoman",
     "2": "chef",
     "3": "soldier",
@@ -2449,6 +2654,7 @@ test("a Vortox false pair never names a character a chosen player has (SNV-VORTO
     "6": "poisoner",
     "7": "vortox",
   };
+
   const state = mixedInfoState(assignment, 1);
   state.setup.info.washerwoman = { roleId: "chef", pair: ["2", "3"], matchIndex: 0 };
   const step = state.night.queue.find((entry) => entry.roleId === "washerwoman");
@@ -2460,19 +2666,23 @@ test("a Vortox false pair never names a character a chosen player has (SNV-VORTO
   assert.deepEqual(info.pair, [], "the host picks the false pair");
   assert.ok(info.options!.includes("soldier"), "a false character is offered");
   assert.equal(info.options!.includes("chef"), false, "the prepared character is not offered");
+
   const truthful = completeStep(state, step.key, {
     given: { kind: "one-of-two", roleId: "soldier", pair: ["2", "3"], needsChoice: false },
   });
+
   assert.equal(truthful.ok, false, "the second player holds the soldier");
   assert.equal("errorCode" in truthful ? truthful.errorCode : null, "error.66");
+
   const falsified = completeStep(state, step.key, {
     given: { kind: "one-of-two", roleId: "soldier", pair: ["2", "4"], needsChoice: false },
   });
+
   assert.equal(falsified.ok, true, JSON.stringify(falsified));
 });
 
 test("a Vortox character answer never names the real character (SNV-VORTOX-02)", () => {
-  const assignment: Record<string, RoleId> = {
+  const assignment = {
     "1": "undertaker",
     "2": "chef",
     "3": "soldier",
@@ -2481,6 +2691,7 @@ test("a Vortox character answer never names the real character (SNV-VORTOX-02)",
     "6": "poisoner",
     "7": "vortox",
   };
+
   const state = mixedInfoState(assignment, 2);
   state.deaths.push({
     id: "execution-1",
@@ -2503,14 +2714,16 @@ test("a Vortox character answer never names the real character (SNV-VORTOX-02)",
   assert.ok(info.options!.includes("soldier"));
   const honest = completeStep(state, step.key, { given: { kind: "character", roleId: "chef" } });
   assert.equal(honest.ok, false, "the real character is not a legal answer");
+
   const falsified = completeStep(state, step.key, {
     given: { kind: "character", roleId: "soldier" },
   });
+
   assert.equal(falsified.ok, true, JSON.stringify(falsified));
 });
 
 test("a dead Vortox gives true information again (SNV-VORTOX-02)", () => {
-  const assignment: Record<string, RoleId> = {
+  const assignment = {
     "1": "chambermaid",
     "2": "chef",
     "3": "soldier",
@@ -2519,6 +2732,7 @@ test("a dead Vortox gives true information again (SNV-VORTOX-02)", () => {
     "6": "fortuneteller",
     "7": "vortox",
   };
+
   const state = mixedInfoState(assignment, 1);
   const step = state.night.queue.find((entry) => entry.roleId === "chambermaid");
   assert.ok(step);
@@ -2528,11 +2742,11 @@ test("a dead Vortox gives true information again (SNV-VORTOX-02)", () => {
   state.players["7"].alive = false;
   const dead = infoForStep(state, step, { targetIds: ["2", "3"] });
   assert.equal(dead.needsChoice, false);
-  assert.equal(typeof dead.value, "number");
+  assert.ok(isNumber(dead.value));
 });
 
 test("a poisoned Vortox gives true information again (SNV-VORTOX-02)", () => {
-  const assignment: Record<string, RoleId> = {
+  const assignment = {
     "1": "chambermaid",
     "2": "chef",
     "3": "soldier",
@@ -2541,6 +2755,7 @@ test("a poisoned Vortox gives true information again (SNV-VORTOX-02)", () => {
     "6": "fortuneteller",
     "7": "vortox",
   };
+
   const state = mixedInfoState(assignment, 1);
   const step = state.night.queue.find((entry) => entry.roleId === "chambermaid");
   assert.ok(step);
@@ -2555,14 +2770,14 @@ test("a poisoned Vortox gives true information again (SNV-VORTOX-02)", () => {
     start: { phase: "night", number: 1 },
     expires: { phase: "night", number: 2 },
     active: true,
-  } as Effect);
+  });
   const poisoned = infoForStep(state, step, { targetIds: ["2", "3"] });
   assert.equal(poisoned.needsChoice, false, "an impaired Vortox does not falsify");
-  assert.equal(typeof poisoned.value, "number");
+  assert.ok(isNumber(poisoned.value));
 });
 
 test("an old mixed Vortox journal still replays and keeps its undo (SNV-VORTOX-02)", () => {
-  const assignment: Record<string, RoleId> = {
+  const assignment = {
     "1": "washerwoman",
     "2": "chef",
     "3": "soldier",
@@ -2571,11 +2786,13 @@ test("an old mixed Vortox journal still replays and keeps its undo (SNV-VORTOX-0
     "6": "poisoner",
     "7": "vortox",
   };
+
   const state = mixedInfoState(assignment, 1);
   state.setup.info.washerwoman = { roleId: "chef", pair: ["2", "3"], matchIndex: 0 };
   const step = state.night.queue.find((entry) => entry.roleId === "washerwoman");
   assert.ok(step);
   const runtime = createRuntime();
+
   const applied = applyCommand(
     state,
     {
@@ -2590,6 +2807,7 @@ test("an old mixed Vortox journal still replays and keeps its undo (SNV-VORTOX-0
     },
     runtime,
   );
+
   assert.equal(applied.status, "allowed", JSON.stringify(applied));
   assert.equal(
     state.journal?.entries.at(-1)?.rulesetVersion,
@@ -2597,13 +2815,14 @@ test("an old mixed Vortox journal still replays and keeps its undo (SNV-VORTOX-0
   );
   const replayed = replay(state.journal, runtime);
   assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+
   if (!replayed.ok) return;
   assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
   assert.equal(journalIntegrity(state), null, "the old journal reproduces its saved state");
 });
 
 test("the current version refuses the truthful answer of an old Vortox journal (SNV-VORTOX-02)", () => {
-  const assignment: Record<string, RoleId> = {
+  const assignment = {
     "1": "washerwoman",
     "2": "chef",
     "3": "soldier",
@@ -2612,11 +2831,13 @@ test("the current version refuses the truthful answer of an old Vortox journal (
     "6": "poisoner",
     "7": "vortox",
   };
+
   const state = mixedInfoState(assignment, 1);
   state.setup.info.washerwoman = { roleId: "chef", pair: ["2", "3"], matchIndex: 0 };
   const step = state.night.queue.find((entry) => entry.roleId === "washerwoman");
   assert.ok(step);
   const runtime = createRuntime();
+
   const withoutGiven = applyCommand(
     state,
     {
@@ -2628,7 +2849,9 @@ test("the current version refuses the truthful answer of an old Vortox journal (
     },
     runtime,
   );
+
   assert.notEqual(withoutGiven.status, "allowed", "the host must answer first");
+
   const truthful = applyCommand(
     state,
     {
@@ -2643,5 +2866,6 @@ test("the current version refuses the truthful answer of an old Vortox journal (
     },
     runtime,
   );
+
   assert.notEqual(truthful.status, "allowed", "the prepared answer is not a legal Vortox answer");
 });

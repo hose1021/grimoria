@@ -3,6 +3,7 @@ import {
   clearCatfishingHolderSetup,
 } from "./catfishing-acquired.ts";
 import type { GameState, RoleId } from "../model/types.ts";
+import { isExternalRecord, isString } from "../model/external.ts";
 
 // Trouble Brewing domain: corrections. No DOM or persistence.
 import { bagCompositionFor, isSnvScript, isSupportedRole, roleTeam } from "../model/rules.ts";
@@ -42,6 +43,7 @@ function queueCorrectedTwinIntroductions(
   const open = (step: GameState["night"]["queue"][number]) => !step.done && !step.skipped;
   state.night.queue = state.night.queue.filter((step) => step.system !== role || !open(step));
   const pair = evilTwinPair(state);
+
   if (!pair || state.night.queue.some((step) => step.roleId === role && open(step))) return;
 
   const next = state.night.queue.findIndex((step) => open(step) && !isRevealStep(step));
@@ -55,18 +57,29 @@ function queueCorrectedTwinIntroductions(
   insertRevealStep(state, role, pair.evil, second, [pair.good.id], version);
 }
 
-function applyManualCorrection(state: GameState, change: unknown, ports: CommandExecutionContext) {
-  const view = (change !== null && typeof change === "object" ? change : {}) as Record<
-    string,
-    unknown
-  >;
+interface CorrectionResult extends ExternalRecord {
+  ok: boolean;
+  errorCode?: string;
+  error?: string;
+}
+
+function applyManualCorrection(
+  state: GameState,
+  change: ExternalValue,
+  ports: CommandExecutionContext,
+): CorrectionResult {
+  const view = isExternalRecord(change) ? change : {};
+
   const reason = String(view.reason || "").trim();
+
   if (!reason) return { ok: false, errorCode: "error.0", error: "Укажите причину ручной правки." };
   const at = nowIso(ports);
-  const player = typeof view.playerId === "string" ? playerById(state, view.playerId) : null;
+  const player = isString(view.playerId) ? playerById(state, view.playerId) : null;
   const record = { at, reason, ...view };
-  const commit = (): { ok: true } => {
+
+  const commit = () => {
     state.corrections.push(record);
+
     return { ok: true };
   };
 
@@ -80,6 +93,7 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
         : view.kind === "alive" && view.value === true && !player.alive
           ? player.roleId
           : null;
+
     if (
       role &&
       Object.values(state.players).some(
@@ -98,6 +112,7 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
   if (view.kind === "alive") {
     if (!player) return { ok: false, errorCode: "error.1", error: "Игрок не найден." };
     const alive = Boolean(view.value);
+
     if (alive && !player.alive) {
       clearWidowPoisonOnRevival(state, player.id, ports.rulesetVersion);
       player.alive = true;
@@ -113,6 +128,7 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
       };
       player.voteToken = true;
     }
+
     addLog(
       state,
       {
@@ -124,13 +140,16 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
       },
       ports,
     );
+
     return commit();
   }
 
   if (view.kind === "role") {
     if (!player) return { ok: false, errorCode: "error.1", error: "Игрок не найден." };
-    const roleId = (typeof view.value === "string" ? view.value : "") as RoleId;
+    // SAFETY: the role value is validated against the script below before use.
+    const roleId = (isString(view.value) ? view.value : "") as RoleId;
     const defined = Boolean(state.script?.characters?.[roleId]);
+
     if (
       !roleId ||
       (!isSupportedRole(roleId) && !defined) ||
@@ -138,11 +157,15 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
     ) {
       return { ok: false, errorCode: "error.2", error: "Неизвестная роль." };
     }
+
     const team = scriptRoleTeam(state.script, roleId);
+
     if (player.roleId !== roleId) {
       clearPersistentAbilityEffects(state, player.id, ports.rulesetVersion);
+
       if (usesNativeCatfishingAcquisition(state, ports.rulesetVersion)) {
         clearCatfishingHolderSetup(state, player, ports.rulesetVersion);
+
         for (const step of state.night.queue) {
           if (step.actorId === player.id && step.acquiredRoleWake && !step.done && !step.skipped) {
             step.done = true;
@@ -150,9 +173,11 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
           }
         }
       }
+
       clearWidowPoison(state, player.id, ports.rulesetVersion);
       cancelAcquiredWidowWake(state, player.id, ports.rulesetVersion);
     }
+
     player.changedFrom = player.roleId;
     player.roleId = roleId;
     player.shownRoleId = roleId;
@@ -171,21 +196,27 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
       },
       ports,
     );
+
     return commit();
   }
 
   if (view.kind === "twin") {
     if (!player) return { ok: false, errorCode: "error.1", error: "Игрок не найден." };
+
     if (!isSnvScript(state.script)) {
       return { ok: false, errorCode: "error.74", error: "Правка Близнецов доступна только в S&V." };
     }
+
     if (player.roleId !== "eviltwin") {
       return { ok: false, errorCode: "error.75", error: "У игрока нет роли Злого Близнеца." };
     }
-    const partner = typeof view.value === "string" ? playerById(state, view.value) : null;
+
+    const partner = isString(view.value) ? playerById(state, view.value) : null;
+
     if (!partner || partner.id === player.id) {
       return { ok: false, errorCode: "error.31", error: "Партнёр не найден." };
     }
+
     if (realTeamOf(partner) === realTeamOf(player)) {
       return {
         ok: false,
@@ -193,21 +224,27 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
         error: "Партнёр должен быть другого мировоззрения.",
       };
     }
+
     const good = realTeamOf(player) === "good" ? player : partner;
     const evil = good.id === player.id ? partner : player;
+
     const changed =
       state.setup.evilTwinGoodPlayerId !== good.id || state.setup.evilTwinPlayerId !== evil.id;
+
     state.setup.evilTwinGoodPlayerId = good.id;
     state.setup.evilTwinPlayerId = evil.id;
     // A mid-game good holder already has the `eviltwin` character, which is not
     // a legal setup good role; the stored player ids are authoritative then.
     const goodRole = good.roleId;
+
     if (goodRole && (roleTeam(goodRole) === "townsfolk" || roleTeam(goodRole) === "outsider")) {
       state.setup.evilTwinGoodId = goodRole;
     }
+
     if (changed && state.phase === "night" && queuesMidgameTwinReveals(ports.rulesetVersion)) {
       queueCorrectedTwinIntroductions(state, player.roleId, ports.rulesetVersion);
     }
+
     addLog(
       state,
       {
@@ -219,15 +256,19 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
       },
       ports,
     );
+
     return commit();
   }
 
   if (view.kind === "shown") {
     if (!player) return { ok: false, errorCode: "error.1", error: "Игрок не найден." };
-    const shown = typeof view.value === "string" ? (view.value as RoleId) : null;
+    // SAFETY: the shown character is validated against the script below before use.
+    const shown = isString(view.value) ? (view.value as RoleId) : null;
+
     if (shown !== null && !(state.script && state.script.roles.includes(shown))) {
       return { ok: false, errorCode: "error.2", error: "Неизвестная роль." };
     }
+
     player.shownRoleId = shown;
     addLog(
       state,
@@ -240,19 +281,23 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
       },
       ports,
     );
+
     return commit();
   }
 
   if (view.kind === "reminder") {
     if (!player) return { ok: false, errorCode: "error.1", error: "Игрок не найден." };
     const text = String(view.value || "").trim();
+
     if (!text) return { ok: false, errorCode: "error.3", error: "Пустое напоминание." };
     player.reminders = Array.isArray(player.reminders) ? player.reminders : [];
+
     if (view.remove) {
       player.reminders = player.reminders.filter((item) => item !== text);
     } else if (!player.reminders.includes(text)) {
       player.reminders.push(text);
     }
+
     addLog(
       state,
       {
@@ -264,12 +309,14 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
       },
       ports,
     );
+
     return commit();
   }
 
   if (view.kind === "effect") {
-    const effectId = typeof view.effectId === "string" ? view.effectId : "";
+    const effectId = isString(view.effectId) ? view.effectId : "";
     const effect = state.effects.find((item) => item.id === effectId);
+
     if (!effect) return { ok: false, errorCode: "error.4", error: "Эффект не найден." };
     effect.active = Boolean(view.value);
     addLog(
@@ -282,6 +329,7 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
       },
       ports,
     );
+
     return commit();
   }
 
@@ -300,6 +348,7 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
       },
       ports,
     );
+
     return commit();
   }
 
@@ -308,15 +357,18 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
 
 export function manualCorrection(
   state: GameState,
-  change: unknown,
+  change: ExternalValue,
   ports: CommandExecutionContext = systemPorts,
-) {
+): CorrectionResult {
   const result = applyManualCorrection(state, change, ports);
+
   if (result && result.ok) {
     reconcileNoDashiiPoison(state, ports.rulesetVersion);
+
     if (reconcilesVigormortisAfterCorrection(ports.rulesetVersion))
       reconcileVigormortisPoison(state, ports.rulesetVersion);
   }
+
   return result;
 }
 

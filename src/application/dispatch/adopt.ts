@@ -8,5 +8,7 @@ import type { DomainOutcome } from "../../core/commands/result.ts";
 export function asDomainOutcome(
   result: ReturnType<typeof import("../../core/engine/index.ts").validateCommand>,
 ): DomainOutcome {
-  return result as unknown as DomainOutcome;
+  // SAFETY: validateCommand and previewCommand return the same status-discriminated
+  // outcome shape as DomainOutcome; the legacy CommandResult type only widens fields.
+  return result as DomainOutcome;
 }

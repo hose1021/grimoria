@@ -10,6 +10,7 @@ test("a player who did not die as the Sage gets no death information (SNV-SAGE-0
   const candidate = state.players["1"]!;
   candidate.alive = false;
   candidate.roleId = "sage";
+  // SAFETY: the role reads only these death fields; the fixture omits the rest.
   state.deaths.push({
     playerId: "1",
     roleId: "clockmaker",

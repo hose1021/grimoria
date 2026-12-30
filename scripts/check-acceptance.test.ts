@@ -12,14 +12,11 @@ const FILE = "src/core/engine/engine.test.ts";
 function row(role: string, revision: string, level: string, names: string[], id: string): string[] {
   const first = `\`${role}\` \`${id}\` [${revision}](https://wiki.example/${role}&oldid=${revision.slice(1)})`;
   const tests = names.map((name) => `\`${FILE}\` "${name}"`).join("; ");
+
   return [first, "rule text", "engine", "host", tests, level];
 }
 
-function doc(
-  role: string,
-  edition: string | null,
-  rules: RuleRow[],
-): { edition: string | null; role: string; rules: RuleRow[] } {
+function doc(role: string, edition: string | null, rules: RuleRow[]) {
   return { role, edition, rules };
 }
 
@@ -77,6 +74,7 @@ test("a verified row whose test carries no identifier fails", () => {
       ]),
     ],
   });
+
   assert.equal(out.length, 1);
   assert.match(out[0], /carries no rule identifier/);
 });
@@ -92,6 +90,7 @@ test("a test that carries an undeclared identifier fails", () => {
       ]),
     ],
   });
+
   assert.equal(out.length, 2);
   assert.match(out.join("\n"), /not declared in the rule documents \(TB-CHEF-01\)/);
   assert.match(out.join("\n"), /none of which carries TB-WASHERWOMAN-01/);
@@ -118,6 +117,7 @@ test("the same identifier declared by two roles fails", () => {
       ]),
     ],
   });
+
   assert.match(out.join("\n"), /TB-WASHERWOMAN-01 is declared in/);
 });
 
@@ -138,6 +138,7 @@ test("a rule whose matrix revision disappeared fails", () => {
       ]),
     ],
   });
+
   assert.equal(out.length, 1);
   assert.match(out[0], /references matrix row r2630, but washerwoman\/registry names r9999/);
 });
@@ -161,6 +162,7 @@ test("a verified row that documents its rule as a host choice fails", () => {
       ]),
     ],
   });
+
   assert.equal(out.length, 2);
   assert.match(out.join("\n"), /TB-WASHERWOMAN-01 is verified in the matrix and host-choice/);
   assert.match(out.join("\n"), /TB-WASHERWOMAN-02 is host-choice in the matrix and verified/);
@@ -184,6 +186,7 @@ test("a role document with a different row count than the matrix fails", () => {
       ]),
     ],
   });
+
   assert.match(out.join("\n"), /lists 1 rules, the matrix has 2 rows/);
 });
 
@@ -204,6 +207,7 @@ test("a role document with the wrong edition fails", () => {
       ]),
     ],
   });
+
   assert.equal(out.length, 1);
   assert.match(out[0], /says edition bmr/);
 });
@@ -217,6 +221,7 @@ Edition: tb
 | --- | --- | --- | --- |
 | TB-CHEF-01 | verified | r2510 | \`${FILE}\` "pairs (TB-CHEF-01)" |
 `);
+
   assert.equal(parsed.edition, "tb");
   assert.deepEqual(parsed.rules, [
     {
@@ -238,11 +243,13 @@ test("a reviewed legacy identifier alias is accepted, an unreviewed one is not",
       "TB-WASHERWOMAN-01",
     ),
   ];
+
   const docs = [
     doc("washerwoman", "tb", [
       { id: "TB-WASHERWOMAN-01", level: "verified", revision: "r2630", citations: [] },
     ]),
   ];
+
   assert.ok(failures({ rows, docs }).join(String.fromCharCode(10)).includes("not declared"));
   assert.deepEqual(
     failures({ rows, docs, aliases: new Map([["TB-CHEF-01", "TB-WASHERWOMAN-01"]]) }),
@@ -287,6 +294,7 @@ test("a cited test that fails is reported by rule and name", () => {
     { file: "scripts/verification/findings.test.ts", name: "F-999 an open finding" },
     parseTapOutcomes(TAP),
   );
+
   assert.match(
     failure ?? "",
     /SYS-EFFECTS-03 cites .* "F-999 an open finding", which does not pass/,
@@ -299,6 +307,7 @@ test("a cited test that did not run is reported by rule and name", () => {
     { file: "scripts/verification/findings.test.ts", name: "F-404 absent" },
     parseTapOutcomes(TAP),
   );
+
   assert.match(failure ?? "", /SYS-EFFECTS-03 cites .* "F-404 absent", which did not run/);
 });
 
@@ -310,6 +319,7 @@ test("the TAP reporter preserves exact hash and literal backslash citation ident
   const ambiguous = String.raw`Catfishing wake (\n)`;
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
+
   const run = spawnSync(
     process.execPath,
     [
@@ -324,6 +334,7 @@ test("the TAP reporter preserves exact hash and literal backslash citation ident
     ],
     { encoding: "utf8", env },
   );
+
   assert.equal(run.status, 1);
   const outcomes = parseTapOutcomes(run.stdout);
   assert.equal(outcomes.get(hash), true);

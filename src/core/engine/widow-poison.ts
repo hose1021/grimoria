@@ -7,6 +7,7 @@ import { clearsWidowPoisonOnAbilityLoss } from "./command-versions.ts";
 // A new Widow's choice must not reactivate an earlier holder's poison.
 export function clearWidowPoison(state: GameState, sourceId: string, version?: string): void {
   if (!clearsWidowPoisonOnAbilityLoss(version)) return;
+
   for (const effect of state.effects) {
     if (effect.widow === true && effect.sourceId === sourceId) effect.active = false;
   }
@@ -34,9 +35,11 @@ export function clearWidowPoisonOnRevival(
   version?: string,
 ): void {
   const manualDeath = state.players[playerId]?.deadAt?.cause === "manual";
+
   const death = [...state.deaths]
     .reverse()
     .find((entry) => !entry.fake && entry.playerId === playerId);
+
   if (manualDeath || !widowAbilityRetainedAtDeath(death))
     clearWidowPoison(state, playerId, version);
 }

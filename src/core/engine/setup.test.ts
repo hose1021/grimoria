@@ -44,16 +44,26 @@ import type { Role, RoleId, Script, ScriptEdition } from "../model/types.ts";
 // Drunk and Lunatic masks, and the script limits. The sources are the pinned
 // wiki revisions named in docs/rules-matrix.md.
 
+type OfficialScriptId = "tb" | "bmr" | "snv";
+
 const COUNTS = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
-const POOLS: Record<string, string[]> = { tb: ALL_ROLES, bmr: BMR_ALL, snv: SNV_ALL };
+
+const POOLS = {
+  tb: ALL_ROLES,
+  bmr: BMR_ALL,
+  snv: SNV_ALL,
+} satisfies Record<OfficialScriptId, string[]>;
+
 const CATALOG: Role[] = [...new Set([...ALL_ROLES, ...BMR_ALL, ...SNV_ALL])].flatMap((id) => {
   const team = roleTeam(id);
+
   return team ? [{ id, name: id, team, edition: "tb" }] : [];
 });
 
-function preset(scriptId: string, count: number, variant = 0) {
+function preset(scriptId: OfficialScriptId, count: number, variant = 0) {
   const bag = presetBag(scriptId, count, variant);
   assert.ok(bag, `${scriptId} ${count}/${variant} has no preset`);
+
   return bag;
 }
 
@@ -61,13 +71,13 @@ function codes(errors: { code: string }[]) {
   return errors.map((error) => error.code);
 }
 
-function presetSetup(scriptId: string, count: number, variant = 0) {
+function presetSetup(scriptId: OfficialScriptId, count: number, variant = 0) {
   const bag = preset(scriptId, count, variant);
   const state = createGame(count);
   state.script = {
     id: scriptId,
     name: scriptId,
-    edition: scriptId as ScriptEdition,
+    edition: scriptId,
     source: "official",
     roles: POOLS[scriptId].slice(),
   };
@@ -83,14 +93,16 @@ function presetSetup(scriptId: string, count: number, variant = 0) {
     assignment[id] = bag.roles[index];
     state.players[id].name = "P" + id;
   });
+
   return { state, bag, assignment };
 }
 
-function dealPreset(scriptId: string, count: number, variant = 0) {
+function dealPreset(scriptId: OfficialScriptId, count: number, variant = 0) {
   const { state, bag, assignment } = presetSetup(scriptId, count, variant);
   assert.deepEqual(setupErrors(state), [], `${scriptId} ${count}/${variant}`);
   const result = dealGame(state, { assignment });
   assert.equal(result.ok, true, JSON.stringify(result));
+
   return { state, bag };
 }
 
@@ -118,6 +130,7 @@ function tbSetup(roles: RoleId[], masks: { drunkShownId?: RoleId } = {}) {
     assignment[id] = roles[index]!;
     state.players[id].name = "P" + id;
   });
+
   return { state, assignment };
 }
 
@@ -126,11 +139,12 @@ function tbGame(roles: RoleId[], masks: { drunkShownId?: RoleId } = {}) {
   assert.deepEqual(setupErrors(state), [], JSON.stringify(setupErrors(state)));
   const result = dealGame(state, { assignment });
   assert.equal(result.ok, true, JSON.stringify(result));
+
   return state;
 }
 
 test("every player count from 5 to 15 has a legal bag in every official scenario", () => {
-  for (const scriptId of ["tb", "bmr", "snv"]) {
+  for (const scriptId of ["tb", "bmr", "snv"] as const) {
     for (const count of COUNTS) {
       for (let variant = 0; variant < 3; variant += 1) {
         const bag = preset(scriptId, count, variant);
@@ -139,6 +153,7 @@ test("every player count from 5 to 15 has a legal bag in every official scenario
         assert.equal(new Set(bag.roles).size, count);
         assert.equal(bag.bluffs.length, requiredBluffs(count));
         const got = { townsfolk: 0, outsider: 0, minion: 0, demon: 0 };
+
         for (const id of bag.roles) got[roleTeam(id)!] += 1;
         assert.deepEqual(got, compositionFor(count, bag.roles), `${scriptId} ${count}/${variant}`);
       }
@@ -188,11 +203,13 @@ test("each setup modifier shifts the composition like its official source", () =
       expected: { townsfolk: 6, outsider: 0, minion: 1, demon: 1 },
     },
   ];
+
   for (const { role, count, expected } of cases) {
     assert.deepEqual(compositionFor(count, [role]), expected, role + " at " + count);
     const total = Object.values(expected).reduce((sum, value) => sum + value, 0);
     assert.equal(total, count, role + " keeps the player count");
   }
+
   assert.deepEqual(compositionFor(8, ["godfather"], -1), {
     townsfolk: 6,
     outsider: 0,
@@ -205,6 +222,7 @@ test("an impossible modifier choice is rejected with its reason", () => {
   const bmr = preset("bmr", 7, 2);
   assert.ok(bmr.roles.includes("godfather"));
   assert.equal(COMPOSITION[7][1], 0);
+
   const godfather = bagErrors({
     count: 7,
     roles: bmr.roles,
@@ -214,6 +232,7 @@ test("an impossible modifier choice is rejected with its reason", () => {
     pool: BMR_ALL,
     godfatherOutsider: -1,
   });
+
   assert.ok(codes(godfather).includes("godfather-minus"), JSON.stringify(godfather));
 
   // The Vigormortis removes an Outsider only when the base composition has
@@ -233,6 +252,7 @@ test("an impossible modifier choice is rejected with its reason", () => {
     bluffs: ["oracle", "philosopher", "seamstress"],
     pool: SNV_ALL,
   });
+
   assert.deepEqual(vigormortis, [], JSON.stringify(codes(vigormortis)));
 });
 
@@ -241,6 +261,7 @@ test("illegal bags are rejected with a stable reason", () => {
   const tb8 = preset("tb", 8, 2);
   assert.ok(tb8.roles.includes("drunk"));
   const base = { count: 7, roles: tb7.roles, bluffs: tb7.bluffs, pool: ALL_ROLES };
+
   const check = (overrides: Partial<Parameters<typeof bagErrors>[0]>, code: string) => {
     const errors = bagErrors({ ...base, ...overrides });
     assert.ok(codes(errors).includes(code), `${code}: ${JSON.stringify(codes(errors))}`);
@@ -271,10 +292,12 @@ test("illegal bags are rejected with a stable reason", () => {
     bluffs: tb8.bluffs,
     pool: ALL_ROLES,
   };
+
   const drunkCheck = (overrides: Partial<Parameters<typeof bagErrors>[0]>, code: string) => {
     const errors = bagErrors({ ...drunkBase, ...overrides });
     assert.ok(codes(errors).includes(code), `${code}: ${JSON.stringify(codes(errors))}`);
   };
+
   drunkCheck({ drunkShownId: null }, "drunk-shown");
   drunkCheck({ drunkShownId: "butler" }, "drunk-team");
   drunkCheck({ drunkShownId: "chef" }, "drunk-inplay");
@@ -285,6 +308,7 @@ test("illegal bags are rejected with a stable reason", () => {
 
   const bmr7 = preset("bmr", 7, 2);
   assert.ok(bmr7.roles.includes("lunatic"));
+
   const lunaticBase = {
     count: 7,
     roles: bmr7.roles,
@@ -292,10 +316,12 @@ test("illegal bags are rejected with a stable reason", () => {
     drunkShownId: bmr7.drunkShownId,
     pool: BMR_ALL,
   };
+
   const lunaticCheck = (overrides: Partial<Parameters<typeof bagErrors>[0]>, code: string) => {
     const errors = bagErrors({ ...lunaticBase, ...overrides });
     assert.ok(codes(errors).includes(code), `${code}: ${JSON.stringify(codes(errors))}`);
   };
+
   lunaticCheck({ lunaticShownId: null }, "lunatic-shown");
   lunaticCheck({ lunaticShownId: "chambermaid" }, "lunatic-team");
   lunaticCheck(
@@ -318,6 +344,7 @@ test("illegal bags are rejected with a stable reason", () => {
 test("the Drunk and Lunatic masks never become bluffs or public information (TB-DRUNK-01)", () => {
   const tb = preset("tb", 8, 2);
   assert.equal(roleTeam(tb.drunkShownId!), "townsfolk");
+
   const drunkBluff = bagErrors({
     count: 8,
     roles: tb.roles,
@@ -325,10 +352,12 @@ test("the Drunk and Lunatic masks never become bluffs or public information (TB-
     drunkShownId: tb.drunkShownId,
     pool: ALL_ROLES,
   });
+
   assert.ok(codes(drunkBluff).includes("bluffs-drunk"));
 
   const bmr = preset("bmr", 7, 2);
   assert.equal(roleTeam(bmr.lunaticShownId!), "demon");
+
   const lunaticBluff = bagErrors({
     count: 7,
     roles: bmr.roles,
@@ -336,6 +365,7 @@ test("the Drunk and Lunatic masks never become bluffs or public information (TB-
     lunaticShownId: bmr.lunaticShownId,
     pool: BMR_ALL,
   });
+
   assert.ok(codes(lunaticBluff).includes("bluffs-lunatic"), JSON.stringify(lunaticBluff));
 
   const drunkGame = dealPreset("tb", 8, 2);
@@ -348,9 +378,11 @@ test("the Drunk and Lunatic masks never become bluffs or public information (TB-
   assert.equal(drunkPublic.includes(drunkGame.bag.drunkShownId!), false);
 
   const lunaticGame = dealPreset("bmr", 7, 2);
+
   const lunatic = lunaticGame.state.order.find(
     (id) => lunaticGame.state.players[id].roleId === "lunatic",
   );
+
   assert.ok(lunatic);
   assert.equal(lunaticGame.state.players[lunatic].shownRoleId, lunaticGame.bag.lunaticShownId);
   const lunaticPublic = JSON.stringify(publicGameView(lunaticGame.state));
@@ -373,6 +405,7 @@ test("the AL VS AL 2.3 script imports with the Bounty Hunter (SYS-SCRIPTS-05)", 
 
 test("the Bounty Hunter makes one chosen Townsfolk evil (CAR-BOUNTYHUNTER-02)", () => {
   const script = alVsAlScript();
+
   const roles = [
     "chef",
     "empath",
@@ -382,18 +415,22 @@ test("the Bounty Hunter makes one chosen Townsfolk evil (CAR-BOUNTYHUNTER-02)", 
     "poisoner",
     "alhadikhia",
   ];
+
   const bluffs = ["dreamer", "savant", "seamstress"];
   const state = createGame(7);
   const setup = updateSetup(state, { script, roles, bluffs, bountyHunterEvilId: "chef" });
   assert.equal(setup.status, "allowed", JSON.stringify(setup));
   assert.deepEqual(setupErrors(state), []);
   assert.equal(dealGame(state, { random: () => 0 }).ok, true);
+
   const byRole = (roleId: string) =>
     Object.values(state.players).find((player) => player.roleId === roleId)!;
+
   assert.equal(byRole("chef").team, "evil", "the chosen Townsfolk starts evil");
   assert.equal(byRole("bountyhunter").team, "good", "the Bounty Hunter stays good");
   const restored = importGame(exportGame(state));
   assert.equal(restored.ok, true);
+
   if (restored.ok) assert.equal(restored.state.setup.bountyHunterEvilId, "chef");
 
   const self = createGame(7);
@@ -426,13 +463,16 @@ test("script limits accept mixed editions while rejecting unknown roles and shor
     JSON.stringify(["chef", "empath", "imp", "poisoner", "godfather"]),
     CATALOG,
   );
+
   assert.equal(mixed.ok, true, JSON.stringify(mixed));
+
   if (mixed.ok) assert.ok(mixed.script.roles.includes("godfather"));
 
   const unknown = parseScript(
     JSON.stringify(["chef", "empath", "imp", "poisoner", "vanggu"]),
     CATALOG,
   );
+
   assert.equal(unknown.ok, false);
   assert.match(unknown.error, /vanggu/);
 
@@ -442,12 +482,14 @@ test("script limits accept mixed editions while rejecting unknown roles and shor
 
   const sameEdition = parseScript(JSON.stringify(ALL_ROLES), CATALOG);
   assert.equal(sameEdition.ok, true, JSON.stringify(sameEdition));
+
   const outside = bagErrors({
     count: 5,
     roles: ["chef", "empath", "monk", "poisoner", "imp"],
     bluffs: [],
     pool: ["chef", "empath", "imp", "poisoner", "soldier"],
   });
+
   assert.ok(codes(outside).includes("outside-script"), JSON.stringify(outside));
 
   const manual = createGame(5);
@@ -481,6 +523,7 @@ test("a Librarian may learn zero when every Outsider in play is a Recluse", () =
     "poisoner",
     "imp",
   ]);
+
   recluse.setup.info.librarian = { zero: true, pair: [] };
   assert.deepEqual(secretsErrors(recluse), [], JSON.stringify(secretsErrors(recluse)));
 
@@ -494,6 +537,7 @@ test("a Librarian may learn zero when every Outsider in play is a Recluse", () =
     "poisoner",
     "imp",
   ]);
+
   saint.setup.info.librarian = { zero: true, pair: [] };
   assert.ok(codes(secretsErrors(saint)).includes("librarian-zero"));
 });
@@ -518,6 +562,7 @@ test("a first-night pair may show a character held by a registering Spy or Reclu
     "poisoner",
     "imp",
   ]);
+
   recluse.setup.info.investigator = {
     roleId: "scarletwoman",
     pair: [recluse.order[5]!, recluse.order[1]!],
@@ -535,6 +580,7 @@ test("a first-night pair may show a character held by a registering Spy or Reclu
     "poisoner",
     "imp",
   ]);
+
   plain.setup.info.washerwoman = {
     roleId: "ravenkeeper",
     pair: [plain.order[1]!, plain.order[2]!],
@@ -549,6 +595,7 @@ test("a Drunk shown the Librarian may record the zero Outsiders answer", () => {
     ["drunk", "chef", "empath", "monk", "soldier", "undertaker", "poisoner", "imp"],
     { drunkShownId: "librarian" },
   );
+
   state.setup.info.librarian = { zero: true, pair: [] };
   assert.deepEqual(secretsErrors(state), [], JSON.stringify(secretsErrors(state)));
 });
@@ -557,6 +604,7 @@ test("a Drunk shown the Librarian may record the zero Outsiders answer", () => {
 // modifier removes, so legality is the count against compositionFor.
 test("mixed setup modifiers are legal when the counts match the composition", () => {
   const pool = [...ALL_ROLES, ...BMR_ALL, ...SNV_ALL];
+
   const cases: { count: number; roles: RoleId[]; godfatherOutsider?: 1 | -1 }[] = [
     {
       count: 7,
@@ -596,6 +644,7 @@ test("mixed setup modifiers are legal when the counts match the composition", ()
       roles: ["godfather", "vigormortis", "chambermaid", "courtier", "exorcist", "fool", "gambler"],
     },
   ];
+
   for (const { count, roles, godfatherOutsider = 1 } of cases) {
     const errors = bagErrors({
       count,
@@ -604,6 +653,7 @@ test("mixed setup modifiers are legal when the counts match the composition", ()
       pool,
       godfatherOutsider,
     });
+
     assert.deepEqual(errors, [], `${count}: ${JSON.stringify(codes(errors))}`);
   }
 });
@@ -615,12 +665,14 @@ test("an impossible modifier combination reports a clear reason", () => {
   // Baron +2 and Fang Gu +1 and Godfather +1 at five players need more
   // Townsfolk than the base row has.
   const roles: RoleId[] = ["baron", "godfather", "fanggu", "chambermaid", "courtier"];
+
   const errors = bagErrors({
     count: 5,
     roles,
     bluffs: [],
     pool,
   });
+
   assert.ok(codes(errors).includes("composition-impossible"), JSON.stringify(codes(errors)));
   assert.equal(
     errors.some((error) => error.message.includes("-1")),
@@ -669,10 +721,13 @@ test("a re-deal clears the old gossip, grandchild, corrections and notes", () =>
 // for, so the random bag must return it.
 test("a random bag returns the Godfather direction it was composed for", () => {
   let composed: RandomBag | null = null;
+
   for (let step = 1; step < 100 && !composed; step += 1) {
     const bag = randomBag(8, () => step / 100, BMR_ALL, { godfatherOutsider: -1 });
+
     if (bag.roles.includes("godfather")) composed = bag;
   }
+
   assert.ok(composed, "a random Bad Moon Rising bag with the Godfather");
   assert.equal(composed.godfatherOutsider, -1);
 
@@ -684,6 +739,7 @@ test("a random bag returns the Godfather direction it was composed for", () => {
       godfatherOutsider: -1,
     },
   );
+
   assert.equal(withoutGodfather.godfatherOutsider, 1);
 });
 
@@ -693,6 +749,7 @@ test("every official role has a host reminder for the secrets screen", () => {
   for (const id of SUPPORTED_ROLES) {
     assert.ok(Array.isArray(ROLE_REMINDERS_RU[id]), id + " has no reminder list");
   }
+
   for (const id of [...BMR_ALL, ...SNV_ALL]) {
     assert.ok(ROLE_REMINDERS_RU[id]!.length > 0, id + " has no reminder token");
   }
@@ -702,6 +759,7 @@ test("every official role has a host reminder for the secrets screen", () => {
 test("a Lunatic without a shown Demon mask is illegal", () => {
   const bmr7 = preset("bmr", 7, 2);
   assert.ok(bmr7.roles.includes("lunatic"));
+
   const errors = bagErrors({
     count: 7,
     roles: bmr7.roles,
@@ -709,6 +767,7 @@ test("a Lunatic without a shown Demon mask is illegal", () => {
     drunkShownId: bmr7.drunkShownId,
     pool: BMR_ALL,
   });
+
   assert.ok(codes(errors).includes("lunatic-shown"), JSON.stringify(codes(errors)));
 
   const { state, assignment } = presetSetup("bmr", 7, 2);
@@ -731,31 +790,48 @@ const LUNATIC_BAG = [
   "devilsadvocate",
   "shabaloth",
 ];
+
 let setupCommandNumber = 0;
+
+function editionOf(value: string | undefined): ScriptEdition {
+  if (value === "tb" || value === "bmr" || value === "snv") return value;
+
+  return "custom";
+}
 
 function alVsAlScript(): Script {
   const text = readFileSync(
     new URL("../../../fixtures/scripts/al-vs-al-2.3.json", import.meta.url),
     "utf8",
   );
+
+  // SAFETY: docs/official/roles.json is the committed official catalog; each entry has these fields.
   const official = JSON.parse(
     readFileSync(new URL("../../../docs/official/roles.json", import.meta.url), "utf8"),
   ) as { ability?: string; edition?: string; id: string; name: string; team: string }[];
-  const catalog: Role[] = official.map((role) => ({
-    id: role.id,
-    name: role.name,
-    team: role.team as Role["team"],
-    edition: ["tb", "bmr", "snv"].includes(role.edition ?? "")
-      ? (role.edition as Role["edition"])
-      : "custom",
-    ...(role.ability ? { ability: role.ability } : {}),
-  }));
+
+  const catalog: Role[] = official.map((role) => {
+    // SAFETY: the official catalog also carries loric entries outside the engine Team union.
+    const entry: Role = {
+      id: role.id,
+      name: role.name,
+      team: role.team as Role["team"],
+      edition: editionOf(role.edition),
+    };
+
+    if (role.ability) entry.ability = role.ability;
+
+    return entry;
+  });
+
   const parsed = parseScript(text, catalog, "file");
+
   if (!parsed.ok) assert.fail(parsed.error);
+
   return parsed.script;
 }
 
-function updateSetup(state: ReturnType<typeof createGame>, patch: Record<string, unknown>) {
+function updateSetup(state: ReturnType<typeof createGame>, patch: ExternalRecord) {
   return applyCommand(state, {
     id: "setup-controls-" + ++setupCommandNumber,
     type: "bagUpdate",
@@ -774,6 +850,7 @@ function lunaticSetup() {
     }).status,
     "allowed",
   );
+
   return state;
 }
 
@@ -824,6 +901,7 @@ test("a legacy Lunatic mask without mode metadata is preserved during later bag 
   delete saved.setup.lunaticShownExplicit;
   const imported = importGame(exportGame(saved));
   assert.equal(imported.ok, true);
+
   if (!imported.ok) return;
   assert.equal(
     updateSetup(imported.state, {
@@ -844,7 +922,9 @@ test("a legacy Lunatic journal preserves its mask and random deal through replay
   const imported = importGame(
     readFileSync(new URL("./fixtures/legacy-lunatic-game.json", import.meta.url), "utf8"),
   );
+
   assert.equal(imported.ok, true);
+
   if (!imported.ok) return;
   const saved = imported.state;
   assert.equal(saved.setup.lunaticShownId, "po");
@@ -855,6 +935,7 @@ test("a legacy Lunatic journal preserves its mask and random deal through replay
 
   const replayed = replay(saved.journal);
   assert.equal(replayed.ok, true);
+
   if (!replayed.ok) return;
   assert.deepEqual(canonicalState(replayed.state), canonicalState(saved));
   assert.deepEqual(replayed.state.players, saved.players);
@@ -864,6 +945,7 @@ test("a legacy Lunatic journal preserves its mask and random deal through replay
   assert.equal(dealEntry?.type, "dealGame");
   const undone = replay(undoJournal);
   assert.equal(undone.ok, true);
+
   if (!undone.ok || !dealEntry) return;
   assert.equal(undone.state.phase, "setup");
   assert.equal(undone.state.setup.lunaticShownId, "po");
@@ -883,18 +965,21 @@ test("host bluff shuffles stay independent, eligible and identical on preview an
     "allowed",
   );
   const originalLunatic = ["grandmother", "sailor", "lunatic"];
+
   const command = {
     id: "shuffle-demon",
     type: "bagUpdate",
     at: "2030-01-02T00:00:00.000Z",
     payload: { patch: { shuffleBluffs: "demon" } },
   };
+
   const before = JSON.stringify(state);
   const preview = previewCommand(state, command);
   assert.equal(preview.status, "allowed");
   assert.equal(JSON.stringify(state), before);
   const applied = applyCommand(state, command);
   assert.equal(applied.status, "allowed");
+
   if (preview.status !== "allowed" || applied.status !== "allowed") return;
   assert.deepEqual(applied.events, preview.events);
   assert.equal(state.setup.bluffs.length, 3);
@@ -911,9 +996,11 @@ test("host bluff shuffles stay independent, eligible and identical on preview an
   assert.equal(state.setup.lunaticBluffs?.length, 3);
   const replayed = replay(state.journal);
   assert.equal(replayed.ok, true);
+
   if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
   const imported = importGame(exportGame(state));
   assert.equal(imported.ok, true);
+
   if (imported.ok) assert.deepEqual(imported.state.setup, state.setup);
 });
 
@@ -1009,10 +1096,12 @@ test("unchosen Lunatic bluffs follow the Demon selection through first-night inf
   assert.deepEqual(state.setup.lunaticBluffs, [], "reading the default does not store an override");
   const imported = importGame(exportGame(state));
   assert.equal(imported.ok, true);
+
   if (imported.ok)
     assert.equal(infoForStep(imported.state, step).textVars?.bluffs, demonBluffs.join(", "));
   const replayed = replay(state.journal);
   assert.equal(replayed.ok, true);
+
   if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
 });
 
@@ -1068,7 +1157,9 @@ test("a legacy empty Lunatic bluff journal preserves recorded information throug
   const imported = importGame(
     readFileSync(new URL("./fixtures/legacy-lunatic-bluffs-game.json", import.meta.url), "utf8"),
   );
+
   assert.equal(imported.ok, true);
+
   if (!imported.ok) return;
   const saved = imported.state;
   const step = saved.night.queue.find((candidate) => candidate.roleId === "lunatic")!;
@@ -1082,6 +1173,7 @@ test("a legacy empty Lunatic bluff journal preserves recorded information throug
 
   const replayed = replay(saved.journal);
   assert.equal(replayed.ok, true);
+
   if (!replayed.ok) return;
   assert.deepEqual(canonicalState(replayed.state), canonicalState(saved));
 
@@ -1090,6 +1182,7 @@ test("a legacy empty Lunatic bluff journal preserves recorded information throug
   assert.equal(completeEntry?.type, "completeStep");
   const undone = replay(undoJournal);
   assert.equal(undone.ok, true);
+
   if (!undone.ok || !completeEntry) return;
   assert.equal(
     undone.state.night.queue.find((candidate) => candidate.roleId === "lunatic")?.done,

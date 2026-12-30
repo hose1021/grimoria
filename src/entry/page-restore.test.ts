@@ -16,6 +16,7 @@ test("restoring a reading page keeps its history entry while a restored host scr
   ]) {
     assert.equal(needsRestoredHandoff(true, path), false, path);
   }
+
   for (const path of [
     "/table",
     "/bag",

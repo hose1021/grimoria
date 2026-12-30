@@ -1,4 +1,5 @@
-import type { DeadAt, GameState, NightStep, RoleId } from "../model/types.ts";
+import type { DeadAt, Effect, GameState, NightStep, RoleId } from "../model/types.ts";
+import { isExternalRecord } from "../model/external.ts";
 import {
   isTravellerPlayer,
   livingPlayers,
@@ -103,10 +104,13 @@ export function applyRoleAbility(
   const arm = nightArmFor(module, widowResolverNight(step, at.number, ports.rulesetVersion));
   const resolve = arm?.resolve;
   const actorId = step.actorId;
+
   if (!resolve || !actorId) return APPLIED;
+
   // Tonight's choice replaces the last one also when the ability fails, so
   // the old effects end first and the owner's health is read after.
   for (const kind of arm.endsOnUse ?? []) endOwnEffects(state, actorId, kind);
+
   const decision = resolve({
     actorId,
     targetIds: targets,
@@ -131,9 +135,11 @@ export function applyRoleAbility(
     protectedFromDemon: (playerId) =>
       protectsFromDemonHarm(ports.rulesetVersion) && safeFromDemon(state, playerId, at),
   });
+
   // The Harpy's madness is new state. A journal recorded before the identity
   // completed the same step with no effect, so replay must not write one.
   if (module.id === "harpy" && !harpyMadness(ports.rulesetVersion)) return APPLIED;
+
   return applyDecision(
     state,
     module,
@@ -157,6 +163,7 @@ function applyDecision(
   ports: CommandExecutionContext,
 ): AbilityOutcome {
   if (decision.kind === "no-effect") return APPLIED;
+
   if (decision.kind === "attack") {
     // The attacker is the acting seat and the redirect is the host's answer:
     // neither comes from the role. An attack that still needs the redirect
@@ -166,51 +173,68 @@ function applyDecision(
       { attackerId: actorId, targetId: decision.playerId, at, redirectId },
       ports,
     );
+
     if (attack.needsRedirect)
-      return {
-        kind: "needs-redirect",
-        options: attack.options,
-        ...(attack.invalidRedirect ? { invalidRedirect: true } : {}),
-      };
+      return attack.invalidRedirect
+        ? {
+            kind: "needs-redirect",
+            options: attack.options,
+            invalidRedirect: true,
+          }
+        : { kind: "needs-redirect", options: attack.options };
+
     return { kind: "attack", title: decision.title, attack };
   }
+
   if (decision.kind === "suppressed") {
     for (const effect of decision.effects || []) {
       applyEffect(state, module, step, effect, at, actorId, ports, true);
     }
+
     setStepNote(
       step,
       decision.noteKey || "note.abilityFailed",
       null,
       decision.text || "Способность не сработала: игрок отравлен или пьян.",
     );
+
     if (decision.result) step.result = { ...decision.result };
+
     return APPLIED;
   }
+
   const resolved = [];
+
   for (const effect of decision.effects) {
     const outcome = applyEffect(state, module, step, effect, at, actorId, ports);
+
     if (outcome) resolved.push(outcome);
   }
+
   if (decision.note) {
     setStepNote(step, decision.note.key, decision.note.vars || null, decision.note.text);
   }
+
   if (decision.result) {
-    const result: Record<string, unknown> = { ...decision.result };
+    const result: ExternalRecord = { ...decision.result };
+
     if (resolved.length) {
       const last = resolved.at(-1);
-      if (last && typeof last === "object" && "death" in last) {
+
+      if (last && isExternalRecord(last) && "death" in last) {
         result.deaths = last.death ? [last.death] : [];
         result.resolved = last;
       }
     }
+
     step.result = result;
   }
+
   return APPLIED;
 }
 
 /** How a dated effect is stored, where an engine reader expects its own shape. */
-interface StoredShape {
+interface StoredEffectKind {
   readonly kind: string;
   readonly bmr?: string;
   /** The effect names the day it covers: the day after the night it starts. */
@@ -218,15 +242,18 @@ interface StoredShape {
 }
 
 /** How a dated effect is stored: under its own kind, except where a reader expects another. */
-function storedShape(kind: TimedEffectKind): StoredShape {
+function storedEffectOf(kind: TimedEffectKind): StoredEffectKind {
   if (kind === "safe") return SAFE_EFFECT;
+
   if (kind === "survives-execution") return SURVIVES_EXECUTION_EFFECT;
+
   return { kind };
 }
 
 /** Ends the dated effects of one kind that the acting seat's ability gave. */
 function endOwnEffects(state: GameState, actorId: string, kind: TimedEffectKind): void {
-  const stored = storedShape(kind).kind;
+  const stored = storedEffectOf(kind).kind;
+
   for (const candidate of state.effects) {
     if (candidate.kind === stored && givenBy(candidate, actorId)) candidate.active = false;
   }
@@ -245,7 +272,7 @@ function applyEffect(
   actorId: string,
   ports: CommandExecutionContext,
   wasted = false,
-): unknown {
+): ExternalValue {
   switch (effect.kind) {
     case "kill":
       // The ability name and the edition marker are engine bookkeeping: the
@@ -260,11 +287,13 @@ function applyEffect(
           : { ability: module.id },
         ports,
       );
+
       return null;
     case "poison":
       return poisonPukkaPlayer(state, actorId, effect.playerId, at, ports.rulesetVersion);
     case "lasting-poison": {
       if (!playerById(state, effect.playerId)) return null;
+
       const poison = {
         id: "eff-" + (state.effects.length + 1) + "-" + idSuffix(ports, 4),
         kind: "poison",
@@ -274,9 +303,12 @@ function applyEffect(
         expires: null,
         active: true,
       };
+
       state.effects.push(poison);
+
       return poison;
     }
+
     case "widow-poison":
       state.effects.push({
         id: "eff-" + (state.effects.length + 1) + "-" + idSuffix(ports, 4),
@@ -287,6 +319,7 @@ function applyEffect(
         active: true,
         widow: true,
       });
+
       return null;
     case "delay-death":
       return delayPukkaDeath(
@@ -299,69 +332,97 @@ function applyEffect(
       );
     case "suspend-death": {
       const pending = state.effects.find((candidate) => candidate.id === effect.pendingId);
+
       if (!pending) return null;
       pending.suspended = effect.reason;
+
       if (effect.resumeOnHealthy !== undefined) pending.resumeOnHealthy = effect.resumeOnHealthy;
+
       return null;
     }
+
     case "release-poisons":
       for (const candidate of state.effects) {
         if (candidate.kind !== "poison" || candidate.pukka !== true) continue;
+
         if (candidate.sourceId !== actorId) continue;
+
         if (candidate.targetId === effect.keepPlayerId) continue;
         clearPukkaEffect(candidate);
       }
+
       return null;
     case "resolve-death": {
       const pending = state.effects.find((candidate) => candidate.id === effect.pendingId) || null;
+
       return resolvePukkaDeath(state, pending, at, {}, ports);
     }
+
     case "timed-effect": {
       // The source, the start and the id are engine bookkeeping: the id comes
       // from the command ports, so a role cannot choose it.
       if (effect.replacesPrevious && !wasted) endOwnEffects(state, actorId, effect.effect);
-      const stored = storedShape(effect.effect);
-      state.effects.push({
+      const stored = storedEffectOf(effect.effect);
+
+      const entry: Partial<Effect> = {
         id: "eff-" + (state.effects.length + 1) + "-" + idSuffix(ports, 4),
         kind: stored.kind,
-        ...(stored.bmr ? { bmr: stored.bmr } : {}),
-        sourceId: actorId,
-        targetId: effect.playerId,
-        start: at,
-        ...(stored.withDay ? { day: at.number } : {}),
-        expires: { phase: effect.expires.phase, number: effect.expires.number },
-        // A wasted use has no effect later (States r1039): the record stays
-        // inactive even after its owner recovers.
-        active: !wasted,
-      });
+      };
+
+      if (stored.bmr) entry.bmr = stored.bmr;
+      entry.sourceId = actorId;
+      entry.targetId = effect.playerId;
+      entry.start = at;
+
+      if (stored.withDay) entry.day = at.number;
+
+      entry.expires = { phase: effect.expires.phase, number: effect.expires.number };
+      // A wasted use has no effect later (States r1039): the record stays
+      // inactive even after its owner recovers.
+      entry.active = !wasted;
+
+      // SAFETY: every required Effect field was assigned above.
+      state.effects.push(entry as Effect);
+
       return null;
     }
+
     case "record-master": {
       const actor = playerById(state, actorId);
+
       if (actor) actor.butlerMasterId = effect.playerId;
+
       return null;
     }
+
     case "record-choice": {
       // The record is the step builder's: it names the role by its module, so
       // a role cannot write another role's restriction.
       const actor = playerById(state, actorId);
+
       if (!actor) return null;
       actor.used = actor.used || {};
       actor.used[module.id + "Target"] = effect.playerId;
       actor.used[module.id + "TargetNight"] = effect.playerId ? at.number : null;
+
       return null;
     }
+
     case "record-no-one": {
       const actor = playerById(state, actorId);
+
       if (!actor) return null;
       actor.used = actor.used || {};
       actor.used[module.id + "NoOne"] = effect.noOne;
+
       return null;
     }
+
     case "record-choices": {
       // Last night's choice moves aside before tonight's is written, in this
       // key order, because saved games hold the record as it was written.
       const actor = playerById(state, actorId);
+
       if (!actor) return null;
       const used = (actor.used = actor.used || {});
       const current = used[module.id + "Targets"];
@@ -369,25 +430,32 @@ function applyEffect(
       used[module.id + "PreviousNight"] = used[module.id + "TargetsNight"];
       used[module.id + "Targets"] = effect.playerIds.slice();
       used[module.id + "TargetsNight"] = at.number;
+
       return null;
     }
+
     case "madness": {
       // A failed ability makes nobody mad, so nothing is kept as a record.
       if (wasted) return null;
       // The id, the source, the start and the ability that owns the token
       // are engine bookkeeping. The key order is the stored token's.
-      state.effects.push({
+
+      const madness: Effect = {
         id: "eff-madness-" + module.id + "-" + actorId + "-" + effect.playerId + "-" + at.number,
         kind: "madness",
         madness: module.id,
         roleId: effect.roleId,
-        ...(effect.evilPlayerId ? { evilPlayerId: effect.evilPlayerId } : {}),
         sourceId: actorId,
         targetId: effect.playerId,
         start: at,
         expires: { phase: effect.expires.phase, number: effect.expires.number },
         active: true,
-      });
+      };
+
+      if (effect.evilPlayerId) madness.evilPlayerId = effect.evilPlayerId;
+
+      state.effects.push(madness);
+
       // Cerenovus r3329: "Wake this player, show them the THIS CHARACTER
       // SELECTED YOU info token, then the Cerenovus token, then the character
       // token of the character they are mad about being." Only the Cerenovus
@@ -399,6 +467,7 @@ function applyEffect(
         queuesTokenReveals(ports.rulesetVersion)
       ) {
         const target = playerById(state, effect.playerId);
+
         if (target)
           insertRevealStep(
             state,
@@ -409,11 +478,15 @@ function applyEffect(
             ports.rulesetVersion,
           );
       }
+
       return null;
     }
+
     case "block-demon": {
       const demon = playerById(state, effect.playerId);
+
       if (demon) keepDemonAsleep(state, step, demon, effect.note, effect.log, at, ports);
+
       return null;
     }
   }
@@ -431,6 +504,7 @@ export function resolveTransformationCapability(
     (candidate): candidate is Extract<typeof candidate, { kind: "transformation" }> =>
       candidate.kind === "transformation" && candidate.cause === context.cause,
   );
+
   return capability ? capability.resolve(context) : null;
 }
 
@@ -443,6 +517,7 @@ export function resolveInformationCapability(
     (candidate): candidate is Extract<typeof candidate, { kind: "information" }> =>
       candidate.kind === "information" && candidate.infoKind === context.infoKind,
   );
+
   return capability ? capability.resolve(context) : null;
 }
 
@@ -455,7 +530,13 @@ export function resolveExecutionCapability(
     (candidate): candidate is Extract<typeof candidate, { kind: "execution" }> =>
       candidate.kind === "execution",
   );
+
   return capability ? capability.resolve(context) : null;
+}
+
+export interface DayCapabilityResult {
+  handled: boolean;
+  result?: Readonly<ExternalRecord>;
 }
 
 export function applyDayCapability(
@@ -463,24 +544,31 @@ export function applyDayCapability(
   module: RoleModule,
   context: DayContext,
   ports: CommandExecutionContext = systemPorts,
-): { handled: boolean; result?: Readonly<Record<string, unknown>> } {
+): DayCapabilityResult {
   const capability = dayActionFor(module, context.action);
+
   if (!capability) return { handled: false };
 
   const decision: DayDecision = capability.resolve(context);
+
   if (decision.kind === "no-effect") return { handled: true, result: { hit: false } };
+
   if (decision.kind === "record") return { handled: true, result: decision.result };
 
-  const result: Record<string, unknown> = {};
+  const result: ExternalRecord = {};
+
   for (const effect of decision.effects) {
     if (effect.kind !== "kill") continue;
     const target = playerById(state, effect.playerId);
+
     const livingBefore = livingPlayers(state)
       .filter(registersAlive)
       .filter((player) => !isTravellerPlayer(state, player)).length;
+
     const cause = effect.cause || "ability";
     const death = kill(state, effect.playerId, cause, context.at, {}, ports);
     let inheritance = null;
+
     if (death && effect.succession && target && roleTeam(target.roleId || "") === "demon") {
       inheritance = resolveDemonDeath(
         state,
@@ -494,10 +582,13 @@ export function applyDayCapability(
         ports,
       );
     }
+
     if (effect.succession) checkWin(state, {}, ports);
     result.hit = true;
     result.death = death;
-    result.inheritance = inheritance;
+    // SAFETY: DeathOutcome is a plain record whose fields are ExternalValue-compatible.
+    result.inheritance = inheritance as ExternalValue;
   }
+
   return { handled: true, result };
 }

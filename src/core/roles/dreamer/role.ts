@@ -8,6 +8,7 @@ import type { RoleModule } from "../types.ts";
 // A game without a script keeps every supported character.
 const goodCharacters = (script: readonly RoleId[]): RoleId[] =>
   script.filter((id) => roleTeam(id) === "townsfolk" || roleTeam(id) === "outsider");
+
 const evilCharacters = (script: readonly RoleId[]): RoleId[] =>
   script.filter((id) => roleTeam(id) === "minion" || roleTeam(id) === "demon");
 
@@ -30,8 +31,10 @@ export const role = {
       // whether it must be false, is the engine's.
       resolve(context) {
         const targetId = context.targetIds[0];
+
         if (!targetId || !context.hasPlayer(targetId)) return { kind: "no-effect" };
         const script = context.scriptRoleIds?.length ? context.scriptRoleIds : SUPPORTED_ROLES;
+
         return {
           kind: "role-pair",
           subjectId: targetId,

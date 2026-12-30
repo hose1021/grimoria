@@ -21,20 +21,24 @@ function event(
     source: "observed",
   };
 }
+
 function timeline(token: string, ...entries: IntelEntry[]) {
   const book: Notebook = { self: 0, seats: ["A", "B", "C", "D", "E", "F", "G"], token, entries };
+
   return ownerRoleTimeline(book, (e) =>
     e.source === "observed" && e.kind === "day" && ["execution", "dawn"].includes(e.role)
       ? e.actor
       : undefined,
   );
 }
+
 const after = (n: number) => event("read", "ravenkeeper", n);
 const during = (n: number) => event("day", "virgin", n, "day");
 const before = (n: number) => event("before", "poisoner", n);
 
 test("A recorded ordinary Minion attack confirms the Imp by the previous night's handoff while a Scarlet Woman may have inherited the following day (SYS-INTEL-01)", () => {
   const attack = event("attack", "imp", 4);
+
   for (const token of ["baron", "poisoner", "spy", "recluse"]) {
     const at = timeline(token, attack);
     assert.equal(at(before(3)).couldBeImp, true);
@@ -45,6 +49,7 @@ test("A recorded ordinary Minion attack confirms the Imp by the previous night's
     assert.equal(at(event("ut", "undertaker", 3)).role, "imp");
     assert.equal(at(event("ut", "undertaker", 4), true).role, "imp");
   }
+
   const sw = timeline("scarletwoman", attack);
   assert.equal(sw(during(3)).couldBeImp, true);
   assert.equal(sw(after(3)).role, "scarletwoman");
@@ -55,6 +60,7 @@ test("A recorded ordinary Minion attack confirms the Imp by the previous night's
 test("A future private Poisoner action establishes the earlier role and can precede a star-pass later in its own night", () => {
   const poison = event("poison", "poisoner", 4);
   const attack = event("attack", "imp", 5);
+
   for (const src of [
     [attack, poison],
     [poison, attack],
@@ -65,12 +71,14 @@ test("A future private Poisoner action establishes the earlier role and can prec
     assert.equal(at(after(4)).role, "imp");
     assert.deepEqual(at(after(4)).ids, ["attack"]);
   }
+
   assert.equal(timeline("poisoner", poison)(after(4)).couldBeImp, true);
 });
 
 test("A privately known Imp persists while public bluffs, reported attacks and impossible first attacks cannot establish an inheritance", () => {
   const attack = event("attack", "imp", 4);
   assert.equal(timeline("imp")(after(12)).role, "imp");
+
   for (const evidence of [
     { ...attack, kind: "claim" as const },
     { ...attack, source: "reported" as const },
@@ -82,6 +90,7 @@ test("A privately known Imp persists while public bluffs, reported attacks and i
     assert.equal(at(after(4)).couldBeImp, true);
     assert.deepEqual(at(after(4)).ids, []);
   }
+
   const disputed = timeline("spy", attack, { ...attack, id: "retelling", targets: [5] });
   assert.equal(disputed(after(7)).couldBeImp, true);
   assert.deepEqual(disputed(after(7)).ids, []);
@@ -96,5 +105,6 @@ test("Death before any possible handoff fixes the starting role and a later deat
     assert.deepEqual(at(after(8)), { role: "baron", ids: ["death"], privateToken: true });
     assert.equal(at(after(1)).couldBeImp, undefined);
   }
+
   assert.equal(timeline("baron", event("death", "execution", 4, "day"))(after(8)).couldBeImp, true);
 });

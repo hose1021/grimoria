@@ -27,8 +27,10 @@ function game(
 ) {
   const state = createGame(Object.keys(assignment).length),
     runtime = createRuntime();
+
   let seq = 0;
-  const attempt = (type: Command["type"], payload: Record<string, unknown> = {}) =>
+
+  const attempt = (type: Command["type"], payload: ExternalRecord = {}) =>
     applyCommand(
       state,
       {
@@ -37,42 +39,54 @@ function game(
         id: "grandmother-event-" + ++seq,
         at: "2030-01-01T00:00:00.000Z",
         rulesetVersion: version,
-      } as Command,
+      },
       runtime,
     );
-  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+
+  const run = (type: Command["type"], payload: ExternalRecord = {}) => {
     const r = attempt(type, payload);
     assert.equal(r.status, "allowed", JSON.stringify({ type, payload, r }));
   };
+
   const step = (roleId: string) => {
     const s = state.night.queue.find((s) => s.roleId === roleId && !s.done && !s.skipped);
     assert.ok(s, roleId);
+
     return s;
   };
-  const choose = (roleId: string, targetIds: string[], options: Record<string, unknown> = {}) => {
+
+  const choose = (roleId: string, targetIds: string[], options: ExternalRecord = {}) => {
     const s = step(roleId),
       p = stepProjection(state, s, { targetIds });
+
     run("completeNightStep", { key: s.key, targetIds, deathIds: p.defaultDeaths, ...options });
+
     return p;
   };
+
   const finish = () => {
     while (true) {
       const s = state.night.queue.find((s) => !s.done && !s.skipped);
+
       if (!s) break;
+
       if (s.roleId === "grandmother" && state.night.number === 1)
         run("completeNightStep", { key: s.key, targetIds: [grandchild] });
       else if (s.roleId === "pukka" && state.night.number === 1)
         run("completeNightStep", { key: s.key, targetIds: [grandchild] });
       else run(s.optional ? "skipStep" : "completeNightStep", { key: s.key });
     }
+
     run("endNight");
     run("endDay");
   };
+
   const checkReplay = () => {
     const r = replay(state.journal);
     assert.equal(r.ok, true, JSON.stringify(r));
     assert.deepEqual(canonicalState(r.state), canonicalState(state));
   };
+
   run("bagUpdate", {
     patch: {
       script: badMoonRisingScript(),
@@ -84,6 +98,7 @@ function game(
   });
   run("startGame", { options: { assignment } });
   finish();
+
   return { state, step, run, choose, finish, checkReplay };
 }
 
@@ -136,8 +151,10 @@ test("the Grandmother protected at the trigger survives even if the protector fa
 
 test("a Grandmother collateral death is already present before a second Shabaloth target (BMR-GRANDMOTHER-01, BMR-SHABALOTH-01)", () => {
   const g = game({ ...base, 4: "minstrel" }, "5");
+
   const s = g.step("shabaloth"),
     before = canonicalState(g.state);
+
   const p = stepProjection(g.state, s, { targetIds: ["5", "3"] });
   assert.deepEqual(
     p.defaultDeaths,
@@ -218,32 +235,42 @@ test("charged Po resolves grandchild and Grandmother collateral before the Goon 
     7: "gossip",
     8: "professor",
   };
+
   const state = createGame(8),
     runtime = createRuntime();
+
   let id = 0;
-  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+
+  const run = (type: Command["type"], payload: ExternalRecord = {}) => {
     const r = applyCommand(
       state,
-      { id: "combined-grandmother-" + ++id, type, payload, at: "2030-01-01T00:00:00Z" } as Command,
+      { id: "combined-grandmother-" + ++id, type, payload, at: "2030-01-01T00:00:00Z" },
       runtime,
     );
+
     assert.equal(r.status, "allowed", JSON.stringify(r));
   };
+
   const step = (roleId: string) =>
     state.night.queue.find((s) => s.roleId === roleId && !s.done && !s.skipped)!;
+
   const finish = () => {
     while (true) {
       const s = state.night.queue.find((s) => !s.done && !s.skipped);
+
       if (!s) break;
+
       if (s.roleId === "grandmother" && state.night.number === 1)
         run("completeNightStep", { key: s.key, targetIds: ["5"] });
       else if (s.roleId === "devilsadvocate" && state.night.number === 1)
         run("completeNightStep", { key: s.key, targetIds: ["2"] });
       else run(s.optional ? "skipStep" : "completeNightStep", { key: s.key });
     }
+
     run("endNight");
     run("endDay");
   };
+
   run("bagUpdate", {
     patch: {
       script: badMoonRisingScript(),
@@ -260,8 +287,10 @@ test("charged Po resolves grandchild and Grandmother collateral before the Goon 
   run("completeNightStep", { key: step("po").key, targetIds: [] });
   finish();
   run("completeNightStep", { key: step("devilsadvocate").key, targetIds: ["8"] });
+
   const po = step("po"),
     targetIds = ["5", "4", "2"];
+
   assert.deepEqual(stepProjection(state, po, { targetIds }).defaultDeaths, ["5"]);
   run("completeNightStep", { key: po.key, targetIds, deathIds: ["5"] });
   assert.deepEqual(
@@ -289,25 +318,29 @@ test("self-grandchild Grandmother is not killed again by a late death scan after
       6: "innkeeper",
       7: "pacifist",
     };
+
     const state = createGame(7),
       runtime = createRuntime();
+
     let id = 0;
-    const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
-      const r = applyCommand(
-        state,
-        {
-          id: "self-grandchild-" + ++id,
-          type,
-          payload,
-          at: "2030-01-01T00:00:00Z",
-          ...(old ? { rulesetVersion: BMR_FIRST_DEATH_RULESET_VERSION } : {}),
-        } as Command,
-        runtime,
-      );
+
+    const run = (type: Command["type"], payload: ExternalRecord = {}) => {
+      const command: Command = {
+        id: "self-grandchild-" + ++id,
+        type,
+        payload,
+        at: "2030-01-01T00:00:00Z",
+      };
+
+      if (old) command.rulesetVersion = BMR_FIRST_DEATH_RULESET_VERSION;
+      const r = applyCommand(state, command, runtime);
+
       assert.equal(r.status, "allowed", JSON.stringify(r));
     };
+
     const step = (roleId: string) =>
       state.night.queue.find((s) => s.roleId === roleId && !s.done && !s.skipped)!;
+
     run("bagUpdate", {
       patch: {
         script: badMoonRisingScript(),
@@ -318,14 +351,18 @@ test("self-grandchild Grandmother is not killed again by a late death scan after
       },
     });
     run("startGame", { options: { assignment } });
+
     while (true) {
       const s = state.night.queue.find((s) => !s.done && !s.skipped);
+
       if (!s) break;
+
       if (s.roleId === "grandmother") run("completeNightStep", { key: s.key, targetIds: ["4"] });
       else if (s.roleId === "devilsadvocate")
         run("completeNightStep", { key: s.key, targetIds: ["3"] });
       else run(s.optional ? "skipStep" : "completeNightStep", { key: s.key });
     }
+
     assert.equal(state.setup.grandmotherId, "4");
     run("endNight");
     run("endDay");
@@ -346,6 +383,7 @@ test("self-grandchild Grandmother is not killed again by a late death scan after
           ]
         : [["4", "po"]],
     );
+
     if (!old) {
       assert.equal(state.setup.grandmotherId, null);
       const wake = step("grandmother");
@@ -374,6 +412,7 @@ test("self-grandchild Grandmother is not killed again by a late death scan after
         "fresh child death activates the restored ability",
       );
     }
+
     const result = replay(state.journal);
     assert.ok(result.ok);
     assert.deepEqual(canonicalState(result.state), canonicalState(state));

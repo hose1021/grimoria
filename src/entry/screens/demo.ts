@@ -1,4 +1,5 @@
 // @ts-check
+import { isString } from "../../core/model/external.ts";
 import { assetUrl } from "../../infrastructure/platform/asset-url.ts";
 import { path } from "../../infrastructure/routing/history-router.ts";
 import { esc } from "../../ui/dom.ts";
@@ -76,6 +77,7 @@ const DEMO_BAG = {
 
 function roleName(id: string | null | undefined): string {
   const role = roleById(id || "");
+
   return role ? role.name : id || "—";
 }
 
@@ -87,27 +89,31 @@ function findSystem(game: GameState, system: string) {
   return game.night.queue.find((step) => step.system === system && !step.done);
 }
 
-function must(result: unknown): unknown {
-  const outcome = result as { ok?: boolean; errorCode?: string };
-  if (!result || outcome.ok === false) {
-    throw new Error(outcome.errorCode ? t(outcome.errorCode) : t("demoStepFailed"));
+function must<T extends ExternalRecord>(result: T): T {
+  if (result.ok === false) {
+    throw new Error(isString(result.errorCode) ? t(result.errorCode) : t("demoStepFailed"));
   }
+
   return result;
 }
 
 function complete(
   game: GameState,
   roleId: string,
-  options: { given?: Record<string, unknown>; targetIds?: string[] } = {},
+  options: { given?: ExternalRecord; targetIds?: string[] } = {},
 ) {
   const step = findStep(game, roleId);
+
   if (!step) throw new Error(t("demoNoStep", { role: roleName(roleId) }));
+
   return must(completeStep(game, step.key, options));
 }
 
 function completeSystem(game: GameState, system: string) {
   const step = findSystem(game, system);
+
   if (!step) return null;
+
   return must(completeStep(game, step.key, {}));
 }
 
@@ -129,11 +135,13 @@ function createDemo(): GameState {
     matchIndex: 0,
   };
   must(startNight(game));
+
   return game;
 }
 
-function demoVars(): Record<string, string> {
+function demoVars() {
   const name = (n: number) => t(NAME_KEYS[n - 1]!);
+
   return {
     p1: name(1),
     p2: name(2),
@@ -153,6 +161,7 @@ function demoVars(): Record<string, string> {
 
 function buildScenes(game: GameState): Scene[] {
   const vars = demoVars();
+
   return [
     {
       title: t("demoScene1Title", vars),
@@ -281,12 +290,14 @@ export function mount(root: HTMLElement): () => void {
       demo = createDemo();
     } catch (error) {
       demo = createGame(10);
-      errorText = (error as Error).message;
+      errorText = error instanceof Error ? error.message : String(error);
     }
   }
+
   let scenes: Scene[] = [];
 
   function render(): void {
+    // SAFETY: mount and reset always assign a GameState before rendering.
     const game = demo as GameState;
     const living = livingPlayers(game).length;
     const winner = game.winner;
@@ -294,8 +305,10 @@ export function mount(root: HTMLElement): () => void {
     const scene = scenes[Math.min(sceneIndex, scenes.length - 1)];
     const winnerKey = winner ? "winReason." + winner.reason : "";
     const winnerText = winnerKey ? t(winnerKey) : "";
+
     const winnerDetail =
       winner && winnerText && winnerText !== winnerKey ? winnerText : (winner?.detail ?? "");
+
     root.innerHTML = `${appBarMarkup({
       active: "demo",
       scriptName: demo?.script?.name ?? "",
@@ -369,6 +382,7 @@ export function mount(root: HTMLElement): () => void {
             .reverse()
             .map((entry) => {
               const text = localizeLogText(entry, game, roleName);
+
               return `
               <li class="border-l-2 border-edge-2 pl-2"><b class="block text-[13px] font-[550] text-text">${esc(text.title)}</b><span class="block text-[12px] leading-[1.4] text-muted">${esc(text.phase)}${text.detail ? " · " + esc(text.detail) : ""}</span></li>`;
             })
@@ -383,32 +397,42 @@ export function mount(root: HTMLElement): () => void {
     "click",
     (event) => {
       const target = event.target;
+
       if (!(target instanceof Element)) return;
-      const act = target.closest("[data-act]") as HTMLElement | null;
+      const act = target.closest<HTMLElement>("[data-act]");
+
       if (!act) return;
+
       if (act.dataset.act === "reset") {
         demo = null;
         sceneIndex = 0;
         errorText = "";
+
         try {
           demo = createDemo();
         } catch (error) {
           demo = createGame(10);
-          errorText = (error as Error).message;
+          errorText = error instanceof Error ? error.message : String(error);
         }
+
         render();
+
         return;
       }
+
       if (act.dataset.act === "next") {
         const scene = scenes[sceneIndex];
+
         if (!scene) return;
+
         try {
           scene.run();
           sceneIndex += 1;
           errorText = "";
         } catch (error) {
-          errorText = (error as Error).message;
+          errorText = error instanceof Error ? error.message : String(error);
         }
+
         render();
       }
     },
@@ -416,6 +440,7 @@ export function mount(root: HTMLElement): () => void {
   );
 
   render();
+
   return unmount;
 }
 

@@ -39,14 +39,16 @@ function fakeStorage(values: Map<string, string>): Storage {
 }
 
 async function store(
-  initial?: unknown,
+  initial?: ExternalValue | GameState,
 ): Promise<{ module: StoreModule; values: Map<string, string> }> {
   const values = new Map<string, string>(initial ? [[STORAGE_KEY, JSON.stringify(initial)]] : []);
   globalThis.localStorage = fakeStorage(values);
   // Each case needs a fresh module instance with its own store, so the query
   // string forces a reload; a static import would be cached.
   const path = "./store.ts?test=" + ++instance;
+  // SAFETY: the query string loads the same store module whose exports StoreModule describes.
   const module = (await import(path)) as StoreModule;
+
   return { module, values };
 }
 
@@ -72,6 +74,7 @@ test("rejected and throwing actions roll back all mutations without creating und
   assert.equal(
     s.run((game) => {
       game.players["1"].alive = false;
+
       return { ok: false };
     }).ok,
     false,
@@ -80,6 +83,7 @@ test("rejected and throwing actions roll back all mutations without creating und
   assert.equal(s.canUndo(), false);
   assert.equal(
     s.run((game) => {
+      // SAFETY: the throw immediately rolls back this intentionally invalid fixture effect.
       game.effects.push({} as Effect);
       throw new Error("failed");
     }).ok,
@@ -93,6 +97,7 @@ test("malformed imports leave the existing game and disk unchanged", async () =>
   const { module: s, values } = await store(createGame(7));
   const before = JSON.stringify(s.state);
   const disk = values.get(STORAGE_KEY);
+
   for (const mutate of [
     (g: GameState) => {
       Object.assign(g.players, { "1": null });
@@ -120,6 +125,7 @@ test("malformed imports leave the existing game and disk unchanged", async () =>
     assert.equal(JSON.stringify(s.state), before);
     assert.equal(values.get(STORAGE_KEY), disk);
   }
+
   assert.equal(importGame("null").ok, false);
   assert.equal(
     importGame({ v: 2, order: ["1", "2", "3", "4", "5"], nightOrder: [null] }).ok,
@@ -132,10 +138,13 @@ test("storage failure rolls back a legacy action and retains no undo", async () 
   localStorage.setItem = () => {
     throw new Error("quota");
   };
+
   const result = s.run((game) => {
     game.notes = "Keep this";
+
     return { ok: true };
   });
+
   assert.equal(result.ok, false);
   assert.equal(result.persisted, false);
   assert.notEqual(s.state.notes, "Keep this");
@@ -182,6 +191,7 @@ test("a v3 save migrates to v4 with the Trouble Brewing script (SYS-STATE-05)", 
   Reflect.deleteProperty(v3, "script");
   const values = new Map<string, string>([["pg.game.v3", JSON.stringify(v3)]]);
   globalThis.localStorage = fakeStorage(values);
+  // SAFETY: the query string loads the same store module whose exports StoreModule describes.
   const module = (await import("./store.ts?test=" + ++instance)) as StoreModule;
   assert.equal(module.state.v, 4);
   assert.equal(module.state.script.id, "tb");
@@ -222,18 +232,22 @@ test("a custom script survives save and reload", async () => {
 
 test("dispatch applies once, saves, and undo restores the previous state", async () => {
   const { module: s } = await store();
+
   const command = {
     id: "dispatch-1",
     type: "manualCorrection",
     payload: { change: { kind: "alive", playerId: "1", value: false, reason: "test" } },
   };
+
   const first = s.dispatch(command);
+
   if (first.status !== "allowed") assert.fail(JSON.stringify(first));
   assert.equal(first.persisted, true);
   assert.equal(s.state.players["1"].alive, false);
   assert.equal(s.canUndo(), true);
 
   const second = s.dispatch(command);
+
   if (second.status !== "allowed") assert.fail(JSON.stringify(second));
   assert.equal(second.idempotent, true);
   assert.equal(s.state.players["1"].alive, false);
@@ -317,6 +331,7 @@ test("valid sequential mutual poison imports successfully", () => {
     poisonEffect("valid-b-a", "2", "1", 2),
   );
   const result = importGame(valid);
+
   if (!result.ok) assert.fail(result.error);
   assert.equal(result.state.effects.length, 2);
 });
@@ -331,10 +346,12 @@ function dealt(
   bluffs: string[],
 ): GameState {
   const state = createGame(count);
+
   if (script === "snv") {
     state.script = sectsAndVioletsScript();
     state.scriptId = "snv";
   }
+
   const roles = Object.values(assignment);
   state.setup.count = count;
   state.setup.roles = roles;
@@ -342,18 +359,22 @@ function dealt(
   const dealtGame = dealGame(state, { assignment });
   assert.equal(dealtGame.ok, true, JSON.stringify(dealtGame));
   autoSecrets(state);
+
   for (const id of state.order) state.players[id].name = "P" + id;
+
   return state;
 }
 
 function skipWholeNight(state: GameState): void {
   for (const step of state.night.queue) {
     if (step.done || step.skipped) continue;
+
     if (!skipStep(state, step.key, "fixture").ok) {
       step.done = true;
       step.skipped = true;
     }
   }
+
   const ended = endNight(state);
   assert.equal(ended.ok, true, JSON.stringify(ended));
 }
@@ -362,13 +383,15 @@ function roleStep(state: GameState, roleId: string): NightStep {
   const step = state.night.queue.find(
     (candidate) => candidate.roleId === roleId && !candidate.done,
   );
+
   assert.ok(step, "no open step for " + roleId);
+
   return step;
 }
 
 // Night 2 with the Imp's self-kill unresolved: two living Minions make the
 // Storyteller's heir choice pending, and no winner may be declared yet.
-function pendingHeirGame(): { state: GameState; step: NightStep } {
+function pendingHeirGame() {
   const state = dealt(
     "tb",
     {
@@ -386,6 +409,7 @@ function pendingHeirGame(): { state: GameState; step: NightStep } {
     10,
     ["butler", "drunk", "recluse"],
   );
+
   assert.equal(startNight(state).ok, true);
   skipWholeNight(state);
   assert.equal(endDay(state).ok, true, "day 1 ends into night 2");
@@ -397,6 +421,7 @@ function pendingHeirGame(): { state: GameState; step: NightStep } {
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.equal(imp.pending?.kind, "demon-inheritance");
   assert.equal(state.winner, null);
+
   return { state, step: imp };
 }
 
@@ -414,9 +439,11 @@ test("a pending Imp heir survives save and reload, refuses the night end, and th
 
   const reloaded = await store(JSON.parse(saved));
   const s = reloaded.module;
+
   const reloadedStep = s.state.night.queue.find(
     (candidate) => candidate.key === step.key && candidate.pending?.kind === "demon-inheritance",
   );
+
   assert.ok(reloadedStep, "the reload keeps the pending step");
   assert.deepEqual(reloadedStep.pending, {
     kind: "demon-inheritance",
@@ -437,11 +464,13 @@ test("a pending Imp heir survives save and reload, refuses the night end, and th
 
   const pendingCanonical = canonicalState(s.state);
   const stepKey = reloadedStep.key;
+
   const chosen = s.dispatch({
     id: "heir-choose-9",
     type: "chooseDemonHeir",
     payload: { stepKey, heirId: "9" },
   });
+
   assert.equal(chosen.status, "allowed", JSON.stringify(chosen));
   assert.equal(chosen.persisted, true);
   const resolvedStep = s.state.night.queue.find((candidate) => candidate.key === stepKey);
@@ -494,6 +523,7 @@ function poisonedCerenovusGame(): GameState {
     7,
     ["sage", "juggler", "savant"],
   );
+
   assert.equal(startNight(state).ok, true);
   const step = roleStep(state, "cerenovus");
   const marked = completeStep(state, step.key, { targetIds: ["2"], roleId: "dreamer" });
@@ -518,6 +548,7 @@ function poisonedCerenovusGame(): GameState {
     expires: { phase: "night", number: 2 },
     active: true,
   });
+
   return state;
 }
 
@@ -558,6 +589,7 @@ test("a poisoned Cerenovus's saved madness stays suspended across reload and res
       },
     },
   });
+
   assert.equal(removed.status, "allowed", JSON.stringify(removed));
   assert.equal(isImpaired(s.state, "6"), false);
   assert.equal(activeMadness(s.state, "2")?.id, tokenId, "removing the poison resumes the madness");
@@ -596,6 +628,7 @@ function deadSourceDrunkGame(): GameState {
     roles: [...BMR_ALL, "sweetheart"],
   };
   state.scriptId = state.script.id;
+
   const assignment = {
     1: "sweetheart",
     2: "chambermaid",
@@ -607,8 +640,10 @@ function deadSourceDrunkGame(): GameState {
     8: "tinker",
     9: "moonchild",
   } as const;
+
   state.setup.roles = Object.values(assignment);
   state.setup.bluffs = [];
+
   for (const [id, roleId] of Object.entries(assignment)) {
     const player = state.players[id]!;
     player.roleId = roleId;
@@ -616,8 +651,10 @@ function deadSourceDrunkGame(): GameState {
     player.team = roleTeam(roleId) === "minion" || roleTeam(roleId) === "demon" ? "evil" : "good";
     player.name = "P" + id;
   }
+
   state.phase = "night";
   state.night.number = 2;
+
   for (const dead of ["1", "3", "5"]) state.players[dead]!.alive = false;
   state.effects.push(
     {
@@ -650,6 +687,7 @@ function deadSourceDrunkGame(): GameState {
       permanent: true,
     },
   );
+
   return state;
 }
 
@@ -698,8 +736,10 @@ test("an unflushed notes editor keeps a conflicting disk save out and follows a 
   const external = structuredClone(s.state);
   external.createdAt = "2024-01-01T00:00:00.000Z";
   external.revision = 7;
+
   const notify = () =>
     events.dispatchEvent(Object.assign(new Event("storage"), { key: STORAGE_KEY }));
+
   values.set(STORAGE_KEY, JSON.stringify(external));
   notify();
   assert.equal(s.state.createdAt, originalGame);

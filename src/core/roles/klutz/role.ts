@@ -12,7 +12,9 @@ export const role = {
         infoKind: "note",
         actor(state, night, candidate) {
           if (!candidate || candidate.alive) return null;
+
           if (!diedRecently(state, candidate.id) || candidate.used?.klutz) return null;
+
           return candidate;
         },
       },

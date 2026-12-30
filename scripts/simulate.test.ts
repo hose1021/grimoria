@@ -32,6 +32,7 @@ function play(args: string[]): string {
       stdio: ["ignore", "pipe", "pipe"],
     },
   );
+
   // The elapsed line is the only part of the report that is not deterministic.
   return out
     .split("\n")
@@ -51,6 +52,7 @@ test("the same seed gives the same journal and command ids", () => {
     "1",
     "--print-journal",
   ];
+
   const first = play(args);
   const second = play(args);
   assert.equal(second, first, "two runs of one seed agree");
@@ -66,10 +68,13 @@ test("the rule oracle checks pinned outcomes and reports no discrepancy", () => 
   assert.match(line!, /discrepancies=0/);
   const checked = Number(/checked=(\d+)/.exec(line!)?.[1] ?? "0");
   assert.ok(checked > 0, "the run exercises at least one rule");
+
+  // SAFETY: the oracle line is emitted by JSON.stringify of numeric rule counts.
   const byRule = JSON.parse(/byRule=(\{[^}]*\}) discrepancies=/.exec(line!)![1]!) as Record<
     string,
     number
   >;
+
   for (const ruleId of [
     "TB-CHEF-01",
     "TB-EMPATH-01",
@@ -88,6 +93,7 @@ test("a Minion who changes character after nominating keeps the Town Crier's tru
   assert.doesNotMatch(out, /^FINDING/m);
   let status = 0;
   let failureOutput = "";
+
   try {
     execFileSync(
       process.execPath,
@@ -98,10 +104,12 @@ test("a Minion who changes character after nominating keeps the Town Crier's tru
       },
     );
   } catch (error) {
+    // SAFETY: execFileSync throws an Error carrying the child's exit status and captured streams.
     const failure = error as { status?: number; stdout?: string; stderr?: string };
     status = failure.status ?? -1;
     failureOutput = (failure.stdout ?? "") + (failure.stderr ?? "");
   }
+
   assert.notEqual(status, 0, "a wrong Town Crier answer still fails the oracle");
   assert.match(failureOutput, /FINDING SNV-TOWNCRIER-01 seed=100065/);
 });
@@ -112,6 +120,7 @@ test("every oracle row names a registered rule with a pinned source and assertin
   const end = source.indexOf("/** Apply one command");
   assert.ok(start > 0 && end > start, "the oracle section is delimited");
   const section = source.slice(start, end);
+
   const ids = [
     ...new Set([
       ...[
@@ -122,6 +131,7 @@ test("every oracle row names a registered rule with a pinned source and assertin
       ),
     ]),
   ].sort();
+
   assert.deepEqual(ids, [
     "BMR-GAMBLER-01",
     "BMR-PROFESSOR-01",
@@ -174,16 +184,22 @@ test("every oracle row names a registered rule with a pinned source and assertin
     "TB-WASHERWOMAN-01",
   ]);
   const registry = new Map<string, { assertingTests?: unknown[]; revision?: string }>();
+
   const readRules = async (url: URL) => {
+    // SAFETY: rule files are repository JSON whose schema is checked by the assertions below.
     const parsed = JSON.parse(await readFile(url, "utf8")) as {
       rules?: { assertingTests?: unknown[]; id?: string; revision?: string }[];
     };
+
     for (const rule of parsed.rules ?? []) if (rule.id) registry.set(rule.id, rule);
   };
+
   const dir = new URL("../rules/roles/", import.meta.url);
+
   for (const entry of await readdir(dir))
     if (entry.endsWith(".json")) await readRules(new URL(entry, dir));
   await readRules(new URL("../rules/shared.json", import.meta.url));
+
   for (const id of ids) {
     const rule = registry.get(id);
     assert.ok(rule, id + " is registered");
@@ -194,12 +210,15 @@ test("every oracle row names a registered rule with a pinned source and assertin
     );
     assert.ok((rule!.assertingTests?.length ?? 0) > 0, id + " has an asserting test");
   }
+
+  // SAFETY: the committed artifact is repository JSON validated by the assertions below.
   const committed = JSON.parse(
     await readFile(
       new URL("../docs/audits/simulator-oracle-822-coverage.json", import.meta.url),
       "utf8",
     ),
   ) as { oracle?: { byRule?: Record<string, number> } };
+
   assert.deepEqual(
     Object.keys(committed.oracle?.byRule ?? {}).sort(),
     ids,
@@ -213,6 +232,7 @@ test("the duplicate night step and Witch effect seeds complete (BMR-GRANDMOTHER-
     ["snv", [5152, 5259, 5262]],
     ["mixed", [6374, 6540, 6784, 6946]],
   ];
+
   for (const [script, list] of seeds) {
     for (const seed of list) {
       const out = play([
@@ -225,6 +245,7 @@ test("the duplicate night step and Witch effect seeds complete (BMR-GRANDMOTHER-
         "--workers",
         "1",
       ]);
+
       assert.match(out, /^oracle:/m, script + " seed " + seed + " completes");
       assert.doesNotMatch(out, /^FAIL/m, script + " seed " + seed + " does not fail");
     }
@@ -243,6 +264,7 @@ test("the reported generator seeds complete: draws, bag retry, Chambermaid targe
     ["bmr", 4711, false],
     ["bmr", 4250, false],
   ];
+
   for (const [script, seed, draw] of cases) {
     const out = play([
       "--games",
@@ -254,7 +276,9 @@ test("the reported generator seeds complete: draws, bag retry, Chambermaid targe
       "--workers",
       "1",
     ]);
+
     assert.doesNotMatch(out, /^FAIL/m, script + " seed " + seed + " does not fail");
+
     if (draw) assert.match(out, /^draws: 1 class=draw:/m, script + " seed " + seed);
     else assert.doesNotMatch(out, /^draws:/m, script + " seed " + seed + " finishes");
   }
@@ -283,6 +307,7 @@ test("the CLI reads the game count, seed, script and collect mode", () => {
 test("a deliberately wrong expected value fails the oracle with a seed and replay line", () => {
   let status = 0;
   let output = "";
+
   try {
     execFileSync(
       process.execPath,
@@ -304,10 +329,12 @@ test("a deliberately wrong expected value fails the oracle with a seed and repla
       { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
     );
   } catch (error) {
+    // SAFETY: execFileSync throws an Error carrying the child's exit status and captured streams.
     const failure = error as { status?: number; stdout?: string; stderr?: string };
     status = failure.status ?? -1;
     output = (failure.stdout ?? "") + (failure.stderr ?? "");
   }
+
   assert.notEqual(status, 0, "the deliberately wrong expectation exits non-zero");
   assert.match(output, /FINDING TB-CHEF-01 seed=3007/);
   assert.match(
@@ -319,6 +346,7 @@ test("a deliberately wrong expected value fails the oracle with a seed and repla
 test("the negative control also fails through parallel workers", () => {
   let status = 0;
   let output = "";
+
   try {
     execFileSync(
       process.execPath,
@@ -340,10 +368,12 @@ test("the negative control also fails through parallel workers", () => {
       { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
     );
   } catch (error) {
+    // SAFETY: execFileSync throws an Error carrying the child's exit status and captured streams.
     const failure = error as { status?: number; stdout?: string; stderr?: string };
     status = failure.status ?? -1;
     output = (failure.stdout ?? "") + (failure.stderr ?? "");
   }
+
   assert.notEqual(status, 0, "the negative control exits non-zero with worker children");
   assert.match(output, /FINDING TB-CHEF-01 seed=3007/);
 });
@@ -353,20 +383,25 @@ test("mixed and AL VS AL runs exercise carousel and Storyteller-choice rules", (
     ["alvsal", "8400", "15"],
     ["mixed", "8700", "15"],
   ];
+
   for (const [script, seed, games] of cases) {
     const out = play(["--games", games, "--seed", seed, "--script", script, "--workers", "1"]);
     const line = out.split("\n").find((entry) => entry.startsWith("oracle:"));
     assert.ok(line, script + " prints its oracle line");
     assert.match(line!, /discrepancies=0/);
+
+    // SAFETY: the oracle line is emitted by JSON.stringify of numeric rule counts.
     const byRule = JSON.parse(/byRule=(\{[^}]*\}) discrepancies=/.exec(line!)![1]!) as Record<
       string,
       number
     >;
+
     const carousel = Object.keys(byRule).filter((id) => id.startsWith("CAR-"));
     assert.ok(
       carousel.length >= 5,
       script + " checks at least five CAR rules: " + carousel.join(","),
     );
+
     for (const id of ["CAR-GENERAL-01", "CAR-BOUNTYHUNTER-01", "CAR-ALSAAHIR-01"])
       assert.ok((byRule[id] ?? 0) > 0, script + " exercises " + id);
   }
@@ -378,6 +413,7 @@ test("the oracle section does not reuse engine outcome queries", async () => {
   const end = source.indexOf("/** Apply one command");
   assert.ok(start > 0 && end > start, "the oracle section is delimited");
   const section = source.slice(start, end);
+
   for (const forbidden of ["isImpaired(", "characterChoices(", "infoForStep(", "protectionFor("])
     assert.equal(section.includes(forbidden), false, "oracle must not call " + forbidden);
 });
@@ -385,6 +421,7 @@ test("the oracle section does not reuse engine outcome queries", async () => {
 test("a run writes a deterministic coverage artifact per script, role, rule and choice", () => {
   const dir = mkdtempSync(join(tmpdir(), "simulate-coverage-"));
   const path = join(dir, "coverage.json");
+
   try {
     // With legitimate executions the first two seeds can finish before a host
     // information choice. Keep them, then include nearby seeds that exercise one.
@@ -400,6 +437,8 @@ test("a run writes a deterministic coverage artifact per script, role, rule and 
       "--coverage-out",
       path,
     ]);
+
+    // SAFETY: the simulator writes this report as JSON with the numeric counters cased below.
     const report = JSON.parse(readFileSync(path, "utf8")) as {
       games: number;
       seed: number;
@@ -413,6 +452,7 @@ test("a run writes a deterministic coverage artifact per script, role, rule and 
       };
       invariants: Record<string, number>;
     };
+
     assert.equal(report.games, 4);
     assert.equal(report.seed, 3007);
     assert.equal(report.script, "tb");
@@ -429,15 +469,18 @@ test("a run writes a deterministic coverage artifact per script, role, rule and 
   }
 });
 
-function cliFailure(args: string[]): { status: number; output: string } {
+function cliFailure(args: string[]) {
   try {
     const output = execFileSync(process.execPath, [SCRIPT, ...args], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
     });
+
     return { status: 0, output };
   } catch (error) {
+    // SAFETY: execFileSync throws an Error carrying the child's exit status and captured streams.
     const failed = error as { status?: number; stdout?: string; stderr?: string };
+
     return { status: failed.status ?? -1, output: (failed.stdout ?? "") + (failed.stderr ?? "") };
   }
 }
@@ -466,6 +509,7 @@ test("simulator rejects unknown missing malformed and misleading options (#1000)
     ["--games", "3", "--workers", "2", "--print-journal"],
   ])
     assert.throws(() => parseArgs(args), args.join(" "));
+
   for (const args of [
     ["--script", "catfish"],
     ["--games"],
@@ -492,6 +536,7 @@ test("public CLI cannot impersonate internal worker or bypass aggregate checks (
     "--wrong-expected",
     "CAR-ALHADIKHIA-01",
   ];
+
   for (const args of [
     [...wrong, "--_worker"],
     [...wrong, "--_worker", "--_offset", "0"],
@@ -524,6 +569,7 @@ test("an unvisited negative control fails instead of claiming success (#1000)", 
       "--wrong-expected",
       "CAR-ALHADIKHIA-01",
     ]);
+
     assert.equal(failure.status, 1);
     assert.match(
       failure.output,
@@ -540,6 +586,7 @@ test("actual random initial deals cover every standard character; legacy presets
     ["snv", sectsAndVioletsScript()],
   ] as const) {
     const seen = new Set<string>();
+
     for (let seed = 4242; seed < 4322; seed++)
       for (const role of initialDealRoles(script, seed)) seen.add(role);
     assert.deepEqual([...seen].sort(), [...definition.roles].sort(), script);
@@ -552,8 +599,10 @@ test("actual random initial deals cover every standard character; legacy presets
 
 test("all eight real scenarios run with honest per-scenario role coverage and generation metadata (#1000)", () => {
   const dir = mkdtempSync(join(tmpdir(), "actual-scenarios-"));
+
   try {
     const path = join(dir, "all.json");
+
     const output = play([
       "--games",
       "8",
@@ -568,7 +617,9 @@ test("all eight real scenarios run with honest per-scenario role coverage and ge
       "--coverage-out",
       path,
     ]);
+
     const report = JSON.parse(readFileSync(path, "utf8"));
+
     const ids = [
       "alvsal",
       "bmr",
@@ -579,6 +630,7 @@ test("all eight real scenarios run with honest per-scenario role coverage and ge
       "snv",
       "tb",
     ];
+
     assert.deepEqual(Object.keys(report.coverage.scripts).sort(), ids);
     assert.ok(
       ids.every(
@@ -616,12 +668,14 @@ test("Comrade Demon genuinely uses a legal Revolutionary pair and neighboring Li
     "1",
     "--print-journal",
   ]);
+
   const entries = JSON.parse(
     out
       .split("\n")
       .find((line) => line.startsWith("JOURNAL "))!
       .slice(8),
   );
+
   const setup = entries.find((entry: { type: string }) => entry.type === "bagUpdate").payload.patch;
   assert.deepEqual(setup.script.fabled, ["sentinel", "revolutionary"]);
   assert.equal(setup.revolutionary.consentConfirmed, true);
@@ -647,7 +701,9 @@ test("random seed repeats and parallel workers preserve actual initial-role cove
     "1",
     "--print-journal",
   ];
+
   assert.equal(play(args), play(args));
+
   const serial = play([
     "--games",
     "8",
@@ -660,6 +716,7 @@ test("random seed repeats and parallel workers preserve actual initial-role cove
     "--workers",
     "1",
   ]);
+
   const parallel = play([
     "--games",
     "8",
@@ -672,8 +729,10 @@ test("random seed repeats and parallel workers preserve actual initial-role cove
     "--workers",
     "2",
   ]);
+
   const coverage = (output: string) =>
     output.split("\n").find((line) => line.startsWith("initial coverage:"));
+
   assert.equal(coverage(serial), coverage(parallel));
 });
 
@@ -683,12 +742,14 @@ test("failures group by their rule, error code or failing role", () => {
     new SimulationFailure("no legal completion for witch step=... error.66", 12, 1, "mixed"),
     new SimulationFailure("endNight was not allowed: error.77 partner missing", 13, 2, "snv"),
   ];
+
   const entries = errors.map((failure) => ({
     seed: failure.seed,
     signature: signatureOf(failure),
     message: failure.message,
     artifact: "simulation-failures/test-" + failure.seed + ".json",
   }));
+
   const grouped = groupFailures(entries);
   assert.equal(grouped.length, 2, "two signatures");
   assert.equal(grouped[0]![1].length, 2, "the same signature groups together");

@@ -23,6 +23,7 @@ export const role = {
             context.hasPlayer(playerId) &&
             (playerId === context.redHerringId || context.registersAsDemon(playerId)),
         );
+
         return { kind: "answer", value, possible: [true, false] };
       },
     },

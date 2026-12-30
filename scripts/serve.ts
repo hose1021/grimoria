@@ -6,7 +6,12 @@ import { extname } from "node:path";
 
 const ROOT = new URL("../", import.meta.url);
 const PORT = Number(process.argv[2] || process.env.PORT) || 8010;
-const TYPES: Record<string, string> = {
+
+interface ContentTypes {
+  [extension: string]: string;
+}
+
+const TYPES: ContentTypes = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".mjs": "text/javascript; charset=utf-8",
@@ -28,11 +33,14 @@ function send(res: ServerResponse, body: Buffer, type: string | undefined) {
 createServer(async (req, res) => {
   const pathname = decodeURIComponent(new URL(req.url ?? "", "http://localhost").pathname);
   const file = new URL("." + pathname, ROOT);
+
   if (!file.pathname.startsWith(ROOT.pathname)) {
     res.writeHead(403);
     res.end("Forbidden");
+
     return;
   }
+
   try {
     send(res, await readFile(file), TYPES[extname(file.pathname)]);
   } catch {

@@ -20,9 +20,11 @@ import type { Page } from "../playwright.ts";
 async function professorOutcome(page: Page) {
   return page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
+
     const professor = Object.values(store.state.players).find(
       (player) => player.roleId === "professor",
     );
+
     return {
       used: Boolean(professor && professor.used && professor.used.professor),
       revived: store.state.log.filter((entry) => entry.consequence === "revived").length,
@@ -74,9 +76,11 @@ await runScenario("bmr-15-professor-zombuul", async ({ page }) => {
   for (let guard = 0; guard < 40; guard += 1) {
     const step = await currentStep(page);
     assert.ok(step, "a night step or the end-night control must exist");
+
     if (step.roleId === "professor") break;
     await advanceStep(page);
   }
+
   const step = await currentStep(page);
   assert.equal(step?.roleId, "professor", "the Professor wakes on night 2");
 

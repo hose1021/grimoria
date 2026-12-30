@@ -109,6 +109,7 @@ test("the explicit manual fallback disables automatic play for a supported mixed
 
 test("every official jinx is registered once with a pin and a behavioral test when verified", () => {
   assert.equal(INTERACTIONS.length, JINX_PAIRS.length);
+
   for (const pair of JINX_PAIRS) {
     const key = [...pair.roles].sort().join("+");
     const entry = interactionFor(pair.roles[0], pair.roles[1]);
@@ -117,9 +118,12 @@ test("every official jinx is registered once with a pin and a behavioral test wh
     assert.equal(entry.pin, "2026-11-11");
     assert.ok(entry.source.startsWith("docs/official/jinxes.json#"));
     assert.ok(entry.statusReason.length > 20, key + " has no status reason");
+
     if (entry.status === "verified") assert.ok(entry.test, key + " claims a behavior with no test");
+
     if (entry.status === "unsupported") assert.equal(entry.test, null, key + " has a test");
   }
+
   assert.deepEqual(
     interactionsFor(["imp", "chef"]).length,
     0,
@@ -135,6 +139,7 @@ test("an official script is imported data, not the only supported shape", () => 
     source: "official",
     roles: [],
   });
+
   assert.equal(tb.origin, "official");
   assert.equal(defineScript(script(VERIFIED_MIXED)).origin, "imported");
 });

@@ -7,7 +7,9 @@ export function chooseBluff(
 ): string[] {
   if (selected.includes(candidate)) return selected.slice();
   const next = selected.slice();
+
   if (next.length >= needed) next.shift();
   next.push(candidate);
+
   return next;
 }

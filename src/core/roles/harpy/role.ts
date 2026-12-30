@@ -7,10 +7,12 @@ import type { RoleModule } from "../types.ts";
 // ruling on the following day.
 const resolve: NightStepResolver = ({ targetIds, impaired, at, nameOf }) => {
   const [first, second] = targetIds;
+
   // The command path requires two players; an impaired Harpy makes no one mad.
   if (!first || !second || impaired) return { kind: "no-effect" as const };
   const firstName = nameOf(first);
   const secondName = nameOf(second);
+
   return {
     kind: "effects" as const,
     effects: [

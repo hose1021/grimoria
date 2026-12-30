@@ -56,6 +56,7 @@ export function checkForbiddenPackages({
   devDependencies = {},
 }: Pick<ToolchainInput, "dependencies" | "devDependencies"> = {}): string[] {
   const problems: string[] = [];
+
   for (const [field, block] of [
     ["dependencies", dependencies],
     ["devDependencies", devDependencies],
@@ -64,36 +65,38 @@ export function checkForbiddenPackages({
       if (FORBIDDEN_PACKAGE.test(name)) problems.push(`${field} declares "${name}"`);
     }
   }
+
   return problems;
 }
 
 export function checkForbiddenFiles(entries: string[] = []): string[] {
-  return entries
-    .filter((name) => FORBIDDEN_FILE.test(name))
-    .map((name) => `repository root contains "${name}"`);
+  return entries.flatMap((name) =>
+    FORBIDDEN_FILE.test(name) ? [`repository root contains "${name}"`] : [],
+  );
 }
 
 export function checkForbiddenCommands(scripts: Record<string, string> = {}): string[] {
   const problems: string[] = [];
+
   for (const [name, command] of Object.entries(scripts)) {
     if (FORBIDDEN_COMMAND.test(String(command))) problems.push(`scripts.${name} runs "${command}"`);
   }
+
   return problems;
 }
 
 /** First-party files under scripts/ must be TypeScript. */
 export function checkScriptExtensions(files: string[] = []): string[] {
-  return files
-    .filter((name) => FORBIDDEN_SCRIPT_EXTENSION.test(name))
-    .map(
-      (name) =>
-        `scripts/${name}: first-party scripts must be TypeScript; rename it to .ts and type it`,
-    );
+  return files.flatMap((name) =>
+    FORBIDDEN_SCRIPT_EXTENSION.test(name)
+      ? [`scripts/${name}: first-party scripts must be TypeScript; rename it to .ts and type it`]
+      : [],
+  );
 }
 
 export function checkCiWorkflow(text = ""): string[] {
-  return CI_COMMANDS.filter((command) => !text.includes(command)).map(
-    (command) => `.github/workflows/ci.yml does not run "${command}"`,
+  return CI_COMMANDS.flatMap((command) =>
+    text.includes(command) ? [] : [`.github/workflows/ci.yml does not run "${command}"`],
   );
 }
 
@@ -111,15 +114,19 @@ export function checkTestWiring({
   testFiles?: string[];
 } = {}): string[] {
   const problems: string[] = [];
+
   for (const file of testFiles) {
     if (runners.some((text) => text.includes(file))) continue;
+
     if (!INDIRECT_TEST_RUNNERS.includes(file)) {
       problems.push(`${file} is not run by any package script or workflow`);
       continue;
     }
+
     if (!gateRunner.includes(file))
       problems.push(`${file} is allowlisted as an indirect gate test but no gate names it`);
   }
+
   return problems;
 }
 
@@ -155,16 +162,20 @@ function workflowTexts(directory: string): string[] {
 /** Repository-relative names of every file under a directory, recursively. */
 function filesUnder(directory: string, prefix = ""): string[] {
   const files: string[] = [];
+
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
+
     if (entry.isDirectory()) files.push(...filesUnder(join(directory, entry.name), relative));
     else files.push(relative);
   }
+
   return files;
 }
 
 function main() {
   const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
+
   const problems = checkToolchain({
     ...pkg,
     entries: readdirSync(ROOT),
@@ -174,16 +185,21 @@ function main() {
     gatesSource: readFileSync(join(SCRIPTS, "verification", "gates.ts"), "utf8"),
     gateTests: resolveGateTests().gate,
   });
+
   if (problems.length) {
     console.error(`Toolchain check failed with ${problems.length} problem(s):`);
+
     for (const problem of problems) console.error(`  - ${problem}`);
     process.exitCode = 1;
+
     return;
   }
+
   console.log(
     "Toolchain check passed: oxlint and oxfmt are the only lint and format tools, and every scripts test has a runner.",
   );
 }
 
 const isCli = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+
 if (isCli) main();

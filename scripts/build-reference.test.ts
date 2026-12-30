@@ -8,6 +8,7 @@ import test from "node:test";
 import { buildReference, syncTranslated, type RoleReference } from "./build-reference.ts";
 import { AL_VS_AL_ROLES } from "../src/core/model/scripts.ts";
 
+// SAFETY: reference.json is the committed build output with the generatedFrom and roles shape asserted below.
 const COMMITTED = JSON.parse(
   readFileSync(new URL("../public/assets/data/reference.json", import.meta.url), "utf8"),
 ) as { generatedFrom: string; roles: Record<string, RoleReference> };
@@ -19,6 +20,7 @@ test("the shipped reference dataset keeps the machine contract of a fresh build"
   assert.equal(COMMITTED.generatedFrom, "docs/rules-matrix.md");
   const built = buildReference();
   assert.deepEqual(Object.keys(COMMITTED.roles).sort(), Object.keys(built).sort());
+
   for (const [id, entry] of Object.entries(built)) {
     const shipped = COMMITTED.roles[id]!;
     assert.deepEqual(
@@ -45,9 +47,11 @@ test("the shipped reference dataset keeps the machine contract of a fresh build"
 
 test("the bundled Al vs Al script joins the reference without touching a core entry", () => {
   const built = buildReference();
+
   const carousel = AL_VS_AL_ROLES.filter((id) =>
     built[id]?.rules.some((rule) => rule.id.startsWith("CAR-")),
   );
+
   assert.equal(carousel.length, 10, "the script adds its ten carousel characters");
   assert.ok(
     built.plaguedoctor!.interactions.some((entry) => entry.roleId === "baron"),
@@ -62,11 +66,15 @@ test("the bundled Al vs Al script joins the reference without touching a core en
 
 test("a translated rule whose English source changed is rejected", () => {
   const root = mkdtempSync(join(tmpdir(), "pg-reference-"));
+
   try {
     const built = buildReference();
+
+    // SAFETY: reference.ru.json is the generated translation produced by syncTranslated.
     const translated = JSON.parse(
       readFileSync(new URL("../public/assets/data/reference.ru.json", import.meta.url), "utf8"),
     ) as { generatedFrom: string; roles: Record<string, RoleReference> };
+
     const [id, entry] = Object.entries(translated.roles)[0]!;
     const first = entry.rules[0]!;
     first.sourceHash = "stale-hash";
@@ -83,6 +91,7 @@ test("a translated rule whose English source changed is rejected", () => {
 
 test("a rule row added to the matrix regenerates into the runtime dataset", () => {
   const root = mkdtempSync(join(tmpdir(), "pg-reference-"));
+
   try {
     const matrix = readFileSync(new URL("../docs/rules-matrix.md", import.meta.url), "utf8");
     const row = /^\| `chef`.*$/m.exec(matrix)?.[0];

@@ -6,6 +6,7 @@ import { Dialog } from "./components/dialog.tsx";
 
 function Probe() {
   const [open, setOpen] = useState(false);
+
   return (
     <Dialog
       open={open}
@@ -32,5 +33,6 @@ function Probe() {
 export function mountDialogProbe(element: HTMLElement): () => void {
   const root = createRoot(element);
   root.render(<Probe />);
+
   return () => root.unmount();
 }

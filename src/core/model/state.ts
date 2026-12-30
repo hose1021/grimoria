@@ -1,5 +1,6 @@
 import type {
   Alignment,
+  DeadAt,
   Death,
   GameJournal,
   GameState,
@@ -8,6 +9,13 @@ import type {
   RoleId,
   Script,
 } from "./types.js";
+import {
+  isBoolean,
+  isExternalRecord as object,
+  isInteger as isInt,
+  isNumber,
+  isString,
+} from "./external.ts";
 
 // Game state schema v4. Pure functions: no DOM, no localStorage.
 import {
@@ -40,28 +48,26 @@ import { systemPorts } from "./ports.ts";
 import { cloneValidated, legacyArray, legacyRecord, validatedFromUnknown } from "./validated.ts";
 
 // Saved data is an untyped external boundary; every read is validated here.
-const object = (v: unknown): v is Record<string, unknown> =>
-  v !== null && typeof v === "object" && !Array.isArray(v);
-const isString = (v: unknown): v is string => typeof v === "string";
-const isInt = (v: unknown): v is number => Number.isInteger(v);
 const PHASES: readonly string[] = ["setup", "deal", "seat", "night", "day", "over"];
+
 // A `DeadAt` cycle marker: an effect interval needs a phase and a number.
-const isCycle = (v: unknown): boolean =>
+const isCycle = (v: ExternalValue): v is DeadAt =>
   object(v) && isString(v.phase) && PHASES.includes(v.phase) && isInt(v.number);
 
 /** A persisted tally must be representable on its roster, not recalculated
  * from today's living count. Banshee may contribute a second vote. Keep this
  * guard usable by the console as defence against malformed data at rendering. */
 export function savedNominationTally(
-  value: unknown,
+  value: ExternalValue,
   rosterSize: number,
 ): { count: number; threshold: number } | null {
   // The bag is capped at fifteen, but the table may contain additional
   // Traveller seats. Bound an external length by the maximum JS array length,
   // not the number of initial non-Traveller players.
-  if (!object(value) || !isInt(rosterSize) || rosterSize < 0 || rosterSize > 0xffffffff)
+  if (!object(value) || !Number.isInteger(rosterSize) || rosterSize < 0 || rosterSize > 0xffffffff)
     return null;
   const { count, threshold } = value;
+
   return isInt(threshold) &&
     threshold >= 0 &&
     threshold <= Math.ceil(rosterSize / 2) &&
@@ -118,7 +124,7 @@ export function emptyJournal(): GameJournal {
  * the object's prototype instead of storing the key, so every copied state key
  * uses this path.
  */
-export function setOwnProperty(target: object, key: string, value: unknown): void {
+export function setOwnProperty(target: ExternalRecord, key: string, value: ExternalValue): void {
   Object.defineProperty(target, key, {
     value,
     writable: true,
@@ -128,9 +134,9 @@ export function setOwnProperty(target: object, key: string, value: unknown): voi
 }
 
 /** Copies every own enumerable key as own data, including `__proto__`. */
-export function copyOwnProperties(target: object, source: object): void {
+export function copyOwnProperties(target: ExternalRecord, source: ExternalRecord): void {
   for (const key of Object.keys(source)) {
-    setOwnProperty(target, key, Reflect.get(source, key));
+    setOwnProperty(target, key, source[key]);
   }
 }
 
@@ -141,15 +147,19 @@ export function copyOwnProperties(target: object, source: object): void {
  */
 export function placeJournal(state: GameState, journal: GameJournal): void {
   const values = Object.entries(state).filter(([key]) => key !== "journal");
+
   for (const key of Object.keys(state)) Reflect.deleteProperty(state, key);
   let placed = false;
+
   for (const [key, value] of values) {
     setOwnProperty(state, key, value);
+
     if (key === "applied") {
       setOwnProperty(state, "journal", journal);
       placed = true;
     }
   }
+
   if (!placed) setOwnProperty(state, "journal", journal);
 }
 
@@ -157,11 +167,13 @@ export function createGame(count: number = 8, ports: ClockPort = systemPorts): G
   const size = Math.max(5, Math.min(15, Number(count) || 8));
   const players: Record<string, Player> = {};
   const order = [];
+
   for (let i = 0; i < size; i += 1) {
     const id = String(i + 1);
     order.push(id);
     players[id] = emptyPlayer(id, i);
   }
+
   return {
     v: SCHEMA_VERSION,
     scriptId: "tb",
@@ -238,11 +250,13 @@ export function setRoster(state: GameState, count: number): GameState {
   const size = Math.max(5, Math.min(15, Number(count) || 8));
   const kept: Record<string, Player> = {};
   const order = [];
+
   for (let i = 0; i < size; i += 1) {
     const id = String(i + 1);
     order.push(id);
     kept[id] = emptyPlayer(id, i);
   }
+
   state.players = kept;
   state.order = order;
   state.setup.count = size;
@@ -250,9 +264,11 @@ export function setRoster(state: GameState, count: number): GameState {
   state.setup.bluffs = [];
   state.setup.drunkShownId = null;
   state.setup.lunaticShownId = null;
+
   // Omitted metadata identifies a legacy journal: adding keys during replay
   // would change both its sticky mask and the seed of later random deals.
   if (state.setup.lunaticShownExplicit !== undefined) state.setup.lunaticShownExplicit = false;
+
   if (state.setup.lunaticBluffs !== undefined) state.setup.lunaticBluffs = [];
   state.setup.godfatherOutsider = 1;
   delete state.setup.balloonistOutsider;
@@ -268,6 +284,7 @@ export function setRoster(state: GameState, count: number): GameState {
   state.setup.info = { washerwoman: null, librarian: null, investigator: null };
   state.bluffs = [];
   state.herringId = null;
+
   for (const player of Object.values(state.players)) {
     player.roleId = null;
     player.shownRoleId = null;
@@ -281,6 +298,7 @@ export function setRoster(state: GameState, count: number): GameState {
     player.changedFrom = null;
     player.deadAt = null;
   }
+
   state.phase = "setup";
   state.winner = null;
   state.reviewOpen = false;
@@ -309,6 +327,7 @@ export function setRoster(state: GameState, count: number): GameState {
     open: false,
   };
   state.night = { number: 0, queue: [], currentIndex: 0, demonChanged: false };
+
   return state;
 }
 
@@ -344,11 +363,14 @@ export function registersAlive(player: Player | null | undefined): boolean {
  */
 export function characterTokensOf(state: GameState, team: string, includeDead: boolean): RoleId[] {
   const out: RoleId[] = [];
+
   for (const player of includeDead ? orderedPlayers(state) : livingPlayers(state)) {
     const roleId = player.roleId;
+
     if (!roleId || roleTeam(roleId) !== team || out.includes(roleId)) continue;
     out.push(roleId);
   }
+
   return out;
 }
 
@@ -357,6 +379,7 @@ export function executionDeathForDay(state: GameState, dayNumber: number): Death
   const deaths = state.deaths.filter(
     (death) => death.cause === "execution" && death.phase === "day" && death.number === dayNumber,
   );
+
   return deaths.length ? deaths[deaths.length - 1]! : null;
 }
 
@@ -366,24 +389,30 @@ export function livingIds(state: GameState): string[] {
 
 export function seatOf(state: GameState, id: string): number {
   const at = (state.order || []).indexOf(String(id));
+
   return at === -1 ? 0 : at + 1;
 }
 
 export function seatName(state: GameState, id: string): string {
   const p = playerById(state, id);
+
   return p ? p.name : "—";
 }
 
 export function realTeamOf(player: Player | null | undefined): Alignment | null {
   if (!player) return null;
+
   if (player.team) return player.team;
   const team = roleTeam(player.roleId || "");
+
   return team === "minion" || team === "demon" ? "evil" : team ? "good" : null;
 }
 
 export function effectiveRoleId(player: Player | null | undefined): RoleId | null {
   if (!player) return null;
+
   if (player.roleId === "drunk" || player.roleId === "marionette") return player.shownRoleId;
+
   return player.roleId;
 }
 
@@ -395,13 +424,17 @@ export function effectiveRoleId(player: Player | null | undefined): RoleId | nul
 export function cannibalAbilityOf(player: Player | null | undefined): RoleId | null {
   if (!player || player.roleId !== "cannibal") return null;
   const ability = player.used?.cannibalAbility;
-  return typeof ability === "string" ? ability : null;
+
+  return isString(ability) ? ability : null;
 }
 
 export function hasAbility(player: Player | null | undefined, roleId: RoleId): boolean {
   if (!player) return false;
+
   if (effectiveRoleId(player) === roleId) return true;
+
   if (player.used?.philosopherAbility === roleId) return true;
+
   return cannibalAbilityOf(player) === roleId;
 }
 
@@ -413,6 +446,7 @@ export function hasAbility(player: Player | null | undefined, roleId: RoleId): b
  */
 export function hasTrueAbility(player: Player | null | undefined, roleId: RoleId): boolean {
   if (!player) return false;
+
   return (
     player.roleId === roleId ||
     player.used?.philosopherAbility === roleId ||
@@ -422,21 +456,30 @@ export function hasTrueAbility(player: Player | null | undefined, roleId: RoleId
 
 export function publicGameView(state: GameState) {
   const living = livingPlayers(state).filter((player) => !player.registeredDead).length;
+
   const announced = (state.day && state.day.morning ? state.day.morning : []).map(
     (death) => death.playerId,
   );
+
   const registered = orderedPlayers(state)
     .filter((player) => player.registeredDead)
     .map((player) => player.id);
+
   // An execution is public: the town saw it, so the public page names the
   // player once the death is real (a prevented execution kills nobody).
   const execution =
     state.day && state.day.execution && state.day.execution.deathId
       ? [state.day.execution.playerId]
       : [];
-  const deathNames = [...new Set([...announced, ...execution, ...registered])]
-    .map((id) => seatName(state, id))
-    .filter(Boolean);
+
+  const deathNames: string[] = [];
+
+  for (const id of new Set([...announced, ...execution, ...registered])) {
+    const name = seatName(state, id);
+
+    if (name) deathNames.push(name);
+  }
+
   return {
     phase: state.phase,
     day: state.day ? state.day.number : 0,
@@ -452,28 +495,34 @@ export function publicGameView(state: GameState) {
 // Migration and validation
 
 // Legacy saves are an untyped external boundary; the migration normalizes them.
-export function migrateV2(old: Record<string, unknown>, ports: ClockPort = systemPorts): GameState {
+export function migrateV2(old: ExternalRecord, ports: ClockPort = systemPorts): GameState {
   const oldPlayers = object(old.players) ? old.players : {};
+
   const count =
     Array.isArray(old.order) && old.order.length
       ? old.order.length
       : Object.keys(oldPlayers).length || 8;
+
   const state = createGame(count, ports);
   state.migratedFrom = "v2";
-  state.createdAt = typeof old.updatedAt === "string" ? old.updatedAt : state.createdAt;
-  state.notes = typeof old.notes === "string" ? old.notes : "";
+  state.createdAt = isString(old.updatedAt) ? old.updatedAt : state.createdAt;
+  state.notes = isString(old.notes) ? old.notes : "";
   state.order = Array.isArray(old.order) && old.order.length ? old.order.map(String) : state.order;
+
   if (state.order.length !== count) {
     state.order = state.order.slice(0, count);
+
     while (state.order.length < count) state.order.push(String(state.order.length + 1));
   }
 
   for (const id of state.order) {
     const raw = object(oldPlayers[id]) ? oldPlayers[id] : {};
     const base = state.players[id] || emptyPlayer(id, Number(id) - 1);
-    const roleId = typeof raw.roleId === "string" && isTbRole(raw.roleId) ? raw.roleId : null;
+    const roleId = isString(raw.roleId) && isTbRole(raw.roleId) ? raw.roleId : null;
+
     const shownRoleId =
-      typeof raw.shownRoleId === "string" && isTbRole(raw.shownRoleId) ? raw.shownRoleId : roleId;
+      isString(raw.shownRoleId) && isTbRole(raw.shownRoleId) ? raw.shownRoleId : roleId;
+
     const alive = raw.alive !== false;
     state.players[id] = {
       ...base,
@@ -494,6 +543,7 @@ export function migrateV2(old: Record<string, unknown>, ports: ClockPort = syste
       voteToken: true,
       deadAt: alive ? null : { phase: "night", number: Number(old.night) || 1, cause: "legacy" },
     };
+
     if (!alive) {
       state.deaths.push({
         id: "legacy-" + id,
@@ -510,11 +560,14 @@ export function migrateV2(old: Record<string, unknown>, ports: ClockPort = syste
   }
 
   const roles: RoleId[] = [];
+
   for (const p of orderedPlayers(state)) {
     if (p.roleId && !roles.includes(p.roleId)) roles.push(p.roleId);
   }
+
   state.setup.count = count;
   state.setup.roles = roles;
+  // SAFETY: validateStateStructure checks every setup bluff against the script roster.
   state.setup.bluffs = (Array.isArray(old.bluffs) ? old.bluffs.filter(Boolean) : []) as RoleId[];
   state.setup.drunkShownId =
     (orderedPlayers(state).find((p) => p.roleId === "drunk") || { shownRoleId: null })
@@ -528,13 +581,14 @@ export function migrateV2(old: Record<string, unknown>, ports: ClockPort = syste
     // A v2 save with a null step is malformed; reject it instead of inventing a step.
     if (!object(value)) throw new Error("Invalid legacy night step.");
     const row = value;
+
     return {
       key: "legacy-" + i,
       kind: "legacy",
-      roleId: typeof row.roleId === "string" ? (row.roleId as RoleId) : null,
+      roleId: isString(row.roleId) ? row.roleId : null,
       actorId: null,
       title: String(row.role || row.roleId || "Шаг"),
-      instruction: typeof row.step === "string" ? row.step : "",
+      instruction: isString(row.step) ? row.step : "",
       done: Boolean(row.done),
       legacy: true,
     };
@@ -543,144 +597,166 @@ export function migrateV2(old: Record<string, unknown>, ports: ClockPort = syste
   // The saved order is authoritative; validateState requires `seat` to mirror it.
   state.order.forEach((id, index) => {
     const player = state.players[id];
+
     if (player) player.seat = index + 1;
   });
+
   return state;
 }
 
 // Legacy saves are an untyped external boundary; the migration normalizes them.
-export function migrateV3(old: Record<string, unknown>): GameState {
+export function migrateV3(old: ExternalRecord): GameState {
   const state = clone(legacyRecord(old));
   state.v = SCHEMA_VERSION;
   state.scriptId = "tb";
   state.script = troubleBrewingScript();
   state.migratedFrom = "v3";
+
   if (!state.journal) state.journal = emptyJournal();
   placeJournal(state, state.journal);
   // The v3 seat screen saved a reordered `order`; validateState requires each
   // `seat` to match its position, so renumber before the caller validates.
   const players = object(state.players) ? state.players : null;
+
   if (players) {
     (Array.isArray(state.order) ? state.order : []).forEach((id, index) => {
       const player = players[String(id)];
+
       if (object(player)) player.seat = index + 1;
     });
   }
+
   return state;
 }
 
 // Recover drafts and mixed pools produced before the manual-only flag and the
 // custom- ID prefix existed. The caller validates the normalized state.
-function scriptOf(value: Record<string, unknown>, roles: RoleId[]): Script | null {
+function scriptOf(value: ExternalRecord, roles: RoleId[]): Script | null {
   const edition = value.edition;
+
   if (
-    typeof value.id !== "string" ||
-    typeof value.name !== "string" ||
+    !isString(value.id) ||
+    !isString(value.name) ||
     (edition !== "tb" && edition !== "bmr" && edition !== "snv" && edition !== "custom")
   ) {
     return null;
   }
-  return {
+
+  const script: Script = {
     id: value.id,
     name: value.name,
     edition,
     roles,
-    ...(typeof value.source === "string" ? { source: value.source } : {}),
-    ...(typeof value.author === "string" ? { author: value.author } : {}),
   };
+
+  if (isString(value.source)) script.source = value.source;
+
+  if (isString(value.author)) script.author = value.author;
+
+  return script;
 }
 
-function normalizeOwnScriptState(value: unknown): unknown {
+function normalizeOwnScriptState(value: ExternalValue): ExternalValue {
   if (!object(value)) return value;
   const script = value.script;
+
   if (!object(script)) return value;
-  const roles = Array.isArray(script.roles) ? (script.roles.filter(isString) as RoleId[]) : [];
+  const roles: RoleId[] = Array.isArray(script.roles) ? script.roles.filter(isString) : [];
   const hasCharacters = object(script.characters) && Object.keys(script.characters).length > 0;
+
   if (script.manualOnly === true && !isMixedEdition(roles) && !hasCharacters)
     script.manualOnly = false;
+
   if (script.edition !== "custom") return value;
+
   if (script.id === "custom") {
     script.id = "custom-draft";
     value.scriptId = "custom-draft";
   }
+
   if (hasCharacters) script.manualOnly = true;
+
   if (script.manualOnly === undefined && isMixedEdition(roles)) {
     // A certified mixed script runs automatically; an uncertified one keeps the
     // explicit manual fallback.
     const candidate = scriptOf(script, roles);
+
     if (!candidate || !scriptRunsAutomatically(candidate)) script.manualOnly = true;
   }
+
   return value;
 }
 
-export function normalizeScriptState(value: unknown): unknown {
+export function normalizeScriptState(value: ExternalValue): ExternalValue {
   const normalized = normalizeOwnScriptState(value);
+
   if (object(normalized) && object(normalized.journal) && object(normalized.journal.base))
     normalizeOwnScriptState(normalized.journal.base);
+
   return normalized;
 }
 
 // Check the external shape before running algorithms that require a game state.
-function validateStateStructure(value: unknown): string[] {
+function validateStateStructure(value: ExternalValue): string[] {
   const errors: string[] = [];
+
   const check = (ok: boolean, message: string) => {
     if (!ok) errors.push(message);
   };
+
   if (!object(value)) return ["Invalid game object."];
   check(value.v === SCHEMA_VERSION, "Unsupported schema version.");
   check(isString(value.phase) && PHASES.includes(value.phase), "Invalid phase.");
   const script = object(value.script) ? value.script : null;
-  const scriptRoles = script && Array.isArray(script.roles) ? (script.roles as RoleId[]) : [];
-  const characters =
-    script && object(script.characters) ? (script.characters as Record<string, unknown>) : {};
-  const hasCharacter = (id: unknown): boolean => typeof id === "string" && object(characters[id]);
+
+  const scriptRoles: RoleId[] =
+    script && Array.isArray(script.roles) ? script.roles.filter(isString) : [];
+
+  const characters: ExternalRecord = script && object(script.characters) ? script.characters : {};
+
   check(script !== null, "Missing script.");
+
   if (script) {
-    check(typeof script.id === "string" && script.id.length > 0, "Invalid script ID.");
+    check(isString(script.id) && script.id.length > 0, "Invalid script ID.");
     check(value.scriptId === script.id, "Script mismatch.");
-    check(typeof script.name === "string" && script.name.trim().length > 0, "Invalid script name.");
+    check(isString(script.name) && script.name.trim().length > 0, "Invalid script name.");
     check(
       isString(script.edition) && ["tb", "bmr", "snv", "custom"].includes(script.edition),
       "Invalid script edition.",
     );
+    check(script.source === undefined || isString(script.source), "Invalid script source.");
+    check(script.author === undefined || isString(script.author), "Invalid script author.");
     check(
-      script.source === undefined || typeof script.source === "string",
-      "Invalid script source.",
-    );
-    check(
-      script.author === undefined || typeof script.author === "string",
-      "Invalid script author.",
-    );
-    check(
-      script.manualOnly === undefined || typeof script.manualOnly === "boolean",
+      script.manualOnly === undefined || isBoolean(script.manualOnly),
       "Invalid manual-only flag.",
     );
     check(
       script.travellers === undefined ||
-        (Array.isArray(script.travellers) &&
-          script.travellers.every((id: unknown) => typeof id === "string")),
+        (Array.isArray(script.travellers) && script.travellers.every(isString)),
       "Invalid script travellers.",
     );
     check(
       script.fabled === undefined ||
         (Array.isArray(script.fabled) &&
-          script.fabled.every((id: unknown) => typeof id === "string" && id.length > 0)),
+          script.fabled.every((id) => isString(id) && id.length > 0)),
       "Invalid script fabled characters.",
     );
+
     for (const [id, entry] of Object.entries(characters)) {
       const character = object(entry) ? entry : null;
       check(character !== null, "Invalid script character: " + id);
+
       if (!character) continue;
       check(
         character.id === undefined || character.id === id,
         "Invalid script character ID: " + id,
       );
       check(
-        typeof character.name === "string" && character.name.trim().length > 0,
+        isString(character.name) && character.name.trim().length > 0,
         "Invalid script character name: " + id,
       );
       check(
-        typeof character.ability === "string" && character.ability.trim().length > 0,
+        isString(character.ability) && character.ability.trim().length > 0,
         "Invalid script character ability: " + id,
       );
       check(
@@ -691,34 +767,37 @@ function validateStateStructure(value: unknown): string[] {
       check(
         character.firstNight === undefined ||
           character.firstNight === null ||
-          typeof character.firstNight === "number",
+          isNumber(character.firstNight),
         "Invalid script character night order: " + id,
       );
       check(
         character.otherNight === undefined ||
           character.otherNight === null ||
-          typeof character.otherNight === "number",
+          isNumber(character.otherNight),
         "Invalid script character night order: " + id,
       );
       check(
         character.reminders === undefined ||
-          (Array.isArray(character.reminders) &&
-            character.reminders.every((item: unknown) => typeof item === "string")),
+          (Array.isArray(character.reminders) && character.reminders.every(isString)),
         "Invalid script character reminders: " + id,
       );
     }
+
     check(scriptRoles.length >= 5 || value.phase === "setup", "Invalid script roster.");
     check(scriptRoles.length <= SUPPORTED_ROLES.length, "Invalid script roster.");
     check(new Set(scriptRoles).size === scriptRoles.length, "Duplicate script roles.");
+
     for (const roleId of scriptRoles) {
       const entry = characters[roleId];
-      const character =
-        hasCharacter(roleId) && object(entry) ? (entry as Record<string, unknown>) : null;
+
+      const character = object(entry) ? entry : null;
+
       check(
         isSupportedRole(roleId) || (character !== null && character.team !== "fabled"),
         "Unsupported script role: " + roleId,
       );
     }
+
     for (const id of Object.keys(characters))
       check(!isSupportedRole(id), "Script character overrides an implemented role: " + id);
     check(
@@ -733,6 +812,7 @@ function validateStateStructure(value: unknown): string[] {
       ) || Object.keys(characters).length === 0,
       "Official scripts cannot carry character definitions.",
     );
+
     if (script.id === "tb") {
       check(script.edition === "tb", "Invalid Trouble Brewing edition.");
       check(
@@ -799,6 +879,7 @@ function validateStateStructure(value: unknown): string[] {
         "Mixed-edition scripts need a certified automatic compatibility or manual-only mode.",
       );
     }
+
     check(
       !script.manualOnly || isMixedEdition(scriptRoles) || Object.keys(characters).length > 0,
       "Manual-only mode requires a mixed-edition script or character definitions.",
@@ -808,14 +889,18 @@ function validateStateStructure(value: unknown): string[] {
       "Sandbox character definitions require manual-only mode.",
     );
   }
-  const inScript = (id: unknown): boolean => typeof id === "string" && scriptRoles.includes(id);
+
+  const inScript = (id: ExternalValue): id is string => isString(id) && scriptRoles.includes(id);
   const players = object(value.players) ? value.players : {};
   const order = Array.isArray(value.order) ? value.order : [];
-  const ref = (id: unknown): boolean => typeof id === "string" && Object.hasOwn(players, id);
-  const validVoters = (ids: unknown): boolean =>
+  const ref = (id: ExternalValue): id is string => isString(id) && Object.hasOwn(players, id);
+
+  const validVoters = (ids: ExternalValue): boolean =>
     Array.isArray(ids) && ids.every(ref) && new Set(ids).size === ids.length;
-  function checkNominationRecords(nominations: unknown[]) {
+
+  function checkNominationRecords(nominations: ExternalValue[]) {
     const ids = new Set<string>();
+
     for (const nomination of nominations) {
       if (
         !object(nomination) ||
@@ -825,65 +910,74 @@ function validateStateStructure(value: unknown): string[] {
         !nomination.id.trim() ||
         ids.has(nomination.id) ||
         !isString(nomination.at) ||
-        typeof nomination.recorded !== "boolean" ||
+        !isBoolean(nomination.recorded) ||
         savedNominationTally(nomination, order.length) === null ||
         !validVoters(nomination.votes) ||
         (nomination.deadVoters !== undefined && !validVoters(nomination.deadVoters)) ||
         (nomination.demonVoters !== undefined && !validVoters(nomination.demonVoters))
       ) {
         errors.push("Invalid nomination record.");
+
         return;
       }
+
       ids.add(nomination.id);
     }
   }
-  const validVoteCounts = (counts: unknown): boolean =>
+
+  const validVoteCounts = (counts: ExternalValue): boolean =>
     counts === undefined ||
     (object(counts) &&
       Object.entries(counts).every(
         ([id, count]) =>
           ref(id) &&
-          typeof count === "number" &&
+          isNumber(count) &&
           Number.isInteger(count) &&
           count >= 0 &&
           count <= order.length,
       ));
+
   check(object(value.players), "Missing players.");
+
   const baseOrderCount = order.filter((id) => {
-    const player = object(players[id]) ? (players[id] as Record<string, unknown>) : null;
-    const roleId = player && typeof player.roleId === "string" ? player.roleId : null;
+    const entry = isString(id) ? players[id] : undefined;
+    const player = object(entry) ? entry : null;
+    const roleId = player && isString(player.roleId) ? player.roleId : null;
+
     return !isTravellerRole(script, roleId);
   }).length;
+
   check(order.length >= 5 && new Set(order).size === order.length, "Invalid seat order.");
   check(baseOrderCount >= 5 && baseOrderCount <= 15, "Invalid base player count.");
   check(Object.keys(players).length === order.length, "Roster does not match seats.");
+
   for (const id of order) check(ref(id), "Unknown seat: " + id);
+
   for (const [id, player] of Object.entries(players)) {
     if (!object(player)) {
       errors.push("Invalid player: " + id);
       continue;
     }
+
     check(player.id === id && order.includes(id), "Invalid player ID: " + id);
     check(
       Number.isInteger(player.seat) && player.seat === order.indexOf(id) + 1,
       "Invalid seat: " + id,
     );
-    check(
-      typeof player.name === "string" && typeof player.notes === "string",
-      "Invalid player text: " + id,
-    );
+    check(isString(player.name) && isString(player.notes), "Invalid player text: " + id);
+
     for (const key of ["alive", "claimed", "voteToken"])
-      check(typeof player[key] === "boolean", "Invalid " + key + ": " + id);
+      check(isBoolean(player[key]), "Invalid " + key + ": " + id);
     check(
-      player.registeredDead === undefined || typeof player.registeredDead === "boolean",
+      player.registeredDead === undefined || isBoolean(player.registeredDead),
       "Invalid registered death: " + id,
     );
     check(
-      Array.isArray(player.reminders) &&
-        player.reminders.every((r: unknown) => typeof r === "string"),
+      Array.isArray(player.reminders) && player.reminders.every(isString),
       "Invalid reminders: " + id,
     );
     check(object(player.used), "Invalid used abilities: " + id);
+
     if (object(player.used) && player.used.jugglerAcquiredDay !== undefined)
       check(
         Number.isInteger(player.used.jugglerAcquiredDay) &&
@@ -895,10 +989,12 @@ function validateStateStructure(value: unknown): string[] {
             ),
         "Invalid Juggler acquisition day: " + id,
       );
+
     if (object(player.used)) {
       for (const key of ["catGrandchildId", "catHerringId"])
         if (player.used[key] !== undefined)
           check(ref(player.used[key]), "Invalid acquired setup seat: " + id);
+
       if (player.used.catGrandchildDeathsSeen !== undefined)
         check(
           Number.isInteger(player.used.catGrandchildDeathsSeen) &&
@@ -907,41 +1003,48 @@ function validateStateStructure(value: unknown): string[] {
               (Array.isArray(value.deaths) ? value.deaths.length : 0),
           "Invalid acquired Grandmother cursor: " + id,
         );
+
       if (player.used.catFortuneFresh !== undefined)
         check(
-          typeof player.used.catFortuneFresh === "boolean",
+          isBoolean(player.used.catFortuneFresh),
           "Invalid acquired Fortune Teller marker: " + id,
         );
     }
+
     check(
       player.roleId === null ||
         inScript(player.roleId) ||
-        isTravellerRole(script, typeof player.roleId === "string" ? player.roleId : null),
+        isTravellerRole(script, isString(player.roleId) ? player.roleId : null),
       "Invalid role: " + id,
     );
     check(player.shownRoleId === null || inScript(player.shownRoleId), "Invalid role: " + id);
     check(player.butlerMasterId == null || ref(player.butlerMasterId), "Invalid Butler master.");
   }
+
   // A Fang Gu jump leaves the dead old Demon holding the Demon character
   // beside the living new one, so only living holders must be unique.
   const livingRoles: string[] = [];
+
   for (const player of Object.values(players)) {
     if (!object(player) || player.alive === false) continue;
-    if (typeof player.roleId === "string") livingRoles.push(player.roleId);
+
+    if (isString(player.roleId)) livingRoles.push(player.roleId);
   }
+
   check(new Set(livingRoles).size === livingRoles.length, "Duplicate living character.");
+
   for (const key of ["log", "deaths", "executions", "effects", "corrections"]) {
     check(Array.isArray(value[key]) && value[key].every(object), "Invalid " + key + ".");
   }
-  check(
-    typeof value.notes === "string" && object(value.applied),
-    "Invalid notes or action ledger.",
-  );
+
+  check(isString(value.notes) && object(value.applied), "Invalid notes or action ledger.");
+
   if (value.journal !== undefined) {
     check(object(value.journal), "Invalid command journal.");
+
     if (object(value.journal)) {
       check(
-        Array.isArray(value.journal.entries) && (value.journal.entries as unknown[]).every(object),
+        Array.isArray(value.journal.entries) && value.journal.entries.every(object),
         "Invalid command journal entries.",
       );
       const base = value.journal.base;
@@ -956,34 +1059,45 @@ function validateStateStructure(value: unknown): string[] {
       );
     }
   }
+
   check(value.gossip == null || object(value.gossip), "Invalid gossip.");
   check(value.abnormal == null || Array.isArray(value.abnormal), "Invalid abnormal marks.");
+
   if (Array.isArray(value.abnormal)) {
     for (const mark of value.abnormal) {
       check(
-        object(mark) && typeof mark.playerId === "string" && ref(mark.playerId),
+        object(mark) && isString(mark.playerId) && ref(mark.playerId),
         "Invalid abnormal mark player.",
       );
-      check(object(mark) && typeof mark.reason === "string", "Invalid abnormal mark reason.");
-      check(object(mark.at) && typeof mark.at.number === "number", "Invalid abnormal mark time.");
+      check(object(mark) && isString(mark.reason), "Invalid abnormal mark reason.");
+      check(
+        object(mark) && object(mark.at) && isNumber(mark.at.number),
+        "Invalid abnormal mark time.",
+      );
     }
   }
-  function checkJugglerRecord(record: unknown) {
+
+  function checkJugglerRecord(record: ExternalValue) {
     if (!object(record)) {
       errors.push("Invalid Juggler state.");
+
       return;
     }
-    check(typeof record.day === "number", "Invalid Juggler day.");
+
+    check(isNumber(record.day), "Invalid Juggler day.");
     const guesses = record.guesses;
+
     const valid = Array.isArray(guesses)
       ? guesses.every(
-          (entry) =>
-            object(entry) && typeof entry.playerId === "string" && typeof entry.roleId === "string",
+          (entry) => object(entry) && isString(entry.playerId) && isString(entry.roleId),
         )
       : object(guesses) && Object.values(guesses).every(isString);
+
     check(valid, "Invalid Juggler guesses.");
   }
+
   if (value.juggler != null) checkJugglerRecord(value.juggler);
+
   if (value.jugglers != null) {
     if (object(value.jugglers)) {
       for (const record of Object.values(value.jugglers)) checkJugglerRecord(record);
@@ -991,35 +1105,43 @@ function validateStateStructure(value: unknown): string[] {
       errors.push("Invalid Juggler ledgers.");
     }
   }
+
   const artist = object(value.artist) ? value.artist : null;
   check(value.artist == null || artist !== null, "Invalid Artist state.");
+
   if (artist) {
-    check(typeof artist.day === "number", "Invalid Artist day.");
-    check(typeof artist.question === "string", "Invalid Artist question.");
+    check(isNumber(artist.day), "Invalid Artist day.");
+    check(isString(artist.question), "Invalid Artist question.");
     check(
       artist.answer === "yes" || artist.answer === "no" || artist.answer === "unknown",
       "Invalid Artist answer.",
     );
     check(artist.playerId == null || ref(artist.playerId), "Invalid Artist player.");
   }
-  function checkSavantVisit(savant: unknown, validHolder: (id: unknown) => boolean) {
+
+  function checkSavantVisit(savant: ExternalValue, validHolder: (id: ExternalValue) => boolean) {
     if (!object(savant)) {
       errors.push("Invalid Savant state.");
+
       return;
     }
-    check(typeof savant.day === "number", "Invalid Savant day.");
+
+    check(isNumber(savant.day), "Invalid Savant day.");
+
     if ("spoken" in savant) {
       check(
         savant.spoken === true && !("statements" in savant) && !("truth" in savant),
         "Invalid spoken Savant visit.",
       );
       check(validHolder(savant.playerId), "Invalid Savant player.");
+
       return;
     }
+
     check(
       Array.isArray(savant.statements) &&
         savant.statements.length === 2 &&
-        savant.statements.every((statement) => typeof statement === "string"),
+        savant.statements.every(isString),
       "Invalid Savant statements.",
     );
     check(
@@ -1031,7 +1153,9 @@ function validateStateStructure(value: unknown): string[] {
     );
     check(savant.playerId == null || validHolder(savant.playerId), "Invalid Savant player.");
   }
+
   if (value.savant != null) checkSavantVisit(value.savant, ref);
+
   if (value.savantVisits != null) {
     if (Array.isArray(value.savantVisits)) {
       // A historical holder can precede a change to the roster.
@@ -1040,33 +1164,39 @@ function validateStateStructure(value: unknown): string[] {
       errors.push("Invalid Savant visit history.");
     }
   }
+
   const lastDay = object(value.lastDay) ? value.lastDay : null;
   check(value.lastDay == null || lastDay !== null, "Invalid last-day state.");
+
   if (lastDay) {
     check(validVoteCounts(lastDay.voteCounts), "Invalid last-day vote counts.");
-    check(typeof lastDay.number === "number", "Invalid last-day number.");
+    check(isNumber(lastDay.number), "Invalid last-day number.");
     check(Array.isArray(lastDay.nominations), "Invalid last-day nominations.");
     check(
       lastDay.execution == null || (object(lastDay.execution) && ref(lastDay.execution.playerId)),
       "Invalid last-day execution.",
     );
+
     if (Array.isArray(lastDay.nominations)) checkNominationRecords(lastDay.nominations);
   }
+
   check(value.mastermind == null || object(value.mastermind), "Invalid Mastermind state.");
+
   if (object(value.mastermind))
     check(
       value.mastermind.playerId == null || ref(value.mastermind.playerId),
       "Invalid Mastermind player.",
     );
   check(
-    value.fangguJumped === undefined || typeof value.fangguJumped === "boolean",
+    value.fangguJumped === undefined || isBoolean(value.fangguJumped),
     "Invalid Fang Gu once flag.",
   );
   check(Array.isArray(value.bluffs) && value.bluffs.every(inScript), "Invalid bluffs.");
   const setup = value.setup;
+
   if (!object(setup)) errors.push("Missing setup.");
   else {
-    const setupCount = typeof setup.count === "number" ? setup.count : Number.NaN;
+    const setupCount = isNumber(setup.count) ? setup.count : Number.NaN;
     check(
       Number.isInteger(setupCount) && setupCount >= 5 && setupCount <= 15,
       "Invalid player count.",
@@ -1079,41 +1209,53 @@ function validateStateStructure(value: unknown): string[] {
           hasRevolutionary(script)),
       "Invalid manual Revolutionary choice.",
     );
+
     if (setup.revolutionary !== undefined) {
       const pair = setup.revolutionary;
-      check(validRevolutionaryPair(pair, order, script), "Invalid Revolutionary pair.");
+      check(
+        validRevolutionaryPair(pair, order.filter(isString), script),
+        "Invalid Revolutionary pair.",
+      );
+
       if (object(pair)) {
         const spent = pair.spent;
+
         const registration =
-          object(spent) && typeof spent.value === "string"
+          object(spent) && isString(spent.value)
             ? decodeRevolutionaryRegistration(spent.value)
             : null;
+
         check(
           spent === undefined ||
             (object(spent) &&
               Array.isArray(pair.pair) &&
               pair.pair.includes(spent.playerId) &&
-              typeof spent.observation === "string" &&
+              isString(spent.observation) &&
               spent.observation.length > 0 &&
-              typeof spent.value === "string" &&
+              isString(spent.value) &&
               registration !== null &&
               (registration.roleId === null || inScript(registration.roleId))),
           "Invalid Revolutionary spent observation.",
         );
       }
     }
+
     for (const key of ["roles", "bluffs"])
       check(Array.isArray(setup[key]) && setup[key].every(inScript), "Invalid setup " + key + ".");
+
     if (Array.isArray(setup.roles))
       check(new Set(setup.roles).size === setup.roles.length, "Duplicate setup roles.");
+    const fabled = setup.fabled;
+
     check(
-      setup.fabled === undefined ||
-        (Array.isArray(setup.fabled) &&
-          setup.fabled.every((id: unknown) => typeof id === "string" && isFabledRole(script, id)) &&
-          new Set(setup.fabled as string[]).size === (setup.fabled as string[]).length),
+      fabled === undefined ||
+        (Array.isArray(fabled) &&
+          fabled.every((id) => isString(id) && isFabledRole(script, id)) &&
+          new Set(fabled).size === fabled.length),
       "Invalid setup fabled characters.",
     );
     check(object(setup.info), "Invalid setup information.");
+
     if (object(setup.info))
       for (const info of Object.values(setup.info)) {
         check(
@@ -1121,11 +1263,12 @@ function validateStateStructure(value: unknown): string[] {
           "Invalid information pair.",
         );
       }
+
     check(setup.herringId == null || ref(setup.herringId), "Invalid red herring.");
     check(setup.drunkShownId == null || inScript(setup.drunkShownId), "Invalid Drunk mask.");
     check(
       setup.marionetteShownId == null ||
-        (typeof setup.marionetteShownId === "string" &&
+        (isString(setup.marionetteShownId) &&
           inScript(setup.marionetteShownId) &&
           ["townsfolk", "outsider"].includes(roleTeam(setup.marionetteShownId) || "")),
       "Invalid Marionette mask.",
@@ -1136,7 +1279,7 @@ function validateStateStructure(value: unknown): string[] {
       "Invalid Lunatic mask.",
     );
     check(
-      setup.lunaticShownExplicit === undefined || typeof setup.lunaticShownExplicit === "boolean",
+      setup.lunaticShownExplicit === undefined || isBoolean(setup.lunaticShownExplicit),
       "Invalid Lunatic mask mode.",
     );
     check(
@@ -1166,16 +1309,19 @@ function validateStateStructure(value: unknown): string[] {
       "The Balloonist shift needs the Balloonist or its Marionette mask.",
     );
     check(setup.grandmotherId == null || ref(setup.grandmotherId), "Invalid grandchild.");
+
     if (setup.bountyHunterEvilId != null) {
       const evilId = setup.bountyHunterEvilId;
+
       const characters =
         object(value.script) && object(value.script.characters) ? value.script.characters : null;
-      const characterTeam =
-        characters && typeof evilId === "string" && object(characters[evilId])
-          ? (characters[evilId] as Record<string, unknown>).team
-          : null;
+
+      const characterEntry = characters && isString(evilId) ? characters[evilId] : undefined;
+
+      const characterTeam = object(characterEntry) ? characterEntry.team : null;
+
       check(
-        typeof evilId === "string" &&
+        isString(evilId) &&
           inScript(evilId) &&
           Array.isArray(setup.roles) &&
           setup.roles.includes(evilId) &&
@@ -1183,6 +1329,7 @@ function validateStateStructure(value: unknown): string[] {
         "Invalid Bounty Hunter evil Townsfolk.",
       );
     }
+
     check(
       setup.evilTwinGoodId == null || inScript(setup.evilTwinGoodId),
       "Invalid Evil Twin twin.",
@@ -1196,11 +1343,14 @@ function validateStateStructure(value: unknown): string[] {
       "Invalid Evil Twin player.",
     );
   }
+
   const night = value.night;
+
   if (!object(night)) errors.push("Missing night.");
   else {
     check(isInt(night.number) && night.number >= 0, "Invalid night number.");
     check(Array.isArray(night.queue), "Invalid night queue.");
+
     if (Array.isArray(night.queue)) {
       check(
         isInt(night.currentIndex) &&
@@ -1209,33 +1359,40 @@ function validateStateStructure(value: unknown): string[] {
         "Invalid night position.",
       );
       const keys = new Set();
+
       for (const step of night.queue) {
         if (!object(step)) {
           errors.push("Invalid night step.");
           continue;
         }
-        check(typeof step.key === "string" && !keys.has(step.key), "Invalid step key.");
+
+        check(isString(step.key) && !keys.has(step.key), "Invalid step key.");
         keys.add(step.key);
         check(step.actorId == null || ref(step.actorId), "Unknown night actor.");
         check(step.roleId == null || inScript(step.roleId), "Unknown night role.");
       }
     }
   }
+
   const day = value.day;
+
   if (!object(day)) errors.push("Missing day.");
   else {
     check(isInt(day.number) && day.number >= 0, "Invalid day number.");
     check(validVoteCounts(day.voteCounts), "Invalid day vote counts.");
+
     for (const key of ["morning", "nominations"])
       check(Array.isArray(day[key]) && day[key].every(object), "Invalid day " + key + ".");
-    check(typeof day.open === "boolean" && typeof day.ended === "boolean", "Invalid day status.");
+    check(isBoolean(day.open) && isBoolean(day.ended), "Invalid day status.");
     check(
       day.execution === null || (object(day.execution) && ref(day.execution.playerId)),
       "Invalid execution.",
     );
+
     if (Array.isArray(day.morning))
       for (const death of day.morning)
         check(object(death) && ref(death.playerId), "Invalid morning death.");
+
     if (Array.isArray(day.nominations)) {
       checkNominationRecords(day.nominations);
       check(
@@ -1248,10 +1405,12 @@ function validateStateStructure(value: unknown): string[] {
       );
     }
   }
+
   for (const key of ["deaths", "executions"])
     if (Array.isArray(value[key])) {
       for (const event of value[key]) {
         check(object(event) && ref(event.playerId), "Unknown " + key + " player.");
+
         if (object(event) && event.vigormortisRetentionEnded !== undefined) {
           check(
             key === "deaths" &&
@@ -1259,7 +1418,7 @@ function validateStateStructure(value: unknown): string[] {
               event.fake !== true &&
               event.demon === true &&
               event.ability === "vigormortis" &&
-              typeof event.roleId === "string" &&
+              isString(event.roleId) &&
               roleTeam(event.roleId) === "minion" &&
               event.killerBinding === true &&
               ref(event.attackerId) &&
@@ -1269,18 +1428,21 @@ function validateStateStructure(value: unknown): string[] {
         }
       }
     }
+
   if (Array.isArray(value.effects))
     for (const effect of value.effects) {
       if (!object(effect)) {
         errors.push("Invalid effect.");
         continue;
       }
+
       check(ref(effect.sourceId), "Invalid effect source.");
       check(ref(effect.targetId), "Invalid effect target.");
-      check(typeof effect.active === "boolean", "Invalid effect status.");
+      check(isBoolean(effect.active), "Invalid effect status.");
       check(isCycle(effect.start), "Invalid effect interval.");
       check(effect.expires == null || isCycle(effect.expires), "Invalid effect interval.");
     }
+
   check(
     value.winner === null ||
       (object(value.winner) &&
@@ -1288,16 +1450,20 @@ function validateStateStructure(value: unknown): string[] {
         ["good", "evil"].includes(value.winner.team)),
     "Invalid winner.",
   );
+
   return errors;
 }
 
 // Save files are an untyped boundary; validate their shape and effect graph.
-export function validateState(value: unknown): string[] {
+export function validateState(value: ExternalValue): string[] {
   const errors = validateStateStructure(value);
+
   if (!errors.length && object(value)) {
     const graph = effectGraph(legacyRecord(value));
+
     if (!graph.ok) errors.push("Cyclic effect dependency: " + graph.effectIds.join(", "));
   }
+
   return errors;
 }
 
@@ -1305,15 +1471,16 @@ export function validateState(value: unknown): string[] {
 // role. Resolve the ids once at import, before any character change can move
 // the roles, so the pair stays with these players.
 function resolveEvilTwinPlayers(state: GameState, recorded: boolean) {
-  const players = Object.values(state.players || {}) as Player[];
-  const storedGood =
-    typeof state.setup.evilTwinGoodPlayerId === "string"
-      ? players.find((player) => player.id === state.setup.evilTwinGoodPlayerId) || null
-      : null;
-  const storedEvil =
-    typeof state.setup.evilTwinPlayerId === "string"
-      ? players.find((player) => player.id === state.setup.evilTwinPlayerId) || null
-      : null;
+  const players = Object.values(state.players || {});
+
+  const storedGood = isString(state.setup.evilTwinGoodPlayerId)
+    ? players.find((player) => player.id === state.setup.evilTwinGoodPlayerId) || null
+    : null;
+
+  const storedEvil = isString(state.setup.evilTwinPlayerId)
+    ? players.find((player) => player.id === state.setup.evilTwinPlayerId) || null
+    : null;
+
   // A save written before the alignment-aware pairing and without a recorded
   // journal can hold two good players. Rebuild that legacy shape once. A
   // journal records the play that changed alignments, so a current save keeps
@@ -1325,19 +1492,24 @@ function resolveEvilTwinPlayers(state: GameState, recorded: boolean) {
     !(!recorded && realTeamOf(storedGood) === "good" && realTeamOf(storedEvil) === "good")
   )
     return;
+
   if (storedGood || storedEvil) {
     const good =
       [storedGood, storedEvil].find((player) => player && realTeamOf(player) === "good") ||
       players.find((player) => realTeamOf(player) === "good") ||
       null;
+
     const evil =
       [storedGood, storedEvil].find((player) => player && realTeamOf(player) === "evil") ||
       players.find((player) => realTeamOf(player) === "evil") ||
       null;
+
     state.setup.evilTwinGoodPlayerId = good ? good.id : null;
     state.setup.evilTwinPlayerId = evil ? evil.id : null;
+
     return;
   }
+
   // A save that carries both player-id fields has an explicit pair, chosen by
   // the Storyteller or still unset; never infer it again. A half pair is not a
   // valid choice: clear it and repair from the legacy roles below.
@@ -1349,9 +1521,11 @@ function resolveEvilTwinPlayers(state: GameState, recorded: boolean) {
   state.setup.evilTwinGoodPlayerId = null;
   state.setup.evilTwinPlayerId = null;
   const goodRole = state.setup.evilTwinGoodId;
+
   if (!goodRole) return;
   const evil = players.find((player) => player && player.roleId === "eviltwin");
   const good = players.find((player) => player && player.roleId === goodRole);
+
   if (!evil || !good || evil.id === good.id) return;
   state.setup.evilTwinPlayerId = evil.id;
   state.setup.evilTwinGoodPlayerId = good.id;
@@ -1364,10 +1538,12 @@ function resolveEvilTwinPlayers(state: GameState, recorded: boolean) {
 function repairEvilTwinPair(state: GameState) {
   const journal = state.journal;
   const base = journal?.base;
+
   const baseMatches =
     Boolean(base) &&
     base!.setup.evilTwinGoodPlayerId === state.setup.evilTwinGoodPlayerId &&
     base!.setup.evilTwinPlayerId === state.setup.evilTwinPlayerId;
+
   // A reset journal (new game or import) clones the state into its base, so a
   // matching base pair is the explicit current pair rather than an unrepaired
   // legacy twin shape. A stale base from an older repair still keeps its pair
@@ -1375,19 +1551,22 @@ function repairEvilTwinPair(state: GameState) {
   const recorded = Boolean(
     journal && ((Array.isArray(journal.entries) && journal.entries.length > 0) || baseMatches),
   );
+
   resolveEvilTwinPlayers(state, recorded);
+
   if (base) resolveEvilTwinPlayers(base, baseMatches);
 }
 
 // Imported files are an untyped external boundary; every field is validated.
 export function importGame(
-  value: unknown,
+  value: ExternalValue,
   ports: ClockPort = systemPorts,
 ):
   | { ok: true; state: GameState }
   | { ok: false; error: string; errorCode?: string; errors?: string[] } {
-  let candidate: unknown = value;
-  if (typeof candidate === "string") {
+  let candidate: ExternalValue = value;
+
+  if (isString(candidate)) {
     try {
       candidate = JSON.parse(candidate);
     } catch (error) {
@@ -1397,18 +1576,23 @@ export function importGame(
       };
     }
   }
+
   if (object(candidate) && candidate.format === "pocket-grimoire" && object(candidate.game)) {
     candidate = candidate.game;
   }
+
   if (!object(candidate)) {
     return { ok: false, error: "Файл не содержит состояния игры." };
   }
+
   if (candidate.v === 2 || candidate.v === 3) {
     try {
       const migrated = candidate.v === 2 ? migrateV2(candidate, ports) : migrateV3(candidate);
       const errors = validateStateStructure(migrated);
+
       if (errors.length) return { ok: false, error: errors.join(" ") };
       const graph = effectGraph(migrated);
+
       if (!graph.ok) {
         return {
           ok: false,
@@ -1417,7 +1601,9 @@ export function importGame(
           errors: graph.effectIds,
         };
       }
+
       repairEvilTwinPair(migrated);
+
       return { ok: true, state: migrated };
     } catch (error) {
       return {
@@ -1426,12 +1612,16 @@ export function importGame(
       };
     }
   }
+
   normalizeScriptState(candidate);
   const outcome = validatedFromUnknown(candidate, validateStateStructure);
+
   if (!outcome.ok) {
     return { ok: false, error: outcome.errors.map((problem) => problem.message).join(" ") };
   }
+
   const graph = effectGraph(outcome.state);
+
   if (!graph.ok) {
     return {
       ok: false,
@@ -1440,8 +1630,11 @@ export function importGame(
       errors: graph.effectIds,
     };
   }
+
   const state = cloneValidated(outcome.state);
+
   if (!state.journal) state.journal = emptyJournal();
+
   if (
     (state.setup.revolutionary || state.setup.revolutionaryManual) &&
     (!state.journal.base ||
@@ -1456,8 +1649,9 @@ export function importGame(
     };
   placeJournal(state, state.journal);
   state.storageError = null;
-  state.migratedFrom = typeof candidate.migratedFrom === "string" ? candidate.migratedFrom : null;
+  state.migratedFrom = isString(candidate.migratedFrom) ? candidate.migratedFrom : null;
   repairEvilTwinPair(state);
+
   return { ok: true, state };
 }
 

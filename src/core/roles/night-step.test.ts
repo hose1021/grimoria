@@ -12,6 +12,7 @@ import {
 } from "./night-step.ts";
 import { roleModule } from "./registry.ts";
 import type { RoleModule } from "./types.ts";
+import { isFunction } from "../model/external.ts";
 
 const FACTS: AbilityContext = {
   actorId: "1",
@@ -30,6 +31,7 @@ const kill = (): AbilityDecision => ({
   kind: "effects",
   effects: [{ kind: "kill", playerId: "2" }],
 });
+
 const quiet = (): AbilityDecision => ({ kind: "no-effect" });
 
 test("a legacy module keeps its night step on every night", () => {
@@ -46,12 +48,15 @@ test("a legacy first-night step replaces the night step on the first night only"
     nightStep: { target: "one-any", noteKey: "other" },
     firstNightStep: { target: "one-any", noteKey: "first" },
   };
+
   assert.equal(nightStepFor(legacy, 1)?.noteKey, "first");
   assert.equal(nightStepFor(legacy, 2)?.noteKey, "other");
+
   const firstOnly: RoleModule = {
     id: "clockmaker",
     firstNightStep: { target: "none", infoKind: "number" },
   };
+
   assert.deepEqual(nightStepFor(firstOnly, 1), { target: "none", infoKind: "number" });
   assert.equal(nightStepFor(firstOnly, 2), undefined);
 });
@@ -61,6 +66,7 @@ test("a night-step arm for any night declares the step for every night", () => {
     id: "poisoner",
     capabilities: [{ kind: "night-step", timing: "any", step: { target: "one-any" } }],
   };
+
   assert.deepEqual(nightStepFor(module, 1), { target: "one-any" });
   assert.deepEqual(nightStepFor(module, 4), { target: "one-any" });
 });
@@ -73,6 +79,7 @@ test("first and other arms split a role whose first night differs", () => {
       { kind: "night-step", timing: "other", step: { target: "one-any" }, resolve: kill },
     ],
   };
+
   assert.deepEqual(nightStepFor(module, 1), { target: "none" });
   assert.deepEqual(nightStepFor(module, 2), { target: "one-any" });
   assert.deepEqual(nightResolverFor(module, 1)?.(FACTS), { kind: "no-effect" });
@@ -86,6 +93,7 @@ test("an arm for other nights declares nothing on the first night", () => {
       { kind: "night-step", timing: "other", step: { target: "one-other" }, resolve: kill },
     ],
   };
+
   assert.equal(nightStepFor(module, 1), undefined);
   assert.equal(nightResolverFor(module, 1), undefined);
   assert.deepEqual(nightStepFor(module, 2), { target: "one-other" });
@@ -98,10 +106,13 @@ test("a module without a night-step arm owns no resolver", () => {
     nightStep: { target: "one-any" },
     firstNightStep: { target: "one-any" },
   };
+
   assert.equal(nightResolverFor(legacy, 1), undefined);
   assert.equal(nightResolverFor(legacy, 2), undefined);
+
   for (const id of SUPPORTED_ROLE_IDS) {
     const module = roleModule(id)!;
+
     if (nightArms(module).length) continue;
     assert.equal(nightResolverFor(module, 1), undefined, id + " resolves without an arm");
     assert.equal(nightResolverFor(module, 2), undefined, id + " resolves without an arm");
@@ -119,6 +130,7 @@ test("an arm without a resolver leaves the completed step to the engine", () => 
     id: "chef",
     capabilities: [{ kind: "night-step", timing: "first", step: { target: "none" } }],
   };
+
   assert.equal(nightResolverFor(module, 1), undefined);
   assert.equal(nightResolverFor(null, 1), undefined);
   assert.equal(nightStepFor(null, 1), undefined);
@@ -132,6 +144,7 @@ function nightArms(module: RoleModule) {
 test("a module declares its night step once: a night-step arm or the legacy fields", () => {
   for (const id of SUPPORTED_ROLE_IDS) {
     const module = roleModule(id)!;
+
     if (!nightArms(module).length) continue;
     assert.equal(module.nightStep, undefined, id + " keeps a legacy nightStep beside its arm");
     assert.equal(module.firstNightStep, undefined, id + " keeps a legacy firstNightStep");
@@ -146,6 +159,7 @@ test("a night-step arm agrees with the printed night order of its edition", () =
     const other = nightSequence(2, CHARACTERS[id].edition).includes(id);
     const timings = arms.map((capability) => capability.timing).sort();
     assert.equal(new Set(timings).size, timings.length, id + " repeats a night-step timing");
+
     for (const timing of timings) {
       if (timing === "any") {
         // The Tinker never wakes; its first-night death step is appended
@@ -156,10 +170,13 @@ test("a night-step arm agrees with the printed night order of its edition", () =
         );
         assert.equal(timings.length, 1, id + " mixes an any-night arm with another arm");
       }
+
       if (timing === "first")
         assert.ok(first, id + " has a first-night arm but no first-night slot");
+
       if (timing === "other") {
         assert.ok(other, id + " has an other-night arm but no other-night slot");
+
         if (!timings.includes("first")) {
           assert.equal(first, false, id + " wakes on the first night without a declared step");
         }
@@ -203,6 +220,7 @@ test("the lookup finds the information a module's step yields", () => {
       },
     ],
   };
+
   assert.equal(informationOf(module)?.infoKind, "chef");
   assert.equal(nightStepFor(module, 1)?.infoKind, "number");
   const silent: RoleModule = { id: "poisoner", nightStep: { target: "one-any" } };
@@ -241,9 +259,10 @@ test("the Trouble Brewing character roles answer from their modules and keep the
     const module = roleModule(id);
     assert.ok(informationOf(module), id + " owns its answer");
     assert.equal(nightStepFor(module, 2)?.infoKind, "character", id);
-    assert.equal(typeof nightStepFor(module, 2)?.actor, "function", id + " keeps its wake");
+    assert.equal(isFunction(nightStepFor(module, 2)?.actor), true, id + " keeps its wake");
     assert.equal(nightResolverFor(module, 2), undefined, "the step applies nothing");
   }
+
   assert.equal(nightStepFor(roleModule("undertaker"), 2)?.target, undefined);
   assert.equal(nightStepFor(roleModule("ravenkeeper"), 2)?.target, "one-any");
 });

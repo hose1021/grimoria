@@ -37,6 +37,7 @@ function context(
 function resolve(facts: InformationContext): InformationDecision {
   const information = informationOf(role);
   assert.ok(information, "the module owns the answer");
+
   return information.resolve(facts);
 }
 
@@ -76,6 +77,7 @@ test("the Empath counts the team a neighbour registers as, not the character (TB
     { "2": "good", "4": "evil" },
     { actualRoleOf: (playerId) => (playerId === "2" ? "spy" : "recluse") },
   );
+
   assert.deepEqual(resolve(facts), { kind: "answer", value: 1, possible: [0, 1, 2] });
 });
 
@@ -90,6 +92,7 @@ test("an impaired Empath returns the same answer: the engine asks the host (TB-E
 test("the Empath names every number of fingers as a possible answer (TB-EMPATH-03)", () => {
   const decision = resolve(context([], {}));
   assert.equal(decision.kind, "answer");
+
   if (decision.kind !== "answer") return;
   assert.equal(decision.value, 0);
   assert.deepEqual(decision.possible, [0, 1, 2]);

@@ -11,30 +11,34 @@ import type { TableLayout } from "./ring.ts";
  * hidden stage keeps the last non-zero box. The callback ref re-attaches when a
  * screen mounts its ring after an empty state.
  */
-export function useTableLayout(count: number): {
-  ref: (node: HTMLDivElement | null) => void;
-  layout: TableLayout;
-} {
+export function useTableLayout(count: number) {
   const [node, setNode] = useState<HTMLDivElement | null>(null);
   const [box, setBox] = useState({ width: 0, height: 0 });
   const layout: TableLayout = tableLayout(count, box.width || 390, box.height || 494);
   useLayoutEffect(() => {
     if (!node) return;
+
     const apply = (width: number, height: number) => {
       if (width <= 0 || height <= 0) return;
       setBox((previous) =>
         previous.width === width && previous.height === height ? previous : { width, height },
       );
     };
+
     const rect = node.getBoundingClientRect();
     apply(rect.width, rect.height);
+
     const observer = new ResizeObserver((entries) => {
       const entry = entries[0];
+
       if (entry) apply(entry.contentRect.width, entry.contentRect.height);
     });
+
     observer.observe(node);
+
     return () => observer.disconnect();
   }, [node]);
+
   return { ref: setNode, layout };
 }
 
@@ -43,6 +47,7 @@ export function TableFelt({ layout, phase }: { layout: TableLayout; phase: GameS
   // Seats sit on the contour, so the mat grows past it by half a medallion and
   // the label that hangs off the edge; the ring geometry stays the contract.
   const pad = Math.max(24, Math.min(46, Math.round(layout.bounds.width * 0.075)));
+
   return (
     <div
       className="absolute overflow-hidden rounded-full border-[6px] border-[#26262e] bg-[#0a0a0d] shadow-[0_24px_60px_rgba(0,0,0,.65)] min-[620px]:border-[9px]"

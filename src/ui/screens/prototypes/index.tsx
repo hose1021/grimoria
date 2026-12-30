@@ -8,6 +8,7 @@ import { useProtoHome, useProtoTable } from "./parts.tsx";
 import { TableConsole, TableLedger, TableSheet } from "./table.tsx";
 
 type Screen = "home" | "table";
+
 type Variant = "a" | "b" | "c";
 
 const VARIANTS: Record<Screen, Array<{ id: Variant; name: string; thesis: string }>> = {
@@ -23,9 +24,16 @@ const VARIANTS: Record<Screen, Array<{ id: Variant; name: string; thesis: string
   ],
 };
 
-function readChoice(): { screen: Screen; variant: Variant; phone: boolean } {
+interface Choice {
+  screen: Screen;
+  variant: Variant;
+  phone: boolean;
+}
+
+function readChoice(): Choice {
   const params = new URLSearchParams(window.location.search);
   const variant = params.get("variant");
+
   return {
     screen: params.get("screen") === "table" ? "table" : "home",
     variant: variant === "b" || variant === "c" ? variant : "a",
@@ -42,12 +50,14 @@ export function PrototypesScreen() {
     const params = new URLSearchParams();
     params.set("screen", choice.screen);
     params.set("variant", choice.variant);
+
     if (choice.phone) params.set("w", "390");
     window.history.replaceState(null, "", `${window.location.pathname}?${params}`);
   }, [choice]);
 
   const set = (patch: Partial<typeof choice>) =>
     setChoice((previous) => ({ ...previous, ...patch }));
+
   const comp =
     choice.screen === "home"
       ? {

@@ -49,6 +49,7 @@ export function subscribe(listener: () => void): () => void {
 export function dispatch(command: Omit<Command, "id"> & { id?: string }): DispatchResult {
   const input = toCommandInput(command);
   const prepared = game.prepare(input);
+
   if (!prepared.ok) {
     return {
       status: "rejected",
@@ -60,6 +61,7 @@ export function dispatch(command: Omit<Command, "id"> & { id?: string }): Dispat
       persisted: false,
     };
   }
+
   return game.dispatch(prepared.command);
 }
 
@@ -73,6 +75,7 @@ export function save(): boolean {
 
 export function saveIfNeeded(): boolean {
   if (!game.hasLocalChanges()) return true;
+
   return game.persist().ok;
 }
 
@@ -108,7 +111,7 @@ export function redoOutcome(): StoreMutationResult {
   return game.redo();
 }
 
-export function run(mutator: (state: GameState) => unknown): RunOutcome {
+export function run(mutator: (state: GameState) => ExternalValue | void): RunOutcome {
   return game.run(mutator);
 }
 

@@ -11,7 +11,9 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 function cellsOf(line: string): string[] | null {
   const trimmed = line.trim();
+
   if (!trimmed.startsWith("|") || !trimmed.endsWith("|")) return null;
+
   return trimmed
     .slice(1, -1)
     .split("|")
@@ -20,6 +22,7 @@ function cellsOf(line: string): string[] | null {
 
 test("README support rows match each bundled scenario roster", () => {
   const readme = readFileSync(resolve(ROOT, "README.md"), "utf8");
+
   for (const { label, script } of bundledSupportRows()) {
     const row = readme.split("\n").find((line) => cellsOf(line)?.[0] === label);
     assert.ok(row, `README has no support row for ${label}`);
@@ -37,9 +40,11 @@ test("README support rows match each bundled scenario roster", () => {
 });
 
 test("SYS-EFFECTS-03 is proven by effect-lifetime tests, not the F-010 display finding", () => {
+  // SAFETY: rules/shared.json is generated with a rules array carrying id and assertingTests.
   const shared = JSON.parse(readFileSync(resolve(ROOT, "rules/shared.json"), "utf8")) as {
     rules: Array<{ id: string; assertingTests: Array<{ file: string; name: string }> }>;
   };
+
   const rule = shared.rules.find((entry) => entry.id === "SYS-EFFECTS-03");
   assert.ok(rule, "SYS-EFFECTS-03 is registered");
   assert.equal(

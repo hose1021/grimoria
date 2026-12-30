@@ -26,8 +26,14 @@ function commandOf(entry: JournalEntry): Command {
   };
 }
 
+function cloneState(state: GameState): GameState {
+  // SAFETY: JSON round-trip of a GameState preserves its serialized shape.
+  return JSON.parse(JSON.stringify(state)) as GameState;
+}
+
 function resultView(result: CommandResult) {
   if (result.status !== "allowed") return { status: result.status };
+
   return {
     status: result.status,
     events: result.events ?? [],
@@ -45,16 +51,19 @@ test("every journal entry previews exactly what it applies and preview stays pur
   });
 
   let sequence = 0;
-  const run = (type: string, payload: Record<string, unknown> = {}, rulesetVersion?: string) => {
+
+  const run = (type: string, payload: ExternalRecord = {}, rulesetVersion?: string) => {
     const command: Command = {
       id: "parity-" + ++sequence,
       type,
       payload,
-      ...(rulesetVersion ? { rulesetVersion } : {}),
     };
+
+    if (rulesetVersion) command.rulesetVersion = rulesetVersion;
     const result = applyCommand(state, command);
     assert.equal(result.status, "allowed", type + ": " + JSON.stringify(result));
   };
+
   run("bagUpdate", {
     patch: {
       script: troubleBrewingScript(),
@@ -68,10 +77,12 @@ test("every journal entry previews exactly what it applies and preview stays pur
   });
   run("startGame", { options: { assignment } });
   run("startNight");
+
   while (state.night.queue.some((step) => !step.done && !step.skipped)) {
     const step = state.night.queue.find((candidate) => !candidate.done && !candidate.skipped)!;
     run("skipStep", { key: step.key, reason: "parity fixture" }, LEGACY_SKIP_VERSION);
   }
+
   run("endNight");
   run("endDay");
 
@@ -79,15 +90,15 @@ test("every journal entry previews exactly what it applies and preview stays pur
   assert.ok(journal.entries.length >= 6, "the fixture recorded a real journal");
 
   // Rebuild from the journal base, like replay does, and compare every entry.
-  let current: GameState = JSON.parse(JSON.stringify(journal.base)) as GameState;
-  delete (current as Partial<GameState>).journal;
-  delete (current as Partial<GameState>).applied;
-  current.journal = { base: JSON.parse(JSON.stringify(journal.base)) as GameState, entries: [] };
+  const base = journal.base;
+  assert.ok(base, "the journal carries its base state");
+  const current = cloneState(base);
+  current.journal = { base: cloneState(base), entries: [] };
   current.applied = {};
 
   for (const entry of journal.entries) {
     const command = commandOf(entry);
-    const previewState: GameState = JSON.parse(JSON.stringify(current)) as GameState;
+    const previewState = cloneState(current);
     const previewBefore = JSON.stringify(canonicalState(previewState));
     const previewed = previewCommand(previewState, command);
     assert.equal(
@@ -96,7 +107,7 @@ test("every journal entry previews exactly what it applies and preview stays pur
       "preview must not mutate " + entry.type,
     );
 
-    const applied = applyCommand(JSON.parse(JSON.stringify(current)) as GameState, command);
+    const applied = applyCommand(cloneState(current), command);
     assert.equal(applied.status, "allowed", entry.type + " applies");
     assert.deepEqual(
       resultView(previewed),
@@ -110,6 +121,7 @@ test("every journal entry previews exactly what it applies and preview stays pur
 
   const replayed = replay(journal);
   assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+
   if (!replayed.ok) return;
   assert.deepEqual(canonicalState(current), canonicalState(replayed.state));
 });

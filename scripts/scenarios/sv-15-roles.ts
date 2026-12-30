@@ -37,6 +37,7 @@ const TOWNSFOLK = {
   8: "flowergirl",
   9: "towncrier",
 };
+
 const MINIONS = { 12: "witch", 13: "cerenovus", 14: "pithag" };
 const BLUFFS = ["artist", "savant", "juggler"];
 
@@ -58,8 +59,13 @@ function deal(
 /** The fields `snapshot()` does not project: effect flags, queue steps, death triggers. */
 async function inspect(page: Page) {
   return page.evaluate(async () => {
+    function isStringValue(value: unknown): value is string {
+      return typeof value === "string";
+    }
+
     const { store } = await window.PG_MODULES();
     const state = store.state;
+
     return {
       queue: state.night.queue.map((step) => ({
         roleId: step.roleId,
@@ -78,7 +84,7 @@ async function inspect(page: Page) {
       deaths: state.deaths.map((death) => ({
         playerId: death.playerId,
         demon: death.demon === true,
-        attackerId: typeof death.attackerId === "string" ? death.attackerId : null,
+        attackerId: isStringValue(death.attackerId) ? death.attackerId : null,
       })),
       twin: {
         evil: state.setup.evilTwinPlayerId,
@@ -91,6 +97,7 @@ async function inspect(page: Page) {
 function player(shot: Shot, id: number | string) {
   const found = shot.players.find((candidate) => candidate.id === String(id));
   assert.ok(found, `player ${id} missing from the table`);
+
   return found;
 }
 
@@ -98,9 +105,11 @@ function player(shot: Shot, id: number | string) {
 async function skipUntil(page: Page, roleId: string) {
   for (let guard = 0; guard < 40; guard += 1) {
     const step = await currentStep(page);
+
     if (!step || step.roleId === roleId) return;
     await advanceStep(page);
   }
+
   throw new Error(`never reached the ${roleId} step`);
 }
 
@@ -109,6 +118,7 @@ async function openStep(page: Page, targets: (number | string)[]) {
   for (const id of targets) {
     await page.locator(`[data-target][data-id="${id}"]:not(:disabled)`).click();
   }
+
   await page.locator('[data-act="complete"]').click();
   await page.waitForSelector('[data-act="step-confirm"]');
 }
@@ -123,10 +133,12 @@ await runScenario("sv-15-roles", async ({ page }) => {
   await seedGame(page, deal({ 10: "sweetheart", 11: "barber" }));
   let shot = await snapshot(page);
   let deep = await inspect(page);
+
   let poisoned = deep.effects
     .filter((effect) => effect.kind === "poison" && effect.nodashii && effect.active)
     .map((effect) => effect.targetId)
     .sort();
+
   assert.deepEqual(
     poisoned,
     ["1", "9"],
@@ -181,6 +193,7 @@ await runScenario("sv-15-roles", async ({ page }) => {
       effect.sourceId === "3" &&
       effect.targetId === "15",
   );
+
   assert.ok(
     snakePoison,
     "Snake Charmer rule: the Demon is poisoned for the rest of the game, even after the swap",
@@ -228,9 +241,11 @@ await runScenario("sv-15-roles", async ({ page }) => {
     { skipUnplanned: true },
   );
   deep = await inspect(page);
+
   const drunk = deep.effects.find(
     (effect) => effect.kind === "drunk" && effect.active && effect.targetId === "2",
   );
+
   assert.ok(
     drunk && drunk.sourceId === "10",
     "Sweetheart rule: the chosen player is drunk from the moment the Sweetheart dies",
@@ -258,14 +273,17 @@ await runScenario("sv-15-roles", async ({ page }) => {
   shot = await snapshot(page);
   assert.equal(shot.phase, "day", "Klutz rule: the night ends before the death is announced");
   assert.equal(player(shot, "10").alive, false, "Klutz rule: the Demon killed the Klutz");
+
   const choice = await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
+
     return store.dispatch({
       id: "scenario-klutz-" + crypto.randomUUID(),
       type: "recordKlutzChoice",
       payload: { targetId: "12" },
     });
   });
+
   assert.equal(choice.status, "allowed", JSON.stringify(choice));
   await settle(page);
   shot = await snapshot(page);
@@ -351,9 +369,12 @@ await runScenario("sv-15-roles", async ({ page }) => {
   await playDay(page, {});
   await skipUntil(page, "pithag");
   await openStep(page, ["3"]);
+
+  // SAFETY: the locator selects only <option> elements, which expose a string value.
   const offered = await page
     .locator("[data-bmr-role] option")
     .evaluateAll((nodes) => nodes.map((node) => (node as HTMLOptionElement).value).filter(Boolean));
+
   assert.ok(
     offered.includes("clockmaker"),
     `Pit-Hag rule: a character already in play must be selectable so the legal no-op is recordable; the chooser offered only ${offered.join(", ")}`,
@@ -377,5 +398,6 @@ await runScenario("sv-15-roles", async ({ page }) => {
   rules.push("Pit-Hag in-play no-op");
 
   await playNight(page, {}, { skipUnplanned: true });
+
   return `${rules.length} rules: ${rules.join(", ")}`;
 });

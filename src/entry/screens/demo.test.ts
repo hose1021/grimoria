@@ -16,16 +16,19 @@ test("the demo screen keeps its own in-memory game (SYS-SCRIPTS-06)", () => {
 
 test("the demo screen takes every scene and error string from the catalog", () => {
   assert.doesNotMatch(source, /[А-Яа-яЁё]/, "no hardcoded Russian copy remains");
+
   for (let scene = 1; scene <= 18; scene++) {
     assert.match(source, new RegExp(`t\\("demoScene${scene}Title"`), `scene ${scene} title`);
     assert.match(source, new RegExp(`t\\("demoScene${scene}Text"`), `scene ${scene} text`);
   }
+
   assert.match(source, /t\("demoStepFailed"\)/);
   assert.match(source, /t\("demoNoStep"/);
 });
 
 test("the demo markup keeps its visible text in catalog lookups", () => {
   const nodes = [...source.matchAll(/>([^<>{}$;]+)</g)].map((match) => match[1]!);
+
   for (const text of nodes)
     assert.doesNotMatch(text, /[A-Za-zА-Яа-яЁё]/, `hardcoded visible copy: ${text}`);
   assert.match(source, /localizeLogText\(entry, game, roleName\)/, "the log uses the localizer");

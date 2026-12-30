@@ -7,7 +7,9 @@ export const role = {
       kind: "execution",
       resolve(context) {
         if (context.executedTeam !== "good") return { kind: "no-effect" };
+
         if (!context.hasLivingUnimpairedRole("pacifist")) return { kind: "no-effect" };
+
         return { kind: "survives" };
       },
     },

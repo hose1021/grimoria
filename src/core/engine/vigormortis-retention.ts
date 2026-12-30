@@ -13,6 +13,7 @@ export function endVigormortisRetention(
   version?: string,
 ): void {
   if (!endsVigormortisRetentionOnAbilityLoss(version)) return;
+
   for (const death of state.deaths) {
     if (
       !death.fake &&

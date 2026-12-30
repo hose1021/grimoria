@@ -12,9 +12,11 @@ const resolve: NightStepResolver = ({ targetIds, impaired, nameOf, knowId }) => 
       text: "Вдова пьяна или отравлена: яд не действует, и добрый игрок не узнаёт о Вдове.",
     };
   const targetId = targetIds[0];
+
   if (!targetId) return { kind: "no-effect" };
   const targetName = nameOf(targetId);
   const knowName = knowId ? nameOf(knowId) : "";
+
   return {
     kind: "effects",
     effects: [{ kind: "widow-poison", playerId: targetId }],

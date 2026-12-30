@@ -5,7 +5,11 @@ import type { AbilityContext, AbilityDecision } from "../ability.ts";
 import { nightArmFor, nightResolverFor, nightStepFor } from "../night-step.ts";
 import { role } from "./role.ts";
 
-const SEATS: Record<string, RoleId> = {
+interface SeatRoles {
+  readonly [seatId: string]: RoleId;
+}
+
+const SEATS: SeatRoles = {
   "2": "exorcist",
   "4": "chambermaid",
   "6": "assassin",
@@ -32,6 +36,7 @@ function resolve(overrides: Partial<AbilityContext> = {}): AbilityDecision {
   const facts = context(overrides);
   const resolver = nightResolverFor(role, facts.at.number);
   assert.ok(resolver, "the module owns the resolution");
+
   return resolver(facts);
 }
 
@@ -52,6 +57,7 @@ const BLOCK = {
 test("the Exorcist module declares a step from the second night and ends nothing on use (BMR-EXORCIST-01)", () => {
   assert.equal(nightStepFor(role, 1), undefined);
   assert.equal(nightResolverFor(role, 1), undefined);
+
   for (const night of [2, 5]) {
     assert.deepEqual(nightStepFor(role, night), {
       target: "one-any",

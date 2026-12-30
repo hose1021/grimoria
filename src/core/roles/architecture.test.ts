@@ -15,7 +15,7 @@ const MODEL_ROOT = join(SRC_ROOT, "core", "model");
 
 // The shared resolution writers and their engine owners. A new owner is a
 // reviewed line here; a writer call anywhere else is a broken boundary.
-const WRITER_OWNERS: Readonly<Record<string, readonly string[]>> = {
+const WRITER_OWNERS = {
   kill: ["ability.ts", "bmr.ts", "carousel.ts", "day.ts", "death.ts", "pukka.ts", "sv.ts"],
   setWinner: ["commands.ts", "day.ts", "death.ts", "sv.ts"],
   replaceCharacter: ["sv.ts"],
@@ -41,30 +41,38 @@ function writerViolations(file: string, source: string): string[] {
   const violations: string[] = [];
   const engine = file.startsWith("src/core/engine/");
   const nonEngine = NON_ENGINE_ROOTS.some((root) => file.startsWith(root));
+
   for (const [writer, owners] of Object.entries(WRITER_OWNERS)) {
     const call = new RegExp("(?<!function )\\b" + writer + "\\s*\\(");
+
     if (!call.test(text)) continue;
+
     if (engine) {
       const name = file.slice("src/core/engine/".length);
+
       if (!owners.includes(name)) violations.push(`${file}: shared writer ${writer}`);
     } else if (nonEngine) {
       violations.push(`${file}: shared writer ${writer}`);
     }
   }
+
   if (nonEngine) {
     if (/\.(?:deaths|executions|effects)\.push\s*\(/.test(text)) {
       violations.push(`${file}: direct record write`);
     }
+
     if (/\bstate\.winner\s*=(?!=)/.test(text) || /\bplayer\.roleId\s*=(?!=)/.test(text)) {
       violations.push(`${file}: direct record write`);
     }
   }
+
   return violations;
 }
 
 function walk(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
+
     return entry.isDirectory() ? walk(path) : [path];
   });
 }
@@ -73,13 +81,17 @@ function walk(dir: string): string[] {
 function importSpecifiers(path: string): string[] {
   const text = readFileSync(path, "utf8");
   const specifiers: string[] = [];
+
   for (const match of text.matchAll(/\bfrom\s*["']([^"']+)["']/g)) specifiers.push(match[1]!);
+
   for (const match of text.matchAll(/(?:^|\n)[ \t]*import\s*["']([^"']+)["']/g)) {
     specifiers.push(match[1]!);
   }
+
   for (const match of text.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/g)) {
     specifiers.push(match[1]!);
   }
+
   return specifiers;
 }
 
@@ -91,18 +103,22 @@ function isInside(path: string, root: string): boolean {
 
 test("role modules import the engine only through the documented exceptions", () => {
   const violations: string[] = [];
+
   for (const path of walk(ROLES_ROOT)) {
     if (!path.endsWith(".ts") || path.endsWith(".test.ts") || path.endsWith(".test-d.ts")) continue;
     const file = relative(REPO_ROOT, path).split(sep).join("/");
     const allowed: readonly string[] = [];
+
     const engineImports = importSpecifiers(path).filter(
       (specifier) =>
         specifier.startsWith(".") && isInside(resolve(dirname(path), specifier), ENGINE_ROOT),
     );
+
     for (const specifier of engineImports) {
       if (!allowed.includes(specifier)) violations.push(`${file}: ${specifier}`);
     }
   }
+
   assert.deepEqual(
     violations,
     [],
@@ -112,21 +128,27 @@ test("role modules import the engine only through the documented exceptions", ()
 
 test("the registry imports only role and model modules", () => {
   const registry = join(ROLES_ROOT, "registry.ts");
+
   const outside = importSpecifiers(registry).filter((specifier) => {
     const target = resolve(dirname(registry), specifier);
+
     return !isInside(target, ROLES_ROOT) && !isInside(target, MODEL_ROOT);
   });
+
   assert.deepEqual(outside, [], "the registry may import only src/core/roles and src/core/model");
 });
 
 test("shared resolution writers belong to the engine owners", () => {
   const violations: string[] = [];
+
   for (const path of walk(SRC_ROOT)) {
     if (!/\.(?:ts|tsx)$/.test(path)) continue;
+
     if (path.endsWith(".test.ts") || path.endsWith(".test-d.ts")) continue;
     const file = relative(REPO_ROOT, path).split(sep).join("/");
     violations.push(...writerViolations(file, readFileSync(path, "utf8")));
   }
+
   assert.deepEqual(
     violations,
     [],

@@ -6,6 +6,6 @@
     "noUncheckedIndexedAccess": false,
     "exactOptionalPropertyTypes": false
   },
-  "include": ["src/**/*.test.ts", "src/**/*.test-d.ts"],
+  "include": ["src/**/*.test.ts", "src/**/*.test-d.ts", "src/core/model/external.ts"],
   "exclude": ["node_modules", "dist"]
 }

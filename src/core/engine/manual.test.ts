@@ -32,6 +32,7 @@ function mixedGame(count = 5) {
   game.setup.count = count;
   game.setup.roles = ["fortuneteller", "chambermaid", "monk", "poisoner", "imp"];
   game.setup.bluffs = [];
+
   return game;
 }
 
@@ -106,6 +107,7 @@ test("a same-edition custom script uses the supported Trouble Brewing engine (SY
     "imp",
   ];
   game.setup.bluffs = ["librarian", "investigator", "monk"];
+
   const assignment = {
     1: "chef",
     2: "empath",
@@ -115,6 +117,7 @@ test("a same-edition custom script uses the supported Trouble Brewing engine (SY
     6: "poisoner",
     7: "imp",
   };
+
   assert.equal(dealGame(game, { assignment }).ok, true);
   autoSecrets(game);
   assert.equal(startNight(game).ok, true);
@@ -157,6 +160,7 @@ test("manual-only kills bypass automatic BMR protection", () => {
   game.setup.count = 5;
   game.setup.roles = ["fool", "chambermaid", "goon", "poisoner", "fanggu"];
   game.setup.bluffs = [];
+
   const assignment = {
     1: "fool",
     2: "chambermaid",
@@ -164,6 +168,7 @@ test("manual-only kills bypass automatic BMR protection", () => {
     4: "poisoner",
     5: "fanggu",
   };
+
   assert.equal(dealGame(game, { assignment }).ok, true);
   const death = kill(game, "1", "demon");
   assert.ok(death, "the host records the death directly");
@@ -215,6 +220,7 @@ test("an old certified mixed save stays automatic", () => {
 test("manual-only mode is rejected for a same-edition script (SYS-SCRIPTS-10)", () => {
   const game = createGame(7);
   const before = game.script;
+
   const result = applyCommand(game, {
     id: "same-edition-manual",
     type: "bagUpdate",
@@ -231,6 +237,7 @@ test("manual-only mode is rejected for a same-edition script (SYS-SCRIPTS-10)", 
       },
     },
   });
+
   assert.equal(result.status, "rejected");
   assert.equal(result.errorCode, "error.79");
   assert.equal(game.script, before, "the previous script stays selected");
@@ -250,6 +257,7 @@ test("a same-edition custom script keeps automatic win resolution (SYS-SCRIPTS-1
   game.setup.count = 5;
   game.setup.roles = ["chef", "empath", "fortuneteller", "poisoner", "imp"];
   game.setup.bluffs = [];
+
   const assignment = {
     1: "chef",
     2: "empath",
@@ -257,6 +265,7 @@ test("a same-edition custom script keeps automatic win resolution (SYS-SCRIPTS-1
     4: "poisoner",
     5: "imp",
   };
+
   assert.equal(dealGame(game, { assignment }).ok, true);
   autoSecrets(game);
   assert.equal(game.script.manualOnly, undefined, "the automatic engine stays selected");

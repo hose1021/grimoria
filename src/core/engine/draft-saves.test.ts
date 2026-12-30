@@ -32,6 +32,8 @@ import {
 } from "./command-versions.ts";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
+
+// SAFETY: the checked fixture manifest lists each draft save with these fields.
 const MANIFEST = JSON.parse(
   readFileSync(ROOT + "fixtures/persistence/draft-saves.json", "utf8"),
 ) as {
@@ -48,8 +50,10 @@ const MANIFEST = JSON.parse(
 function load(entry: { path: string }) {
   const text = readFileSync(ROOT + entry.path, "utf8");
   const imported = importGame(text);
+
   if (!imported.ok) throw new Error(imported.error);
   assert.equal(imported.ok, true, entry.path);
+
   return { text, state: imported.state };
 }
 
@@ -84,6 +88,7 @@ test("every compatible draft journal replays to its captured state", () => {
     assert.equal(journalIntegrity(state), null, entry.id + " has no integrity failure");
     const replayed = replay(state.journal!);
     assert.equal(replayed.ok, true, entry.id + ": " + (replayed.ok ? "" : replayed.error));
+
     if (!replayed.ok) continue;
     assert.deepEqual(canonicalState(replayed.state), canonicalState(state), entry.id);
   }
@@ -93,6 +98,7 @@ test("the .11 journal recorded with the #629 rules is refused, not migrated", ()
   const entry = MANIFEST.saves.find((save) => save.status === "incompatible");
   assert.ok(entry, "the manifest names the incompatible draft save");
   const { text, state } = load(entry);
+
   if (entry.rulesetVersion === SV_COMMAND_CONTRACTS_RULESET_VERSION) {
     assert.equal(
       state.journal?.entries.every(
@@ -102,6 +108,7 @@ test("the .11 journal recorded with the #629 rules is refused, not migrated", ()
       "the captured journal is really recorded at .11",
     );
   }
+
   const integrity = journalIntegrity(state);
   assert.ok(integrity, "the ambiguous journal is refused");
   assert.match(integrity, /tb-bmr-snv-2026-12-06\.11/);
@@ -110,9 +117,11 @@ test("the .11 journal recorded with the #629 rules is refused, not migrated", ()
   assert.ok(integrity.includes(RULESET_VERSION), "the message names the current version");
 
   const replayed = replay(state.journal!);
+
   const same =
     replayed.ok &&
     JSON.stringify(canonicalState(replayed.state)) === JSON.stringify(canonicalState(state));
+
   assert.equal(same, false, "the recorded #629 order is not the .11 (#630) order");
   assert.equal(readFileSync(ROOT + entry.path, "utf8"), text, "the source file is unchanged");
 });
@@ -122,6 +131,7 @@ test("importing the ambiguous draft through a command rejects it and leaves the 
   const incompatible = readFileSync(ROOT + entry.path, "utf8");
   const live = createGame(8);
   const before = canonicalState(live);
+
   const result = applyCommand(live, {
     id: "draft-import-incompatible",
     type: "importGame",
@@ -129,6 +139,7 @@ test("importing the ambiguous draft through a command rejects it and leaves the 
     at: "2026-12-06T20:00:00.000Z",
     rulesetVersion: RULESET_VERSION,
   });
+
   assert.equal(result.status, "rejected", JSON.stringify(result));
   assert.match(JSON.stringify(result), /tb-bmr-snv-2026-12-06\.11/);
   assert.deepEqual(canonicalState(live), before, "the live game is not replaced");
@@ -145,9 +156,11 @@ test("the actual isolated Goblin .2 journal is refused without rewriting the sou
   );
   const invalid = replay(state.journal!);
   assert.equal(invalid.ok, false);
+
   if (!invalid.ok) assert.match(invalid.error, /2026-12-25\.2/);
   const live = createGame(8);
   const before = canonicalState(live);
+
   const result = applyCommand(live, {
     id: "goblin-draft-import",
     type: "importGame",
@@ -155,6 +168,7 @@ test("the actual isolated Goblin .2 journal is refused without rewriting the sou
     at: "2030-01-01T00:00:00Z",
     rulesetVersion: RULESET_VERSION,
   });
+
   assert.equal(result.status, "rejected");
   assert.match(JSON.stringify(result), /2026-12-25\.2/);
   assert.deepEqual(canonicalState(live), before);
@@ -171,9 +185,11 @@ test("the actual isolated Goblin .8 late-claim journal is refused without rewrit
   );
   const invalid = replay(state.journal!);
   assert.equal(invalid.ok, false);
+
   if (!invalid.ok) assert.match(invalid.error, /2026-12-25\.8/);
   const live = createGame(8);
   const before = canonicalState(live);
+
   const result = applyCommand(live, {
     id: "goblin-draft-8-import",
     type: "importGame",
@@ -181,6 +197,7 @@ test("the actual isolated Goblin .8 late-claim journal is refused without rewrit
     at: "2030-01-02T00:00:00Z",
     rulesetVersion: RULESET_VERSION,
   });
+
   assert.equal(result.status, "rejected");
   assert.match(JSON.stringify(result), /2026-12-25\.8/);
   assert.deepEqual(canonicalState(live), before);
@@ -196,9 +213,11 @@ test("the actual isolated Widow .3 journal is refused without rewriting the sour
   );
   const invalid = replay(state.journal!);
   assert.equal(invalid.ok, false);
+
   if (!invalid.ok) assert.match(invalid.error, /2026-12-25\.3/);
   const live = createGame(8);
   const before = canonicalState(live);
+
   const result = applyCommand(live, {
     id: "widow-draft-import",
     type: "importGame",
@@ -206,6 +225,7 @@ test("the actual isolated Widow .3 journal is refused without rewriting the sour
     at: "2030-01-01T00:00:00Z",
     rulesetVersion: RULESET_VERSION,
   });
+
   assert.equal(result.status, "rejected");
   assert.match(JSON.stringify(result), /2026-12-25\.3/);
   assert.deepEqual(canonicalState(live), before);
@@ -223,9 +243,11 @@ test("the actual isolated Cannibal .4 journal is refused without rewriting the s
   );
   const invalid = replay(state.journal!);
   assert.equal(invalid.ok, false);
+
   if (!invalid.ok) assert.match(invalid.error, /2026-12-25\.4/);
   const live = createGame(8);
   const before = canonicalState(live);
+
   const result = applyCommand(live, {
     id: "cannibal-draft-import",
     type: "importGame",
@@ -233,6 +255,7 @@ test("the actual isolated Cannibal .4 journal is refused without rewriting the s
     at: "2030-01-01T00:00:00Z",
     rulesetVersion: RULESET_VERSION,
   });
+
   assert.equal(result.status, "rejected");
   assert.match(JSON.stringify(result), /2026-12-25\.4/);
   assert.deepEqual(canonicalState(live), before);
@@ -250,9 +273,11 @@ test("the actual isolated Sentinel .5 journal is refused without rewriting the s
   );
   const invalid = replay(state.journal!);
   assert.equal(invalid.ok, false);
+
   if (!invalid.ok) assert.match(invalid.error, /2026-12-25\.5/);
   const live = createGame(8);
   const before = canonicalState(live);
+
   const result = applyCommand(live, {
     id: "sentinel-draft-import",
     type: "importGame",
@@ -260,6 +285,7 @@ test("the actual isolated Sentinel .5 journal is refused without rewriting the s
     at: "2030-01-01T00:00:00Z",
     rulesetVersion: RULESET_VERSION,
   });
+
   assert.equal(result.status, "rejected");
   assert.match(JSON.stringify(result), /2026-12-25\.5/);
   assert.deepEqual(canonicalState(live), before);
@@ -278,6 +304,7 @@ test("the actual isolated Widow .7 journal is refused without rewriting the sour
   assert.equal(original.effects.find((effect: { widow?: boolean }) => effect.widow).active, true);
   const live = createGame(8);
   const before = canonicalState(live);
+
   const result = applyCommand(live, {
     id: "widow-draft-import-incompatible",
     type: "importGame",
@@ -285,6 +312,7 @@ test("the actual isolated Widow .7 journal is refused without rewriting the sour
     at: "2030-01-01T00:00:00Z",
     rulesetVersion: RULESET_VERSION,
   });
+
   assert.equal(result.status, "rejected", JSON.stringify(result));
   assert.match(JSON.stringify(result), /tb-bmr-snv-2026-12-25\.7/);
   assert.deepEqual(canonicalState(live), before);
@@ -304,6 +332,7 @@ test("the actual isolated Widow .16 manual revival journal is refused without ch
   );
   const live = createGame(8);
   const before = canonicalState(live);
+
   const result = applyCommand(live, {
     id: "widow16-draft-import",
     type: "importGame",
@@ -311,6 +340,7 @@ test("the actual isolated Widow .16 manual revival journal is refused without ch
     at: "2030-01-01T00:00:00Z",
     rulesetVersion: RULESET_VERSION,
   });
+
   assert.equal(result.status, "rejected");
   assert.match(JSON.stringify(result), /tb-bmr-snv-2026-12-25\.16/);
   assert.deepEqual(canonicalState(live), before);
@@ -320,6 +350,7 @@ test("the actual isolated Widow .16 manual revival journal is refused without ch
 test("actual isolated Revolutionary .6 rejects rather than reinterpret a sober false Empath answer", () => {
   const entry = MANIFEST.saves.find((save) => save.id === "revolutionary-isolated-25-6")!;
   const text = readFileSync(ROOT + entry.path, "utf8");
+  // SAFETY: the fixture text is a serialized game snapshot.
   const original = JSON.parse(text).game as GameState;
   assert.equal(original.setup.revolutionary?.spent, undefined);
   const empath = original.night.queue.find((step) => step.roleId === "empath")!;
@@ -329,8 +360,10 @@ test("actual isolated Revolutionary .6 rejects rather than reinterpret a sober f
   );
   const replayed = replay(original.journal);
   assert.equal(replayed.ok, false);
+
   const live = createGame(8),
     before = canonicalState(live);
+
   const result = applyCommand(live, {
     id: "revolutionary-draft-import",
     type: "importGame",
@@ -338,6 +371,7 @@ test("actual isolated Revolutionary .6 rejects rather than reinterpret a sober f
     at: "2030-01-01T00:00:00Z",
     rulesetVersion: RULESET_VERSION,
   });
+
   assert.equal(result.status, "rejected");
   assert.match(JSON.stringify(result), /tb-bmr-snv-2026-12-25\.6/);
   assert.deepEqual(canonicalState(live), before);

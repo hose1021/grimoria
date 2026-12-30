@@ -15,9 +15,12 @@ export const role = {
         // after a death today.
         actor(state, night) {
           const holder = roleHolder(state, "lunatic");
+
           if (!holder?.alive) return null;
+
           if (state.setup.lunaticShownId === "zombuul" && anyoneDiedToday(state, night))
             return null;
+
           return holder;
         },
       },

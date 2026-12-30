@@ -17,42 +17,57 @@ export interface VersionSources {
 
 export function versionProblems({ version, manifestVersion, changelog }: VersionSources): string[] {
   const problems: string[] = [];
+
   if (!SEMVER.test(version)) problems.push(`VERSION "${version}" is not a semantic version`);
+
   if (manifestVersion !== version) {
     problems.push(`package.json version "${manifestVersion}" does not match VERSION "${version}"`);
   }
+
   if (!/^## \[Unreleased\]$/m.test(changelog)) {
     problems.push('CHANGELOG.md has no "## [Unreleased]" section');
   }
+
   const releases = [...changelog.matchAll(RELEASE)];
   const newest = releases[0]?.[1];
+
   if (newest === undefined) {
     problems.push("CHANGELOG.md has no released section");
   } else if (newest !== version) {
     problems.push(`CHANGELOG.md newest release "${newest}" does not match VERSION "${version}"`);
   }
+
   return problems;
 }
 
 function main(): void {
   const version = readFileSync(join(ROOT, "VERSION"), "utf8").trim();
+
+  // SAFETY: package.json is this repository's manifest with an optional string version.
   const manifest = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as {
     version?: string;
   };
+
   const changelog = readFileSync(join(ROOT, "CHANGELOG.md"), "utf8");
+
   const problems = versionProblems({
     version,
     manifestVersion: manifest.version ?? "",
     changelog,
   });
+
   if (problems.length) {
     console.error(`Version check failed with ${problems.length} problem(s):`);
+
     for (const problem of problems) console.error(`  - ${problem}`);
     process.exitCode = 1;
+
     return;
   }
+
   console.log(`Version check passed: ${version}`);
 }
 
 const isCli = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+
 if (isCli) main();

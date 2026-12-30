@@ -11,7 +11,9 @@ export const role = {
       step: { target: "one-any", noteKey: "note.carousel.lilmonstaFirst" },
       resolve({ targetIds }) {
         const targetId = targetIds[0];
+
         if (!targetId) return { kind: "no-effect" };
+
         return {
           kind: "effects",
           effects: [{ kind: "record-choice", playerId: targetId }],
@@ -25,8 +27,11 @@ export const role = {
       step: { target: "one-any", noteKey: "note.carousel.lilmonsta" },
       resolve({ targetIds, impaired }) {
         const targetId = targetIds[0];
+
         if (!targetId) return { kind: "no-effect" };
+
         if (impaired) return { kind: "suppressed" };
+
         return { kind: "attack", playerId: targetId, title: "Малыш Монстр выбирает жертву" };
       },
     },

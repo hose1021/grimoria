@@ -14,6 +14,10 @@
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["scripts/**/*.ts", ".omp/skills/verify-grimoria/verify.ts"],
+  "include": [
+    "scripts/**/*.ts",
+    ".omp/skills/verify-grimoria/verify.ts",
+    "src/core/model/external.ts"
+  ],
   "exclude": ["node_modules", "public", "dist"]
 }

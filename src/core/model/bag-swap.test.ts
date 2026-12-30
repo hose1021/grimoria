@@ -41,6 +41,7 @@ test("a rolled role is offered only same-type roles that keep the composition", 
     "devilsadvocate",
     "zombuul",
   ];
+
   const townsfolk = swapCandidates({ count: 7, roles, pool: BMR_ALL, from: "sailor" });
   assert.ok(townsfolk.length > 0);
   assert.ok(townsfolk.every((id) => roleTeam(id) === "townsfolk" && !roles.includes(id)));
@@ -74,6 +75,7 @@ test("a swap that changes the Outsider count is offered once the counts allow it
     "vortox",
     "savant",
   ];
+
   // 8 players: 5 Townsfolk, 1 Outsider. Vigormortis removes that Outsider.
   const demons = swapCandidates({ count: 8, roles: withOutsider, pool: SNV_ALL, from: "vortox" });
   assert.ok(!demons.includes("vigormortis"), "Vigormortis would need one Outsider fewer");
@@ -96,6 +98,7 @@ test("swapping keeps every other choice and repairs only what broke", () => {
     ],
     bluffs: ["professor", "fool", "pacifist"],
   });
+
   const after = swapBagRole(before, "sailor", "professor", BMR_ALL, fixed);
   assert.ok(after);
   assert.deepEqual(after.roles, [
@@ -125,6 +128,7 @@ test("the Drunk's mask is redrawn only when the swap puts it in play", () => {
     drunkShownId: "slayer",
     bluffs: ["virgin", "soldier", "mayor"],
   });
+
   const kept = swapBagRole(before, "monk", "undertaker", ALL_ROLES, fixed);
   assert.equal(kept?.drunkShownId, "slayer");
 
@@ -164,9 +168,11 @@ test("the Lunatic and the Evil Twin follow the swapped bag", () => {
     lunaticShownId: "zombuul",
     lunaticBluffs: ["sailor", "fool", "tealady"],
   });
+
   const demonSwap = swapBagRole(lunaticBag, "zombuul", "po", BMR_ALL, fixed);
   assert.equal(demonSwap?.lunaticShownId, "po", "an automatic mask follows the real Demon");
   assert.deepEqual(demonSwap?.lunaticBluffs, ["sailor", "fool", "tealady"]);
+
   const explicit = swapBagRole(
     { ...lunaticBag, lunaticShownId: "pukka", lunaticShownExplicit: true },
     "zombuul",
@@ -174,6 +180,7 @@ test("the Lunatic and the Evil Twin follow the swapped bag", () => {
     BMR_ALL,
     fixed,
   );
+
   assert.equal(explicit?.lunaticShownId, "pukka", "the Storyteller's chosen mask stays");
 
   const twinBag = bag({
@@ -181,6 +188,7 @@ test("the Lunatic and the Evil Twin follow the swapped bag", () => {
     roles: ["artist", "dreamer", "oracle", "sage", "savant", "eviltwin", "vortox"],
     evilTwinGoodId: "sage",
   });
+
   assert.equal(swapBagRole(twinBag, "sage", "juggler", SNV_ALL, fixed)?.evilTwinGoodId, "juggler");
   assert.equal(swapBagRole(twinBag, "oracle", "juggler", SNV_ALL, fixed)?.evilTwinGoodId, "sage");
   assert.equal(swapBagRole(twinBag, "eviltwin", "witch", SNV_ALL, fixed)?.evilTwinGoodId, null);

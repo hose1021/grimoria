@@ -11,6 +11,7 @@ const base = normalizeBasePath(process.env.BASE_PATH);
 
 function argument(name: string): string | null {
   const index = process.argv.indexOf(name);
+
   return index === -1 ? null : (process.argv[index + 1] ?? null);
 }
 
@@ -58,4 +59,5 @@ const html = `<!doctype html>
 `;
 
 await writeFile(join(root, "404.html"), html);
+
 console.log(`Fallback page: ${join(root, "404.html")} (base ${base})`);

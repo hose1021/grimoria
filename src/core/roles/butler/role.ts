@@ -12,7 +12,9 @@ export const role = {
       step: { target: "one-other" },
       resolve({ targetIds, impaired, at, nameOf }) {
         const masterId = targetIds[0];
+
         if (!masterId) return { kind: "no-effect" };
+
         // "Mark this player with the MASTER reminder token" (Butler r3262):
         // the choice is recorded even when the ability does not work. The
         // restriction covers tomorrow's votes and ends at the next dusk.
@@ -25,10 +27,12 @@ export const role = {
             expires: { phase: "night", number: at.number + 1 },
           },
         ];
+
         // A drunk or poisoned Butler votes freely (States r1039): the engine
         // keeps a suppressed effect as a record that never applies.
         if (impaired) return { kind: "suppressed", effects };
         const name = nameOf(masterId);
+
         return {
           kind: "effects",
           effects,

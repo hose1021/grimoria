@@ -28,6 +28,7 @@ async function setupState(page: Page) {
   return page.evaluate(async () => {
     const { store, rules } = await window.PG_MODULES();
     const state = store.state;
+
     return {
       count: state.setup.count,
       roles: state.setup.roles.slice(),
@@ -60,6 +61,7 @@ async function gameState(page: Page) {
   return page.evaluate(async () => {
     const { store, engine } = await window.PG_MODULES();
     const state = store.state;
+
     return {
       phase: state.phase,
       scriptId: state.scriptId,
@@ -86,12 +88,15 @@ async function reminderTable(page: Page) {
     const state = store.state;
     const seen = new Set();
     const rows = [];
+
     for (const roleId of state.setup.roles) {
       if (seen.has(roleId)) continue;
       seen.add(roleId);
       const tokens = rules.ROLE_REMINDERS_RU[roleId] ?? [];
+
       if (tokens.length) rows.push(tokens.join(" · "));
     }
+
     return rows;
   });
 }
@@ -108,6 +113,7 @@ async function renderedReminders(page: Page) {
 async function librarySnapshot(page: Page): Promise<LibraryFile | null> {
   return page.evaluate((key: string) => {
     const raw = localStorage.getItem(key);
+
     return raw ? JSON.parse(raw) : null;
   }, LIBRARY_KEY);
 }
@@ -121,6 +127,7 @@ async function openLibrary(page: Page) {
 async function claimSeats(page: Page, count: number) {
   await gotoRoute(page, "player");
   await settle(page);
+
   for (let index = 0; index < count; index += 1) {
     await page.locator(`[data-seat="${index}"]`).click();
     await page.waitForSelector("#player-name");
@@ -128,6 +135,7 @@ async function claimSeats(page: Page, count: number) {
     await page.locator('form.player-nameform button[type="submit"]').click();
     await settle(page);
   }
+
   await gotoRoute(page, "secrets");
   await settle(page);
 }
@@ -174,6 +182,7 @@ await runScenario("setup-legal-bags", async ({ page }) => {
     const current = (await setupState(page)).count;
     const delta = count - current;
     const control = delta > 0 ? '[data-count="1"]' : '[data-count="-1"]';
+
     for (let step = 0; step < Math.abs(delta); step += 1) await page.locator(control).click();
     await settle(page);
     await page.locator('[data-act="random"]').click();
@@ -363,6 +372,7 @@ await runScenario("setup-legal-bags", async ({ page }) => {
     page.waitForEvent("download", { timeout: 10000 }),
     page.locator('[data-act="export-library"]').click(),
   ]);
+
   const exported: LibraryFile = JSON.parse(await readFile(await download.path(), "utf8"));
   assert.equal(
     exported.format,
@@ -431,6 +441,7 @@ await runScenario("setup-legal-bags", async ({ page }) => {
       },
     ],
   };
+
   const beforeRejectedLoad = await gameState(page);
   await gotoRoute(page, "bag");
   await settle(page);
@@ -444,10 +455,12 @@ await runScenario("setup-legal-bags", async ({ page }) => {
   await page.locator('[data-load-bag="bag-stale"]').click();
   await settle(page);
   const libraryOpen = await page.locator("[data-library-name]").isVisible();
+
   const reason = await page
     .locator('[role="dialog"]:has([data-act="close-library"]) [role="alert"]')
     .innerText()
     .catch(() => "");
+
   const afterRejectedLoad = await gameState(page);
   assert.equal(libraryOpen, true, "rule: a rejected Load keeps the saved-bag library open");
   assert.deepEqual(
@@ -475,6 +488,7 @@ await runScenario("setup-legal-bags", async ({ page }) => {
     7: "poisoner",
     8: "imp",
   };
+
   await seedGame(page, {
     edition: "tb",
     assignment: librarianBag,
@@ -549,13 +563,16 @@ await runScenario("setup-legal-bags", async ({ page }) => {
   });
   await gotoRoute(page, "secrets");
   await settle(page);
+
   const seats = await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
     const state = store.state;
     const spy = Object.values(state.players).find((player) => player.roleId === "spy");
     const other = Object.values(state.players).find((player) => player.id !== (spy && spy.id));
+
     return { spyId: spy ? spy.id : null, otherId: other ? other.id : null };
   });
+
   const { spyId, otherId } = seats;
   assert.ok(spyId && otherId, "rule: the seeded Spy and a second seat are on the table");
   // The engine unlocks a not-in-play character only while the Spy is one of the
@@ -564,17 +581,19 @@ await runScenario("setup-legal-bags", async ({ page }) => {
   await settle(page);
   await page.selectOption('[data-player="pair-b-washerwoman"]', otherId);
   await settle(page);
+
   const options = await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
     const state = store.state;
     const held = Object.values(state.players).map((player) => player.roleId);
+
     const values = [
       ...document.querySelectorAll<HTMLOptionElement>('[data-info-role="washerwoman"] option'),
-    ]
-      .map((node) => node.value)
-      .filter(Boolean);
+    ].flatMap((node) => (node.value ? [node.value] : []));
+
     return { choosable: values.filter((value) => !held.includes(value)) };
   });
+
   assert.ok(
     options.choosable.length > 0,
     "rule: a Spy in the pair unlocks not-in-play Townsfolk answers for the Washerwoman",

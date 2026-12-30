@@ -15,6 +15,7 @@ function conventions(branch: string, title: string) {
 
 test("release PR title and actual main merge subject both satisfy conventions", () => {
   const title = "chore(release): release Grimoria 1.5.1 (#1036)";
+
   for (const branch of ["dev", "main"]) {
     const check = conventions(branch, title);
     assert.equal(check.status, 0, check.stderr);

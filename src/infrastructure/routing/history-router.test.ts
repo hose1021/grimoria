@@ -21,6 +21,7 @@ import {
 test("release shortcuts use native fragment navigation and Pages restores the fragment on direct visits", (t) => {
   const location = new URL("https://example.test/grimoria/changelog");
   const document = new EventTarget();
+
   class Anchor {
     href = new URL("#release-0.1.0", location).href;
     closest() {
@@ -30,6 +31,7 @@ test("release shortcuts use native fragment navigation and Pages restores the fr
       return false;
     }
   }
+
   for (const [key, value] of Object.entries({
     window: Object.assign(new EventTarget(), { location }),
     document,
@@ -43,6 +45,7 @@ test("release shortcuts use native fragment navigation and Pages restores the fr
         : Reflect.deleteProperty(globalThis, key),
     );
   }
+
   let routes = 0;
   start({ root: "/grimoria/", handler: () => routes++ });
   const click = Object.assign(new Event("click", { cancelable: true }), { button: 0 });
@@ -61,10 +64,13 @@ test("a Pages deep link restores its local path, query and fragment when session
   t.after(() => rm(dir, { recursive: true, force: true }));
   const generator = fileURLToPath(new URL("../../../scripts/build-fallback.ts", import.meta.url));
   const location = new URL("https://example.test/");
+
   const navigate = (value: string) => {
     location.href = new URL(value, location).href;
   };
+
   let legacyRoute: string | null = null;
+
   const storage = {
     setItem() {
       throw new Error("Storage is full");
@@ -76,11 +82,13 @@ test("a Pages deep link restores its local path, query and fragment when session
       legacyRoute = null;
     },
   };
+
   const history = {
-    replaceState(_data: unknown, _title: string, value: string) {
+    replaceState(_data: ExternalValue, _title: string, value: string) {
       navigate(value);
     },
   };
+
   for (const [key, value] of Object.entries({
     window: Object.assign(new EventTarget(), { location, history }),
     document: new EventTarget(),
@@ -94,6 +102,7 @@ test("a Pages deep link restores its local path, query and fragment when session
         : Reflect.deleteProperty(globalThis, key),
     );
   }
+
   for (const root of ["/", "/grimoria/"]) {
     await promisify(execFile)(process.execPath, [generator, "--root", dir], {
       env: { ...process.env, BASE_PATH: root },
@@ -118,6 +127,7 @@ test("a Pages deep link restores its local path, query and fragment when session
     assert.equal(rendered, "/reference/empath");
     assert.equal(location.pathname + location.search + location.hash, requested.replace("/?", "?"));
   }
+
   navigate("/grimoria/");
   legacyRoute = "/grimoria/table?old=1";
   start({ root: "/grimoria/", handler() {} });
@@ -136,22 +146,26 @@ test("holding a route keeps one buffer entry on that route", (t) => {
   const pushed: string[] = [];
   const rendered: string[] = [];
   const storage = new Map<string, string>();
+
   const sessionStorage = {
     getItem: (key: string) => storage.get(key) ?? null,
     setItem: (key: string, value: string) => storage.set(key, value),
     removeItem: (key: string) => storage.delete(key),
   };
+
   const history = {
-    pushState(_data: unknown, _title: string, value: string) {
+    pushState(_data: ExternalValue, _title: string, value: string) {
       pushed.push(value);
       location.pathname = value;
     },
   };
+
   const window = Object.assign(new EventTarget(), {
     location,
     history: { ...history, replaceState: history.pushState },
     sessionStorage,
   });
+
   for (const [key, value] of Object.entries({
     window,
     document: new EventTarget(),
@@ -164,6 +178,7 @@ test("holding a route keeps one buffer entry on that route", (t) => {
         : Reflect.deleteProperty(globalThis, key),
     );
   }
+
   start({ root: "/grimoria/", handler: (route) => rendered.push(route) });
   hold("/player");
   assert.deepEqual(pushed, []);
@@ -194,20 +209,24 @@ test("holding a route keeps one buffer entry on that route", (t) => {
 test("private table handoff survives router restart and history; only explicit Return clears it", (t) => {
   const location = new URL("https://example.test/grimoria/table");
   const values = new Map<string, string>();
+
   const sessionStorage = {
     getItem: (key: string) => values.get(key) ?? null,
     setItem: (key: string, value: string) => values.set(key, value),
     removeItem: (key: string) => values.delete(key),
   };
+
   const history = {
-    pushState(_data: unknown, _title: string, value: string) {
+    pushState(_data: ExternalValue, _title: string, value: string) {
       location.pathname = value;
     },
-    replaceState(_data: unknown, _title: string, value: string) {
+    replaceState(_data: ExternalValue, _title: string, value: string) {
       location.pathname = value;
     },
   };
+
   const window = Object.assign(new EventTarget(), { location, history, sessionStorage });
+
   for (const [key, value] of Object.entries({ window, document: new EventTarget() })) {
     const descriptor = Object.getOwnPropertyDescriptor(globalThis, key);
     Object.defineProperty(globalThis, key, { configurable: true, value });
@@ -217,6 +236,7 @@ test("private table handoff survives router restart and history; only explicit R
         : Reflect.deleteProperty(globalThis, key),
     );
   }
+
   const rendered: string[] = [];
   start({ root: "/grimoria/", guard: "/player", handler: (route) => rendered.push(route) });
   assert.equal(tableHandoffActive(), false);
@@ -257,6 +277,7 @@ test("private table handoff survives router restart and history; only explicit R
   sessionStorage.setItem = () => {
     throw new Error("storage unavailable");
   };
+
   assert.equal(beginTableHandoff(), false, "no private card without reload protection");
   assert.equal(tableHandoffActive(), false);
 });

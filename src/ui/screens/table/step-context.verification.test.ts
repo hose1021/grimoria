@@ -37,6 +37,7 @@ function gameWithChef(poisonChef: boolean): GameState {
     }).ok,
     true,
   );
+
   if (poisonChef) {
     const effect: Effect = {
       id: "gate-poison",
@@ -47,15 +48,19 @@ function gameWithChef(poisonChef: boolean): GameState {
       expires: null,
       active: true,
     };
+
     game.effects.push(effect);
   }
+
   assert.equal(startNight(game).ok, true);
+
   return game;
 }
 
 function chefStep(game: GameState): NightStep {
   const step = game.night.queue.find((entry) => entry.roleId === "chef");
   assert.ok(step);
+
   return step;
 }
 

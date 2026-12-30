@@ -17,26 +17,32 @@ export function NotebookSetup({
     roles,
     strings: { t },
   } = useShellPorts();
+
   const [names, setNames] = useState(revise ? (previous?.seats.join("\n") ?? "") : "");
   const [self, setSelf] = useState(revise ? (previous?.self ?? 0) : 0);
   const [token, setToken] = useState(revise ? (previous?.token ?? "") : "");
+
   const seats = names
     .split(/\r?\n/)
     .map((name) => name.trim())
     .filter(Boolean);
+
   const valid =
     seats.length >= 5 &&
     seats.length <= 15 &&
     self < seats.length &&
     seats.every((name) => name.length <= 80) &&
     (!revise || seats.length === previous?.seats.length);
+
   const tokenRole = roles.byId(token);
   const correction = revise && previous ? correctNotebookSetup(previous, seats, self, token) : null;
+
   return (
     <form
       className="grid max-w-xl gap-5 rounded-lg border border-edge bg-crypt-2 p-5"
       onSubmit={(e) => {
         e.preventDefault();
+
         if (valid) onSave(correction?.notebook ?? { seats, self, token, entries: [] });
       }}
     >

@@ -25,8 +25,10 @@ function context(
     aliveNeighborIds: () => [],
     registeredTeamOf: (playerId) => {
       const roleId = roles[playerId];
+
       if (!roleId) return null;
       const team = roleTeam(roleId);
+
       return team === "minion" || team === "demon" ? "evil" : "good";
     },
     mayRegisterAs: () => false,
@@ -46,7 +48,12 @@ function context(
 function resolve(facts: InformationContext): InformationDecision {
   const information = informationOf(role);
   assert.ok(information, "the module owns the answer");
+
   return information.resolve(facts);
+}
+
+interface SeatRoles {
+  readonly [seatId: string]: RoleId;
 }
 
 const EIGHT = ["1", "2", "3", "4", "5", "6", "7", "8"];
@@ -58,6 +65,7 @@ test("the Oracle module declares its step on every night except the first and ow
     assert.equal(nightResolverFor(role, night), undefined, "the step applies nothing");
     assert.equal(nightArmFor(role, night)?.timing, "other");
   }
+
   for (const night of [1]) assert.equal(nightStepFor(role, night), undefined);
   assert.equal(informationOf(role)?.infoKind, "oracle");
   assert.deepEqual(
@@ -67,16 +75,18 @@ test("the Oracle module declares its step on every night except the first and ow
 });
 
 test("the Oracle counts dead evil players, not death events (SNV-ORACLE-01)", () => {
-  const roles: Record<string, RoleId> = {
+  const roles: SeatRoles = {
     1: "clockmaker",
     2: "oracle",
     5: "saint",
     7: "cerenovus",
     8: "fanggu",
   };
+
   const count = (alive: readonly string[]) => {
     const decision = resolve(context(EIGHT, roles, alive));
     assert.equal(decision.kind, "answer");
+
     return decision.kind === "answer" ? decision.value : null;
   };
 
@@ -99,11 +109,12 @@ test("the Oracle names every number up to the seat count as a possible answer (S
       EIGHT.filter((id) => id !== "8"),
     ),
   );
+
   assert.deepEqual(decision, { kind: "answer", value: 1, possible: UP_TO_EIGHT });
 });
 
 test("an impaired Oracle returns the true count and every possible answer (SNV-ORACLE-01)", () => {
-  const roles: Record<string, RoleId> = { 2: "oracle", 7: "cerenovus", 8: "fanggu" };
+  const roles: SeatRoles = { 2: "oracle", 7: "cerenovus", 8: "fanggu" };
   const alive = EIGHT.filter((id) => id !== "7");
   const healthy = resolve(context(EIGHT, roles, alive));
   const impaired = resolve(context(EIGHT, roles, alive, { impaired: true }));

@@ -15,9 +15,11 @@ export const role = {
       resolve({ targetIds, drunkId, impaired, at, nameOf }) {
         // An impaired Sailor makes nobody drunk (States r1039).
         if (impaired) return { kind: "suppressed" };
+
         if (!drunkId) return { kind: "no-effect" };
         const chosen = targetIds[0] ? nameOf(targetIds[0]) : "";
         const drunk = nameOf(drunkId);
+
         return {
           kind: "effects",
           effects: [

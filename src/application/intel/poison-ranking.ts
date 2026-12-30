@@ -1,15 +1,20 @@
+import { isNumber } from "../../core/model/external.ts";
 import type { IntelEntry, Notebook } from "./model.ts";
 
 export type PoisonBasis = "choice" | "witness" | "constraint" | "read" | "claim";
+
 type Source = number | "setup";
+
 interface Proof {
   sources: Source[];
   basis: PoisonBasis;
 }
+
 export interface ComparisonProof extends Proof {
   basis: "constraint" | "witness" | "claim";
   ids: string[];
 }
+
 export interface PoisonCandidate {
   actor: number;
   basis: PoisonBasis;
@@ -17,6 +22,7 @@ export interface PoisonCandidate {
   jointSources: number[][];
   evidenceIds: string[];
 }
+
 export interface PoisonNight {
   round: number;
   leaders: number[];
@@ -27,6 +33,10 @@ export interface PoisonLead {
   round: number;
   actor: number;
   clueIds: string[];
+}
+
+export interface PoisonRanking {
+  [round: number]: PoisonNight;
 }
 
 const priority = { choice: 4, witness: 3, constraint: 3, read: 2, claim: 1 };
@@ -56,11 +66,14 @@ function supportBasis(book: Notebook, affected: IntelEntry, supporting: IntelEnt
     supporting.targets[0] === affected.actor
   )
     return "choice";
+
   // Confirming the nominator is a Townsfolk still leaves the nominee's
   // Virgin identity unconfirmed. The witness is context for this claim.
   if (affected.kind === "day" && affected.role === "virgin" && affected.result === "nothing")
     return "claim";
+
   if (supporting.kind === "day" && supporting.source === "observed") return "witness";
+
   // Another player's night result can be used simply as their role claim.
   // Count it as a corroborating read only when it actually reads the same seat.
   if (
@@ -74,6 +87,7 @@ function supportBasis(book: Notebook, affected: IntelEntry, supporting: IntelEnt
     supporting.actor !== affected.targets[0]
   )
     return "read";
+
   return "claim";
 }
 
@@ -86,6 +100,7 @@ interface Support {
 function remember(support: Support, e: IntelEntry) {
   const key = observationKey(e);
   const previous = support.records.get(key);
+
   if (
     !previous ||
     (previous.source === "reported" && e.source === "observed") ||
@@ -99,6 +114,7 @@ function addProof(s: Support, proof: Proof) {
   if (proof.basis === "claim") return;
   const key = JSON.stringify(proof.sources.toSorted());
   const previous = s.proofs.get(key);
+
   if (!previous || priority[proof.basis] > priority[previous.basis]) s.proofs.set(key, proof);
 }
 
@@ -117,46 +133,57 @@ function strongestDisjoint(proofs: Proof[]): Proof[] {
   const singles = proofs.filter((p) => p.sources.length === 1);
   let best = singles;
   let bestScore = score(best);
+
   function search(start: number, chosen: Proof[], used: Set<Source>) {
     for (let i = start; i < joint.length; i++) {
       const proof = joint[i]!;
+
       if (proof.sources.some((s) => used.has(s))) continue;
       const next = [...chosen, proof];
       const taken = new Set([...used, ...proof.sources]);
       const available = [...next, ...singles.filter((p) => !taken.has(p.sources[0]!))];
       const value = score(available);
+
       if (compare(value, bestScore) < 0) {
         best = available;
         bestScore = value;
       }
+
       search(i + 1, next, taken);
     }
   }
+
   search(0, [], new Set());
+
   return best;
 }
 
 function summarize(s: Support) {
   const independent = strongestDisjoint([...s.proofs.values()]);
+
   const basis =
     independent.toSorted((a, b) => priority[b.basis] - priority[a.basis])[0]?.basis ?? "claim";
+
   const candidate: PoisonCandidate = {
     actor: s.actor,
     basis,
     independent: independent.length,
     jointSources: independent
       .filter((p) => p.sources.length > 1)
-      .map((p) => p.sources.filter((s) => typeof s === "number")),
+      .map((p) => p.sources.filter(isNumber)),
     evidenceIds: [...s.records.values()].map((e) => e.id),
   };
+
   return { candidate, score: score(independent) };
 }
 
 function compare(left: number[], right: number[]): number {
   for (const [i, value] of left.entries()) {
     const diff = right[i]! - value;
+
     if (diff) return diff;
   }
+
   return 0;
 }
 
@@ -164,35 +191,45 @@ export function rankPoison(
   book: Notebook,
   leads: Record<string, PoisonLead[]>,
   comparisons: ReadonlyMap<string, ComparisonProof[]> = new Map(),
-): Record<number, PoisonNight> {
+): PoisonRanking {
   const byId = new Map(book.entries.map((e) => [e.id, e]));
   const nights = new Map<number, Map<number, Support>>();
+
   for (const [id, items] of Object.entries(leads)) {
     const affected = byId.get(id);
+
     if (!affected) continue;
+
     for (const lead of items) {
       if (lead.actor !== affected.actor || lead.round !== affected.round) continue;
       const seats = nights.get(lead.round) ?? new Map<number, Support>();
       nights.set(lead.round, seats);
+
       const s = seats.get(lead.actor) ?? {
         actor: lead.actor,
         records: new Map(),
         proofs: new Map(),
       };
+
       seats.set(lead.actor, s);
       remember(s, affected);
       const groups = comparisons.get(id) ?? [];
+
       for (const group of groups) addProof(s, group);
       const groupedIds = new Set(groups.flatMap((g) => g.ids));
+
       for (const ref of lead.clueIds) {
         if (ref === id) continue;
         const other = byId.get(ref);
+
         if (!other || other.kind === "note" || other.kind === "guess") continue;
         remember(s, other);
         const basis = supportBasis(book, affected, other);
+
         // Keep every premise linked, but only score the whole comparison.
         // An actual private Poisoner choice is separately direct evidence.
         if (groupedIds.has(ref) && basis !== "choice") continue;
+
         // A person repeating a claim or giving a second reading cannot
         // independently corroborate their own disputed result.
         if (other.actor !== lead.actor || basis === "witness" || basis === "choice")
@@ -200,11 +237,14 @@ export function rankPoison(
       }
     }
   }
+
   const ranked: Record<number, PoisonNight> = {};
+
   for (const [round, supports] of nights) {
     const rows = [...supports.values()]
       .map(summarize)
       .sort((a, b) => compare(a.score, b.score) || a.candidate.actor - b.candidate.actor);
+
     const best = rows[0]!.score;
     ranked[round] = {
       round,
@@ -212,5 +252,6 @@ export function rankPoison(
       candidates: rows.map((r) => r.candidate),
     };
   }
+
   return ranked;
 }

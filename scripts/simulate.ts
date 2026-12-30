@@ -71,6 +71,15 @@ import type {
   RoleId,
   Script,
 } from "../src/core/model/types.ts";
+import {
+  isBoolean,
+  isExternalArray,
+  isExternalRecord,
+  isFunction,
+  isNumber,
+  isString,
+} from "../src/core/model/external.ts";
+import type { ExternalRecord, ExternalValue } from "../src/core/model/external.ts";
 import type { InfoResult } from "../src/core/engine/index.ts";
 
 type ScenarioId =
@@ -82,9 +91,13 @@ type ScenarioId =
   | "chatastrophe"
   | "comradedemon"
   | "catfishing";
+
 type ScriptId = ScenarioId | "all" | "legacy-all";
+
 type Generation = "random" | "presets";
+
 const LEGACY_SCENARIOS: readonly ScenarioId[] = ["tb", "bmr", "snv", "alvsal", "mixed"];
+
 const SCENARIOS: readonly ScenarioId[] = [
   ...LEGACY_SCENARIOS,
   "chatastrophe",
@@ -92,14 +105,21 @@ const SCENARIOS: readonly ScenarioId[] = [
   "catfishing",
 ];
 
+function isScenarioId(value: string): value is ScenarioId {
+  return SCENARIOS.some((scenario) => scenario === value);
+}
+
+function isScriptId(value: string): value is ScriptId {
+  return value === "all" || value === "legacy-all" || isScenarioId(value);
+}
+
 function scenarioAt(options: Options, index: number): ScenarioId {
-  const list =
-    options.script === "all"
-      ? SCENARIOS
-      : options.script === "legacy-all"
-        ? LEGACY_SCENARIOS
-        : null;
-  return list ? list[(options.offset + index) % list.length]! : (options.script as ScenarioId);
+  if (options.script === "all") return SCENARIOS[(options.offset + index) % SCENARIOS.length]!;
+
+  if (options.script === "legacy-all")
+    return LEGACY_SCENARIOS[(options.offset + index) % LEGACY_SCENARIOS.length]!;
+
+  return options.script;
 }
 
 interface Options {
@@ -152,8 +172,10 @@ function absorbCoverage(target: CoverageData, source: CoverageData): void {
   ] as const)
     for (const [key, value] of Object.entries(source[bucket]))
       increment(target[bucket], key, value);
+
   for (const [script, roles] of Object.entries(source.initialRolesByScript)) {
     const counts = (target.initialRolesByScript[script] ??= {});
+
     for (const [role, count] of Object.entries(roles)) increment(counts, role, count);
   }
 }
@@ -164,6 +186,7 @@ function sortedRecord(map: Record<string, number>): Record<string, number> {
 
 const KEY = "pg.game.v4";
 const MAX_DAYS = 40;
+
 /** Days without a death before a protected endgame is reported as a draw. */
 const NO_PROGRESS_DAYS = 8;
 const MAX_COMMANDS = 900;
@@ -197,25 +220,35 @@ export function parseArgs(argv: string[], internalWorker = false): Options {
     coverageOut: null,
     offset: 0,
   };
+
   const used = new Set<string>();
   let workerMode = false;
+
   for (let index = 0; index < argv.length; index += 1) {
     const flag = argv[index]!;
+
     if (used.has(flag)) throw new Error("duplicate option: " + flag);
     used.add(flag);
+
     const argument = (): string => {
       const value = argv[++index];
+
       if (value === undefined || value === "" || value.startsWith("--"))
         throw new Error("missing value for " + flag);
+
       return value;
     };
+
     const integer = (min: number, max: number): number => {
       const value = argument();
       const parsed = Number(value);
+
       if (!/^\d+$/.test(value) || !Number.isSafeInteger(parsed) || parsed < min || parsed > max)
         throw new Error(flag + " must be an integer from " + min + " to " + max);
+
       return parsed;
     };
+
     switch (flag) {
       case "--games":
         options.games = integer(1, 1_000_000);
@@ -245,57 +278,72 @@ export function parseArgs(argv: string[], internalWorker = false): Options {
         break;
       case "--wrong-expected": {
         const id = argument();
+
         if (!/^(TB|BMR|SNV|CAR|SYS)-[A-Z0-9]+-\d{2}$/.test(id))
           throw new Error("invalid rule id: " + id);
         options.wrongExpected = id;
         break;
       }
+
       case "--coverage-out":
         options.coverageOut = argument();
         break;
       case "--script": {
         const id = argument();
-        if (id !== "all" && id !== "legacy-all" && !SCENARIOS.includes(id as ScenarioId))
-          throw new Error("unsupported scenario: " + id);
-        options.script = id as ScriptId;
+
+        if (!isScriptId(id)) throw new Error("unsupported scenario: " + id);
+        options.script = id;
         break;
       }
+
       case "--generation": {
         const mode = argument();
+
         if (mode !== "random" && mode !== "presets")
           throw new Error("unsupported generation: " + mode);
         options.generation = mode;
         break;
       }
+
       default:
         throw new Error("unknown option: " + flag);
     }
   }
+
   if (used.has("--collect-failures") && used.has("--fail-fast"))
     throw new Error("conflicting failure modes");
+
   if (workerMode !== used.has("--_offset"))
     throw new Error("internal worker requires both worker and offset flags");
+
   if (workerMode && (options.workers !== 1 || options.printJournal || options.coverageOut !== null))
     throw new Error("invalid internal worker output or worker count");
+
   if (options.seed + options.games - 1 > 0xffffffff)
     throw new Error("seed range exceeds 32-bit seed space");
+
   if (options.printJournal && options.workers !== 1)
     throw new Error("--print-journal requires --workers 1");
+
   if (!workerMode && options.script === "all" && options.games < SCENARIOS.length)
     throw new Error("--script all requires at least " + SCENARIOS.length + " games");
+
   if (!workerMode && options.script === "legacy-all" && options.games < LEGACY_SCENARIOS.length)
     throw new Error("--script legacy-all requires at least " + LEGACY_SCENARIOS.length + " games");
+
   return options;
 }
 
 /** Small deterministic PRNG: the same seed always plays the same game. */
 function mulberry32(seed: number): () => number {
   let state = seed >>> 0;
+
   return function () {
     state |= 0;
     state = (state + 0x6d2b79f5) | 0;
     let value = Math.imul(state ^ (state >>> 15), 1 | state);
     value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
+
     return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
   };
 }
@@ -306,18 +354,25 @@ function pick<T>(list: readonly T[], rng: () => number): T {
 
 function shuffled<T>(list: readonly T[], rng: () => number): T[] {
   const out = list.slice();
+
   for (let index = out.length - 1; index > 0; index -= 1) {
     const swap = Math.floor(rng() * (index + 1));
     [out[index], out[swap]] = [out[swap]!, out[index]!];
   }
+
   return out;
 }
 
 function memoryStorage() {
   const values = new Map<string, string>();
+
   return {
     writes: 0,
-    read: () => (values.has(KEY) ? JSON.parse(values.get(KEY) as string) : null),
+    read: () => {
+      const raw = values.get(KEY);
+
+      return raw === undefined ? null : JSON.parse(raw);
+    },
     readRaw: () => values.get(KEY) ?? null,
     write(text: string) {
       this.writes += 1;
@@ -344,6 +399,17 @@ interface InvariantCounts {
   undo: number;
 }
 
+const INVARIANT_KEYS = [
+  "validateState",
+  "rejection",
+  "revision",
+  "privacy",
+  "projection",
+  "replay",
+  "roundTrip",
+  "undo",
+] as const satisfies readonly (keyof InvariantCounts)[];
+
 function emptyCounts(): InvariantCounts {
   return {
     validateState: 0,
@@ -359,8 +425,8 @@ function emptyCounts(): InvariantCounts {
 
 interface AttemptChoice {
   kind: string;
-  options: Record<string, unknown>[];
-  context: Record<string, unknown>;
+  options: ExternalValue[];
+  context: Record<string, ExternalValue>;
 }
 
 interface AttemptResult {
@@ -415,6 +481,7 @@ function writeArtifact(failure: SimulationFailure): string {
       2,
     ) + "\n",
   );
+
   return path;
 }
 
@@ -443,6 +510,7 @@ export function signatureOf(failure: SimulationFailure): string {
   const code = /error\.[a-z0-9-]+/.exec(failure.message)?.[0];
   const role = /for ([a-z]+) step/.exec(failure.message)?.[1];
   const kind = code || role || failure.message.replace(/\d+/g, "#").slice(0, 80);
+
   return failure.script + ":" + kind;
 }
 
@@ -472,6 +540,7 @@ function fail(host: Host, message: string): never {
     host.script,
     host.generation,
   );
+
   failure.snapshot = {
     journal: host.game.state.journal?.entries ?? [],
     state: canonicalState(host.game.state),
@@ -482,6 +551,7 @@ function fail(host: Host, message: string): never {
 
 function checkState(host: Host): void {
   const problems = validateState(host.game.state);
+
   if (problems.length) fail(host, "validateState: " + problems.join("; "));
   host.counts.validateState += 1;
 }
@@ -491,28 +561,41 @@ function checkPrivacy(host: Host): void {
   const publicView = publicGameView(state);
   const forbidden = ["roleId", "shownRoleId", "notes", "bluffs", "effects", "setup", "given"];
   const stack: unknown[] = [publicView];
+
   while (stack.length) {
     const value = stack.pop();
-    if (!value || typeof value !== "object") continue;
+
+    if (!isExternalRecord(value) && !isExternalArray(value)) continue;
+
     for (const [key, entry] of Object.entries(value)) {
       if (forbidden.includes(key)) fail(host, "public view exposes " + key);
-      if (entry && typeof entry === "object") stack.push(entry);
+
+      if (isExternalRecord(entry) || isExternalArray(entry)) stack.push(entry);
     }
   }
+
   if (state.notes) {
     const text = JSON.stringify(publicView);
+
     if (text.includes(state.notes)) fail(host, "public view exposes a note");
   }
+
   for (let seat = 0; seat < state.order.length; seat += 1) {
     const snapshot = playerSnapshot(state, seat);
+
     if (!snapshot) continue;
+
     if (Object.hasOwn(snapshot, "roleId")) fail(host, "player snapshot exposes a real role");
     const player = state.players[snapshot.id];
+
     if (!player) continue;
+
     if (snapshot.shownRoleId !== (player.shownRoleId || null))
       fail(host, "player snapshot shows a different role");
+
     if (snapshot.name !== player.name) fail(host, "player snapshot shows a different name");
   }
+
   host.counts.privacy += 1;
   host.counts.projection += state.order.length;
 }
@@ -522,7 +605,7 @@ interface OracleData {
   discrepancies: string[];
 }
 
-const ORACLE_TYPES: Record<string, true> = {
+const ORACLE_TYPES = {
   completeNightStep: true,
   completeStep: true,
   jugglerGuess: true,
@@ -537,12 +620,13 @@ const ORACLE_TYPES: Record<string, true> = {
   fishermanAdvice: true,
   alsaahirGuess: true,
   endDay: true,
-};
+} satisfies Record<string, true>;
 
 /** Independent rule checks: expected results come from the pinned texts. */
 function oracleCheck(host: Host, ruleId: string, condition: boolean, detail: string): void {
   const expected = host.wrongExpected === ruleId ? !condition : condition;
   increment(host.oracle.checks, ruleId);
+
   if (expected) return;
   const replay = replayLine(host.seed, host.script, host.generation);
   host.oracle.discrepancies.push(
@@ -581,8 +665,11 @@ function oracleAt(state: GameState): { phase: "day" | "night"; number: number } 
 function effectInWindow(state: GameState, effect: GameState["effects"][number]): boolean {
   if (effect.active === false) return false;
   const now = atCycle(oracleAt(state));
+
   if (effect.start && now < atCycle(effect.start)) return false;
+
   if (effect.expires && now >= atCycle(effect.expires)) return false;
+
   return true;
 }
 
@@ -599,12 +686,15 @@ function obviouslySober(state: GameState, playerId: string): boolean {
 function playerAlignment(player: GameState["players"][string]): "good" | "evil" | null {
   if (player.team === "good" || player.team === "evil") return player.team;
   const team = roleTeam(player.roleId ?? "");
+
   if (team === "minion" || team === "demon") return "evil";
+
   return team === "townsfolk" || team === "outsider" ? "good" : null;
 }
 
 function teamOf(state: GameState, id: string): string | null {
   const player = state.players[id];
+
   return player ? playerAlignment(player) : null;
 }
 
@@ -627,8 +717,10 @@ function chefExpected(state: GameState): number | null {
   let pairs = 0;
   seats.forEach((player, index) => {
     const next = seats[(index + 1) % seats.length]!;
+
     if (teamOf(state, player.id) === "evil" && teamOf(state, next.id) === "evil") pairs += 1;
   });
+
   return pairs;
 }
 
@@ -636,22 +728,28 @@ function empathExpected(state: GameState, actorId: string | null | undefined): n
   if (!actorId || !noRegistrationPlayers(state)) return null;
   const seats = orderedPlayers(state);
   const seat = seats.findIndex((player) => player.id === actorId);
+
   if (seat < 0) return null;
+
   // Empath r3197: the two living players nearest on each side.
   const nearest = (direction: number): string | null => {
     for (let step = 1; step < seats.length; step += 1) {
       const player = seats[(seat + direction * step + seats.length * step) % seats.length]!;
+
       if (player.alive && player.id !== actorId) return player.id;
     }
+
     return null;
   };
+
   const neighbours = [...new Set([nearest(-1), nearest(1)])].filter(
     (id): id is string => id !== null,
   );
+
   return neighbours.filter((id) => teamOf(state, id) === "evil").length;
 }
 
-const FOREIGN_INFO_ROLES: Record<string, true> = {
+const FOREIGN_INFO_ROLES = {
   chef: true,
   empath: true,
   washerwoman: true,
@@ -662,23 +760,29 @@ const FOREIGN_INFO_ROLES: Record<string, true> = {
   ravenkeeper: true,
   chambermaid: true,
   grandmother: true,
-};
+} satisfies Record<string, true>;
 
 /** Compare one completed foreign answer with the rule the pinned text states. */
 function checkForeignAnswer(host: Host, before: GameState, stepKey: string | null): void {
   if (!stepKey) return;
   const state = host.game.state;
   const latest = state.night.queue.find((entry) => entry.key === stepKey);
-  if (!latest?.roleId || FOREIGN_INFO_ROLES[latest.roleId] !== true) return;
+
+  if (!latest?.roleId || !Object.hasOwn(FOREIGN_INFO_ROLES, latest.roleId)) return;
+
   if (!livingUnimpairedVortox(before)) return;
   const role = latest.roleId;
   const given = latest.given;
+
   if (!given || given.falsifiedSuffix !== true) {
     oracleCheck(host, "SNV-VORTOX-02", false, role + " takes a true answer under a living Vortox");
+
     return;
   }
+
   if (role === "chef") {
     const expected = chefExpected(before);
+
     if (expected !== null)
       oracleCheck(
         host,
@@ -686,10 +790,13 @@ function checkForeignAnswer(host: Host, before: GameState, stepKey: string | nul
         given.value !== expected,
         role + " true count " + expected,
       );
+
     return;
   }
+
   if (role === "empath") {
     const expected = empathExpected(before, latest.actorId);
+
     if (expected !== null)
       oracleCheck(
         host,
@@ -697,10 +804,13 @@ function checkForeignAnswer(host: Host, before: GameState, stepKey: string | nul
         given.value !== expected,
         role + " true count " + expected,
       );
+
     return;
   }
+
   if (role === "washerwoman" || role === "librarian" || role === "investigator") {
     const prepared = before.setup.info[role];
+
     if (prepared && "roleId" in prepared && prepared.roleId)
       oracleCheck(
         host,
@@ -708,8 +818,10 @@ function checkForeignAnswer(host: Host, before: GameState, stepKey: string | nul
         given.roleId !== prepared.roleId || given.zero === true,
         role + " shows the prepared character " + prepared.roleId,
       );
+
     return;
   }
+
   oracleCheck(host, "SNV-VORTOX-02", true, role + " host answer recorded");
 }
 
@@ -725,21 +837,28 @@ function gamblerDeathPrevented(state: GameState, playerId: string): boolean {
   )
     return true;
   const player = state.players[playerId];
+
   if (player && ["fool", "sailor", "zombuul"].includes(player.roleId ?? "")) return true;
   const seats = orderedPlayers(state);
+
   for (const tea of seats) {
     if (tea.roleId !== "tealady" || !tea.alive || tea.registeredDead) continue;
     const seat = seats.findIndex((candidate) => candidate.id === tea.id);
+
     const neighbour = (direction: number) => {
       for (let step = 1; step < seats.length; step += 1) {
         const candidate = seats[(seat + direction * step + seats.length * step) % seats.length]!;
+
         if (candidate.alive && !candidate.registeredDead && candidate.id !== tea.id)
           return candidate;
       }
+
       return null;
     };
+
     const left = neighbour(-1);
     const right = neighbour(1);
+
     if (
       left &&
       right &&
@@ -750,10 +869,11 @@ function gamblerDeathPrevented(state: GameState, playerId: string): boolean {
     )
       return true;
   }
+
   return false;
 }
 
-const PROTECTION_ROLES: Record<string, true> = {
+const PROTECTION_ROLES = {
   soldier: true,
   sailor: true,
   mayor: true,
@@ -761,7 +881,7 @@ const PROTECTION_ROLES: Record<string, true> = {
   zombuul: true,
   tealady: true,
   goon: true,
-};
+} satisfies Record<string, true>;
 
 function hasProtectionRoles(state: GameState, ids: readonly string[]): boolean {
   if (
@@ -774,39 +894,46 @@ function hasProtectionRoles(state: GameState, ids: readonly string[]): boolean {
     )
   )
     return true;
+
   if (
     orderedPlayers(state).some(
-      (player) => player.alive && PROTECTION_ROLES[player.roleId ?? ""] === true,
+      (player) => player.alive && Object.hasOwn(PROTECTION_ROLES, player.roleId ?? ""),
     )
   )
     return true;
-  return ids.some((id) => PROTECTION_ROLES[state.players[id]?.roleId ?? ""] === true);
+
+  return ids.some((id) => Object.hasOwn(PROTECTION_ROLES, state.players[id]?.roleId ?? ""));
 }
 
 function journalGivenValues(state: GameState, roleId: string): string[] {
   const entries = state.journal?.entries ?? [];
   const values: string[] = [];
   const seen = new Set<string>();
+
   for (const entry of entries) {
     if (entry.type !== "completeNightStep" || !entry.payload) continue;
-    const payload = entry.payload as Record<string, unknown>;
-    const key = typeof payload.key === "string" ? payload.key : "";
+    const payload = entry.payload;
+    const key = isString(payload.key) ? payload.key : "";
+
     if (!key.includes("-" + roleId + "-") || seen.has(key)) continue;
     seen.add(key);
-    const given = payload.given as Record<string, unknown> | null | undefined;
-    if (given && typeof given.value === "string") values.push(given.value);
+    const given = isExternalRecord(payload.given) ? payload.given : null;
+
+    if (given && isString(given.value)) values.push(given.value);
   }
+
   return values;
 }
 
 function oracleAfter(
   host: Host,
   type: string,
-  payload: Record<string, unknown>,
+  payload: ExternalRecord,
   before: GameState | null,
 ): void {
   if (!before) return;
   const state = host.game.state;
+
   if (type === "startGame") {
     const bluffs = Array.isArray(state.bluffs) ? state.bluffs : state.setup.bluffs;
     const expectedBluffs = before.setup.count >= 7 ? 3 : 0;
@@ -816,25 +943,31 @@ function oracleAfter(
       Array.isArray(bluffs) && bluffs.length === expectedBluffs,
       `bluffs ${Array.isArray(bluffs) ? bluffs.length : "missing"} at ${before.setup.count} players`,
     );
+
     const wrongTeams = orderedPlayers(state).filter((player) => {
       const role = player.roleId ?? "";
       const team = roleTeam(role);
+
       if (team !== "townsfolk" && team !== "outsider" && team !== "minion" && team !== "demon")
         return false;
+
       const expected =
         role === before.setup.bountyHunterEvilId
           ? "evil"
           : team === "minion" || team === "demon"
             ? "evil"
             : "good";
+
       return player.team !== expected;
     });
+
     oracleCheck(
       host,
       "SYS-SETUP-05",
       wrongTeams.length === 0,
       "starting alignment mismatch: " + wrongTeams.map((player) => player.id).join(","),
     );
+
     if (orderedPlayers(state).some((player) => player.roleId === "bountyhunter")) {
       const evil = before.setup.bountyHunterEvilId;
       const holder = evil ? orderedPlayers(state).find((player) => player.roleId === evil) : null;
@@ -845,6 +978,7 @@ function oracleAfter(
         "the chosen Townsfolk " + String(evil) + " starts evil",
       );
     }
+
     for (const player of orderedPlayers(state)) {
       if (player.roleId === "drunk") {
         const shown = player.shownRoleId;
@@ -857,19 +991,24 @@ function oracleAfter(
           "drunk shown role " + String(shown),
         );
       }
+
       if (player.roleId === "marionette") {
         const shown = player.shownRoleId;
         const seats = state.order.map((id) => state.players[id]!);
         const marionetteSeat = seats.findIndex((candidate) => candidate.id === player.id);
+
         const demonSeat = seats.findIndex(
           (candidate) => roleTeam(candidate.roleId ?? "") === "demon",
         );
+
         const tokenSetup = state.script.roles.includes("lilmonsta") && demonSeat === -1;
+
         const adjacent =
           marionetteSeat >= 0 &&
           demonSeat >= 0 &&
           (Math.abs(marionetteSeat - demonSeat) === 1 ||
             Math.abs(marionetteSeat - demonSeat) === seats.length - 1);
+
         oracleCheck(
           host,
           "CAR-MARIONETTE-01",
@@ -887,7 +1026,9 @@ function oracleAfter(
         );
       }
     }
+
     const roles = orderedPlayers(state).map((player) => player.roleId ?? "");
+
     if (
       roles.includes("baron") &&
       !roles.some((role) =>
@@ -897,6 +1038,7 @@ function oracleAfter(
       const base = COMPOSITION[before.setup.count];
       const expectedOutsiders = base ? base[1] + 2 : null;
       const actualOutsiders = roles.filter((role) => roleTeam(role) === "outsider").length;
+
       if (expectedOutsiders !== null)
         oracleCheck(
           host,
@@ -906,11 +1048,15 @@ function oracleAfter(
         );
     }
   }
-  const registrations = payload.registrations as Record<string, string> | undefined;
+
+  const registrations = isExternalRecord(payload.registrations) ? payload.registrations : null;
+
   if (registrations) {
     for (const [playerId, value] of Object.entries(registrations)) {
       const player = before.players[playerId];
-      if (!player) continue;
+
+      if (!player || !isString(value)) continue;
+
       if (player.roleId === "spy")
         oracleCheck(
           host,
@@ -927,18 +1073,22 @@ function oracleAfter(
         );
     }
   }
-  const stepKey = typeof payload.key === "string" ? payload.key : null;
+
+  const stepKey = isString(payload.key) ? payload.key : null;
   const step = stepKey ? before.night.queue.find((entry) => entry.key === stepKey) : null;
+
   if (
     type === "completeNightStep" &&
     step?.lilmonstaStep === "holder" &&
     before.night.number === 1
   ) {
     const marionette = before.order.findIndex((id) => before.players[id]?.roleId === "marionette");
+
     if (marionette >= 0) {
       const holder = before.order.findIndex(
         (id) => state.players[id]?.used?.lilmonstaHolder === true,
       );
+
       const distance = Math.abs(holder - marionette);
       oracleCheck(
         host,
@@ -948,26 +1098,26 @@ function oracleAfter(
       );
     }
   }
+
   const doneStep = stepKey ? state.night.queue.find((entry) => entry.key === stepKey) : null;
-  const stepGiven = doneStep?.given as
-    | { kind?: string; roleId?: RoleId | null; value?: unknown; zero?: boolean; pair?: string[] }
-    | null
-    | undefined;
+
+  const stepGiven = doneStep?.given;
+
   const soberActor = step?.actorId != null && obviouslySober(before, step.actorId);
+
   const actorIsRole =
     soberActor &&
     step?.actorId != null &&
     step.roleId != null &&
     before.players[step.actorId]?.roleId === step.roleId;
+
   const vortox = livingUnimpairedVortox(before);
-  if (
-    type === "completeNightStep" &&
-    step?.roleId === "gambler" &&
-    typeof payload.roleId === "string"
-  ) {
+
+  if (type === "completeNightStep" && step?.roleId === "gambler" && isString(payload.roleId)) {
     const targetId = Array.isArray(payload.targetIds) ? String(payload.targetIds[0] ?? "") : "";
     const target = before.players[targetId];
     const actor = step.actorId ? before.players[step.actorId] : null;
+
     // A chosen Goon makes the Gambler drunk inside this command, so the guess is skipped.
     if (
       target &&
@@ -977,17 +1127,21 @@ function oracleAfter(
       obviouslySober(before, actor.id) &&
       before.effects.length === 0
     ) {
-      const answer = payload.given as { kind?: string; value?: unknown } | undefined;
+      const answer = isExternalRecord(payload.given) ? payload.given : null;
+
       const registration =
-        answer?.kind === "yes-no" && typeof answer.value === "boolean" ? answer.value : null;
+        answer?.kind === "yes-no" && isBoolean(answer.value) ? answer.value : null;
+
       const guess = payload.roleId;
       const guessTeam = roleTeam(guess);
+
       const mayRegister =
         target.roleId === "spy"
           ? guessTeam === "townsfolk" || guessTeam === "outsider"
           : target.roleId === "recluse"
             ? guessTeam === "minion" || guessTeam === "demon"
             : false;
+
       const wrong = target.roleId !== guess && !(mayRegister && registration === true);
       const expectedDead = wrong && !gamblerDeathPrevented(before, actor.id);
       const after = state.players[actor.id];
@@ -999,15 +1153,17 @@ function oracleAfter(
       );
     }
   }
+
   if (type === "completeNightStep" && step?.roleId === "professor") {
-    const targetId =
-      typeof payload.resurrectId === "string"
-        ? payload.resurrectId
-        : Array.isArray(payload.targetIds)
-          ? String(payload.targetIds[0] ?? "")
-          : "";
+    const targetId = isString(payload.resurrectId)
+      ? payload.resurrectId
+      : Array.isArray(payload.targetIds)
+        ? String(payload.targetIds[0] ?? "")
+        : "";
+
     const target = targetId ? before.players[targetId] : null;
     const actor = step.actorId ? state.players[step.actorId] : null;
+
     if (
       target &&
       !target.alive &&
@@ -1025,9 +1181,13 @@ function oracleAfter(
       );
     }
   }
+
   if (type === "completeStep" && stepKey?.startsWith("day-sweetheart:")) {
-    const options = payload.options as { targetIds?: string[] } | undefined;
-    const targetId = options?.targetIds?.[0] ?? "";
+    const options = isExternalRecord(payload.options) ? payload.options : null;
+
+    const targetId =
+      options && Array.isArray(options.targetIds) ? String(options.targetIds[0] ?? "") : "";
+
     const actor = before.deaths.find((death) => stepKey === "day-sweetheart:" + death.id)?.playerId;
     oracleCheck(
       host,
@@ -1039,13 +1199,16 @@ function oracleAfter(
       "sweetheart drunk " + targetId,
     );
   }
+
   if (type === "completeNightStep" && step?.roleId === "juggler") {
     const actorId = step.actorId;
+
     const record =
       actorId == null
         ? before.juggler
         : (before.jugglers?.[actorId] ??
           (Object.keys(before.jugglers ?? {}).length ? null : before.juggler));
+
     if (
       actorId != null &&
       actorIsRole &&
@@ -1058,11 +1221,11 @@ function oracleAfter(
       const guesses = Array.isArray(record.guesses)
         ? record.guesses
         : Object.entries(record.guesses ?? {}).map(([playerId, roleId]) => ({ playerId, roleId }));
-      const expected =
-        typeof record.correct === "number"
-          ? record.correct
-          : guesses.filter((guess) => before.players[guess.playerId]?.roleId === guess.roleId)
-              .length;
+
+      const expected = isNumber(record.correct)
+        ? record.correct
+        : guesses.filter((guess) => before.players[guess.playerId]?.roleId === guess.roleId).length;
+
       oracleCheck(
         host,
         "SNV-JUGGLER-01",
@@ -1071,13 +1234,14 @@ function oracleAfter(
       );
     }
   }
+
   if (type === "completeNightStep" && step) {
     if (
       step.roleId === "bountyhunter" &&
       (actorIsRole || vortox) &&
       noRegistrationPlayers(before)
     ) {
-      const value = typeof stepGiven?.value === "string" ? stepGiven.value : null;
+      const value = isString(stepGiven?.value) ? stepGiven.value : null;
       // Compare to the recorded team, never to the engine's proposed list.
       // Vortox r3316 still applies to a poisoned Bounty Hunter.
       const expected = vortox ? "good" : "evil";
@@ -1095,29 +1259,33 @@ function oracleAfter(
         "bounty hunter repeat " + String(value),
       );
     }
+
     if (step.roleId === "general" && actorIsRole) {
       const value = stepGiven?.value;
       oracleCheck(
         host,
         "CAR-GENERAL-01",
-        typeof value === "string" && ["good", "evil", "neither"].includes(value),
+        isString(value) && ["good", "evil", "neither"].includes(value),
         "general answer " + String(value),
       );
     }
+
     if (
       step.roleId === "balloonist" &&
       (actorIsRole ||
         (vortox && step.actorId && before.players[step.actorId]?.roleId === "balloonist")) &&
       (!vortox || noRegistrationPlayers(before))
     ) {
-      const value = typeof stepGiven?.value === "string" ? stepGiven.value : null;
+      const value = isString(stepGiven?.value) ? stepGiven.value : null;
       const prior = journalGivenValues(before, "balloonist");
       const previousId = prior.at(-1) ?? null;
+
       if (!value || !before.players[value]) {
         oracleCheck(host, "CAR-BALLOONIST-01", false, "balloonist chose a missing seat");
       } else if (previousId && before.players[previousId]) {
         const previousRole = before.players[previousId]!.roleId;
         const currentRole = before.players[value]!.roleId;
+
         if (previousRole && currentRole)
           oracleCheck(
             host,
@@ -1130,8 +1298,10 @@ function oracleAfter(
         oracleCheck(host, "CAR-BALLOONIST-01", true, "balloonist first night offers any seat");
       }
     }
+
     if (step.roleId === "harpy" && actorIsRole) {
       const targets = Array.isArray(payload.targetIds) ? payload.targetIds.map(String) : [];
+
       const ok =
         targets.length === 2 &&
         state.effects.some(
@@ -1142,16 +1312,21 @@ function oracleAfter(
             effect.evilPlayerId === targets[1] &&
             effectInWindow(state, effect),
         );
+
       oracleCheck(host, "CAR-HARPY-01", ok, "harpy pair " + targets.join(","));
     }
+
     if (step.roleId === "alhadikhia") {
       const targets = Array.isArray(payload.targetIds) ? payload.targetIds.map(String) : [];
       const distinct = new Set(targets).size === targets.length;
+
       const legal =
         targets.every((id) => Boolean(before.players[id])) &&
         distinct &&
         (targets.length === 0 || targets.length === 3);
+
       oracleCheck(host, "CAR-ALHADIKHIA-01", legal, "alhadikhia targets " + targets.join(","));
+
       // Check straightforward impairment independently of the engine. A
       // suspended source is not enough evidence to predict either outcome.
       const impaired =
@@ -1163,10 +1338,13 @@ function oracleAfter(
             (effect.kind !== "poison" && effect.kind !== "drunk")
           )
             return false;
+
           if (effect.permanent || effect.onDeath) return true;
           const source = effect.sourceId ? before.players[effect.sourceId] : null;
+
           return source?.alive && obviouslySober(before, source.id);
         });
+
       if (targets.length === 3 && impaired) {
         oracleCheck(
           host,
@@ -1181,10 +1359,13 @@ function oracleAfter(
         targets.every((id) => before.players[id]) &&
         !hasProtectionRoles(before, targets)
       ) {
-        const liveChoices = (payload.liveChoices ?? {}) as Record<string, unknown>;
-        if (targets.every((id) => typeof liveChoices[id] === "boolean")) {
+        const liveChoices = isExternalRecord(payload.liveChoices) ? payload.liveChoices : {};
+
+        if (targets.every((id) => isBoolean(liveChoices[id]))) {
           const expected = new Map<string, boolean>();
+
           for (const id of targets) expected.set(id, liveChoices[id] === true);
+
           if (targets.every((id) => expected.get(id) === true))
             for (const id of targets) expected.set(id, false);
           const ok = targets.every((id) => state.players[id]?.alive === expected.get(id));
@@ -1200,6 +1381,7 @@ function oracleAfter(
         }
       }
     }
+
     if (
       actorIsRole &&
       !vortox &&
@@ -1209,18 +1391,22 @@ function oracleAfter(
       stepGiven
     ) {
       const role = step.roleId;
+
       const ruleId =
         role === "washerwoman"
           ? "TB-WASHERWOMAN-01"
           : role === "librarian"
             ? "TB-LIBRARIAN-01"
             : "TB-INVESTIGATOR-01";
+
       const expectedTeam =
         role === "washerwoman" ? "townsfolk" : role === "librarian" ? "outsider" : "minion";
+
       if (stepGiven.zero === true) {
         const anyOutsider = orderedPlayers(before).some(
           (player) => roleTeam(player.roleId ?? "") === "outsider",
         );
+
         oracleCheck(
           host,
           ruleId,
@@ -1228,7 +1414,7 @@ function oracleAfter(
           "zero answer with an Outsider in play",
         );
       } else if (
-        typeof stepGiven.roleId === "string" &&
+        isString(stepGiven.roleId) &&
         Array.isArray(stepGiven.pair) &&
         stepGiven.pair.length === 2
       ) {
@@ -1243,8 +1429,10 @@ function oracleAfter(
         );
       }
     }
+
     if (step.roleId === "poisoner" && actorIsRole) {
       const targetId = Array.isArray(payload.targetIds) ? String(payload.targetIds[0] ?? "") : "";
+
       if (before.players[targetId])
         oracleCheck(
           host,
@@ -1258,8 +1446,10 @@ function oracleAfter(
           "poisoner target " + targetId,
         );
     }
+
     if (step.roleId === "monk" && actorIsRole) {
       const targetId = Array.isArray(payload.targetIds) ? String(payload.targetIds[0] ?? "") : "";
+
       if (before.players[targetId])
         oracleCheck(
           host,
@@ -1273,9 +1463,11 @@ function oracleAfter(
           "monk target " + targetId,
         );
     }
+
     if (step.roleId === "imp" && actorIsRole) {
       const targetId = Array.isArray(payload.targetIds) ? String(payload.targetIds[0] ?? "") : "";
       const target = before.players[targetId];
+
       if (target && target.alive && target.id !== step.actorId) {
         if (target.roleId === "soldier" && obviouslySober(before, target.id))
           oracleCheck(
@@ -1284,6 +1476,7 @@ function oracleAfter(
             state.players[target.id]?.alive === true,
             "soldier survived the Imp",
           );
+
         if (!hasProtectionRoles(before, [target.id]))
           oracleCheck(
             host,
@@ -1293,8 +1486,10 @@ function oracleAfter(
           );
       }
     }
+
     if (step.roleId === "chef" && actorIsRole && !vortox) {
       const expected = chefExpected(before);
+
       if (expected !== null && stepGiven?.kind === "number")
         oracleCheck(
           host,
@@ -1303,8 +1498,10 @@ function oracleAfter(
           "chef expected " + expected + " pairs, recorded " + String(stepGiven.value),
         );
     }
+
     if (step.roleId === "empath" && actorIsRole && !vortox) {
       const expected = empathExpected(before, step.actorId);
+
       if (expected !== null && stepGiven?.kind === "number")
         oracleCheck(
           host,
@@ -1313,9 +1510,11 @@ function oracleAfter(
           "empath expected " + expected + ", recorded " + String(stepGiven.value),
         );
     }
+
     if (step.roleId === "undertaker" && actorIsRole && !vortox) {
-      const executedId = typeof step.executedId === "string" ? step.executedId : null;
+      const executedId = isString(step.executedId) ? step.executedId : null;
       const executed = executedId ? before.players[executedId] : null;
+
       if (
         executed &&
         executed.roleId !== "spy" &&
@@ -1329,9 +1528,11 @@ function oracleAfter(
           "undertaker showed " + String(stepGiven.roleId) + ", died " + String(executed.roleId),
         );
     }
+
     if (step.roleId === "ravenkeeper" && actorIsRole && !vortox) {
       const targetId = Array.isArray(payload.targetIds) ? String(payload.targetIds[0] ?? "") : "";
       const target = before.players[targetId];
+
       if (
         target &&
         target.roleId !== "spy" &&
@@ -1345,18 +1546,24 @@ function oracleAfter(
           "ravenkeeper showed " + String(stepGiven.roleId) + ", target " + String(target.roleId),
         );
     }
+
     if (step.roleId === "fortuneteller" && actorIsRole && !vortox) {
       const ids = Array.isArray(payload.targetIds) ? payload.targetIds.map(String) : [];
       const targets = ids.filter((id) => Boolean(before.players[id]));
+
       const registrationFree = targets.every((id) => {
         const role = before.players[id]?.roleId;
+
         return role !== "spy" && role !== "recluse";
       });
+
       if (targets.length === 2 && registrationFree && stepGiven?.kind === "yes-no") {
         const herring = before.setup?.herringId ?? before.herringId ?? null;
+
         const expected = targets.some(
           (id) => id === herring || roleTeam(before.players[id]!.roleId ?? "") === "demon",
         );
+
         oracleCheck(
           host,
           "TB-FORTUNETELLER-01",
@@ -1365,6 +1572,7 @@ function oracleAfter(
         );
       }
     }
+
     if (
       step.roleId === "oracle" &&
       actorIsRole &&
@@ -1376,6 +1584,7 @@ function oracleAfter(
         (player) =>
           (!player.alive || player.registeredDead) && teamOf(before, player.id) === "evil",
       ).length;
+
       oracleCheck(
         host,
         "SNV-ORACLE-01",
@@ -1383,6 +1592,7 @@ function oracleAfter(
         "oracle expected " + expected + ", recorded " + String(stepGiven.value),
       );
     }
+
     if (
       step.roleId === "seamstress" &&
       actorIsRole &&
@@ -1392,6 +1602,7 @@ function oracleAfter(
     ) {
       const ids = Array.isArray(payload.targetIds) ? payload.targetIds.map(String) : [];
       const [first, second] = ids;
+
       if (first && second && before.players[first] && before.players[second]) {
         const expected = teamOf(before, first) === teamOf(before, second);
         oracleCheck(
@@ -1402,6 +1613,7 @@ function oracleAfter(
         );
       }
     }
+
     if (
       step.roleId === "towncrier" &&
       actorIsRole &&
@@ -1412,6 +1624,7 @@ function oracleAfter(
       const nominated = (before.lastDay?.nominations ?? []).some(
         (nomination) => nomination.minionNomination === true,
       );
+
       oracleCheck(
         host,
         "SNV-TOWNCRIER-01",
@@ -1420,12 +1633,15 @@ function oracleAfter(
       );
     }
   }
+
   if (type === "completeNightStep") checkForeignAnswer(host, before, stepKey);
+
   if (type === "nominate") {
-    const nomineeId = typeof payload.nomineeId === "string" ? payload.nomineeId : "";
-    const nominatorId = typeof payload.nominatorId === "string" ? payload.nominatorId : "";
+    const nomineeId = isString(payload.nomineeId) ? payload.nomineeId : "";
+    const nominatorId = isString(payload.nominatorId) ? payload.nominatorId : "";
     const nominee = before.players[nomineeId];
     const nominator = before.players[nominatorId];
+
     if (
       nominee &&
       nominator &&
@@ -1436,8 +1652,10 @@ function oracleAfter(
       nominator.alive
     ) {
       const townsfolk = roleTeam(nominator.roleId ?? "") === "townsfolk";
+
       const virgined =
         state.day?.execution?.playerId === nominatorId && state.day?.execution?.cause === "virgin";
+
       oracleCheck(
         host,
         "TB-VIRGIN-01",
@@ -1446,15 +1664,18 @@ function oracleAfter(
       );
     }
   }
+
   if (type === "execute" || type === "executeByDecision") {
     const executedId =
       type === "execute"
         ? (state.day?.execution?.playerId ?? null)
-        : typeof payload.playerId === "string"
+        : isString(payload.playerId)
           ? payload.playerId
           : null;
+
     const player = executedId ? before.players[executedId] : null;
     const afterPlayer = executedId ? state.players[executedId] : null;
+
     if (
       player &&
       afterPlayer &&
@@ -1471,11 +1692,13 @@ function oracleAfter(
       );
     }
   }
+
   if (type === "useSlayer") {
-    const slayerId = typeof payload.slayerId === "string" ? payload.slayerId : "";
-    const targetId = typeof payload.targetId === "string" ? payload.targetId : "";
+    const slayerId = isString(payload.slayerId) ? payload.slayerId : "";
+    const targetId = isString(payload.targetId) ? payload.targetId : "";
     const slayerBefore = before.players[slayerId];
     const targetBefore = before.players[targetId];
+
     if (
       slayerBefore &&
       targetBefore &&
@@ -1485,6 +1708,7 @@ function oracleAfter(
       obviouslySober(before, slayerId)
     ) {
       const spent = state.players[slayerId]?.used?.slayer === true;
+
       if (targetBefore.roleId === "recluse" || hasProtectionRoles(before, [targetId])) {
         oracleCheck(host, "TB-SLAYER-01", spent, "slayer spent the shot");
       } else {
@@ -1498,9 +1722,11 @@ function oracleAfter(
       }
     }
   }
+
   if (type === "recordVotes") {
-    const nominationId = typeof payload.nominationId === "string" ? payload.nominationId : "";
+    const nominationId = isString(payload.nominationId) ? payload.nominationId : "";
     const nomination = state.day.nominations.find((entry) => entry.id === nominationId);
+
     if (nomination) {
       const aliveBefore = orderedPlayers(before).filter((player) => player.alive).length;
       const expectedThreshold = Math.ceil(aliveBefore / 2);
@@ -1510,9 +1736,12 @@ function oracleAfter(
         nomination.threshold === expectedThreshold,
         `threshold ${nomination.threshold}, expected ${expectedThreshold}`,
       );
+
       for (const voterId of nomination.votes) {
         const voterBefore = before.players[voterId];
+
         if (!voterBefore || voterBefore.alive) continue;
+
         const banshee = before.deaths.some(
           (death) =>
             death.playerId === voterId &&
@@ -1520,6 +1749,7 @@ function oracleAfter(
             death.demon === true &&
             death.impaired !== true,
         );
+
         if (banshee) continue;
         const tokenSpent = state.players[voterId]?.voteToken === false;
         const listed = (nomination.deadVoters ?? []).includes(voterId);
@@ -1527,15 +1757,16 @@ function oracleAfter(
       }
     }
   }
+
   if (type === "artistQuestion") {
-    const artistId =
-      typeof payload.playerId === "string"
-        ? payload.playerId
-        : (orderedPlayers(before).find((player) => player.roleId === "artist" && player.alive)
-            ?.id ?? "");
+    const artistId = isString(payload.playerId)
+      ? payload.playerId
+      : (orderedPlayers(before).find((player) => player.roleId === "artist" && player.alive)?.id ??
+        "");
+
     if (before.players[artistId]?.roleId === "artist") {
-      const question = typeof payload.question === "string" ? payload.question : "";
-      const answer = typeof payload.answer === "string" ? payload.answer : "";
+      const question = isString(payload.question) ? payload.question : "";
+      const answer = isString(payload.answer) ? payload.answer : "";
       oracleCheck(
         host,
         "SNV-ARTIST-01",
@@ -1548,21 +1779,22 @@ function oracleAfter(
       );
     }
   }
+
   if (type === "savantVisit") {
-    const savantId =
-      typeof payload.playerId === "string"
-        ? payload.playerId
-        : (orderedPlayers(before).find((player) => player.roleId === "savant" && player.alive)
-            ?.id ?? "");
+    const savantId = isString(payload.playerId)
+      ? payload.playerId
+      : (orderedPlayers(before).find((player) => player.roleId === "savant" && player.alive)?.id ??
+        "");
+
     if (before.players[savantId]?.roleId === "savant") {
       const statements = payload.statements;
       const truth = payload.truth;
+
       const recorded =
         Array.isArray(statements) &&
         statements.length === 2 &&
-        statements.every(
-          (statement) => typeof statement === "string" && statement.trim().length > 0,
-        );
+        statements.every((statement) => isString(statement) && statement.trim().length > 0);
+
       oracleCheck(
         host,
         "SNV-SAVANT-01",
@@ -1574,13 +1806,16 @@ function oracleAfter(
       );
     }
   }
+
   if (type === "fishermanAdvice") {
-    const playerId = typeof payload.playerId === "string" ? payload.playerId : "";
-    const advice = typeof payload.advice === "string" ? payload.advice.trim() : "";
+    const playerId = isString(payload.playerId) ? payload.playerId : "";
+    const advice = isString(payload.advice) ? payload.advice.trim() : "";
+
     if (before.players[playerId]?.roleId === "fisherman") {
       const secretLog = state.log.some(
         (entry) => entry.secret === true && entry.detail === advice && entry.playerId === playerId,
       );
+
       oracleCheck(
         host,
         "CAR-FISHERMAN-01",
@@ -1589,26 +1824,33 @@ function oracleAfter(
       );
     }
   }
+
   if (type === "alsaahirGuess") {
-    const playerId = typeof payload.playerId === "string" ? payload.playerId : "";
+    const playerId = isString(payload.playerId) ? payload.playerId : "";
+
     if (before.players[playerId]?.roleId === "alsaahir" && obviouslySober(before, playerId)) {
       const minions = orderedPlayers(before)
         .filter((player) => roleTeam(player.roleId ?? "") === "minion")
         .map((player) => player.id)
         .sort();
+
       const demons = orderedPlayers(before)
         .filter((player) => roleTeam(player.roleId ?? "") === "demon")
         .map((player) => player.id)
         .sort();
+
       const guessMinions = Array.isArray(payload.minionIds)
         ? payload.minionIds.map(String).sort()
         : [];
+
       const guessDemons = Array.isArray(payload.demonIds)
         ? payload.demonIds.map(String).sort()
         : [];
+
       const correct =
         JSON.stringify(minions) === JSON.stringify(guessMinions) &&
         JSON.stringify(demons) === JSON.stringify(guessDemons);
+
       const won = state.winner?.team === "good" && state.winner?.reason === "alsaahir";
       oracleCheck(
         host,
@@ -1618,11 +1860,13 @@ function oracleAfter(
       );
     }
   }
+
   if (type === "endDay") {
     if (!before.winner && !before.day.execution) {
       const vortoxPlayer = orderedPlayers(before).find(
         (player) => player.roleId === "vortox" && player.alive && obviouslySober(before, player.id),
       );
+
       if (vortoxPlayer)
         oracleCheck(
           host,
@@ -1631,13 +1875,17 @@ function oracleAfter(
           "vortox no-execution winner " + String(state.winner?.reason),
         );
     }
+
     if (!state.winner) {
       const doctorDeaths = state.deaths.filter((death) => death.roleId === "plaguedoctor");
+
       if (doctorDeaths.length) {
         const soberDeaths = doctorDeaths.filter((death) => death.impaired !== true).length;
+
         const triggerLogs = state.log.filter(
           (entry) => entry.title === "Чумной доктор: смерть",
         ).length;
+
         oracleCheck(
           host,
           "CAR-PLAGUEDOCTOR-01",
@@ -1645,14 +1893,18 @@ function oracleAfter(
           "plague doctor deaths=" + doctorDeaths.length + " sober=" + soberDeaths,
         );
       }
+
       const bansheeDeaths = state.deaths.filter((death) => death.roleId === "banshee");
+
       if (bansheeDeaths.length) {
         const announced = bansheeDeaths.some(
           (death) => death.demon === true && death.impaired !== true,
         );
+
         const logs = state.log.filter(
           (entry) => entry.title === "Банши: пробуждение" && entry.secret === false,
         ).length;
+
         oracleCheck(
           host,
           "CAR-BANSHEE-01",
@@ -1670,18 +1922,22 @@ function dispatchPrepared(
   prepared: Parameters<GameStore["dispatch"]>[0],
   type: string,
   allowRefused: boolean,
-  payload: Record<string, unknown> = {},
+  payload: ExternalRecord = {},
 ): AttemptResult | null {
-  const oracleBefore = ORACLE_TYPES[type] === true ? structuredClone(host.game.state) : null;
+  const oracleBefore = Object.hasOwn(ORACLE_TYPES, type) ? structuredClone(host.game.state) : null;
+
   const before = host.game.getSnapshot();
   const writes = host.storage.writes;
   const result = host.game.dispatch(prepared);
+
   if (result.status === "requires-storyteller-choice") {
     const contextKind =
-      result.choice.context && typeof result.choice.context.kind === "string"
+      result.choice.context && isString(result.choice.context.kind)
         ? ":" + result.choice.context.kind
         : "";
+
     increment(host.coverage.choices, "ask:" + result.choice.kind + contextKind);
+
     return {
       status: result.status,
       choice: {
@@ -1691,9 +1947,11 @@ function dispatchPrepared(
       },
     };
   }
+
   if (result.status !== "allowed") {
     if (!allowRefused)
       fail(host, `${type} was not allowed: ${JSON.stringify(result).slice(0, 500)}`);
+
     return {
       status: result.status,
       errorCode: result.errorCode,
@@ -1701,27 +1959,37 @@ function dispatchPrepared(
       errors: result.errors,
     };
   }
+
   host.commands += 1;
   host.lastCommand = type;
   increment(host.coverage.commands, type);
   checkState(host);
   checkPrivacy(host);
   const after = host.game.getSnapshot();
+
   if (after.viewVersion <= before.viewVersion) fail(host, "viewVersion did not move");
+
   if (after.gameRevision !== before.gameRevision + 1)
     fail(host, `gameRevision moved ${before.gameRevision} -> ${after.gameRevision}`);
+
   if (host.storage.writes <= writes) fail(host, "an allowed command wrote no game");
+
   if (host.commands > MAX_COMMANDS) fail(host, "command limit reached");
   host.counts.revision += 1;
+
   if (type === "completeNightStep") {
-    const given = payload.given as Record<string, unknown> | undefined;
-    if (given && typeof given.kind === "string")
-      increment(host.coverage.choices, "given:" + given.kind);
+    const given = isExternalRecord(payload.given) ? payload.given : null;
+
+    if (given && isString(given.kind)) increment(host.coverage.choices, "given:" + given.kind);
+
     if (payload.liveChoices) increment(host.coverage.choices, "live-choices");
-    if (typeof payload.redirectId === "string") increment(host.coverage.choices, "redirect");
+
+    if (isString(payload.redirectId)) increment(host.coverage.choices, "redirect");
   }
+
   if (type === "completeStep" && payload.options) increment(host.coverage.choices, "complete-step");
   oracleAfter(host, type, payload, oracleBefore);
+
   return { status: result.status };
 }
 
@@ -1733,37 +2001,39 @@ function absorbOracle(target: OracleData, source: OracleData): void {
 
 export function groupFailures(failures: readonly FailureEntry[]): [string, FailureEntry[]][] {
   const grouped = new Map<string, FailureEntry[]>();
+
   for (const failure of failures) {
     const group = grouped.get(failure.signature) ?? [];
     group.push(failure);
     grouped.set(failure.signature, group);
   }
+
   return [...grouped.entries()].sort(([a], [b]) => a.localeCompare(b));
 }
 
-function prepare(host: Host, type: string, payload: Record<string, unknown>) {
+function prepare(host: Host, type: string, payload: ExternalRecord) {
+  // SAFETY: the simulator only supplies command names and payloads validated by the domain store.
   return host.game.prepare({ type, payload } as Parameters<GameStore["prepare"]>[0]);
 }
 
-function run(host: Host, type: string, payload: Record<string, unknown> = {}): void {
+function run(host: Host, type: string, payload: ExternalRecord = {}): void {
   const command = prepare(host, type, payload);
+
   if (!command.ok) fail(host, `prepare ${type}: ${command.reason}`);
   dispatchPrepared(host, command.command, type, false, payload);
 }
 
 /** Try a candidate payload; a refused command changes nothing. */
-function applyCandidate(
-  host: Host,
-  type: string,
-  payload: Record<string, unknown>,
-): AttemptResult | null {
+function applyCandidate(host: Host, type: string, payload: ExternalRecord): AttemptResult | null {
   const command = prepare(host, type, payload);
+
   if (!command.ok) return null;
+
   return dispatchPrepared(host, command.command, type, true, payload);
 }
 
 /** Validate a candidate payload without applying it. */
-function attempt(host: Host, type: string, payload: Record<string, unknown> = {}): CommandResult {
+function attempt(host: Host, type: string, payload: ExternalRecord = {}): CommandResult {
   return validateCommand(host.game.state, { id: "probe-" + host.commands, type, payload });
 }
 
@@ -1776,15 +2046,21 @@ function checkRejection(host: Host): void {
   const snapshot = host.game.getSnapshot();
   const command = host.game.prepare({ type: "endNight", payload: {} });
   let rejected = false;
+
   if (!command.ok) rejected = true;
   else rejected = host.game.dispatch(command.command).status !== "allowed";
+
   if (!rejected) fail(host, "a setup-time endNight was unexpectedly allowed");
+
   if (JSON.stringify(canonicalState(host.game.state)) !== before)
     fail(host, "a rejected command mutated state");
+
   if ((host.game.state.journal?.entries.length ?? 0) !== entries)
     fail(host, "a rejected command wrote the journal");
+
   if (host.storage.writes !== writes) fail(host, "a rejected command saved the game");
   const after = host.game.getSnapshot();
+
   if (after.viewVersion !== snapshot.viewVersion || after.gameRevision !== snapshot.gameRevision)
     fail(host, "a rejected command published a snapshot");
   host.counts.rejection += 1;
@@ -1792,11 +2068,17 @@ function checkRejection(host: Host): void {
 
 function officialScript(script: ScenarioId): Script {
   if (script === "bmr") return badMoonRisingScript();
+
   if (script === "snv") return sectsAndVioletsScript();
+
   if (script === "alvsal") return alVsAlScript();
+
   if (script === "chatastrophe") return chatastropheScript();
+
   if (script === "comradedemon") return comradeDemonScript();
+
   if (script === "catfishing") return catfishingScript();
+
   if (script === "tb") return troubleBrewingScript();
   throw new Error("no official script for " + script);
 }
@@ -1832,9 +2114,12 @@ function randomPoolBag(
   minimumCount = 7,
 ): PreparedGame | null {
   const count = minimumCount + Math.floor(rng() * (16 - minimumCount));
+
   if (!COMPOSITION[count]) return null;
+
   if (scriptSupport(pool).level === "unsupported") return null;
   let drawn: RandomBag;
+
   try {
     drawn = randomBag(count, rng, pool, {
       godfatherOutsider: rng() < 0.5 ? -1 : 1,
@@ -1842,29 +2127,39 @@ function randomPoolBag(
   } catch {
     return null;
   }
+
   const roles = drawn.roles.slice();
   let marionetteShownId: RoleId | null = null;
+
   if (roles.includes("marionette")) {
     const unusedGood = pool.filter(
       (id) => (roleTeam(id) === "townsfolk" || roleTeam(id) === "outsider") && !roles.includes(id),
     );
+
     if (!unusedGood.length) return null;
     marionetteShownId = pick(unusedGood, rng);
   }
+
   let bountyHunterEvilId: RoleId | null = null;
+
   if (roles.includes("bountyhunter")) {
     const townsfolk = roles.filter((id) => roleTeam(id) === "townsfolk" && id !== "bountyhunter");
+
     const choices = townsfolk.length
       ? townsfolk
       : roles.filter((id) => roleTeam(id) === "townsfolk");
+
     if (!choices.length) return null;
     bountyHunterEvilId = pick(choices, rng);
   }
+
   const goodInRoles = roles.filter(
     (id) => id !== "eviltwin" && (roleTeam(id) === "townsfolk" || roleTeam(id) === "outsider"),
   );
+
   const evilTwinGoodId =
     roles.includes("eviltwin") && goodInRoles.length ? pick(goodInRoles, rng) : null;
+
   const bag: SimBag = {
     roles,
     bluffs: drawn.bluffs.slice(),
@@ -1878,6 +2173,7 @@ function randomPoolBag(
     marionetteShownId,
     bountyHunterEvilId,
   };
+
   const errors = bagErrors({
     count,
     roles: bag.roles,
@@ -1889,14 +2185,19 @@ function randomPoolBag(
     godfatherOutsider: bag.godfatherOutsider === -1 ? -1 : 1,
     balloonistOutsider: bag.balloonistOutsider === 1 ? 1 : 0,
   });
+
   if (errors.length) return null;
+
   return { script, count, bag };
 }
 
 function randomMixedBag(rng: () => number): PreparedGame | null {
   const pool = shuffled(SIM_ROLES, rng).slice(0, 14 + Math.floor(rng() * 10));
+
   if (!pool.some((id) => CAROUSEL_ALL.includes(id))) return null;
+
   if (!pool.some((id) => !CAROUSEL_ALL.includes(id))) return null;
+
   const script: Script = {
     id: "custom-sim-mixed",
     name: "Simulation certified mixed pool",
@@ -1904,12 +2205,14 @@ function randomMixedBag(rng: () => number): PreparedGame | null {
     source: "file",
     roles: pool.slice(),
   };
+
   return randomPoolBag(script, pool, rng);
 }
 
 function setupPatch(prepared: PreparedGame, assignmentRoles: RoleId[] = prepared.bag!.roles) {
   const bag = prepared.bag!;
-  return {
+
+  const patch = {
     script: prepared.script,
     count: prepared.count,
     resetRoster: true,
@@ -1924,33 +2227,42 @@ function setupPatch(prepared: PreparedGame, assignmentRoles: RoleId[] = prepared
     evilTwinGoodId: bag.evilTwinGoodId,
     lunaticBluffs: bag.lunaticBluffs.slice(),
     lunaticShownExplicit: bag.lunaticShownExplicit,
-    ...(prepared.script.fabled?.includes("revolutionary")
-      ? {
-          revolutionary: {
-            pair: consentingNeighbours(assignmentRoles),
-            consentConfirmed: true as const,
-          },
-        }
-      : {}),
+  };
+
+  if (!prepared.script.fabled?.includes("revolutionary")) return patch;
+
+  return {
+    ...patch,
+    revolutionary: {
+      pair: consentingNeighbours(assignmentRoles),
+      consentConfirmed: true as const,
+    },
   };
 }
+
 function consentingNeighbours(roles: RoleId[]): [string, string] {
   const good = (id: RoleId) => roleTeam(id) === "townsfolk" || roleTeam(id) === "outsider";
   const index = roles.findIndex((role, i) => good(role) && good(roles[(i + 1) % roles.length]!));
+
   if (index < 0) throw new Error("no consenting adjacent good pair for simulator");
+
   return [String(index + 1), String(((index + 1) % roles.length) + 1)];
 }
 
 /** Marionette r3474: seat the Marionette next to the Demon before dealing. */
 function adjacentMarionette(roles: RoleId[]): RoleId[] {
   const marionette = roles.indexOf("marionette");
+
   if (marionette < 0) return roles;
   const demon = roles.findIndex((id, index) => index !== marionette && roleTeam(id) === "demon");
+
   if (demon < 0) return roles;
   const target = (marionette + 1) % roles.length;
+
   if (demon !== target) {
     [roles[demon], roles[target]] = [roles[target]!, roles[demon]!];
   }
+
   return roles;
 }
 
@@ -1962,33 +2274,44 @@ function legalGame(
   generation: Generation,
 ): PreparedGame {
   let dryIds = 0;
+
   for (let attempt = 0; attempt < 80; attempt += 1) {
     const prepared = randomGame(script, rng, generation);
+
     if (!prepared.bag) continue;
     const storage = memoryStorage();
+
     const ports: StorePorts = {
       storage,
       clock: { now: () => new Date("2026-12-12T12:00:00.000Z") },
       ids: { next: (prefix = "cmd") => prefix + "-gdry-" + seed + "-" + ++dryIds },
       random: { seed: () => 1 },
     };
+
     const game = createGameStore(ports);
     const assignmentRoles = adjacentMarionette(prepared.bag.roles.slice());
+
     const bagOk = game.prepare({
       type: "bagUpdate",
       payload: { patch: setupPatch(prepared, assignmentRoles) },
     });
+
     if (!bagOk.ok) continue;
+
     if (game.dispatch(bagOk.command).status !== "allowed") continue;
     const assignment: Record<string, RoleId> = {};
     assignmentRoles.forEach((roleId, seat) => {
       assignment[game.state.order[seat]!] = roleId;
     });
     const deal = game.prepare({ type: "dealGame", payload: { options: { assignment } } });
+
     if (!deal.ok) continue;
+
     if (game.dispatch(deal.command).status !== "allowed") continue;
+
     return prepared;
   }
+
   throw new Error("could not build a legal bag for " + script);
 }
 
@@ -1996,27 +2319,36 @@ function prepareDrunkInfo(host: Host): void {
   const state = host.game.state;
   const drunk = orderedPlayers(state).find((player) => player.roleId === "drunk");
   const mask = drunk?.shownRoleId;
+
   if (!drunk || !mask) return;
+
   if (mask !== "washerwoman" && mask !== "librarian" && mask !== "investigator") return;
+
   if (state.setup.info[mask]) return;
   const team = mask === "librarian" ? "outsider" : mask === "investigator" ? "minion" : "townsfolk";
+
   const outside = ALL_ROLES.filter(
     (id) => roleTeam(id) === team && !state.setup.roles.includes(id),
   );
+
   const roleId = outside.length
     ? pick(outside, host.rng)
     : pick(
         ALL_ROLES.filter((id) => roleTeam(id) === team),
         host.rng,
       );
+
+  // SAFETY: setup always has at least two players other than the Drunk.
   const pair = orderedPlayers(state)
     .filter((player) => player.id !== drunk.id)
     .slice(0, 2)
     .map((player) => player.id) as [string, string];
+
   const probe = attempt(host, "setSetupInfo", {
     roleId: mask,
     info: { roleId, forDrunk: true, pair },
   });
+
   if (probe.status === "allowed")
     run(host, "setSetupInfo", { roleId: mask, info: { roleId, forDrunk: true, pair } });
 }
@@ -2024,13 +2356,16 @@ function prepareDrunkInfo(host: Host): void {
 /** Prepare the missing setup answer of a Washerwoman-class role. */
 function prepareSetupInfo(host: Host, step: NightStep): boolean {
   const state = host.game.state;
+
   const team =
     step.roleId === "librarian"
       ? "outsider"
       : step.roleId === "investigator"
         ? "minion"
         : "townsfolk";
+
   const players = orderedPlayers(state);
+
   const roles = [
     ...new Set(
       players
@@ -2038,20 +2373,26 @@ function prepareSetupInfo(host: Host, step: NightStep): boolean {
         .filter((id): id is RoleId => id != null && roleTeam(id) === team),
     ),
   ];
+
   for (const roleId of shuffled(roles, host.rng)) {
     const holders = players.filter((player) => player.roleId === roleId);
     const holder = pick(holders, host.rng);
+
     const partner = pick(
       players.filter((player) => player.id !== holder.id),
       host.rng,
     );
+
     const info = { roleId, pair: [holder.id, partner.id], matchIndex: 0 };
     const probe = attempt(host, "setSetupInfo", { roleId: step.roleId, info });
+
     if (probe.status === "allowed") {
       run(host, "setSetupInfo", { roleId: step.roleId, info });
+
       return true;
     }
   }
+
   return false;
 }
 
@@ -2059,12 +2400,17 @@ function randomGame(script: ScenarioId, rng: () => number, generation: Generatio
   if (script === "mixed") {
     for (let tries = 0; tries < 500; tries += 1) {
       const mixed = randomMixedBag(rng);
+
       if (mixed) return mixed;
     }
+
     throw new Error("could not draw a legal mixed bag");
   }
+
   const definition = officialScript(script);
+
   if (script === "chatastrophe" || script === "comradedemon") return curatedGame(definition, rng);
+
   if (script === "alvsal" || script === "catfishing" || generation === "random") {
     for (let tries = 0; tries < 100; tries += 1) {
       const prepared = randomPoolBag(
@@ -2073,17 +2419,22 @@ function randomGame(script: ScenarioId, rng: () => number, generation: Generatio
         rng,
         script === "alvsal" ? 7 : 5,
       );
+
       if (prepared) return prepared;
     }
+
     throw new Error("could not draw a legal random bag for " + script);
   }
+
   for (let tries = 0; tries < 50; tries += 1) {
     const count = 5 + Math.floor(rng() * 11);
     const variant = Math.floor(rng() * 3);
-    const bag = presetBag(script as "tb" | "bmr" | "snv", count, variant);
+    const bag = presetBag(script, count, variant);
+
     if (bag?.valid) {
       const godfatherOutsider: 1 | -1 = bag.godfatherOutsider === -1 ? -1 : 1;
       const balloonistOutsider: 0 | 1 = bag.balloonistOutsider === 1 ? 1 : 0;
+
       return {
         script: definition,
         count,
@@ -2098,6 +2449,7 @@ function randomGame(script: ScenarioId, rng: () => number, generation: Generatio
       };
     }
   }
+
   throw new Error("could not draw a legal preset bag for " + script);
 }
 
@@ -2118,9 +2470,11 @@ function curatedGame(script: Script, rng: () => number): PreparedGame {
           ["noble", "dreamer", "moonchild", "spy", "marionette"],
           ["nightwatchman", "dreamer", "moonchild", "spy", "pukka"],
         ];
+
   const roles = pick(recipes, rng).slice();
   const unused = script.roles.filter((id) => !roles.includes(id));
   const mask = (team: "townsfolk" | "demon") => unused.find((id) => roleTeam(id) === team) ?? null;
+
   const bag: SimBag = {
     roles,
     bluffs: [],
@@ -2134,6 +2488,7 @@ function curatedGame(script: Script, rng: () => number): PreparedGame {
     marionetteShownId: roles.includes("marionette") ? mask("townsfolk") : null,
     bountyHunterEvilId: null,
   };
+
   return { script, count: roles.length, bag };
 }
 
@@ -2148,123 +2503,171 @@ export function initialDealRoles(
 
 function targetsFor(state: GameState, step: NightStep, rng: () => number): string[][] {
   const living = orderedPlayers(state).filter((player) => player.alive);
+
   const alive =
     step.roleId === "chambermaid" ? living.filter((player) => registersAlive(player)) : living;
+
   const all = orderedPlayers(state);
   const others = alive.filter((player) => player.id !== step.actorId);
   const bounds = targetBounds(step);
+
   if (step.roleId === "alhadikhia") {
     const ids = all.map((player) => player.id);
     const triples: string[][] = [];
+
     for (let first = 0; first < ids.length; first += 1)
       for (let second = first + 1; second < ids.length; second += 1)
         for (let third = second + 1; third < ids.length; third += 1)
           triples.push([ids[first]!, ids[second]!, ids[third]!]);
+
     return [[], ...shuffled(triples, rng)];
   }
+
   if (step.targetMode === "none") return [[]];
+
   if (step.targetMode === "any") {
     const pool = shuffled(alive, rng);
     const choices: string[][] = [];
+
     for (let n = Math.max(0, bounds.min); n <= Math.min(bounds.max, pool.length); n += 1)
       choices.push(pool.slice(0, n).map((player) => player.id));
+
     return shuffled(choices, rng);
   }
+
   if (step.lilmonstaStep === "holder") {
     return shuffled(
       alive.filter((player) => initialLilMonstaHolderAllowed(state, player.id)),
       rng,
     ).map((player) => [player.id]);
   }
+
   if (step.canResurrect && !step.canKill) {
     const dead = all.filter((player) => !player.alive);
+
     return dead.map((player) => [player.id]);
   }
+
   if (step.targetMode === "one-other") {
     return others.length ? shuffled(others, rng).map((player) => [player.id]) : [[]];
   }
+
   if (step.targetMode === "one-any" || step.targetMode === "po") {
     const pool = shuffled(alive.length ? alive : all, rng);
     const need = Math.max(0, bounds.min);
+
     if (need === 0) return [[], ...pool.map((player) => [player.id])];
     const out: string[][] = [];
+
     for (let index = 0; index + need <= pool.length; index += 1)
       out.push(pool.slice(index, index + need).map((player) => player.id));
+
     return out;
   }
+
   if (step.targetMode === "two") {
     // The Chambermaid cannot choose themself, and its two targets must
     // register as alive.
     const eligible =
       step.roleId === "chambermaid" ? alive.filter((player) => player.id !== step.actorId) : others;
+
     if (step.roleId === "chambermaid" && eligible.length < 2) return [];
     const pool = eligible.length >= 2 ? eligible : alive.length >= 2 ? alive : all;
     const order = shuffled(pool, rng);
     const out: string[][] = [];
+
     for (let first = 0; first < order.length; first += 1) {
       for (let second = first + 1; second < order.length; second += 1)
         out.push([order[first]!.id, order[second]!.id]);
     }
+
     return out;
   }
+
   return [[]];
 }
 
-function givenFrom(info: InfoResult, rng: () => number): Record<string, unknown> | undefined {
+function isExternalValue(value: unknown): value is ExternalValue {
+  if (value === null || value === undefined) return true;
+
+  if (isString(value) || isNumber(value) || isBoolean(value)) return true;
+
+  if (isExternalArray(value)) return value.every(isExternalValue);
+
+  if (isExternalRecord(value)) return Object.values(value).every(isExternalValue);
+
+  return false;
+}
+
+function givenFrom(info: InfoResult, rng: () => number): ExternalRecord | undefined {
   if (!info.needsChoice) return undefined;
   const options = Array.isArray(info.options) && info.options.length ? info.options : [undefined];
   const option = pick(options, rng);
-  if (info.kind === "number") return { ...info, value: option ?? 0, needsChoice: false };
-  if (info.kind === "yes-no") return { ...info, value: option ?? false, needsChoice: false };
-  if (info.kind === "player" || info.kind === "alignment")
-    return { ...info, value: String(option), needsChoice: false };
-  if (info.kind === "character" || info.kind === "one-of-two" || info.kind === "role")
-    return { ...info, roleId: (option as string | null) ?? null, needsChoice: false };
-  if (info.kind === "role-pair" || info.kind === "player-pair")
-    return { ...info, pair: String(option).split("|"), needsChoice: false };
-  return { ...info, needsChoice: false };
+  const given: ExternalRecord = { kind: info.kind, needsChoice: false };
+
+  for (const [key, entry] of Object.entries(info)) {
+    if (key !== "needsChoice" && entry !== undefined && isExternalValue(entry)) given[key] = entry;
+  }
+
+  if (info.kind === "number") given.value = isNumber(option) ? option : 0;
+  else if (info.kind === "yes-no") given.value = isBoolean(option) ? option : false;
+  else if (info.kind === "player" || info.kind === "alignment") given.value = String(option);
+  else if (info.kind === "character" || info.kind === "one-of-two" || info.kind === "role")
+    given.roleId = isString(option) ? option : null;
+  else if (info.kind === "role-pair" || info.kind === "player-pair")
+    given.pair = String(option).split("|");
+
+  return given;
 }
 
 function followChoice(
   host: Host,
   step: NightStep,
-  payload: Record<string, unknown>,
+  payload: ExternalRecord,
   choice: AttemptChoice,
 ): boolean {
   const options = choice.options || [];
+
   if (!options.length) {
     if (choice.kind !== "info") return false;
     // A prepared answer with no alternative options: the host confirms it.
     const answer = { ...choice.context, needsChoice: false };
+
     return (
       applyCandidate(host, "completeNightStep", { ...payload, given: answer })?.status === "allowed"
     );
   }
+
   if (choice.kind === "info") {
     const context = choice.context;
     const kind = String(context.kind ?? "");
     const option: unknown = pick(options, host.rng);
-    const answer: Record<string, unknown> = { ...context, needsChoice: false };
+    const answer: ExternalRecord = { ...context, needsChoice: false };
+
     if (kind === "number") answer.value = Number(option);
     else if (kind === "yes-no") answer.value = option === true || option === "true";
     else if (kind === "player" || kind === "alignment") answer.value = String(option);
     else if (kind === "one-of-two") {
       if (context.needsChoice === false) {
         const prepared = { ...context, needsChoice: false };
+
         if (
           applyCandidate(host, "completeNightStep", { ...payload, given: prepared })?.status ===
           "allowed"
         )
           return true;
       }
+
       // A Vortox answer needs a pair in which no player can register as the
       // shown character: try every offered role against every eligible pair.
       const contextWithoutZero = { ...context };
       delete contextWithoutZero.zero;
       const players = orderedPlayers(host.game.state);
+
       for (const candidate of shuffled(options, host.rng)) {
         if (String(candidate) === "zero") {
           const zero = { ...contextWithoutZero, needsChoice: false, zero: true, roleId: null };
+
           if (
             applyCandidate(host, "completeNightStep", { ...payload, given: zero })?.status ===
             "allowed"
@@ -2272,51 +2675,75 @@ function followChoice(
             return true;
           continue;
         }
+
         const roleId = String(candidate);
+
         const eligible = players.filter(
-          (player) => !characterChoices(host.game.state, player.id).includes(roleId as RoleId),
+          (player) => !characterChoices(host.game.state, player.id).some((id) => id === roleId),
         );
+
         const pairs: [string, string][] = [];
+
         for (let first = 0; first < eligible.length; first += 1)
           for (let second = first + 1; second < eligible.length; second += 1)
             pairs.push([eligible[first]!.id, eligible[second]!.id]);
+
         for (const pair of shuffled(pairs, host.rng).slice(0, 12)) {
           const given = { ...contextWithoutZero, needsChoice: false, roleId, pair };
+
           if (
             applyCandidate(host, "completeNightStep", { ...payload, given })?.status === "allowed"
           )
             return true;
         }
       }
+
       return false;
     } else if (kind === "role-pair" || kind === "player-pair")
       answer.pair = String(option).split("|");
-    else answer.roleId = option;
+    else answer.roleId = isExternalValue(option) ? option : null;
     const probe = applyCandidate(host, "completeNightStep", { ...payload, given: answer });
+
     return probe?.status === "allowed";
   }
+
   if (choice.kind === "redirect") {
-    const redirect = pick(options, host.rng) as { id?: string } | string;
-    const redirectId = typeof redirect === "string" ? redirect : (redirect.id ?? "none");
+    const redirect = pick(options, host.rng);
+
+    const redirectId = isString(redirect)
+      ? redirect
+      : isExternalRecord(redirect) && isString(redirect.id)
+        ? redirect.id
+        : "none";
+
     const probe = applyCandidate(host, "completeNightStep", { ...payload, redirectId });
+
     return probe?.status === "allowed";
   }
+
   return false;
 }
 
 function registrationVariant(state: GameState, step: NightStep): Record<string, string> | null {
   const at = { phase: "night" as const, number: state.night.number };
+
   const candidates = orderedPlayers(state).filter(
     (player) => player.alive && !isImpaired(state, player.id, at),
   );
+
   const alignment =
     step.roleId === "chef" || step.roleId === "empath" || step.roleId === "seamstress";
+
   const demon = step.roleId === "fortuneteller";
   const spy = candidates.find((player) => player.roleId === "spy");
   const recluse = candidates.find((player) => player.roleId === "recluse");
+
   if (alignment && spy) return { [spy.id]: "good" };
+
   if (alignment && recluse) return { [recluse.id]: "evil" };
+
   if (demon && recluse) return { [recluse.id]: "demon" };
+
   return null;
 }
 
@@ -2324,9 +2751,11 @@ function completeStep(host: Host, step: NightStep): boolean {
   const state = host.game.state;
   const roles = step.roleChoices?.length ? shuffled(step.roleChoices, host.rng) : [];
   const targetSets = shuffled(targetsFor(state, step, host.rng), host.rng).slice(0, 6);
+
   for (const targetIds of targetSets) {
-    const variants: Record<string, unknown>[] = [];
-    const base: Record<string, unknown> = { key: step.key, targetIds };
+    const variants: ExternalRecord[] = [];
+    const base = { key: step.key, targetIds };
+
     if (step.roleId === "alhadikhia" && targetIds.length) {
       const allLive = Object.fromEntries(targetIds.map((id) => [id, true]));
       const allDie = Object.fromEntries(targetIds.map((id) => [id, false]));
@@ -2337,50 +2766,64 @@ function completeStep(host: Host, step: NightStep): boolean {
         { ...base, liveChoices: mixed },
       );
     } else variants.push({ ...base });
+
     if (roles.length) variants.push({ ...base, roleId: pick(roles, host.rng) });
+
     if ((step.roleId === "sailor" || step.roleId === "innkeeper") && targetIds.length)
       variants.push({ ...base, drunkId: pick(targetIds, host.rng) });
+
     if (step.canResurrect) {
       const dead = orderedPlayers(state).filter((player) => !player.alive);
+
       if (dead.length) variants.push({ ...base, resurrectId: pick(dead, host.rng).id });
     }
+
     if (step.roleId === "widow") {
       const good = orderedPlayers(state).filter(
         (player) => player.id !== step.actorId && realTeamOf(player) === "good",
       );
+
       if (good.length) variants.unshift({ ...base, knowId: pick(good, host.rng).id });
     }
+
     const registrations = registrationVariant(state, step);
+
     if (registrations) variants.unshift({ ...base, registrations });
+
     if (step.canKill && targetIds.length) {
       variants.push({ ...base, deathIds: targetIds });
       variants.push({ ...base, deathIds: [targetIds[0]!] });
       variants.push({ ...base, deathIds: [] });
     }
+
     for (const payload of variants) {
       const info = infoForStep(state, step, {
-        targetIds: payload.targetIds as string[],
+        targetIds,
         registrations: {},
       });
+
       const given = givenFrom(info, host.rng);
+
       if (given) payload.given = given;
       const probe = applyCandidate(host, "completeNightStep", payload);
       host.lastProbe = JSON.stringify({ payload, probe }).slice(0, 400);
+
       const probeChoice =
         probe?.status === "requires-storyteller-choice" && probe.choice ? probe.choice : null;
+
       if (host.probes.length < 24)
         host.probes.push(
           JSON.stringify({
             targets: payload.targetIds,
             keys: Object.keys(payload).filter((key) => key !== "key" && key !== "targetIds"),
-            given: payload.given ? (payload.given as Record<string, unknown>).kind : null,
+            given: isExternalRecord(payload.given) ? payload.given.kind : null,
             status: probe?.status ?? "prepare-refused",
             choice: probeChoice
               ? {
                   kind: probeChoice.kind,
                   optionCount: probeChoice.options.length,
                   contextKind:
-                    probeChoice.context && typeof probeChoice.context.kind === "string"
+                    probeChoice.context && isString(probeChoice.context.kind)
                       ? probeChoice.context.kind
                       : null,
                 }
@@ -2390,12 +2833,17 @@ function completeStep(host: Host, step: NightStep): boolean {
             errors: probe?.errors ?? null,
           }),
         );
+
       if (probe?.status === "allowed") return true;
+
       if (probe?.status === "requires-storyteller-choice" && probe.choice) {
         if (followChoice(host, step, payload, probe.choice)) return true;
+
         if (probe.choice.kind === "setup" && prepareSetupInfo(host, step)) {
           const retry = applyCandidate(host, "completeNightStep", payload);
+
           if (retry?.status === "allowed") return true;
+
           if (
             retry?.status === "requires-storyteller-choice" &&
             retry.choice &&
@@ -2414,30 +2862,42 @@ function completeStep(host: Host, step: NightStep): boolean {
       host.oracle,
       host.coverage,
     );
+
   return false;
 }
 
 function playNight(host: Host): void {
   const state = host.game.state;
+
   for (let guard = 0; guard < 300; guard += 1) {
     if (state.winner) return;
     const pending = demonChangePending(state);
+
     if (pending) {
-      const options = (pending.pending?.options as { id?: string }[] | undefined) ?? [];
+      const rawOptions = pending.pending?.options;
+      const options = Array.isArray(rawOptions) ? rawOptions : [];
+
       if (!options.length) fail(host, "a Demon change offers no heir");
       const heir = pick(options, host.rng);
-      if (heir.id) run(host, "chooseDemonHeir", { stepKey: pending.key, heirId: heir.id });
+
+      if (isExternalRecord(heir) && isString(heir.id))
+        run(host, "chooseDemonHeir", { stepKey: pending.key, heirId: heir.id });
       continue;
     }
+
     const step = currentStep(state);
+
     if (!step) return;
     host.probes = [];
+
     if (step.kind === "system") {
       run(host, "completeNightStep", { key: step.key });
       continue;
     }
+
     if (!completeStep(host, step)) {
       const skip = attempt(host, "skipStep", { key: step.key, reason: "simulator" });
+
       if (skip.status !== "allowed")
         fail(
           host,
@@ -2465,12 +2925,14 @@ function playNight(host: Host): void {
       run(host, "skipStep", { key: step.key, reason: "simulator" });
     }
   }
+
   fail(host, "the night queue did not finish");
 }
 
-function tryDayAction(host: Host, type: string, payload: Record<string, unknown>): boolean {
+function tryDayAction(host: Host, type: string, payload: ExternalRecord): boolean {
   if (attempt(host, type, payload).status !== "allowed") return false;
   run(host, type, payload);
+
   return true;
 }
 
@@ -2480,6 +2942,7 @@ function randomDayAction(host: Host): void {
   const all = orderedPlayers(state);
   tryDayAction(host, "gossipStatement", { truth: host.rng() < 0.5 });
   const guessRoles = (state.script?.roles ?? ALL_ROLES).filter(isSupportedRole);
+
   if (guessRoles.length)
     tryDayAction(host, "jugglerGuess", {
       guesses: shuffled(all, host.rng)
@@ -2499,28 +2962,34 @@ function randomDayAction(host: Host): void {
     truth: pick(["first", "second", "neither"] as const, host.rng),
   });
   const slayer = alive.find((player) => player.roleId === "slayer");
+
   if (slayer)
     tryDayAction(host, "useSlayer", {
       slayerId: slayer.id,
       targetId: pick(all, host.rng).id,
     });
   const fisherman = alive.find((player) => player.roleId === "fisherman");
+
   if (fisherman)
     tryDayAction(host, "fishermanAdvice", {
       playerId: fisherman.id,
       advice: "Follow the Demon's lead before the final vote.",
     });
   const alsaahir = alive.find((player) => player.roleId === "alsaahir");
+
   if (alsaahir) {
     const minions = all
       .filter((player) => roleTeam(player.roleId ?? "") === "minion")
       .map((player) => player.id);
+
     const demons = all
       .filter((player) => roleTeam(player.roleId ?? "") === "demon")
       .map((player) => player.id);
+
     const correct = host.rng() < 0.5;
     let minionIds = minions;
     let demonIds = demons;
+
     if (!correct) {
       const otherIds = all.map((player) => player.id);
       minionIds = shuffled(
@@ -2532,12 +3001,14 @@ function randomDayAction(host: Host): void {
         host.rng,
       ).slice(0, Math.max(1, demons.length));
     }
+
     tryDayAction(host, "alsaahirGuess", {
       playerId: alsaahir.id,
       minionIds,
       demonIds,
     });
   }
+
   tryDayAction(host, "recordAbnormal", { playerId: pick(all, host.rng).id, reason: "simulator" });
   tryDayAction(host, "recordKlutzChoice", { targetId: pick(all, host.rng).id });
   tryDayAction(host, "moonchildChoice", { targetId: pick(all, host.rng).id });
@@ -2546,6 +3017,7 @@ function randomDayAction(host: Host): void {
     playerId: pick(all, host.rng).id,
     targetId: pick(all, host.rng).id,
   });
+
   if (alive.length)
     tryDayAction(host, "recordAbnormal", {
       playerId: pick(alive, host.rng).id,
@@ -2555,65 +3027,85 @@ function randomDayAction(host: Host): void {
 
 function drainDeathSteps(host: Host): void {
   const state = host.game.state;
+
   for (let guard = 0; guard < 8; guard += 1) {
     const pending = pendingDaySweetheart(state);
+
     if (!pending) return;
     const target = pick(orderedPlayers(state), host.rng);
+
     const choice = applyCandidate(host, "completeStep", {
       key: pending.key,
       options: { targetIds: [target.id] },
     });
+
     if (choice?.status !== "allowed") fail(host, "the Sweetheart choice was refused");
   }
+
   fail(host, "the Sweetheart choices did not finish");
 }
 
 function playDay(host: Host): void {
   const state = host.game.state;
+
   if (attempt(host, "openNominations", {}).status === "allowed") run(host, "openNominations", {});
   randomDayAction(host);
+
   if (state.winner) return;
   const alive = orderedPlayers(state).filter((player) => player.alive);
   const pairs: [string, string][] = [];
+
   for (const nominee of alive)
     for (const nominator of alive)
       if (nominator.id !== nominee.id) pairs.push([nominator.id, nominee.id]);
   const nominations: string[] = [];
   const passed: string[] = [];
   const threshold = Math.floor(alive.length / 2) + 1;
+
   for (let round = 0; round < 3; round += 1) {
     let nominated = false;
+
     for (const [nominatorId, nomineeId] of shuffled(pairs, host.rng)) {
       if (state.day.nominations.some((entry) => entry.nominatorId === nominatorId)) continue;
+
       if (state.day.nominations.some((entry) => entry.nomineeId === nomineeId)) continue;
+
       if (attempt(host, "nominate", { nominatorId, nomineeId }).status !== "allowed") continue;
       run(host, "nominate", { nominatorId, nomineeId });
       const nomination = state.day.nominations[state.day.nominations.length - 1];
+
       if (!nomination) break;
+
       // The first vote of a day must carry a majority so an execution can
       // happen; later nominations keep a random minority for variety.
       const voterCount =
         round === 0
           ? Math.min(alive.length, threshold)
           : Math.floor(host.rng() * (alive.length + 1));
+
       const voters = shuffled(alive, host.rng)
         .slice(0, voterCount)
         .map((player) => player.id);
+
       const dead = Object.values(state.players).find(
         (player) => !player.alive && !player.used?.deadVote,
       );
+
       const withDead = dead && host.rng() < 0.5 ? [...voters, dead.id] : voters;
+
       const votes =
         withDead.length !== voters.length &&
         attempt(host, "recordVotes", { nominationId: nomination.id, voterIds: withDead }).status ===
           "allowed"
           ? withDead
           : voters;
+
       if (
         attempt(host, "recordVotes", { nominationId: nomination.id, voterIds: votes }).status ===
         "allowed"
       ) {
         run(host, "recordVotes", { nominationId: nomination.id, voterIds: votes });
+
         if (votes.length >= threshold) passed.push(nomination.id);
         nominations.push(nomination.id);
       } else if (!nomination.recorded && !state.day.execution && !state.winner) {
@@ -2621,34 +3113,45 @@ function playDay(host: Host): void {
         // explicitly rather than silently carrying an unfinished ballot into night.
         run(host, "cancelNomination", { nominationId: nomination.id });
       }
+
       nominated = true;
       break;
     }
+
     if (!nominated) break;
   }
+
   if (nominations.length && !state.day.execution && !state.winner) {
     // Keep the seeded first preference, but a failed random choice is not a
     // legal no-execution decision: only the unique qualified leader may execute.
     // Find the allowed recorded nomination through the public command validator.
     const choice = pick(passed.length ? passed : nominations, host.rng);
+
     for (const nominationId of [choice, ...nominations.filter((id) => id !== choice)]) {
       if (attempt(host, "execute", { nominationId }).status !== "allowed") continue;
       run(host, "execute", { nominationId });
       break;
     }
   }
+
   drainDeathSteps(host);
+
   if (state.winner) return;
+
   if (state.phase !== "over") {
     for (const effect of madnessReviewsDue(state)) {
       if (state.winner) break;
+
       if (effect.madness === "harpy") {
         const pair = [effect.targetId, effect.evilPlayerId].filter(
           (id): id is string => typeof id === "string" && Boolean(state.players[id]?.alive),
         );
+
         let handled = false;
+
         if (pair.length && host.rng() < 0.5) {
           const killIds = pair.length > 1 && host.rng() < 0.5 ? pair : [pair[0]!];
+
           const payload = {
             playerId: effect.targetId,
             effectId: effect.id,
@@ -2656,11 +3159,13 @@ function playDay(host: Host): void {
             killIds,
             reason: "The first player did not call the second evil.",
           };
+
           if (tryDayAction(host, "madnessPenalty", payload)) {
             increment(host.coverage.choices, "madness:harpy-kill");
             handled = true;
           }
         }
+
         if (!handled) {
           const payload = {
             playerId: effect.targetId,
@@ -2668,6 +3173,7 @@ function playDay(host: Host): void {
             penalty: "none",
             reason: "The chosen player stayed mad.",
           };
+
           if (tryDayAction(host, "madnessPenalty", payload))
             increment(host.coverage.choices, "madness:harpy-none");
           else
@@ -2680,23 +3186,29 @@ function playDay(host: Host): void {
         }
       } else {
         const penalty = pick(MADNESS_PENALTIES, host.rng);
+
         const payload = {
           playerId: effect.targetId,
           effectId: effect.id,
           penalty,
           reason: "The simulated Storyteller reviewed this madness.",
         };
+
         if (tryDayAction(host, "madnessPenalty", payload))
           increment(host.coverage.choices, "madness:" + penalty);
         else if (tryDayAction(host, "madnessPenalty", { ...payload, penalty: "none" }))
           increment(host.coverage.choices, "madness:none");
       }
+
       drainDeathSteps(host);
     }
+
     drainDeathSteps(host);
+
     if (state.winner) return;
     pairEvilTwin(host);
     const endDay = attempt(host, "endDay", {});
+
     if (endDay.status !== "allowed") {
       if (endDay.reason?.includes("уже окончена")) return;
       fail(
@@ -2704,43 +3216,50 @@ function playDay(host: Host): void {
         "endDay rejected in day " + state.day.number + ": " + JSON.stringify(endDay).slice(0, 400),
       );
     }
+
     run(host, "endDay", {});
   }
 }
 
 function pairEvilTwin(host: Host): boolean {
   const state = host.game.state;
+
   if (!evilTwinPartnerMissing(state)) return false;
   const holder = evilTwinHolder(state);
+
   if (!holder) return false;
+
   const partner = orderedPlayers(state).find(
     (player) =>
       player.alive && player.id !== holder.id && realTeamOf(player) !== realTeamOf(holder),
   );
+
   if (!partner) return false;
+
   const result = applyCandidate(host, "manualCorrection", {
     change: { kind: "twin", playerId: holder.id, value: partner.id, reason: "simulation" },
   });
+
   return result?.status === "allowed";
 }
 
-function playGame(
-  options: Options,
-  index: number,
-): { counts: InvariantCounts; oracle: OracleData; coverage: CoverageData } {
+function playGame(options: Options, index: number) {
   const seed = options.seed + index;
   const rng = mulberry32(seed);
   const scriptId = scenarioAt(options, index);
   const prepared = legalGame(scriptId, rng, seed, options.generation);
   const storage = memoryStorage();
   let gameIds = 0;
+
   const ports: StorePorts = {
     storage,
     clock: { now: () => new Date("2026-12-12T12:00:00.000Z") },
     ids: { next: (prefix = "cmd") => `${prefix}-g${index}-${++gameIds}` },
     random: { seed: () => seed },
   };
+
   const game = createGameStore(ports);
+
   const host: Host = {
     game,
     storage,
@@ -2758,9 +3277,11 @@ function playGame(
     script: scriptId,
     generation: options.generation,
   };
+
   increment(host.coverage.scripts, scriptId);
   const state = game.state;
   const bag = prepared.bag;
+
   if (!bag) fail(host, "no bag");
   const roles = adjacentMarionette(shuffled(bag.roles, rng));
   run(host, "bagUpdate", { patch: setupPatch(prepared, roles) });
@@ -2770,53 +3291,69 @@ function playGame(
     assignment[id] = roles[seat]!;
   });
   run(host, "dealGame", { options: { assignment } });
+
   const dealtRoles = orderedPlayers(state)
     .map((player) => player.roleId)
     .filter((role): role is RoleId => role != null);
+
   const byScript = (host.coverage.initialRolesByScript[scriptId] ??= {});
+
   for (const role of dealtRoles) {
     increment(host.coverage.roles, role);
     increment(byScript, role);
   }
+
   if (lilMonstaInPlay(state)) increment(host.coverage.demonTokensByScript, scriptId);
+
   for (const interaction of INTERACTIONS) {
     if (dealtRoles.includes(interaction.roles[0]) && dealtRoles.includes(interaction.roles[1]))
       increment(host.coverage.interactions, [...interaction.roles].sort().join("+"));
   }
+
   prepareDrunkInfo(host);
+
   if (attempt(host, "autoSecrets", {}).status === "allowed") run(host, "autoSecrets", {});
   const start = attempt(host, "startGame", { options: {} });
+
   if (start.status !== "allowed") fail(host, "startGame: " + JSON.stringify(start));
   run(host, "startGame", { options: {} });
 
   let lastProgressDeaths = state.deaths.length;
   let lastProgressDay = state.day?.number ?? 0;
+
   for (let guard = 0; guard < MAX_COMMANDS && state.phase !== "over"; guard += 1) {
     if (state.day && state.day.number > MAX_DAYS) fail(host, "day limit exceeded");
     const deaths = state.deaths.length;
     const dayNumber = state.day?.number ?? 0;
+
     if (deaths !== lastProgressDeaths) {
       lastProgressDeaths = deaths;
       lastProgressDay = dayNumber;
     } else if (dayNumber - lastProgressDay >= NO_PROGRESS_DAYS) {
       throw new SimulationDraw("draw:no-progress", host.counts, host.oracle, host.coverage);
     }
+
     if (state.phase === "night") {
       if (currentStep(state)) playNight(host);
       else {
         const end = attempt(host, "endNight", {});
+
         if (end.status === "allowed") run(host, "endNight", {});
         else if (pairEvilTwin(host)) continue;
         else fail(host, "endNight rejected: " + JSON.stringify(end).slice(0, 300));
       }
+
       continue;
     }
+
     if (state.phase === "day") {
       playDay(host);
       continue;
     }
+
     fail(host, "unexpected phase " + state.phase);
   }
+
   if (state.phase !== "over")
     fail(
       host,
@@ -2827,13 +3364,18 @@ function playGame(
         " notes=" +
         state.notes.length,
     );
+
   if (!state.winner) fail(host, "the finale declares no winner");
 
   const replayed = replay(state.journal);
+
   if (!replayed.ok) fail(host, "replay: " + replayed.error);
+
   if (JSON.stringify(canonicalState(replayed.state)) !== JSON.stringify(canonicalState(state)))
     fail(host, "the journal does not reproduce the state");
+
   if (replayed.state.log.length !== state.log.length) fail(host, "the replay loses log entries");
+
   if (journalIntegrity(state) !== null) fail(host, "journal integrity: " + journalIntegrity(state));
   host.counts.replay += 1;
   oracleCheck(host, "SYS-STATE-03", true, "journal replay reproduces the saved state");
@@ -2843,11 +3385,15 @@ function playGame(
     const beforeUndo = JSON.stringify(canonicalState(state));
     const journalBefore = JSON.stringify(state.journal?.entries ?? []);
     const undone = game.undo();
+
     if (!undone.ok) fail(host, "undo refused: " + (undone.error ?? "unknown"));
     const redone = game.redo();
+
     if (!redone.ok) fail(host, "redo refused: " + (redone.error ?? "unknown"));
+
     if (JSON.stringify(canonicalState(state)) !== beforeUndo)
       fail(host, "undo/redo changed the canonical state");
+
     if (JSON.stringify(state.journal?.entries ?? []) !== journalBefore)
       fail(host, "undo/redo changed the journal");
     host.counts.undo += 1;
@@ -2856,20 +3402,26 @@ function playGame(
   const exported = game.exportGame();
   const freshStorage = memoryStorage();
   let freshIds = 0;
+
   const fresh = createGameStore({
     storage: freshStorage,
     clock: { now: () => new Date("2026-12-12T12:00:00.000Z") },
     ids: { next: (prefix = "cmd") => prefix + "-import-" + seed + "-" + ++freshIds },
     random: { seed: () => seed },
   });
+
   const imported = fresh.importGame(exported);
+
   if (!imported.ok) fail(host, "import refused: " + imported.error);
+
   if (JSON.stringify(canonicalState(fresh.state)) !== JSON.stringify(canonicalState(state)))
     fail(host, "the imported game differs from the exported state");
   // An import starts a new history by design, so the state is the comparison.
   host.counts.roundTrip += 1;
+
   if (options.printJournal)
     process.stdout.write("JOURNAL " + JSON.stringify(state.journal?.entries ?? []) + "\n");
+
   return { counts: host.counts, oracle: host.oracle, coverage: host.coverage };
 }
 
@@ -2901,32 +3453,36 @@ function runRange(
   const failures: FailureEntry[] = [];
   const draws: DrawEntry[] = [];
   const started = Date.now();
+
   for (let local = 0; local < count; local += 1) {
     const index = offset + local;
     const scenario = scenarioAt(options, index);
+
     try {
       const result = playGame(options, index);
-      for (const key of Object.keys(counts) as (keyof InvariantCounts)[])
-        counts[key] += result.counts[key];
+
+      for (const key of INVARIANT_KEYS) counts[key] += result.counts[key];
       absorbOracle(oracle, result.oracle);
       absorbCoverage(coverage, result.coverage);
+
       if (!quiet)
         process.stdout.write(
           `game ${index + 1} seed=${options.seed + index} script=${scenario} ok\n`,
         );
     } catch (error) {
       if (error instanceof SimulationDraw) {
-        for (const key of Object.keys(counts) as (keyof InvariantCounts)[])
-          counts[key] += error.counts[key];
+        for (const key of INVARIANT_KEYS) counts[key] += error.counts[key];
         absorbOracle(oracle, error.oracle);
         absorbCoverage(coverage, error.coverage);
         draws.push({ seed: options.seed + index, reason: error.reason });
+
         if (!quiet)
           process.stdout.write(
             `game ${index + 1} seed=${options.seed + index} script=${scenario} ${error.reason}\n`,
           );
         continue;
       }
+
       const failure =
         error instanceof SimulationFailure
           ? error
@@ -2937,6 +3493,7 @@ function runRange(
               scenario,
               options.generation,
             );
+
       const artifact = writeArtifact(failure);
       process.stderr.write(
         `FAIL game=${index + 1} seed=${failure.seed} script=${failure.script}\n` +
@@ -2944,6 +3501,7 @@ function runRange(
           `  artifact: ${artifact}\n` +
           `  replay: ${replayLine(failure.seed, failure.script, failure.generation)}\n`,
       );
+
       if (!collect) throw failure;
       failures.push({
         seed: failure.seed,
@@ -2953,6 +3511,7 @@ function runRange(
       });
     }
   }
+
   return {
     counts,
     oracle,
@@ -2967,6 +3526,7 @@ function runRange(
 function spawnWorker(options: Options, offset: number, count: number): Promise<ChunkResult> {
   return new Promise((resolve, reject) => {
     const script = fileURLToPath(import.meta.url);
+
     const child = spawn(
       process.execPath,
       [
@@ -2990,13 +3550,17 @@ function spawnWorker(options: Options, offset: number, count: number): Promise<C
       // A real child has an IPC channel; direct public CLI invocations do not.
       { stdio: ["ignore", "pipe", "pipe", "ipc"] },
     );
+
     const stdout = child.stdout;
     const stderr = child.stderr;
+
     if (!stdout || !stderr) {
       child.kill();
       reject(new Error("worker pipes unavailable"));
+
       return;
     }
+
     let out = "";
     let err = "";
     stdout.on("data", (chunk: Buffer) => {
@@ -3010,16 +3574,22 @@ function spawnWorker(options: Options, offset: number, count: number): Promise<C
       if (code !== 0) {
         process.stderr.write(err);
         reject(new Error("worker failed with code " + code));
+
         return;
       }
+
       const line = out
         .split("\n")
         .reverse()
         .find((entry) => entry.startsWith("SIM_JSON "));
+
       if (!line) {
         reject(new Error("worker produced no result"));
+
         return;
       }
+
+      // SAFETY: each worker is this script and prints its JSON-serialized ChunkResult.
       resolve(JSON.parse(line.slice("SIM_JSON ".length)) as ChunkResult);
     });
   });
@@ -3027,18 +3597,21 @@ function spawnWorker(options: Options, offset: number, count: number): Promise<C
 
 async function main(): Promise<void> {
   let options: Options;
+
   try {
     options = parseArgs(
       process.argv.slice(2),
-      typeof process.send === "function" && process.connected === true,
+      isFunction(process.send) && process.connected === true,
     );
   } catch (error) {
     process.stderr.write(
       "simulator arguments: " + (error instanceof Error ? error.message : String(error)) + "\n",
     );
     process.exitCode = 2;
+
     return;
   }
+
   const workerMode = process.argv.includes("--_worker");
   const started = Date.now();
   const counts = emptyCounts();
@@ -3046,6 +3619,7 @@ async function main(): Promise<void> {
   const coverage = emptyCoverage();
   const failures: FailureEntry[] = [];
   const draws: DrawEntry[] = [];
+
   if (workerMode) {
     try {
       const result = runRange(options, 0, options.games, true, options.collect);
@@ -3054,18 +3628,21 @@ async function main(): Promise<void> {
       process.stderr.write(String(error instanceof Error ? error.message : error) + "\n");
       process.exitCode = 1;
     }
+
     return;
   }
+
   if (options.workers > 1 && options.games > options.workers) {
     const chunk = Math.ceil(options.games / options.workers);
     const jobs: Promise<ChunkResult>[] = [];
+
     for (let offset = 0; offset < options.games; offset += chunk) {
       jobs.push(spawnWorker(options, offset, Math.min(chunk, options.games - offset)));
     }
+
     try {
       for (const job of await Promise.all(jobs)) {
-        for (const key of Object.keys(counts) as (keyof InvariantCounts)[])
-          counts[key] += job.counts[key];
+        for (const key of INVARIANT_KEYS) counts[key] += job.counts[key];
         absorbOracle(oracle, job.oracle);
         absorbCoverage(coverage, job.coverage);
         failures.push(...job.failures);
@@ -3074,31 +3651,36 @@ async function main(): Promise<void> {
     } catch (error) {
       process.stderr.write(String(error instanceof Error ? error.message : error) + "\n");
       process.exitCode = 1;
+
       return;
     }
   } else {
     try {
       const result = runRange(options, 0, options.games, false, options.collect);
-      for (const key of Object.keys(counts) as (keyof InvariantCounts)[])
-        counts[key] += result.counts[key];
+
+      for (const key of INVARIANT_KEYS) counts[key] += result.counts[key];
       absorbOracle(oracle, result.oracle);
       absorbCoverage(coverage, result.coverage);
       failures.push(...result.failures);
       draws.push(...result.draws);
     } catch {
       process.exitCode = 1;
+
       return;
     }
   }
+
   const elapsed = Date.now() - started;
 
   if (draws.length) {
     const groups = new Map<string, number[]>();
+
     for (const entry of draws) {
       const seeds = groups.get(entry.reason) ?? [];
       seeds.push(entry.seed);
       groups.set(entry.reason, seeds);
     }
+
     for (const [reason, seeds] of groups)
       process.stdout.write(
         "draws: " +
@@ -3110,11 +3692,13 @@ async function main(): Promise<void> {
           "\n",
       );
   }
+
   if (failures.length) {
     const grouped = groupFailures(failures);
     process.stdout.write(
       "failures: " + failures.length + " in " + grouped.length + " signature(s)\n",
     );
+
     for (const [signature, group] of grouped) {
       process.stdout.write(
         "  " +
@@ -3129,16 +3713,21 @@ async function main(): Promise<void> {
           "\n",
       );
     }
+
     process.exitCode = 1;
   }
+
   const checks = Object.entries(oracle.checks).sort(([a], [b]) => a.localeCompare(b));
   const checked = checks.reduce((sum, [, value]) => sum + value, 0);
   process.stdout.write(
     `oracle: checked=${checked} byRule=${JSON.stringify(Object.fromEntries(checks))} discrepancies=${oracle.discrepancies.length}\n`,
   );
+
   for (const entry of oracle.discrepancies.slice(0, 20))
     process.stdout.write("  FINDING " + entry + "\n");
+
   if (oracle.discrepancies.length) process.exitCode = 1;
+
   if (
     options.wrongExpected &&
     (!oracle.checks[options.wrongExpected] ||
@@ -3151,6 +3740,7 @@ async function main(): Promise<void> {
     );
     process.exitCode = 1;
   }
+
   process.stdout.write(
     `\ninvariants: validateState=${counts.validateState} rejection=${counts.rejection} ` +
       `revision=${counts.revision} privacy=${counts.privacy} projection=${counts.projection} ` +
@@ -3169,21 +3759,28 @@ async function main(): Promise<void> {
       `choices=${JSON.stringify(sortedRecord(coverage.choices))} ` +
       `interactions=${Object.keys(coverage.interactions).length}\n`,
   );
+
   const initialRolesByScript = Object.fromEntries(
     Object.entries(coverage.initialRolesByScript)
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([id, roles]) => [id, sortedRecord(roles)]),
   );
+
   const missingRolesByScript = Object.fromEntries(
     Object.entries(initialRolesByScript)
       .filter(([id]) => id !== "mixed")
-      .map(([id, roles]) => [
-        id,
-        officialScript(id as ScenarioId)
-          .roles.filter((role) => role !== "lilmonsta" && !roles[role])
-          .sort(),
-      ]),
+      .map(([id, roles]) => {
+        if (!isScenarioId(id)) throw new Error("unknown scenario: " + id);
+
+        return [
+          id,
+          officialScript(id)
+            .roles.filter((role) => role !== "lilmonsta" && !roles[role])
+            .sort(),
+        ];
+      }),
   );
+
   const generationByScript = Object.fromEntries(
     Object.keys(coverage.scripts)
       .sort()
@@ -3199,6 +3796,7 @@ async function main(): Promise<void> {
             : "legacy-presets",
       ]),
   );
+
   process.stdout.write(
     "generation: " +
       JSON.stringify(generationByScript) +
@@ -3217,6 +3815,7 @@ async function main(): Promise<void> {
       }) +
       "\n",
   );
+
   if (options.coverageOut) {
     const report = {
       tool: "scripts/simulate.ts",
@@ -3258,6 +3857,7 @@ async function main(): Promise<void> {
           Object.entries(
             draws.reduce<Record<string, number>>((acc, entry) => {
               increment(acc, entry.reason);
+
               return acc;
             }, {}),
           ).sort(([a], [b]) => a.localeCompare(b)),
@@ -3265,6 +3865,7 @@ async function main(): Promise<void> {
       },
       failures: failures.length,
     };
+
     mkdirSync(dirname(options.coverageOut), { recursive: true });
     writeFileSync(options.coverageOut, JSON.stringify(report, null, 2) + "\n");
   }

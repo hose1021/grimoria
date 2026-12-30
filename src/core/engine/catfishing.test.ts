@@ -12,7 +12,6 @@ import {
   reconcileVigormortisPoison,
 } from "./index.ts";
 import { minionRetainsAbility } from "../roles/retention.ts";
-import type { Runtime } from "./runtime.ts";
 import { nightOrderRank } from "../model/night-order.ts";
 import { scriptCompatibility, scriptRunsAutomatically } from "../model/script-definition.ts";
 import {
@@ -29,57 +28,37 @@ import {
   exportGame,
   importGame,
 } from "../model/state.ts";
-import type {
-  Command,
-  CommandResult,
-  GameState,
-  NightStep,
-  Role,
-  RoleId,
-  Script,
-} from "../model/types.ts";
+import type { Command, GameState, NightStep, Role, RoleId, Script } from "../model/types.ts";
 
 const AT = "2030-01-01T00:00:00.000Z";
 
-function startGameWith(
-  script: Script,
-  assignment: Record<string, RoleId>,
-  version?: string,
-): {
-  state: GameState;
-  run: (type: Command["type"], payload?: Record<string, unknown>) => void;
-  attempt: (type: Command["type"], payload?: Record<string, unknown>) => CommandResult;
-  runtime: Runtime;
-} {
+function startGameWith(script: Script, assignment: Record<string, RoleId>, version?: string) {
   const state = createGame(Object.keys(assignment).length);
   const runtime = createRuntime();
   let sent = 0;
-  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
-    const result = applyCommand(
-      state,
-      {
-        id: "catfishing-" + ++sent,
-        type,
-        payload,
-        at: AT,
-        ...(version ? { rulesetVersion: version } : {}),
-      } as Command,
-      runtime,
-    );
+
+  const makeCommand = (type: Command["type"], payload: ExternalRecord): Command => {
+    const command: Command = {
+      id: "catfishing-" + ++sent,
+      type,
+      payload,
+      at: AT,
+    };
+
+    if (version) command.rulesetVersion = version;
+
+    return command;
+  };
+
+  const run = (type: Command["type"], payload: ExternalRecord = {}) => {
+    const result = applyCommand(state, makeCommand(type, payload), runtime);
+
     assert.equal(result.status, "allowed", type + ": " + JSON.stringify(result));
   };
-  const attempt = (type: Command["type"], payload: Record<string, unknown> = {}) =>
-    applyCommand(
-      state,
-      {
-        id: "catfishing-" + ++sent,
-        type,
-        payload,
-        at: AT,
-        ...(version ? { rulesetVersion: version } : {}),
-      } as Command,
-      runtime,
-    );
+
+  const attempt = (type: Command["type"], payload: ExternalRecord = {}) =>
+    applyCommand(state, makeCommand(type, payload), runtime);
+
   run("bagUpdate", {
     patch: {
       script,
@@ -90,6 +69,7 @@ function startGameWith(
     },
   });
   run("startGame", { options: { assignment } });
+
   return { state, run, attempt, runtime };
 }
 
@@ -106,6 +86,7 @@ function customScript(id: string, roles: readonly RoleId[]): Script {
 function stepFor(state: GameState, roleId: string): NightStep {
   const step = state.night.queue.find((candidate) => candidate.roleId === roleId);
   assert.ok(step, roleId + " has no step");
+
   return step;
 }
 
@@ -114,35 +95,38 @@ function finishNight(state: GameState) {
 }
 
 function startCannibalGame() {
-  const assignment: Record<string, RoleId> = {
+  const assignment = {
     "1": "cannibal",
     "2": "fortuneteller",
     "3": "chef",
     "4": "poisoner",
     "5": "imp",
   };
+
   return startGameWith(customScript("catfishing-cannibal", Object.values(assignment)), assignment);
 }
 
 function startAmnesiacGame() {
-  const assignment: Record<string, RoleId> = {
+  const assignment = {
     "1": "amnesiac",
     "2": "chef",
     "3": "empath",
     "4": "poisoner",
     "5": "imp",
   };
+
   return startGameWith(customScript("catfishing-amnesiac", Object.values(assignment)), assignment);
 }
 
 function startWidowGame() {
-  const assignment: Record<string, RoleId> = {
+  const assignment = {
     "1": "widow",
     "2": "chef",
     "3": "empath",
     "4": "soldier",
     "5": "imp",
   };
+
   return startGameWith(customScript("catfishing-widow", Object.values(assignment)), assignment);
 }
 
@@ -184,7 +168,7 @@ test("the Cannibal's gained ability stays private and the host resolves edge cas
   assert.equal(publicView.includes("Каннибал"), false);
   assert.ok(state.log.some((entry) => entry.secret && entry.title.includes("Каннибал")));
 
-  const sweetheartAssignment: Record<string, RoleId> = {
+  const sweetheartAssignment = {
     "1": "cannibal",
     "2": "sweetheart",
     "3": "chef",
@@ -192,10 +176,12 @@ test("the Cannibal's gained ability stays private and the host resolves edge cas
     "5": "poisoner",
     "6": "imp",
   };
+
   const sweet = startGameWith(
     customScript("catfishing-cannibal-sweetheart", Object.values(sweetheartAssignment)),
     sweetheartAssignment,
   );
+
   kill(sweet.state, "2", "execution", { phase: "day", number: 1 });
   assert.equal(sweet.state.players["1"].used.cannibalAbility, "sweetheart");
   kill(sweet.state, "1", "execution", { phase: "day", number: 1 });
@@ -204,7 +190,7 @@ test("the Cannibal's gained ability stays private and the host resolves edge cas
 });
 
 test("the Cannibal learns when they gain the Butler ability (JINX-CANNIBAL-01)", () => {
-  const assignment: Record<string, RoleId> = {
+  const assignment = {
     "1": "cannibal",
     "2": "butler",
     "3": "chef",
@@ -212,10 +198,12 @@ test("the Cannibal learns when they gain the Butler ability (JINX-CANNIBAL-01)",
     "5": "poisoner",
     "6": "imp",
   };
+
   const { state } = startGameWith(
     customScript("catfishing-cannibal-butler", Object.values(assignment)),
     assignment,
   );
+
   kill(state, "2", "execution", { phase: "day", number: 1 });
   assert.equal(state.players["1"].used.cannibalAbility, "butler");
   assert.ok(
@@ -241,11 +229,13 @@ test("the Amnesiac records one private guess and accuracy per day (CAR-AMNESIAC-
   assert.ok(state.log.some((entry) => entry.secret && entry.title.includes("Амнезиак")));
 
   const before = structuredClone(state.players["1"].used);
+
   const second = attempt("amnesiacGuess", {
     playerId: "1",
     guess: "I learn who is a Minion",
     accuracy: "cold",
   });
+
   assert.equal(second.status, "rejected");
   assert.equal(second.errorCode, "error.89");
   assert.deepEqual(state.players["1"].used, before);
@@ -253,19 +243,23 @@ test("the Amnesiac records one private guess and accuracy per day (CAR-AMNESIAC-
   const fresh = startAmnesiacGame();
   finishNight(fresh.state);
   fresh.run("endNight");
+
   const blank = fresh.attempt("amnesiacGuess", {
     playerId: "1",
     guess: "   ",
     accuracy: "cold",
   });
+
   assert.equal(blank.status, "rejected");
   assert.equal(blank.errorCode, "error.90");
   assert.equal(fresh.state.players["1"].used.amnesiacGuess, undefined);
+
   const badAccuracy = fresh.attempt("amnesiacGuess", {
     playerId: "1",
     guess: "I learn who is a Minion",
     accuracy: "wrong",
   });
+
   assert.equal(badAccuracy.status, "rejected");
   assert.equal(badAccuracy.errorCode, "error.91");
 
@@ -325,11 +319,13 @@ test("the Widow records one good player who learns a Widow is in play (CAR-WIDOW
   const missing = attempt("completeNightStep", { key: step.key, targetIds: ["2"] });
   assert.equal(missing.status, "rejected");
   assert.equal(missing.errorCode, "error.88");
+
   const nonGood = attempt("completeNightStep", {
     key: step.key,
     targetIds: ["2"],
     knowId: "5",
   });
+
   assert.equal(nonGood.status, "rejected");
   assert.equal(nonGood.errorCode, "error.88");
 
@@ -352,9 +348,11 @@ test("the Widow records one good player who learns a Widow is in play (CAR-WIDOW
     active: true,
   });
   impaired.run("completeNightStep", { key: impairedStep.key, targetIds: ["2"] });
+
   const impairedDone = impaired.state.night.queue.find(
     (candidate) => candidate.key === impairedStep.key,
   );
+
   assert.ok(impairedDone);
   assert.equal(impairedDone.noteKey, "note.carousel.widowFailed");
   assert.equal(
@@ -377,14 +375,17 @@ test("the Catfishing bundle exposes its roles and Travellers and imports the arc
     ...CATFISHING_ROLES,
     ...CATFISHING_TRAVELLERS,
   ]);
+
   const catalog: Role[] = CATFISHING_TRAVELLERS.map((id) => ({
     id,
     name: id,
     team: "traveller",
     edition: "traveller",
   }));
+
   const parsed = parseScript(archive, catalog);
   assert.equal(parsed.ok, true);
+
   if (parsed.ok) {
     assert.equal(parsed.script.name, "Catfishing");
     assert.equal(parsed.script.author, "Emily");
@@ -407,6 +408,7 @@ test("the Widow self-poisons without revealing her presence (CAR-WIDOW-02)", () 
 test("the old Widow self-poison record retains its previously recorded recipient", () => {
   const { state, runtime } = startWidowGame();
   const step = stepFor(state, "widow");
+
   const result = applyCommand(
     state,
     {
@@ -418,13 +420,14 @@ test("the old Widow self-poison record retains its previously recorded recipient
     },
     runtime,
   );
+
   assert.equal(result.status, "allowed");
   assert.equal(stepFor(state, "widow").result?.knowId, "3");
   assert.equal(stepFor(state, "widow").noteKey, "note.carousel.widow");
 });
 
 function changedCannibalExecutee(target: string, roleId: RoleId) {
-  const assignment: Record<string, RoleId> = {
+  const assignment = {
     1: "cannibal",
     2: "dreamer",
     3: "savant",
@@ -436,6 +439,7 @@ function changedCannibalExecutee(target: string, roleId: RoleId) {
     9: "widow",
     10: "vigormortis",
   };
+
   const game = startGameWith(catfishingScript(), assignment);
   finishNight(game.state);
   game.run("endNight");
@@ -445,6 +449,7 @@ function changedCannibalExecutee(target: string, roleId: RoleId) {
   assert.equal(game.state.players[target]?.roleId, roleId);
   finishNight(game.state);
   game.run("endNight");
+
   return game;
 }
 
@@ -464,6 +469,7 @@ test("the Cannibal checks the executee alignment after Pit-Hag character changes
 
 test("a legacy Cannibal execution still follows the recorded role category", () => {
   const game = changedCannibalExecutee("9", "chef");
+
   const result = applyCommand(
     game.state,
     {
@@ -475,6 +481,7 @@ test("a legacy Cannibal execution still follows the recorded role category", () 
     },
     game.runtime,
   );
+
   assert.equal(result.status, "allowed");
   assert.equal(game.state.players["1"].used.cannibalAbility, "chef");
   assert.equal(isImpaired(game.state, "1"), false);
@@ -493,6 +500,7 @@ function widowChangedByPitHag(targetId: string, version?: string) {
     9: "widow",
     10: "vigormortis",
   });
+
   const { state, run, runtime } = game;
   const widow = stepFor(state, "widow");
   run("completeNightStep", { key: widow.key, targetIds: [targetId], knowId: "3" });
@@ -502,25 +510,26 @@ function widowChangedByPitHag(targetId: string, version?: string) {
   run("endDay");
   const hag = stepFor(state, "pithag");
   const base = structuredClone(state);
-  delete (base as Partial<GameState>).journal;
+  Reflect.deleteProperty(base, "journal");
   state.journal = { base, entries: [] };
   state.applied = {};
-  const result = applyCommand(
-    state,
-    {
-      id: "widow-source-loss",
-      type: "completeNightStep",
-      payload: { key: hag.key, targetIds: ["9"], roleId: "chef" },
-      at: AT,
-      ...(version ? { rulesetVersion: version } : {}),
-    },
-    runtime,
-  );
+
+  const command: Command = {
+    id: "widow-source-loss",
+    type: "completeNightStep",
+    payload: { key: hag.key, targetIds: ["9"], roleId: "chef" },
+    at: AT,
+  };
+
+  if (version) command.rulesetVersion = version;
+  const result = applyCommand(state, command, runtime);
+
   assert.equal(result.status, "allowed", JSON.stringify(result));
   assert.equal(state.players["9"].roleId, "chef");
   const replayed = replay(state.journal);
   assert.equal(replayed.ok, true, JSON.stringify(replayed));
   assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+
   return state;
 }
 
@@ -540,10 +549,12 @@ test("an older Widow source-loss command replays its previously active poison", 
 
 test("changing Widow by manual correction never clears independent poison", () => {
   const assignment = { "1": "widow", "2": "chef", "3": "empath", "4": "soldier", "5": "imp" };
+
   const game = startGameWith(
     customScript("widow-source-correction", [...Object.values(assignment), "mayor"]),
     assignment,
   );
+
   const { state, run } = game;
   run("completeNightStep", { key: stepFor(state, "widow").key, targetIds: ["2"], knowId: "3" });
   state.effects.push({
@@ -581,14 +592,19 @@ test("Widow poison ends on ordinary death and cannot resume on resurrection (CAR
     4: "amnesiac",
     5: "imp",
   });
+
   const { state, run } = game;
+
   for (const step of state.night.queue) {
-    run("completeNightStep", {
+    const payload: ExternalRecord = {
       key: step.key,
       targetIds: step.roleId === "widow" ? ["3"] : [],
-      ...(step.roleId === "widow" ? { knowId: "4" } : {}),
-    });
+    };
+
+    if (step.roleId === "widow") payload.knowId = "4";
+    run("completeNightStep", payload);
   }
+
   assert.equal(isImpaired(state, "3"), true);
   run("endNight");
   run("executeByDecision", { playerId: "1" });
@@ -600,18 +616,22 @@ test("Widow poison ends on ordinary death and cannot resume on resurrection (CAR
   assert.equal(isImpaired(state, "3"), false, "fresh Widow cannot reactivate old poison");
   const replayed = replay(state.journal);
   assert.equal(replayed.ok, true);
+
   if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
 });
 
 test("current resurrection clears dormant poison left by an old Widow death journal", () => {
   const assignment = { "1": "widow", "2": "chef", "3": "empath", "4": "soldier", "5": "imp" };
+
   const { state, runtime, run } = startGameWith(
     customScript("widow-death-legacy", Object.values(assignment)),
     assignment,
   );
+
   run("completeNightStep", { key: stepFor(state, "widow").key, targetIds: ["2"], knowId: "3" });
   finishNight(state);
   run("endNight");
+
   const death = applyCommand(
     state,
     {
@@ -623,6 +643,7 @@ test("current resurrection clears dormant poison left by an old Widow death jour
     },
     runtime,
   );
+
   assert.equal(death.status, "allowed");
   assert.equal(state.effects.find((effect) => effect.widow)?.active, true);
   assert.equal(isImpaired(state, "2"), false);
@@ -644,6 +665,7 @@ test("a Vigormortis-killed Widow keeps her stored ability effect rather than los
     9: "widow",
     10: "vigormortis",
   });
+
   run("completeNightStep", {
     key: stepFor(state, "widow").key,
     targetIds: ["2"],
@@ -665,16 +687,19 @@ test("a Vigormortis-killed Widow keeps her stored ability effect rather than los
 
 test("an old Widow death and resurrection keep their original active poison", () => {
   const assignment = { "1": "widow", "2": "chef", "3": "empath", "4": "soldier", "5": "imp" };
+
   const { state, runtime, run } = startGameWith(
     customScript("widow-death-legacy", Object.values(assignment)),
     assignment,
   );
+
   run("completeNightStep", { key: stepFor(state, "widow").key, targetIds: ["2"], knowId: "3" });
   finishNight(state);
   run("endNight");
   state.journal = { base: null, entries: [] };
   state.applied = {};
-  const legacy = (type: Command["type"], payload: Record<string, unknown>) => {
+
+  const legacy = (type: Command["type"], payload: ExternalRecord) => {
     const result = applyCommand(
       state,
       {
@@ -686,8 +711,10 @@ test("an old Widow death and resurrection keep their original active poison", ()
       },
       runtime,
     );
+
     assert.equal(result.status, "allowed");
   };
+
   legacy("executeByDecision", { playerId: "1" });
   assert.equal(isImpaired(state, "2"), false);
   legacy("endDay", {});
@@ -695,6 +722,7 @@ test("an old Widow death and resurrection keep their original active poison", ()
   assert.equal(isImpaired(state, "2"), true);
   const replayed = replay(state.journal);
   assert.equal(replayed.ok, true);
+
   if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
 });
 
@@ -707,13 +735,19 @@ test("manual revival of a legacy ordinarily killed Widow does not restore poison
       4: "amnesiac",
       5: "imp",
     });
-    for (const step of state.night.queue)
-      run("completeNightStep", {
+
+    for (const step of state.night.queue) {
+      const payload: ExternalRecord = {
         key: step.key,
         targetIds: step.roleId === "widow" ? ["3"] : [],
-        ...(step.roleId === "widow" ? { knowId: "4" } : {}),
-      });
+      };
+
+      if (step.roleId === "widow") payload.knowId = "4";
+      run("completeNightStep", payload);
+    }
+
     run("endNight");
+
     const death = applyCommand(
       state,
       {
@@ -725,27 +759,29 @@ test("manual revival of a legacy ordinarily killed Widow does not restore poison
       },
       runtime,
     );
+
     assert.equal(death.status, "allowed");
     assert.equal(state.effects.find((effect) => effect.widow)?.active, true);
     assert.equal(isImpaired(state, "3"), false);
-    const revive = applyCommand(
-      state,
-      {
-        id: "manual-revive",
-        type: "manualCorrection",
-        payload: {
-          change: { kind: "alive", playerId: "1", value: true, reason: "revive prior death" },
-        },
-        at: AT,
-        ...(legacyRevival ? { rulesetVersion: "tb-bmr-snv-2026-12-25" } : {}),
+
+    const reviveCommand: Command = {
+      id: "manual-revive",
+      type: "manualCorrection",
+      payload: {
+        change: { kind: "alive", playerId: "1", value: true, reason: "revive prior death" },
       },
-      runtime,
-    );
+      at: AT,
+    };
+
+    if (legacyRevival) reviveCommand.rulesetVersion = "tb-bmr-snv-2026-12-25";
+    const revive = applyCommand(state, reviveCommand, runtime);
+
     assert.equal(revive.status, "allowed");
     assert.equal(state.effects.find((effect) => effect.widow)?.active, legacyRevival);
     assert.equal(isImpaired(state, "3"), legacyRevival);
     const result = replay(state.journal);
     assert.equal(result.ok, true);
+
     if (result.ok) assert.deepEqual(canonicalState(result.state), canonicalState(state));
   }
 });
@@ -763,6 +799,7 @@ test("a manual revival keeps a genuinely Vigormortis-retained Widow effect store
     9: "widow",
     10: "vigormortis",
   });
+
   run("completeNightStep", { key: stepFor(state, "widow").key, targetIds: ["2"], knowId: "3" });
   finishNight(state);
   run("endNight");
@@ -795,6 +832,7 @@ test("Widow ability loss preserves real Vigormortis poison on the same target (C
     9: "widow",
     10: "vigormortis",
   });
+
   run("completeNightStep", { key: stepFor(state, "widow").key, targetIds: ["7"], knowId: "3" });
   finishNight(state);
   run("endNight");
@@ -821,28 +859,32 @@ function acquiredWidowGame(version?: string) {
   const state = createGame(5);
   const runtime = createRuntime();
   let serial = 0;
-  const attempt = (type: Command["type"], payload: Record<string, unknown> = {}) =>
-    applyCommand(
-      state,
-      {
-        type,
-        payload,
-        id: "acquired-widow-" + ++serial,
-        at: AT,
-        ...(version ? { rulesetVersion: version } : {}),
-      } as Command,
-      runtime,
-    );
-  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+
+  const attempt = (type: Command["type"], payload: ExternalRecord = {}) => {
+    const command: Command = {
+      id: "acquired-widow-" + ++serial,
+      type,
+      payload,
+      at: AT,
+    };
+
+    if (version) command.rulesetVersion = version;
+
+    return applyCommand(state, command, runtime);
+  };
+
+  const run = (type: Command["type"], payload: ExternalRecord = {}) => {
     const result = attempt(type, payload);
     assert.equal(result.status, "allowed", JSON.stringify(result));
   };
-  const finish = (roles: Record<string, Record<string, unknown>>) => {
+
+  const finish = (roles: Record<string, ExternalRecord>) => {
     for (const step of state.night.queue.slice()) {
       if (!step.done && !step.skipped)
         run("completeNightStep", { key: step.key, ...roles[step.roleId ?? ""] });
     }
   };
+
   run("bagUpdate", {
     patch: {
       script: catfishingScript(),
@@ -861,6 +903,7 @@ function acquiredWidowGame(version?: string) {
     targetIds: ["2"],
     roleId: "widow",
   });
+
   return { state, run, attempt, finish };
 }
 
@@ -873,6 +916,7 @@ test("a Pit-Hag-created Widow and Cannibal's borrowed Widow resolve their fresh 
   const reveal = state.night.queue.find((step) => step.system === "rolechange")!;
   assert.ok(reveal.order! < widow.order! && widow.order! < stepFor(state, "imp").order!);
   run("completeNightStep", { key: reveal.key });
+
   for (const knowId of [undefined, "2", "4", "5"]) {
     const before = canonicalState(state);
     assert.notEqual(
@@ -881,6 +925,7 @@ test("a Pit-Hag-created Widow and Cannibal's borrowed Widow resolve their fresh 
     );
     assert.deepEqual(canonicalState(state), before);
   }
+
   run("completeNightStep", { key: widow.key, targetIds: ["3"], knowId: "1" });
   assert.deepEqual(stepFor(state, "widow").result, { knowId: "1" });
   assert.equal(isImpaired(state, "3"), true);
@@ -929,6 +974,7 @@ test("newly gained Widow honors self-poison and impaired ability without a notic
   for (const impaired of [false, true]) {
     const { state, run } = acquiredWidowGame();
     const widow = stepFor(state, "widow");
+
     if (impaired)
       state.effects.push({
         id: "test-independent-poison",
@@ -939,6 +985,7 @@ test("newly gained Widow honors self-poison and impaired ability without a notic
         active: true,
       });
     run("completeNightStep", { key: widow.key, targetIds: [impaired ? "3" : "2"], knowId: "1" });
+
     if (impaired) {
       assert.equal(
         state.effects.some((e) => e.widow),
@@ -975,12 +1022,14 @@ test("a fresh command completes an already pending legacy Catfishing Widow wake 
   const widow = stepFor(state, "widow");
   const key = widow.key;
   assert.equal(widow.sv, true);
+
   const result = applyCommand(state, {
     type: "completeNightStep",
     id: "fresh-legacy-pending-widow",
     at: AT,
     payload: { key, targetIds: ["3"], knowId: "1" },
   });
+
   assert.equal(result.status, "allowed");
   assert.equal(stepFor(state, "widow").key, key);
   assert.deepEqual(stepFor(state, "widow").result, { knowId: "1" });
@@ -1019,15 +1068,18 @@ test("manual role correction immediately reconciles neighbour poison in Catfishi
           : { 1: "artist", 2: "savant", 3: "juggler", 4: "pithag", 5: "vigormortis" },
         legacy ? "tb-bmr-snv-2026-12-30" : undefined,
       );
+
       if (catfishing)
         run("completeNightStep", {
           key: stepFor(state, "widow").key,
           targetIds: ["1"],
           knowId: "2",
         });
+
       for (const step of state.night.queue.slice()) {
         if (!step.done && !step.skipped) run("completeNightStep", { key: step.key });
       }
+
       run("endNight");
       run("endDay");
       run("completeNightStep", {
@@ -1043,6 +1095,7 @@ test("manual role correction immediately reconciles neighbour poison in Catfishi
       assert.equal(isImpaired(state, "3"), legacy);
       const result = replay(state.journal);
       assert.equal(result.ok, true);
+
       if (result.ok) assert.deepEqual(canonicalState(result.state), canonicalState(state));
     }
   }
@@ -1066,34 +1119,60 @@ test("a Pit-Hag-created Vigormortis is a new ability and does not regain old kil
       },
       legacy ? "tb-bmr-snv-2026-12-30.1" : undefined,
     );
+
     const skipOrComplete = (step: NightStep) => {
       if (
         attempt("skipStep", { key: step.key, reason: "Storyteller no action" }).status === "allowed"
       )
         return;
-      const payloads: Record<string, Record<string, unknown>> = {
-        fortuneteller: { targetIds: ["1", "3"] },
-        dreamer: { targetIds: ["1"], given: { kind: "role-pair", pair: ["cannibal", "widow"] } },
-        balloonist: { given: { kind: "player", value: state.night.number % 2 ? "1" : "8" } },
-        investigator: { targetIds: ["8", "9"], roleId: "widow" },
-        pithag: { targetIds: ["1"], roleId: "savant" },
-      };
-      run("completeNightStep", { key: step.key, ...payloads[step.roleId ?? ""] });
+
+      let payload: ExternalRecord = {};
+
+      switch (step.roleId) {
+        case "fortuneteller":
+          payload = { targetIds: ["1", "3"] };
+          break;
+        case "dreamer":
+          payload = {
+            targetIds: ["1"],
+            given: { kind: "role-pair", pair: ["cannibal", "widow"] },
+          };
+          break;
+        case "balloonist":
+          payload = { given: { kind: "player", value: state.night.number % 2 ? "1" : "8" } };
+          break;
+        case "investigator":
+          payload = { targetIds: ["8", "9"], roleId: "widow" };
+          break;
+        case "pithag":
+          payload = { targetIds: ["1"], roleId: "savant" };
+          break;
+        default:
+          break;
+      }
+
+      run("completeNightStep", { key: step.key, ...payload });
     };
+
     const until = (role?: RoleId): NightStep | null => {
       for (let n = 0; n < 100; n++) {
         const step = state.night.queue.find((s) => !s.done && !s.skipped);
+
         if (!step) return null;
+
         if (role && step.roleId === role) return step;
         skipOrComplete(step);
       }
+
       assert.fail("too many steps");
     };
+
     const next = () => {
       until();
       run("endNight");
       run("endDay");
     };
+
     run("completeNightStep", { key: until("widow")!.key, targetIds: ["2"], knowId: "3" });
     next();
     run("completeNightStep", {
@@ -1122,10 +1201,13 @@ test("a Pit-Hag-created Vigormortis is a new ability and does not regain old kil
     assert.equal(minionRetainsAbility(state, "9"), legacy);
     const result = replay(state.journal);
     assert.equal(result.ok, true);
+
     if (result.ok) assert.deepEqual(canonicalState(result.state), canonicalState(state));
+
     if (!legacy) {
       const valid = JSON.parse(exportGame(state));
       assert.equal(importGame(JSON.stringify(valid)).ok, true);
+
       for (const invalid of [null, false, 1, "true", {}]) {
         const malformed = structuredClone(valid);
         malformed.game.deaths.find(
@@ -1157,7 +1239,9 @@ test("temporary Demon impairment can recover but genuine death terminates bound 
     4: "widow",
     5: "vigormortis",
   });
+
   run("completeNightStep", { key: stepFor(state, "widow").key, targetIds: ["1"], knowId: "2" });
+
   for (const step of state.night.queue.slice())
     if (!step.done && !step.skipped) run("completeNightStep", { key: step.key });
   run("endNight");
