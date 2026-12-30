@@ -148,10 +148,12 @@ test("the four Sects & Violets Demons resolve on the night-step capability, not 
   // the killer-binding flag on that death, and the shared mechanics each Demon
   // keeps: the Fang Gu's once-per-game jump, the No Dashii's and the
   // Vigormortis's poison, and the Vortox's false information and win at dusk.
+  // Vigormortis also owns its persisted ability-instance marker in state
+  // validation and permanent death termination, with the shared SV coordinator.
   const expected = {
     fanggu: ["sv.ts×5"],
     nodashii: ["sv.ts×3"],
-    vigormortis: ["sv.ts×3"],
+    vigormortis: ["model/state.ts×1", "death.ts×1", "sv.ts×5"],
     vortox: ["death.ts×2", "sv.ts×2"],
   };
   for (const [id, locations] of Object.entries(expected)) {

@@ -39,13 +39,7 @@
         "vigormortis",
         "fanggu"
       ],
-      "travellers": [
-        "apprentice",
-        "barista",
-        "beggar",
-        "bonecollector",
-        "harlot"
-      ],
+      "travellers": ["apprentice", "barista", "beggar", "bonecollector", "harlot"],
       "manualOnly": false
     },
     "createdAt": "2026-12-30T09:39:06.858Z",
@@ -53,13 +47,7 @@
     "phase": "night",
     "setup": {
       "count": 5,
-      "roles": [
-        "cannibal",
-        "savant",
-        "amnesiac",
-        "widow",
-        "vigormortis"
-      ],
+      "roles": ["cannibal", "savant", "amnesiac", "widow", "vigormortis"],
       "bluffs": [],
       "drunkShownId": null,
       "lunaticShownId": null,
@@ -78,13 +66,7 @@
       },
       "ready": true
     },
-    "order": [
-      "1",
-      "2",
-      "3",
-      "4",
-      "5"
-    ],
+    "order": ["1", "2", "3", "4", "5"],
     "players": {
       "1": {
         "id": "1",
@@ -209,9 +191,7 @@
           "infoKind": "none",
           "optional": false,
           "canKill": true,
-          "targetIds": [
-            "4"
-          ],
+          "targetIds": ["4"],
           "given": null,
           "result": null,
           "note": "Шаг выполнен.",
@@ -561,13 +541,7 @@
           },
           "ready": false
         },
-        "order": [
-          "1",
-          "2",
-          "3",
-          "4",
-          "5"
-        ],
+        "order": ["1", "2", "3", "4", "5"],
         "players": {
           "1": {
             "id": "1",
@@ -733,23 +707,11 @@
                   "vigormortis",
                   "fanggu"
                 ],
-                "travellers": [
-                  "apprentice",
-                  "barista",
-                  "beggar",
-                  "bonecollector",
-                  "harlot"
-                ]
+                "travellers": ["apprentice", "barista", "beggar", "bonecollector", "harlot"]
               },
               "count": 5,
               "resetRoster": true,
-              "roles": [
-                "cannibal",
-                "savant",
-                "amnesiac",
-                "widow",
-                "vigormortis"
-              ],
+              "roles": ["cannibal", "savant", "amnesiac", "widow", "vigormortis"],
               "bluffs": []
             }
           },
@@ -782,9 +744,7 @@
           "type": "completeNightStep",
           "payload": {
             "key": "n1-5-widow-4",
-            "targetIds": [
-              "1"
-            ],
+            "targetIds": ["1"],
             "knowId": "2"
           },
           "at": "2030-01-01T00:00:00.000Z",
@@ -826,12 +786,8 @@
           "type": "completeNightStep",
           "payload": {
             "key": "n2-8-vigormortis-5",
-            "targetIds": [
-              "4"
-            ],
-            "deathIds": [
-              "4"
-            ],
+            "targetIds": ["4"],
+            "deathIds": ["4"],
             "poisonId": "3"
           },
           "at": "2030-01-01T00:00:00.000Z",
