@@ -1944,5 +1944,5 @@ export default {
   "ui.goodSide": "Yaxşı tərəf",
   "ui.evilSide": "Pis tərəf",
   "ui.sideChoiceHint":
-    "İlk iki oyunçu tərəf seçə bilər: oyun boş nömrəni özü açır. Yaxşı Kənardakı ola bilər; Pis Şeytanı zəmanət etmir.",
+    "İlk iki oyunçu öz kartının tərəfini seçə bilər. Oyun boş nömrəni açır. Yaxşı Kənardakı ola bilər; Pis Şeytanı zəmanət etmir.",
 };
