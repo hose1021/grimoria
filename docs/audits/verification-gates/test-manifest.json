@@ -14072,6 +14072,21 @@
       "name": "two reads without a change return the same snapshot reference"
     },
     {
+      "key": "src/ui/ui-variant.test.ts::absent, off, and invalid preferences stay on the classic shell",
+      "file": "src/ui/ui-variant.test.ts",
+      "name": "absent, off, and invalid preferences stay on the classic shell"
+    },
+    {
+      "key": "src/ui/ui-variant.test.ts::Partitura requires the explicit preference and an allowlisted route",
+      "file": "src/ui/ui-variant.test.ts",
+      "name": "Partitura requires the explicit preference and an allowlisted route"
+    },
+    {
+      "key": "src/ui/ui-variant.test.ts::the production allowlist stays empty until a slice passes its gate",
+      "file": "src/ui/ui-variant.test.ts",
+      "name": "the production allowlist stays empty until a slice passes its gate"
+    },
+    {
       "key": "src/verification/action-reachability.test.ts::a missing action is explicit, linked to an issue and never silent",
       "file": "src/verification/action-reachability.test.ts",
       "name": "a missing action is explicit, linked to an issue and never silent"

@@ -1,0 +1,183 @@
+# Partitura functional parity matrix
+
+Status: research baseline for the integration plan. No production code has
+changed. `Production` is the current Grimoria UI and engine; `Prototype` is
+`design/arena/candidate-3`. Status: **P** present, **~** partial or different,
+**M** missing. The final column names the plan slice that closes the gap.
+
+## Shell, navigation, home, global preferences
+
+| Capability / control | Production evidence | Prototype | Integration requirement / slice |
+|---|---|---|---|
+| Four primary sections, contextual tabs, real routes, back/deep links | `src/ui/navigation.ts:41-88`, `src/ui/shell.tsx:71-134`, `src/ui/components/arcane/app-bar.tsx:61-138` | ~ three persisted rooms, no routes (`app.js:1719-1762,3779-3788`) | Keep routes as source of truth; map Partitura rooms to routes; ADR for Partitura nav; PR-4 |
+| Home: continue game, phase/status, script shelf, first-night preview, version | `src/ui/screens/home.tsx:118-535` | M no home | Partitura Home in PR-4; preserve all existing home links/capabilities |
+| Language switch RU/AZ/EN and localized role catalog/UI | `src/ui/components/language-switch.tsx:19-44`, `src/ui/i18n/strings.ts:1-60`, `src/ui/i18n/translate.ts:290-435` | M Russian-only; hardcoded `app.js` and `catalog.js` | Every Partitura string/aria/title via catalogs; PR-4 + per-screen slices; final gate PR-14 |
+| Changelog and version history | `src/ui/screens/changelog.tsx:1-123` | M | Preserve route; Partitura presentation in PR-14 (classic fallback until then) |
+| Teaching demo `/demo` | `src/entry/main.ts:41-44`, `src/entry/screens/demo.ts:323` | M | Preserve route/capability; Partitura frame in PR-14 |
+| Contextual preferences: last tabs, sheet filters, guided mode, step draft | `src/ui/navigation.ts:41-88`, `src/ui/screens/sheet.tsx:132-187`, `src/ui/screens/table/step-draft.ts:1-42` | M; prototype uses `game.room` and `partitura.*` | Use `PreferenceStore` (`pg.*`), no `partitura.*`; guided/timer in PR-13; nav in PR-4 |
+| Help/rules walkthrough and legend | `src/entry/screens/help.ts:1-94` | ~ 8 bullets only | Merge into Dictionary/Help using production help keys; PR-5 |
+| Offline PWA and service-worker update flow | `src/entry/offline.ts:1-163`, `index.html:18` | M static prototype | Preserve existing production update/storage banners in Partitura shell; PR-4/14 |
+| Feature flag / rollback | none today; `PreferenceStore` at `src/application/ports/index.ts:23-27` | none | `pg.ui.partitura` preference + lazy shell + route allowlist; mandatory localized switch with read-back + rollback rehearsal before default flip; PR-1/14/15 |
+
+## Setup: script, bag, seats, secrets
+
+| Capability / control | Production evidence | Prototype | Integration requirement / slice |
+|---|---|---|---|
+| Seven bundled scenarios and custom script selection | `src/ui/screens/bag.tsx:2820-3038`, `src/core/model/scripts.ts` | ~ seven scripts; stale `SCENARIO` after reload (`app.js:1867-1873,3356-3389,155,562`) | Use production script model and `bagUpdate`; fix stale script by deriving from state; PR-6 |
+| Custom script import: file, URL, clipboard/text; parser, manual-only, mixed, jinx reporting | `src/ui/screens/bag.tsx:2820-3038`, `src/core/model/script-definition.ts`, `docs/official/jinxes.json` | ~ file/paste only; no URL/jinx/status (`app.js:3041-3119`) | Port production parser and compatibility/jinx status; PR-6 |
+| Count 5–15, legal composition, modifiers, presets/suggestions, random bag | `src/ui/screens/bag.tsx:2320-2700`, `1580-1980`, `src/core/model/rules.ts` | ~ first preset only; Godfather/Balloonist not modeled (`app.js:412-430`) | Bind to production `bagUpdate`/presets/rules; PR-6 |
+| Full 92-character picker, search, replace role, duplicate guard | `src/ui/screens/bag.tsx:2320-2700`, `src/ui/ports.ts:225-228` | P for TB slice; inline table overrides canonical names (`app.js:22-45,90-111`) | Use `ports.roles` and production catalog only; remove inline `ROLES`; PR-6 |
+| Reroll/swap role, pool editing, repair, clear bag, bag undo | `src/ui/screens/bag.tsx:2320-2700,2380-2395` | ~ replace only; no reroll/swap/pool/repair/clear | Port production bag tools; PR-6 |
+| Saved named bags/pools, library export/import | `src/ui/screens/bag.tsx:3050-3184`, `src/infrastructure/library/bag-library.ts` | M | Add library UI over existing `ports.library`; PR-6 |
+| Player names, seat order, drag/shuffle, role visibility, load saved order | `src/ui/screens/seat.tsx:350-560`, `src/ui/screens/bag.tsx`; names only via `claimSeat` after deal (`src/core/engine/setup.ts:627-650`) | ~ up/down; pre-deal name editing with no production command (`app.js:1854,1938-1945`) | Preserve production bag/order/claim flow; no setup name mutation command unless separately approved; PR-6/7 |
+| Bluffs, red herring, Drunk mask, special setup tokens (Lunatic, Bounty Hunter, Marionette, Evil Twin, etc.) | `src/ui/screens/secrets.tsx:280-760`, `src/ui/screens/bag.tsx:1580-1980` | ~ WW/Chef/Empath/red herring/Drunk only; always 3 bluffs (`app.js:1952-2045`) | Bind to production `setupErrors`/`secretsErrors`; bluffs 0 at 5–6 players; special tokens; PR-7 |
+| First-night info: Washerwoman, Librarian, Investigator, zero, `forDrunk` | `src/core/engine/setup.ts:343-374`, `src/core/commands/contracts.ts:111-165` | ~ WW only; Chef/Empath computed locally (`app.js:360-410`) | Use product `setSetupInfo` path (zero/forDrunk semantics); internal `setSetupInfoZero` is not a UI action; Chef/Empath computed at wake; PR-7 |
+| Secrets obligations/checklist/reminders, setup validation, start gating | `src/ui/screens/secrets.tsx:280-760`, `src/core/engine/setup.ts:33-379`; engine-internal `autoSecrets` is not a UI action | ~ no checklist/reminders; local setup validation (`app.js:432-494`) | Port checklist/reminders and surface engine `setupErrors`/`secretsErrors`; use product setup commands; PR-7 |
+| Fabled selection | `src/ui/screens/bag.tsx:457-480`, `src/core/engine/setup-commands.ts:538-553` | P basic add; all 14 shown alike (`app.js:1825-1848`) | Bind to `bagUpdate.fabled`; expose real support of sentinel/revolutionary vs manual markers; PR-7 |
+| Travellers: add (night/day), alignment, exile (day only), once-per-day/survive/fail | `src/ui/screens/table/dialogs.tsx:668-843`, commands `addTraveller`/`exileTraveller` | ~ core present, but allows add in setup and local mutation (`app.js:3121-3189`) | Use commands; add only night/day, exile day-only; never setup; preserve win/threshold semantics; PR-13 |
+| Deal/start flow: `deal` and `seat` phases, `dealGame`, `claimSeat`, `startNight` | `src/core/engine/setup.ts:448-625`, `src/core/engine/setup-commands.ts:41-75` | ~ jumps directly to night; local validation (`app.js:1232-1250`) | Handle all production phases; `dealGame`→`claimSeat` (Names `/player`)→`startNight`; no direct `startGame`; PR-7/9 |
+| Reset/new-game semantics | `newGame` command (`src/core/engine/setup-commands.ts:885-899`) | ~ preserves script/names/Fabled (`app.js:724-770`) | Use `newGame`/`bagUpdate resetRoster`; confirm destructive change; PR-7 |
+| Setup validation and destructive-edit confirmation | `src/core/engine/setup.ts:33-379`, `src/ui/screens/bag.tsx:455,578,702,990,2373` | ~ subset validation (`app.js:432-494`) | Engine validation only; show localized reasons; PR-6/7 |
+
+## Table, night, day, Storyteller controls
+
+| Capability / control | Production evidence | Prototype | Integration requirement / slice |
+|---|---|---|---|
+| Seat ring, role/team/status badges, dead/seated state, dawn report, nomination/vote/threshold hub | `src/ui/screens/table/ring.tsx:50-506` | ~ ring/cue, no dawn report or production hub | Use `tableProjection`/`seatProjection`; PR-11/12 |
+| Dock: phase, timer, undo/redo, roster, menu, next wake, effects, blockers, consequences, warnings, manual-script warning | `src/ui/screens/table/dock.tsx:42-646` | ~ topbar undo/redo/menu, no dock/effects/blockers/timer | Rebuild dock from production projections; single action surface; PR-11-13 |
+| Night queue: current step, skip, reset step, complete, no invented manual “mark done” | `src/core/engine/night.ts:912-954,2175-2274`, `src/ui/screens/table/cards.tsx:239-720` | ~ demo queue; generic manual fallback; `advanceStep` local (`app.js:513-580,1271-1308`) | Render production queue; use `completeNightStep`/`skipStep`; no generic manual completion; PR-10/11 |
+| Target/pair selection, legal dead targets, self restrictions, target bounds, Po/no-one | `src/ui/screens/table/cards.tsx:239-720`, `dialogs.tsx:395-562` | ~ TB subset; dead targets allowed; no no-one/reset/bounds | Bind to `stepContext`/preview/`completeNightStep`; PR-11 |
+| False information (WW/Chef/Empath/FT/UT/RK/Drunk/Vortox, etc.) | `src/core/engine/information.ts`, `host-choice.ts`, `src/ui/screens/table/cards.tsx:648-740` | ~ subset; Drunk only automated info masks; Ravenkeeper skipped (`app.js:517-559,902-925,1252-1268`) | Prompt on `requires-storyteller-choice`; show only engine options; never prefill; PR-11 |
+| Spy/Recluse registration | `src/core/engine/host-choice.ts:340-402`, `information-facts.ts:31-108` | ~ poisoned registrations conflict with engine; broad values (`app.js:818-875`) | Use `registrations` and day flags; no registration for impaired registrant; PR-11/12 |
+| Mayor redirect and attack-source decisions | `src/core/engine/death.ts:394-470`, `cards.tsx:960-1260` | ~ only Imp; wrong `none` semantics (`app.js:1011-1032,2307-2312`) | Use `redirectId: "none"` = Mayor dies; all attack sources; PR-11 |
+| Demon succession, Scarlet Woman, automatic single-Minion heir, explicit heir follow-up | `src/core/engine/death.ts:306-352,652-675`, `src/ui/screens/table/cards.tsx:159-230` | ~ partial local logic (`app.js:960-1045,1433-1490`) | Use engine `followUp` + `chooseDemonHeir`; PR-11/12 |
+| BMR/SnV outcomes: Tinker, Sailor/Innkeeper, Shabaloth, Po, Pukka, Godfather, Evil Twin, Vortox, etc. | `src/core/engine/commands.ts`, `src/ui/screens/table/cards.tsx:960-1260` | M as automation; manual steps only | Port production outcome forms; normal outcomes via `completeNightStep`/production flow; reuse existing Shabaloth grandmother-return helper (`recordBmrOutcome`) unchanged; no new direct internal calls; PR-11/12/13 |
+| Day loop: execute recorded result, no-execution option, end day | `src/core/engine/day.ts`, `cards.tsx:1300-1370`, `dialogs.tsx:845-940`, `docs/audits/verification-gates/command-scope.json` | ~ binary nomination/vote ledger; local stage machine (`app.js:1367-1507`) | Follow shipped product decision: nominations/votes stay in person; app records `setVoteCount`/`setDeadVoteUsed` notes and result via `executeByDecision`, then `endDay`; no general ledger without separate ADR/command-scope update; PR-12 |
+| Vote notes: per-player count, dead-vote token restore, day-help forms, Butler/Virgin | `src/ui/screens/table/dialogs.tsx:845-940`, `helpers.ts:536-670`, `cards.tsx:1591-1678` | ~ yes/no toggle only; no manual count/dead-vote restore (`app.js:1408-1432`) | Use `setVoteCount`/`setDeadVoteUsed` and production day-help commands; no per-vote toggle command; PR-12 |
+| Virgin nomination trigger and day role forms: Slayer, Artist, Fisherman, Alsaahir, Amnesiac hint, Savant, Gossip, Goblin, Juggler, Moonchild, Klutz, Sweetheart, Mastermind | `src/ui/screens/table/helpers.ts:536-670`, `cards.tsx:1591-1678,1970-2660` | M; role text only | Port production day-help forms/commands; Amnesiac is a hint panel with no dispatch; day Sweetheart reuses existing `completeStep` action path; Mastermind is engine-owned; PR-12 |
+| Host actions: madness review, abnormal ability mark, Tinker day death, manual winner | `cards.tsx:1591-1678`, `helpers.ts:616-670`, command `setWinner` | ~ manual winner only (`app.js:3238-3253`) | Port host actions; `setWinner` only for host declaration; PR-12 |
+| Win conditions and review: engine-owned Demon dead, two alive, Saint, Mayor, Mastermind, Evil Twin, Vortox, Klutz, etc. | `src/core/engine/death.ts:588-760`, `cards.tsx:2850-2947` | ~ local subset (`app.js:1433-1490,3238-3253`) | Remove local win logic; render `state.winner`/review; PR-12 |
+| Corrections: alive, role, twin, shown, reminder, effect, clear-winner, recover claim | `src/ui/screens/table/dialogs.tsx:1355-1643`, command `manualCorrection` | ~ role/alive only (`app.js:3201-3235`) | Separate `manualCorrection` commands with reason; PR-12/13 |
+| Full game log with filters/grouping/timestamps | `src/ui/screens/table/log.tsx:1-171`, `event-log.tsx` | ~ basic modal/preview, 220 cap | Use production log/event projection; PR-13 |
+| Generic Storyteller reveal tool: placard, alignment, role, recipient | `src/ui/screens/table/reveal.tsx:321-547` | M | Port reveal picker/cards using `PrivateReveal`; PR-12/13 |
+| In-table rules/role sheet | `src/ui/screens/table/cards.tsx:342,562,574`, `rule-sheet.tsx` | M | Add role/rule sheet entry; PR-13 |
+| Per-step drafts and recovery (`pg.stepDraft`) | `src/ui/screens/table/step-draft.ts:1-172` | ~ transient `ui.sel`, no recovery | Reuse production drafts; PR-10/11 |
+| Timer and guided mode | `src/ui/screens/table/frame.tsx:227-239`, `table/index.tsx:54-55,477-482` | M; unused `TIMER_KEY` | Add timer and `pg.guided` preference; PR-13 |
+
+## Handoff and privacy
+
+| Capability / control | Production evidence | Prototype | Integration requirement / slice |
+|---|---|---|---|
+| `/player` public seat picker, name claim, side choice, role card | `src/ui/screens/player.tsx:1-377`, `player-projection.ts:13-150` | M; host-driven handoff only | Partitura public screen over canonical projection/claim; PR-9 |
+| Host-triggered table handoff: cover→reveal→conceal→return, frozen context, auto-hide | `table/index.tsx:112-175,265-283,330-370`, `parts.tsx:35-70`, `infrastructure/routing/history-router.ts:15-160` | ~ prototype persists `{playerId,reveal,stage}`; no visibility/back guards (`app.js:209-232,1550-1697`) | Rebuild on production guards/projections; no card/reveal in storage; PR-9/11 |
+| Shown-role masks: Drunk, Lunatic, Marionette, Goon, Bounty Hunter, borrowed roles | `cardRoleId`/`stepCardRoleId` (`helpers.ts:400-465`), `player-projection.ts:39-66`, `reveal.ts` | ~ Drunk mask only (`app.js:3593-3598`) | Use `cardRoleId`/`shownAlignment`/`PrivateReveal`; never raw role; PR-9/11 |
+| Public projections and isolation | `publicGameView` (`core/model/state.ts:457-493`), `publicSeats` (`seat-projection.ts:15-30`), `PlayerScreen`; global banners `index.html:13-24` | ~ replaces `#app` only; `body.is-public` CSS; raw game reads (`app.js:1645-1685`) | Use `PlayerHandoffPort`/`projectSeats` mounted outside host provider; whitelisted public summary without `winner.reason`; unmount host and suppress body-level global banners; PR-2/9/11 |
+| Setup handoff from player card | not supported; `beginTableHandoff` accepts only `/table` (`history-router.ts:34`) | P prototype-only | Defer; requires explicit guard/privacy decision; not in initial parity |
+| Reload/back/bfcache/visibility guards and failed storage | `history-router.ts:15-160`, `entry/page-restore.ts`, `player.tsx:60-129`, browser privacy cases | ~ missing guards; failed stage write only warns (`app.js:209-227,3476-3482`) | Test two guards separately: `/player` `pg.handoff.active`/`hold` buffering and in-place `pg.table-handoff.active`/`beginTableHandoff` fail-closed only `/table`; PR-9/11 |
+| Private player notebook `/intel` | `src/ui/screens/intel/index.tsx:1-491`, `intel/setup.tsx:1-145`, `editor.tsx:1-180`, `dossier.tsx:1-188`; `pg.intel.tb.v1`; roster setup, self seat/token, rounds/entries/claims/guesses, dossier, poison candidates, recovery | M; prototype notes are not intel | Preserve `/intel` as separate minimal privacy surface with all notebook capabilities; Partitura frame later without host subscription; PR-8/14 |
+
+## Notes, reference, help
+
+| Capability / control | Production evidence | Prototype | Integration requirement / slice |
+|---|---|---|---|
+| Storyteller game notes (`state.notes`, `setNotes`, export, reset clears) | `src/core/engine/setup-commands.ts:873-877`, `src/ui/notes-draft.ts`, `table/frame.tsx:20-121` | ~ separate `partitura.notes.v1` per-note CRUD survives reset (`app.js:654-662,2674-2793`) | Map Суфлёр to production `state.notes` + `NotesDraft` at `/notes`; add `/notes` to `screenFromPath`/resolver/`needsRestoredHandoff`; PR-8; no `partitura.notes.v1` |
+| Per-note observations/suspicion/player links (candidate-only UX) | no equivalent; production intel is separate | P candidate-only | Do not invent storage; optional later product feature/ADR; PR-8 note |
+| Dictionary role sheet: scenario tabs, traveller toggle, composition, night order, tips | `src/ui/screens/sheet.tsx:200-500`, `sheet-scenarios.ts`, `sheet-tips/` | ~ Dictionary partial; no composition/tips/travellers toggle | Port production sheet data into Dictionary; PR-5 |
+| Reference search/filter/detail: rules, facts, reminders, registrations, support counts, jinx links | `src/ui/screens/reference/index.tsx:360-781`, `reference/data.ts:31-37`, `reference/filter.ts` | ~ catalog ability/rank/art; inline RU names override canonical; EN search broken for merged roles (`app.js:22-45,2796-2918`) | Use production catalog + reference datasets and localized search; PR-5 |
+| Help/legend | `src/entry/screens/help.ts` | ~ 8 bullets | Production help content in Dictionary/Help; PR-5 |
+
+## Persistence, export, recovery, history
+
+| Capability / control | Production evidence | Prototype | Integration requirement / slice |
+|---|---|---|---|
+| Canonical save `pg.game.v4`, revisions, journal, fingerprints, replay | `src/core/model/state.ts:81-84`, `src/application/store/create-game-store.ts:47-104,697-887` | ~ `partitura.game.v1`, snapshot history, no journal (`app.js:265-300,582-722`) | Discard prototype storage; render/drive production store only; PR-1 onward |
+| Existing save compatibility: v2/v3 migration, corrupt backup, pending backup protection, quota rollback | `create-game-store.ts:242-520`, `local-game-storage.ts:6-70` | ~ simpler backup/corrupt (`app.js:631-678`) | No schema change; surface existing status; PR-1/4 tests |
+| Export `pocket-grimoire` v4 with secret warning/download/copy | `table/dialogs.tsx:1645-1715`, `core/model/state.ts:1658-1675` | ~ `grimoria-partitura` v1 download only (`app.js:3273-3311`) | Use `store.exportGame`; add copy/warning; PR-13 |
+| Import with validation, journal integrity, duplicate recovery | `table/dialogs.tsx:1716-1845`, `duplicate-recovery.ts:16-38` | ~ weak local validation (`app.js:3312-3330`) | Use `store.importGame` and duplicate recovery; PR-13 |
+| Step-draft recovery and cross-tab adoption | `table/step-draft.ts`, `create-game-store.ts:186-205,647-672` | M | Reuse production drafts/store watch; PR-10/11 |
+| Undo/redo from journal, blocked reason, persistence | `entry/store.ts:76-101`, `create-game-store.ts:783-878` | ~ 40 snapshots in `partitura.history.v1` (`app.js:647-723`) | Use `ports.history`; no snapshot stack; PR-10 onward |
+| Toolbar/topbar undo/redo controls and state | `table/dock.tsx:231-266`, `bag.tsx:2373-2377`, `seat.tsx:515-520` | P functional but wrong source | Production history adapter; PR-4/10 |
+
+## Infrastructure and quality gates
+
+| Capability / control | Production evidence | Prototype | Integration requirement / slice |
+|---|---|---|---|
+| Feature flag/default-off rollback + opt-out | no flag; preferences separate | none | `pg.ui.partitura` + lazy shell + route allowlist; PR-1; localized switch read-back in PR-14; default-on flip with explicit classic opt-out in PR-15; opt-out retained through PR-16; removal only after PR-17 owner gate |
+| Production-build runtime smoke | no harness today; browser/scenario scripts build with `vite build --mode test` | none | PR-1 adds minimal non-test-entry production-build smoke harness; PR-14 extends it to full parity surfaces; PR-15/16 verify default and opt-out paths |
+| Accessibility: one main, skip link, headings, live regions, focus, reduced motion, contrast, 44px | `index.html:25`, `css/app.css:322-354`, `table/dock.tsx:212`, gaps noted in A11y research | ~ good candidate but clipped/secondary; hardcoded RU; `role=status` duplication; no roving ring | Fix shell semantic model in PR-4; per-screen a11y gates; global contrast/focus audit PR-14 |
+| Responsive: 320/390/768/960/1120/1280, safe areas, single action surface | production ad-hoc breakpoints; `TableDock` always visible | ~ clean 560/960/1120/1280; fixed actions assume dock; two action surfaces if combined | Partitura shell owns layout; remove `TableDock` duplication; PR-4/11/14 |
+| Localization parity RU/EN/AZ for all strings/aria/titles/search/dates | `strings.test.ts`, `role-catalog.test.ts`, `reference-data.test.ts`, `tips-data.test.ts`, scenarios | M; 827 Cyrillic literals; inline data | Add `partitura.*` keys in all three; per-screen tests; PR-14 final gate |
+| Regression gates: unit/store/engine, browser, scenarios, acceptance, mutation | `package.json:11-32`, `scripts/verify...`, CI workflows | external arena audit only, not in repo pipeline | Add focused Partitura browser cases; classic suites with flag off + Partitura parity cases with flag on; PR-1 production smoke + PR-14 extended smoke; PR-15/16/17 separate owner gates |
+
+## Prototype defects and overclaims to discard, not port
+
+These are measured against the current `app.js` and are superseded by production
+engine/UI behavior:
+
+- Ravenkeeper step is queued on Imp kill but a dead actor is skipped by
+  `normalizeNightSkips` (`app.js:1037-1042,1252-1268,1298-1306`).
+- `SCENARIO` stays Trouble Brewing after reloading a non-TB/custom save
+  (`app.js:155,562,3779-3788`).
+- BMR composition ignores Godfather/Balloonist choices
+  (`app.js:412-430`).
+- Catalog-merged roles use role id as English name, breaking EN search
+  (`app.js:90-111,2812`).
+- Drunk mask only drives automated info masks; manual/no-night masks get no
+  false-information step (`app.js:517-559,920-926`).
+- Handoff persists card payload/stage in `localStorage`, uses raw role except
+  Drunk, and lacks visibility/back/session guards (`app.js:209-232,1550-1697,3593-3598`).
+- Notes are a separate local CRUD store that survives reset and does not
+  follow production `state.notes`/export semantics (`app.js:654-662,2674-2793`).
+- Day votes, winners, Mastermind, Scarlet Woman, Mayor, registration and
+  setup validation are computed locally (`app.js:432-580,884-1507,3238-3273`).
+
+## Owner-approved decisions and remaining gates
+
+Approved by the owner:
+
+1. **Notes destination.** Partitura Суфлёр uses production `state.notes` +
+   `NotesDraft`; `/intel` remains an independent private notebook. Do not
+   port the prototype per-note localStorage model.
+2. **Navigation and `/notes`.** The new navigation ADR is approved; preserve
+   existing routes/deep links. `/notes` is added to shell/Partitura resolver,
+   `screenFromPath` and `needsRestoredHandoff`; `/player` Names stays
+   available during `deal`/`seat`.
+3. **Day path.** Production day path is preserved: nominations/votes stay in
+   person; app records `setVoteCount`/`setDeadVoteUsed` notes and
+   `executeByDecision` result plus day-help commands. No new vote ledger.
+4. **Setup naming/handoff.** Production `deal`/`seat`/`claimSeat` naming via
+   `/player` Names is preserved; PR-7 depends on PR-9; setup handoff deferred.
+5. **Features and routes.** Every existing function and control remains
+   available in the new interface; `/demo`, `/changelog`, `/intel` remain
+   reachable during opt-in and receive Partitura frames before default flip.
+6. **Privacy.** Hidden information must never reach public screens under the
+   plan's threat model; at-rest DevTools secrecy is explicitly out of scope
+   unless a separate storage ADR approves it.
+7. **Smoke harness.** PR-1 includes the minimal non-test-entry production-build
+   smoke harness; PR-14 extends it.
+8. **Rollout gates.** Default flip (PR-15), observation period (PR-16) and
+   legacy removal (PR-17) are separate owner gates. Classic UI is not deleted
+   before observation completes; explicit user opt-out stays after default flip.
+
+Remaining gates: owner acceptance of PR-15 default flip, PR-16 observation
+completion and PR-17 legacy removal; if at-rest secrecy is required, a separate
+storage/threat-model ADR precedes privacy-sensitive slices.
+
+## Implementation evidence
+
+### PR-1 (#1057): feature flag contract and production-build smoke harness
+
+- `src/ui/ui-variant.ts`: UI-only `pg.ui.partitura` preference, empty allowlist,
+  pure `resolveUiVariant`; invalid/absent preference resolves `classic`.
+- `src/ui/ui-variant.test.ts`: 3 tests pass for allowlisted/denied routes,
+  invalid preferences and empty production allowlist.
+- `scripts/production-smoke.ts` + `npm run smoke:production`: normal Vite build
+  without `--mode test`, no `test-entry.js`, real Chromium boot at `/pocket/`
+  with flag off; PASS with no page/console/network errors and no `partitura.*`
+  storage.
+- `npm run completion` PASS (2826 node tests / 134 browser cases manifest, 207
+  rules, 92 matrix roles); `npm test` PASS (2543 tests); `npm run typecheck`
+  PASS; targeted `oxlint` PASS; baseline captured in
+  `docs/plans/partitura-baseline.md` at `d5f9f04ad5f8e743af963627b276f9ef2ca652c0`.
+- No engine/state/rules/persistence changes; lazy shell seam remains PR-4 as
+  planned.

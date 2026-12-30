@@ -1,0 +1,346 @@
+#!/usr/bin/env node
+// Minimal production-build smoke: normal Vite output, no test-entry module,
+// real Chromium boot through CDP. CI and local release checks run this file.
+import { execFile, spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
+import { existsSync } from "node:fs";
+import { mkdtemp, readdir, rm } from "node:fs/promises";
+import type { Server } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+import { setTimeout as delay } from "node:timers/promises";
+import {
+  isExternalRecord,
+  isNumber,
+  isString,
+  type ExternalRecord,
+} from "../src/core/model/external.ts";
+import { createDistServer } from "./serve-dist.ts";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const run = promisify(execFile);
+const BASE_PATH = "/pocket/";
+
+const CHROME_CANDIDATES = [
+  process.env.CHROME_PATH,
+  "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+].filter((value): value is string => Boolean(value));
+
+interface Cdp {
+  send(method: string, params?: ExternalRecord): Promise<ExternalRecord>;
+  on(method: string, listener: (params: ExternalRecord) => void): void;
+  close(): void;
+}
+
+async function connectCdp(webSocketUrl: string): Promise<Cdp> {
+  const ws = new WebSocket(webSocketUrl);
+  const opened = Promise.withResolvers<void>();
+  ws.addEventListener("open", () => opened.resolve(), { once: true });
+  ws.addEventListener("error", () => opened.reject(new Error("CDP websocket error")), {
+    once: true,
+  });
+  await opened.promise;
+
+  let sequence = 0;
+
+  const pending = new Map<
+    number,
+    { resolve: (value: ExternalRecord) => void; reject: (error: Error) => void }
+  >();
+
+  const listeners = new Map<string, Array<(params: ExternalRecord) => void>>();
+
+  ws.addEventListener("message", (event: MessageEvent) => {
+    const message: unknown = JSON.parse(String(event.data));
+
+    if (!isExternalRecord(message)) return;
+
+    const id = message.id;
+
+    if (isNumber(id) && pending.has(id)) {
+      const waiter = pending.get(id);
+
+      pending.delete(id);
+
+      if (isExternalRecord(message.error)) {
+        waiter?.reject(new Error(String(message.error.message ?? "CDP command failed")));
+      } else {
+        waiter?.resolve(isExternalRecord(message.result) ? message.result : {});
+      }
+
+      return;
+    }
+
+    if (!isString(message.method)) return;
+
+    const params = isExternalRecord(message.params) ? message.params : {};
+
+    for (const listener of listeners.get(message.method) ?? []) listener(params);
+  });
+
+  return {
+    send(method, params = {}) {
+      const command = Promise.withResolvers<ExternalRecord>();
+      const id = ++sequence;
+
+      pending.set(id, { resolve: command.resolve, reject: command.reject });
+      ws.send(JSON.stringify({ id, method, params }));
+
+      return command.promise;
+    },
+    on(method, listener) {
+      const current = listeners.get(method) ?? [];
+
+      current.push(listener);
+      listeners.set(method, current);
+    },
+    close() {
+      ws.close();
+    },
+  };
+}
+
+async function evaluate<T>(cdp: Cdp, expression: string): Promise<T> {
+  const response = await cdp.send("Runtime.evaluate", {
+    expression,
+    returnByValue: true,
+    awaitPromise: true,
+    userGesture: true,
+  });
+
+  if (response.exceptionDetails !== undefined) {
+    throw new Error(`Page evaluation failed: ${JSON.stringify(response.exceptionDetails)}`);
+  }
+
+  const result = response.result;
+
+  if (!isExternalRecord(result)) throw new Error("CDP evaluation returned no result");
+
+  // SAFETY: Runtime.evaluate with returnByValue returns the JSON value the
+  // caller's predicate validates; this boundary only forwards that value.
+  return result.value as T;
+}
+
+async function waitFor<T>(read: () => Promise<T>, predicate: (value: T) => boolean): Promise<T> {
+  const deadline = Date.now() + 10_000;
+
+  while (Date.now() < deadline) {
+    try {
+      const value = await read();
+
+      if (predicate(value)) return value;
+    } catch {
+      /* page is still loading */
+    }
+
+    await delay(50);
+  }
+
+  throw new Error("Timed out waiting for production page boot");
+}
+
+async function main(): Promise<void> {
+  const chrome = CHROME_CANDIDATES.find((candidate) => existsSync(candidate));
+
+  if (!chrome) throw new Error("No Chromium browser found; set CHROME_PATH");
+
+  const temp = await mkdtemp(join(tmpdir(), "pg-production-smoke-"));
+  const dist = join(temp, "dist");
+  const profile = join(temp, "profile");
+  let server: Server | null = null;
+  let browser: ChildProcess | null = null;
+  let cdp: Cdp | null = null;
+
+  try {
+    await run(
+      process.execPath,
+      [join(root, "node_modules/vite/bin/vite.js"), "build", "--outDir", dist],
+      { cwd: root, env: { ...process.env, BASE_PATH } },
+    );
+    await run(process.execPath, [join(root, "scripts/build-fallback.ts"), "--root", dist], {
+      cwd: root,
+      env: { ...process.env, BASE_PATH },
+    });
+    await run(
+      process.execPath,
+      [join(root, "scripts/build-offline.ts"), "--root", dist, "--out", join(dist, "sw.js")],
+      { cwd: root, env: { ...process.env, BASE_PATH } },
+    );
+
+    const files = await readdir(dist);
+
+    if (files.includes("test-entry.js")) {
+      throw new Error("Production build unexpectedly contains test-entry.js");
+    }
+
+    server = createDistServer({ root: dist, prefix: BASE_PATH });
+    const listening = Promise.withResolvers<void>();
+    server.once("error", listening.reject);
+    server.listen(0, "127.0.0.1", () => listening.resolve());
+    await listening.promise;
+
+    const address = server.address();
+
+    if (!address || isString(address)) throw new Error("Smoke server has no port");
+
+    const port = address.port;
+    const debugPort = 9400 + Math.floor(Math.random() * 100);
+    const errors: string[] = [];
+    const consoleErrors: string[] = [];
+    const failedRequests: string[] = [];
+    const badResponses: string[] = [];
+
+    browser = spawn(
+      chrome,
+      [
+        "--headless=new",
+        `--remote-debugging-port=${debugPort}`,
+        `--user-data-dir=${profile}`,
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--disable-extensions",
+        "--disable-background-networking",
+        "--disable-sync",
+        "--disable-gpu",
+        "--hide-scrollbars",
+        "--force-device-scale-factor=1",
+        "about:blank",
+      ],
+      { stdio: ["ignore", "ignore", "pipe"] },
+    );
+
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+      try {
+        const response = await fetch(`http://127.0.0.1:${debugPort}/json/version`);
+
+        if (response.ok) break;
+      } catch {
+        /* browser is still starting */
+      }
+
+      await delay(100);
+
+      if (attempt === 99) throw new Error("Chromium did not start");
+    }
+
+    const targetResponse = await fetch(`http://127.0.0.1:${debugPort}/json/new?about:blank`, {
+      method: "PUT",
+    });
+
+    if (!targetResponse.ok) throw new Error("Could not create a Chromium page target");
+
+    const target: unknown = await targetResponse.json();
+
+    if (!isExternalRecord(target) || !isString(target.webSocketDebuggerUrl)) {
+      throw new Error("Chromium page target has no websocket URL");
+    }
+
+    const client = await connectCdp(target.webSocketDebuggerUrl);
+
+    cdp = client;
+
+    client.on("Runtime.exceptionThrown", (params) => {
+      errors.push(JSON.stringify(params.exceptionDetails ?? params));
+    });
+    client.on("Runtime.consoleAPICalled", (params) => {
+      if (params.type !== "error") return;
+
+      const args = Array.isArray(params.args) ? params.args : [];
+
+      consoleErrors.push(
+        args
+          .map((arg) =>
+            isExternalRecord(arg) ? String(arg.value ?? arg.description ?? "") : String(arg),
+          )
+          .join(" "),
+      );
+    });
+    client.on("Network.loadingFailed", (params) => {
+      failedRequests.push(String(params.errorText ?? "loading failed"));
+    });
+    client.on("Network.responseReceived", (params) => {
+      const response = isExternalRecord(params.response) ? params.response : {};
+      const status = isNumber(response.status) ? response.status : 0;
+
+      if (status >= 400) badResponses.push(`${String(response.url ?? "")} (${status})`);
+    });
+    client.on("Log.entryAdded", (params) => {
+      const entry = isExternalRecord(params.entry) ? params.entry : {};
+
+      if (entry.level === "error") consoleErrors.push(String(entry.text ?? "page log error"));
+    });
+
+    await client.send("Runtime.enable");
+    await client.send("Page.enable");
+    await client.send("Network.enable");
+    await client.send("Log.enable");
+    await client.send("Emulation.setDeviceMetricsOverride", {
+      width: 390,
+      height: 844,
+      deviceScaleFactor: 1,
+      mobile: true,
+    });
+    await client.send("Page.navigate", { url: `http://127.0.0.1:${port}${BASE_PATH}` });
+
+    const smoke = await waitFor(
+      () =>
+        evaluate<{
+          ready: boolean;
+          hasScreen: boolean;
+          route: string | null;
+          textLength: number;
+          hasTestEntry: boolean;
+          partituraKeys: string[];
+          flag: string | null;
+        }>(
+          client,
+          `(() => {
+            const screen = document.querySelector("#screen");
+            return {
+              ready: document.readyState === "complete" && !!screen && screen.children.length > 0,
+              hasScreen: !!screen,
+              route: document.body.dataset.route ?? null,
+              textLength: (screen?.innerText ?? "").trim().length,
+              hasTestEntry: typeof window.PG_MODULES !== "undefined",
+              partituraKeys: Object.keys(localStorage).filter((key) => key.startsWith("partitura.")),
+              flag: localStorage.getItem("pg.ui.partitura"),
+            };
+          })()`,
+        ),
+      (value) => value.ready && value.textLength > 0,
+    );
+
+    if (!smoke.hasScreen || smoke.route !== "home" || smoke.hasTestEntry) {
+      throw new Error(`Unexpected production boot state: ${JSON.stringify(smoke)}`);
+    }
+
+    if (smoke.partituraKeys.length || smoke.flag !== null) {
+      throw new Error(`Flag leaked into storage: ${JSON.stringify(smoke)}`);
+    }
+
+    if (errors.length || consoleErrors.length || failedRequests.length || badResponses.length) {
+      throw new Error(
+        `Production page errors: ${JSON.stringify({ errors, consoleErrors, failedRequests, badResponses })}`,
+      );
+    }
+
+    console.log(
+      "PASS production smoke: normal build without test-entry boots /pocket/ classic shell; no page/console/network errors; no partitura storage",
+    );
+  } finally {
+    cdp?.close();
+    browser?.kill();
+    server?.close();
+    await rm(temp, { recursive: true, force: true });
+  }
+}
+
+await main();
