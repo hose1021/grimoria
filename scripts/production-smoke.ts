@@ -300,6 +300,7 @@ async function main(): Promise<void> {
           hasTestEntry: boolean;
           partituraKeys: string[];
           flag: string | null;
+          gameKey: string | null;
         }>(
           client,
           `(() => {
@@ -312,6 +313,7 @@ async function main(): Promise<void> {
               hasTestEntry: typeof window.PG_MODULES !== "undefined",
               partituraKeys: Object.keys(localStorage).filter((key) => key.startsWith("partitura.")),
               flag: localStorage.getItem("pg.ui.partitura"),
+              gameKey: localStorage.getItem("pg.game.v4"),
             };
           })()`,
         ),
@@ -322,8 +324,8 @@ async function main(): Promise<void> {
       throw new Error(`Unexpected production boot state: ${JSON.stringify(smoke)}`);
     }
 
-    if (smoke.partituraKeys.length || smoke.flag !== null) {
-      throw new Error(`Flag leaked into storage: ${JSON.stringify(smoke)}`);
+    if (smoke.partituraKeys.length || smoke.flag !== null || smoke.gameKey !== null) {
+      throw new Error(`Flag or game save leaked into storage: ${JSON.stringify(smoke)}`);
     }
 
     if (errors.length || consoleErrors.length || failedRequests.length || badResponses.length) {

@@ -403,6 +403,8 @@ flowchart LR
 
 Every PR keeps the flag off by default, preserves classic behavior, and adds
 focused tests. `PARTITURA_ROUTES` advances only when the exit gate is green.
+All Partitura integration PRs target the approved `v2` branch; `dev` and
+`main` are not PR bases for this stack.
 
 | PR | Scope | Depends | Exit gate (must be green) |
 |---|---|---|---|

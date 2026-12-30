@@ -35,6 +35,7 @@ tree.
 
 ## Integration branch rule
 
-Do not commit directly to `main` or `dev`. Work on feature branches/worktrees
-created from the baseline commit; keep untracked design/arena artifacts out of
-integration commits.
+Do not commit directly to `main`, `dev`, or `v2`. Work on feature
+branches/worktrees created from the baseline commit; all Partitura integration
+PRs target the long-lived `v2` branch, not `dev` or `main`. Keep untracked
+design/arena artifacts out of integration commits.
