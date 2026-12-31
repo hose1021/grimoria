@@ -2,6 +2,7 @@
 import { type FunctionComponent, lazy, useEffect } from "react";
 import { LegacyBridge } from "./legacy-bridge.tsx";
 import { type ShellPorts, useShellPorts } from "./ports.ts";
+import type { PlayerHandoffPort } from "./player-handoff-port.ts";
 import { parseReferenceRoute } from "./reference-route.ts";
 import { parseSheetRoute } from "./sheet-route.ts";
 import { useRoute } from "./router.ts";
@@ -91,9 +92,10 @@ function resolveKey(path: string, ports: ShellPorts): string {
 export interface ShellProps {
   ports: ShellPorts;
   route: RouteStore;
+  playerHandoff: PlayerHandoffPort;
 }
 
-export function Shell({ ports, route }: ShellProps) {
+export function Shell({ ports, route, playerHandoff }: ShellProps) {
   const snapshot = useRoute(route);
   const sheet = parseSheetRoute(snapshot.path);
   const reference = parseReferenceRoute(snapshot.path);
@@ -114,7 +116,7 @@ export function Shell({ ports, route }: ShellProps) {
 
   if (key === "/intel") return <IntelScreen key={key} />;
 
-  if (key === "/player") return <PlayerScreen key={key} />;
+  if (key === "/player") return <PlayerScreen key={key} port={playerHandoff} />;
 
   if (key === "/seat") return <SeatScreen key={key} />;
 

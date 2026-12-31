@@ -4,7 +4,7 @@ import {
   tableProjection,
 } from "../../../application/read-models/table.ts";
 import type { GameState } from "../../../core/model/types.ts";
-import { handoffSession } from "../player-projection.ts";
+import { handoffSession } from "../../../application/read-models/player-handoff.ts";
 import { cardRoleId, hostOnlyInformation, hostOnlyAcquiredSetup } from "./helpers.ts";
 
 export type PrivateOverlay = "player" | "info" | "grimoire" | "reveal" | "bluffs" | "barberPrompt";

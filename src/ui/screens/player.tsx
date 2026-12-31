@@ -1,23 +1,16 @@
 // The player handoff: the public seat picker, the private role card and one claim
 // command. The projection carries the shown role only - no real role, reminder,
 // effect, bluff or note - and the screen follows the store subscription.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { FormEvent } from "react";
 import { RoleCard } from "../components/arcane/role-card.tsx";
 import { Dialog, DialogClose } from "../components/dialog.tsx";
-import { scriptCharacterRole } from "../../core/model/scripts.ts";
-import { useShellPorts } from "../ports.ts";
-import { useGame } from "../store/use-game.ts";
 import {
-  handoffSession,
-  hasSideSeat,
-  projectSeats,
-  revealedSeat,
-  sideSeat,
   type HandoffSelection,
   type Seat,
   type SeatSide,
-} from "./player-projection.ts";
+} from "../../application/read-models/player-handoff.ts";
+import type { PlayerHandoffPort } from "../player-handoff-port.ts";
 
 // Preflight is on and the legacy stylesheets are gone, so every control is
 // Tailwind utilities plus the shared tokens. The `.player-*` class names stay
@@ -38,11 +31,10 @@ const SIDE_BUTTON: Record<SeatSide, string> = {
   evil: "border-side-evil bg-side-evil/15 text-side-evil hover:bg-side-evil/25",
 };
 
-export function PlayerScreen() {
-  const ports = useShellPorts();
-  const snapshot = useGame(ports.game);
-  const t = ports.strings.t;
-  const seats = useMemo(() => projectSeats(snapshot.state), [snapshot]);
+export function PlayerScreen({ port }: { port: PlayerHandoffPort }) {
+  const snapshot = useSyncExternalStore(port.subscribe, port.getSnapshot, port.getSnapshot);
+  const t = port.translate;
+  const seats = snapshot.seats;
 
   const [selection, setSelection] = useState<HandoffSelection | null>(null);
   const [name, setName] = useState("");
@@ -51,18 +43,13 @@ export function PlayerScreen() {
 
   const hide = useCallback(() => setSelection(null), []);
 
-  const session = handoffSession(snapshot.state);
-  const seat = revealedSeat(seats, session, selection);
+  const session = snapshot.session;
+  const seat = port.recheck(selection);
+  const card = seat?.shownRoleId ? port.cardFor(seat.shownRoleId) : null;
 
   if (selection && !seat) setSelection(null);
 
-  const role = seat?.shownRoleId
-    ? (ports.roles.byId(seat.shownRoleId) ??
-      scriptCharacterRole(snapshot.state.script, seat.shownRoleId))
-    : null;
-
-  const roleImage = ports.roles.image(role);
-  const showing = seat !== null && role !== null;
+  const showing = seat !== null && card !== null;
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -104,8 +91,7 @@ export function PlayerScreen() {
 
   const claim = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const latest = ports.game.getSnapshot().state;
-    const current = revealedSeat(projectSeats(latest), handoffSession(latest), selection);
+    const current = port.recheck(selection);
 
     if (!current) {
       hide();
@@ -122,7 +108,7 @@ export function PlayerScreen() {
       return;
     }
 
-    const result = ports.commands.claimSeat(current.id, typed);
+    const result = port.claim(current.id, typed);
 
     if (result.status === "allowed") {
       hide();
@@ -134,7 +120,7 @@ export function PlayerScreen() {
   };
 
   const chooseSide = (side: SeatSide) => {
-    const target = sideSeat(snapshot.state, side);
+    const target = port.sideSeat(side);
 
     if (target) reveal(target);
   };
@@ -167,7 +153,7 @@ export function PlayerScreen() {
                 className={ACCENT}
                 type="button"
                 data-act="back-confirm"
-                onClick={() => ports.router.go("/table")}
+                onClick={() => port.returnToTable()}
               >
                 {t("backToTableConfirm")}
               </button>
@@ -199,7 +185,7 @@ export function PlayerScreen() {
             </p>
             <a
               className={`player-setup-link ${ACCENT} self-start no-underline`}
-              href={ports.router.path("bag")}
+              href={port.setupPath()}
             >
               {t("setup")}
             </a>
@@ -209,27 +195,27 @@ export function PlayerScreen() {
     );
   }
 
-  if (seat && role) {
+  if (seat && card) {
     return (
       <>
         {header}
         <section className="player-view mx-auto flex min-h-[calc(100dvh-56px)] w-[min(430px,100%)] flex-col justify-center gap-4 px-4.5 pt-2.5 pb-[calc(28px+env(safe-area-inset-bottom))] max-[560px]:px-3.5 short:gap-3 player-view--role">
           <div className="player-card grid gap-2.5">
-            <h1 className="player-role-name sr-only">{role.name}</h1>
+            <h1 className="player-role-name sr-only">{card.name}</h1>
             <p className="player-card-seat m-0 text-center text-[11px] font-semibold uppercase tracking-[.08em] text-brass">
               {t("seatNumber", { seat: seat.seat })}
             </p>
             <RoleCard
               className="animate-[player-reveal_.22s_ease-out_both] motion-reduce:animate-none"
               role={{
-                name: role.name,
+                name: card.name,
                 teamLabel:
-                  seat.shownAlignment && role.id !== "goon"
-                    ? `${ports.strings.teamText(role.team)} · ${ports.strings.teamText(seat.shownAlignment)}`
-                    : ports.strings.teamText(seat.shownAlignment ?? role.team),
-                ability: role.ability ?? "",
+                  seat.shownAlignment && card.id !== "goon"
+                    ? `${port.teamText(card.team)} · ${port.teamText(seat.shownAlignment)}`
+                    : port.teamText(seat.shownAlignment ?? card.team),
+                ability: card.ability,
               }}
-              image={roleImage}
+              image={card.image}
             />
             <p className="player-note m-0 text-center text-[10.5px] text-muted">
               {t("playerWarning")}
@@ -263,10 +249,8 @@ export function PlayerScreen() {
   }
 
   const open = seats.filter((entry) => !entry.claimed && entry.shownRoleId).length;
-  const claimedCount = seats.filter((entry) => entry.claimed).length;
 
-  const canChooseSide =
-    snapshot.state.phase === "deal" && snapshot.state.setup.count > 8 && claimedCount < 2;
+  const canChooseSide = snapshot.canChooseSide;
 
   return (
     <>
@@ -344,7 +328,7 @@ export function PlayerScreen() {
                     className={`min-h-11 rounded-sm border px-3 py-2 text-[13px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${SIDE_BUTTON[side]}`}
                     type="button"
                     data-side-choice={side}
-                    disabled={!hasSideSeat(snapshot.state, side)}
+                    disabled={!port.hasSideSeat(side)}
                     onClick={() => chooseSide(side)}
                   >
                     {side === "good" ? t("ui.goodSide") : t("ui.evilSide")}
@@ -364,7 +348,7 @@ export function PlayerScreen() {
               className={`${ACCENT} mt-3`}
               type="button"
               data-act="to-seat"
-              onClick={() => ports.router.go("/seat")}
+              onClick={() => port.goToSeats()}
             >
               {t("goSeats")}
             </button>

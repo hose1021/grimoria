@@ -24,6 +24,26 @@ test("the layered source graph has no forbidden import edge", async () => {
   assert.deepEqual(await checkDirectory(), []);
 });
 
+test("the player screen receives only the handoff port, never host ports or raw state", () => {
+  const file = readFileSync(join(ROOT, "src", "ui", "screens", "player.tsx"), "utf8");
+  const specifiers = extractSpecifiers(file).map((entry) => entry.specifier ?? "");
+
+  assert.equal(
+    specifiers.some((specifier) => specifier.includes("ports.ts")),
+    false,
+  );
+  assert.equal(
+    specifiers.some((specifier) => specifier.includes("use-game")),
+    false,
+  );
+  assert.equal(
+    specifiers.some((specifier) => specifier.includes("/core/")),
+    false,
+  );
+  assert.doesNotMatch(file, /\b(useShellPorts|useGame|GameSnapshot|GameState|ShellPorts)\b/);
+  assert.match(file, /PlayerHandoffPort/);
+});
+
 test("the UI reads engine facts through ports and read models, not engine code", () => {
   const files = walk(join(ROOT, "src", "ui"));
   const violations: string[] = [];

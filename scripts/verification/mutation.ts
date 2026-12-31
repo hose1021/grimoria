@@ -69,7 +69,7 @@ const probes = [
   },
   {
     name: "player projection leak",
-    file: "src/ui/screens/player-projection.ts",
+    file: "src/application/read-models/player-handoff.ts",
     from: "shownRoleId: player?.shownRoleId ?? null,",
     to: "shownRoleId: player?.shownRoleId ?? null, roleId: (player as { roleId?: string } | undefined)?.roleId ?? null,",
     test: "src/ui/screens/player-projection.test.ts",

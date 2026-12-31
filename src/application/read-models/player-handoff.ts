@@ -4,7 +4,8 @@
 // game. Goon r3286 §How to Run: when the Goon's alignment changes, wake them and
 // give a thumbs-up or thumbs-down indicating the new alignment. The Lunatic and every other masked role keep their mask.
 import { scriptRoleTeam } from "../../core/model/scripts.ts";
-import type { Script } from "../../core/model/types.ts";
+import { publicGameView } from "../../core/model/state.ts";
+import type { Alignment, GameState, Script } from "../../core/model/types.ts";
 
 export type ShownAlignment = "good" | "evil";
 
@@ -35,6 +36,24 @@ export interface SeatSource {
       }
     | undefined
   >;
+}
+
+export interface PublicGameSummary {
+  phase: GameState["phase"];
+  day: number;
+  night: number;
+  living: number;
+  total: number;
+  deaths: string[];
+  winner: { team: Alignment } | null;
+}
+
+export interface PlayerHandoffSnapshot {
+  readonly session: string;
+  readonly seats: readonly Seat[];
+  readonly summary: PublicGameSummary;
+  readonly hasRoles: boolean;
+  readonly canChooseSide: boolean;
 }
 
 function shownAlignmentOf(
@@ -78,6 +97,33 @@ export function projectSeats(state: SeatSource): Seat[] {
       shownAlignment: shownAlignmentOf(state, player),
     };
   });
+}
+
+export function publicGameSummary(state: GameState): PublicGameSummary {
+  const view = publicGameView(state);
+
+  return {
+    phase: view.phase,
+    day: view.day,
+    night: view.night,
+    living: view.living,
+    total: view.total,
+    deaths: [...view.deaths],
+    winner: view.winner ? { team: view.winner.team } : null,
+  };
+}
+
+export function projectHandoff(state: GameState): PlayerHandoffSnapshot {
+  const seats = projectSeats(state);
+  const claimedCount = seats.filter((entry) => entry.claimed).length;
+
+  return {
+    session: handoffSession(state),
+    seats,
+    summary: publicGameSummary(state),
+    hasRoles: seats.some((entry) => entry.shownRoleId),
+    canChooseSide: state.phase === "deal" && state.setup.count > 8 && claimedCount < 2,
+  };
 }
 
 function sideCandidates(state: SeatSource, side: SeatSide): Seat[] {

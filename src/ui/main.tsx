@@ -4,8 +4,14 @@ import { ShellProvider } from "./ports.ts";
 import type { ShellPorts } from "./ports.ts";
 import type { RouteStore } from "./router.ts";
 import { Shell } from "./shell.tsx";
+import type { PlayerHandoffPort } from "./player-handoff-port.ts";
 
-export function mountShell(element: HTMLElement, ports: ShellPorts, route: RouteStore): () => void {
+export function mountShell(
+  element: HTMLElement,
+  ports: ShellPorts,
+  route: RouteStore,
+  playerHandoff: PlayerHandoffPort,
+): () => void {
   const root = createRoot(element);
   root.render(
     <ShellProvider value={ports}>
@@ -16,7 +22,7 @@ export function mountShell(element: HTMLElement, ports: ShellPorts, route: Route
           </p>
         }
       >
-        <Shell ports={ports} route={route} />
+        <Shell ports={ports} route={route} playerHandoff={playerHandoff} />
       </Suspense>
     </ShellProvider>,
   );

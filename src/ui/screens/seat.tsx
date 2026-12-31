@@ -8,7 +8,7 @@ import { ArcaneAppBar } from "../components/arcane/index.ts";
 import { useShellPorts } from "../ports.ts";
 import { useGame } from "../store/use-game.ts";
 import { publicSeats, seatOrderDraft } from "./seat-projection.ts";
-import { handoffSession } from "./player-projection.ts";
+import { handoffSession } from "../../application/read-models/player-handoff.ts";
 import { commandRejectionText } from "./setup-messages.ts";
 import { SEAT_LABEL_SIDE } from "./table/ring.ts";
 import { TableFelt, useTableLayout } from "./table/surface.tsx";
