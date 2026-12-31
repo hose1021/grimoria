@@ -1,6 +1,6 @@
 export function parseReferenceRoute(path: string): { roleId: string | null } | null {
   if (path === "/reference") return { roleId: null };
-  const raw = /^\/reference\/([^/]+)$/.exec(path)?.[1];
+  const raw = /^\/(?:reference|role)\/([^/]+)$/.exec(path)?.[1];
 
   if (!raw) return null;
 

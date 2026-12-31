@@ -1986,12 +1986,77 @@ export default {
   "partitura.setupRosterNote": "Seat order is set here. Names are entered after the deal.",
   "partitura.setupSearchEmpty": "No matching roles.",
   "partitura.notesTitle": "Prompt book",
-  "partitura.notesKicker": "Storyteller room",
+  "partitura.notesKicker": "02 · Prompt book · private notes",
   "partitura.notesLead":
     "Storyteller notes saved with this game. They travel with the backup export and clear when the game resets.",
   "partitura.notesField": "Note text",
   "partitura.notesHint":
     "Changes save automatically. Pending text saves on blur, on export and when you leave the room.",
+  "partitura.notesAdd": "Add note",
+  "partitura.notesAddFirst": "Add the first note",
+  "partitura.notesAddTitle": "New note",
+  "partitura.notesEditTitle": "Edit note",
+  "partitura.notesSave": "Save note",
+  "partitura.notesSaveChanges": "Save changes",
+  "partitura.notesEmptyTitle": "No notes yet.",
+  "partitura.notesEmptyHint":
+    "Write down who said what, whom you trust and whom you suspect. Notes do not change the game and never show on player cards.",
+  "partitura.notesEmptyError": "Enter note text; an empty note cannot be saved.",
+  "partitura.notesTooLong": "Notes cannot exceed {limit} characters.",
+  "partitura.notesDeleteTitle": "Delete note?",
+  "partitura.notesDeleteHint":
+    "The text «{snippet}» will be removed from the prompt book. The game and roles do not change.",
+  "partitura.notesDelete": "Delete note",
+  "partitura.notesEditAction": "Edit",
+  "partitura.notesDeleteAction": "Delete",
+  "partitura.noteTag": "Note {index}",
+  "partitura.dictionaryRoles": "Roles",
+  "partitura.dictionaryOrder": "Night order",
+  "partitura.dictionaryEyebrow": "03 · {section} · {script}",
+  "partitura.dictionaryLead":
+    "{count} {roles} of the Grimoria catalog, the chosen script's night order and the Storyteller memo. Search matches the name, English name, id and ability text.",
+  "partitura.referenceFull": "Full reference",
+  "partitura.referenceSearch": "Search roles",
+  "partitura.referenceSearchPlaceholder": "For example, Chef, zombuul or poison",
+  "partitura.teamFilterLabel": "Filter by team",
+  "partitura.teamFilterAll": "All",
+  "partitura.teamFilterTownsfolk": "Townsfolk",
+  "partitura.teamFilterOutsider": "Outsiders",
+  "partitura.teamFilterMinion": "Minions",
+  "partitura.teamFilterDemon": "Demon",
+  "partitura.teamFilterTraveller": "Travellers",
+  "partitura.teamFilterFabled": "Fabled",
+  "partitura.supportFilter": "Engine-support filter",
+  "partitura.supportAll": "Any support",
+  "partitura.supportVerified": "Engine-verified",
+  "partitura.supportStoryteller": "Storyteller choice",
+  "partitura.supportUnsupported": "Unsupported",
+  "partitura.supportManual": "Manual fallback",
+  "partitura.referenceFound": "Found: {found} of {total} roles in the Grimoria catalog",
+  "partitura.referenceNoMatchHint": "Try another word or reset the filters.",
+  "partitura.referenceOrderLead":
+    "Official night order for the {script} scenario from the Grimoria catalog. Conditional wakes (Ravenkeeper, Scarlet Woman) fire on their event; the Grimoria engine builds the exact queue.",
+  "partitura.orderSteps": "{count} steps",
+  "partitura.legendTitle": "Table legend",
+  "partitura.legendDead": "† dead",
+  "partitura.legendGhost": "◆ ghost vote",
+  "partitura.legendYes": "✓ yes vote",
+  "partitura.helpBullet1":
+    "The circle is the console. Seats run clockwise in playbill order. Tap a seat to open its player card or pick a target when the current step asks for one.",
+  "partitura.helpBullet2":
+    "One step, one explicit choice. The app never fills in answers for the Storyteller: false information, Spy and Recluse registration, and the Demon heir are your decisions, recorded with a reason.",
+  "partitura.helpBullet3":
+    "Execution threshold: ceil(alive / 2). With 11 alive it takes 6 votes, with 10 it takes 5, and with 9 it takes 5.",
+  "partitura.helpBullet4":
+    "Nominations. A living player nominates once per day; a player may be nominated once per day. Opening the vote counts both nominations even if the vote is cancelled.",
+  "partitura.helpBullet5":
+    "Ghost vote. A dead player may spend their ghost vote once per game, only on yes. A spent vote never returns.",
+  "partitura.helpBullet6":
+    "Device handoff. A player sees only their seat, name, closed card and, after an explicit tap, their role or private information. The Storyteller screen is not in the document during handoff.",
+  "partitura.helpBullet7":
+    "Storyteller notes live with the game save, travel with the backup, and clear on reset. They never appear on a player card.",
+  "partitura.helpBullet8":
+    "Undo and redo. ↶ and ↷ undo and redo game actions and playbill edits. Reloading keeps the game and the current screen.",
   "partitura.secretsKicker": "Setup",
   "partitura.secretsPreDeal": "Before the deal",
   "partitura.secretsNotDealt":

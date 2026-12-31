@@ -8,7 +8,7 @@ import {
   helpRoleList,
   helpRoleName,
 } from "../../../screens/help-content.ts";
-import { DictionaryFooter, RoleToken } from "./parts.tsx";
+import { DictionaryFooter, RoleToken, teamDotClass } from "./parts.tsx";
 
 export function HelpView({ ports }: { ports: ShellPorts }) {
   const { state } = useGame(ports.game);
@@ -28,14 +28,18 @@ export function HelpView({ ports }: { ports: ShellPorts }) {
 
   return (
     <div className="pt-dict-body pt-help" data-partitura-help="">
-      <header className="pt-dict-head">
-        <p className="pt-kicker">{t("help")}</p>
-        <h1 className="pt-dict-title">
+      <section className="pt-dict-card">
+        <h2 className="pt-dict-subtitle">
           {scriptName} · {t("rulesFull")}
-        </h1>
+        </h2>
         <p className="pt-dict-lead">{t("publicHint")}</p>
         {bmr ? <p className="pt-ref-note">{t("bmrHelpNote")}</p> : null}
-      </header>
+        <ul className="pt-help-list" data-partitura-help-list="">
+          {Array.from({ length: 8 }, (_, index) => (
+            <li key={index}>{t(`partitura.helpBullet${index + 1}`)}</li>
+          ))}
+        </ul>
+      </section>
 
       <section className="pt-dict-card" aria-labelledby="pt-help-steps">
         <h2 id="pt-help-steps" className="pt-dict-subtitle">
@@ -93,6 +97,23 @@ export function HelpView({ ports }: { ports: ShellPorts }) {
               <p className="pt-help-role-ability">{role.ability ?? ""}</p>
             </details>
           ))}
+        </div>
+      </section>
+
+      <section className="pt-dict-card" aria-labelledby="pt-help-legend" data-partitura-legend="">
+        <h2 id="pt-help-legend" className="pt-dict-subtitle">
+          {t("partitura.legendTitle")}
+        </h2>
+        <div className="pt-legend-row">
+          {(["townsfolk", "outsider", "minion", "demon"] as const).map((team) => (
+            <span key={team} className={`pt-team-pill pt-team-pill--${team}`}>
+              <span aria-hidden="true" className={`pt-team-dot ${teamDotClass(team)}`} />
+              {ports.strings.teamText(team)}
+            </span>
+          ))}
+          <span className="pt-panel-tag">{t("partitura.legendDead")}</span>
+          <span className="pt-panel-tag">{t("partitura.legendGhost")}</span>
+          <span className="pt-panel-tag">{t("partitura.legendYes")}</span>
         </div>
       </section>
 

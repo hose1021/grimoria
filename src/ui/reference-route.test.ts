@@ -5,6 +5,7 @@ import { parseReferenceRoute } from "./reference-route.ts";
 test("reference routes open the index or decode one character ID", () => {
   assert.deepEqual(parseReferenceRoute("/reference"), { roleId: null });
   assert.deepEqual(parseReferenceRoute("/reference/%63hef"), { roleId: "chef" });
+  assert.deepEqual(parseReferenceRoute("/role/%63hef"), { roleId: "chef" });
   assert.deepEqual(parseReferenceRoute("/reference/unknown"), { roleId: "unknown" });
 });
 

@@ -13257,6 +13257,11 @@
       "name": "Partitura tokens are scoped, prefixed and leave classic tokens untouched"
     },
     {
+      "key": "src/ui/partitura/screens/dictionary/reference-catalog.test.ts::the Partitura roster reads the production catalog and support model",
+      "file": "src/ui/partitura/screens/dictionary/reference-catalog.test.ts",
+      "name": "the Partitura roster reads the production catalog and support model"
+    },
+    {
       "key": "src/ui/partitura/screens/notes/notes-room.test.ts::a new game clears production notes and the room writes no partitura or intel storage",
       "file": "src/ui/partitura/screens/notes/notes-room.test.ts",
       "name": "a new game clears production notes and the room writes no partitura or intel storage"
@@ -13265,6 +13270,11 @@
       "key": "src/ui/partitura/screens/notes/notes-room.test.ts::a pending story note flushes through setNotes and rides the backup export",
       "file": "src/ui/partitura/screens/notes/notes-room.test.ts",
       "name": "a pending story note flushes through setNotes and rides the backup export"
+    },
+    {
+      "key": "src/ui/partitura/screens/notes/notes-room.test.ts::note cards split production paragraphs and rebuild the same string on edits",
+      "file": "src/ui/partitura/screens/notes/notes-room.test.ts",
+      "name": "note cards split production paragraphs and rebuild the same string on edits"
     },
     {
       "key": "src/ui/partitura/screens/setup/secrets.test.ts::a Drunk shown an information role records forDrunk and satisfies secretsErrors",
