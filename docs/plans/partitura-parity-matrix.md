@@ -663,3 +663,87 @@ storage/threat-model ADR precedes privacy-sensitive slices.
   `npm run completion` PASS (2933 node tests / 151 browser cases manifest, 207
   rules, 92 matrix roles, 88 cited test files, 752 cited tests); `npm run
   build` PASS; direct `oxlint` and configured `npm run format:check` PASS.
+
+### Афиша parity: Partitura shell and `/bag` aligned to candidate-3
+
+- Goal: fix the owner-reported mismatch between
+  `design/arena/candidate-3/index.html` (Афиша and shell chrome) and the
+  Partitura `/bag`. The change is presentation and navigation only: no engine,
+  rules, storage, schema, command or allowlist change.
+- `src/ui/partitura/shell/PartituraShell.tsx` now renders the candidate-3
+  frame inside `[data-ui="partitura"]`: desktop `aside.pt-rail` (brand mark,
+  `Партитура`, `пульт ведущего`, 01/02/03 nav, rail foot), mobile fixed
+  `nav.pt-dock`, and a topbar with status chip (phase-derived text and dot),
+  language select, undo/redo wired to `ports.history` (store journal, title
+  and disabled state from `canUndo`/`canRedo`/`undoBlockedReason`) and a
+  `Партия` dialog over production `ports.game.exportGame`, `importGame`,
+  `newGame` and `/help`. The single polite `LiveRegion` stays the only live
+  region.
+- `src/ui/partitura/shell/nav.ts` exposes the three candidate-3 sections:
+  `01` is dynamic (`Афиша` → `/bag` during setup/deal/seat, `Сцена` → `/table`
+  during night/day/over), `02` is `Суфлёр` → `/notes` (fixes `/notes` being
+  highlighted as Сцена), `03` is `Словарь` → `/reference`. `/notes` maps to
+  its own section; `/`, `/bag`, `/seat`, `/secrets`, `/table` resolve to the
+  first section. `/` stays a Partitura route through the brand link and the
+  existing allowlist; `/table`, `/intel`, `/demo`, `/changelog` keep their
+  production routing unchanged.
+- `src/ui/partitura/screens/setup/PartituraSetupScreen.tsx` is rebuilt as the
+  Афиша page: hero panel (kicker, script title, source/count subtitle, four
+  team composition chips plus the Storyteller-screen chip, primary deal CTA
+  gated by `setupProjection` with engine reasons and one `…и ещё N` overflow
+  line, next-step links to `/secrets` and `/seat`), then a two-column
+  `.pt-setup-grid` with `Сценарий` (production scenario buttons, script
+  dialog/import, `ScriptSupport`), `Состав` (5–15 stepper, current/target
+  composition lines, got/need cells, Godfather/Balloonist modifiers, engine
+  status) and `Мешок` (recommended/manual/random tabs, presets, role search,
+  clear/undo/repair, pool editing, random swap/reroll, saved bags library).
+  Every existing `data-setup-*` hook and the production `bagUpdate` /
+  `setOrder` / library paths are preserved; the deal CTA calls `dealGame` and
+  routes to `/player` (Names) as before.
+- Owner correction applied: the `/bag` does not embed secrets, seats, player
+  name/role rows or Travellers. The prototype's `Тайны ведущего`,
+  `Игроки и мешок` seat rows and `Странники` panels were deliberately dropped
+  from Афиша; `/secrets` and `/seat` remain the separate step pages (linked
+  from the hero) and keep their production editors, including
+  `SeatOrderPanel` on `/seat`, all Fabled/Drunk/bluff/modifier commands and
+  the red-herring/first-night obligations. No pre-deal name or role mutation
+  was added (`claimSeat` stays only on `/player` after the deal).
+- `css/app.css` extends only the scoped `[data-ui="partitura"]` section:
+  rail/dock/topbar/status/party dialog rules, the hero/grid/tag/team-pill/
+  step-button/next-step setup layout, 960px rail breakpoint and 560px menu
+  label, and 1/2-column bag grids in the right column. Tokens, fonts,
+  focus ring, reduced motion and classic styles are untouched.
+- RU/EN/AZ add the `partitura.*` shell, status, party, hero, composition and
+  bag keys with matching parameters; no component literal is left
+  untranslated. `nav.test.ts` covers setup/active routes and section mapping;
+  `PartituraShell` SSR room tests continue to assert one main/h1/live region.
+- Documented deviations from the prototype: (1) no secrets/seat/player/
+  traveller editor on `/bag` per owner correction; (2) hero CTA says
+  `Раздать роли` (existing `deal` key) because production deals to Names then
+  Seats/Secrets before Night 1 rather than jumping straight to night;
+  (3) composition chips use localized team labels plus counts instead of
+  Russian-only pluralized words; (4) `Сценарий` keeps production scenario
+  buttons and the script import dialog instead of a native select; (5) the
+  bag panel is titled `Мешок` and contains only bag assembly; (6) while
+  `/table` remains outside `PARTITURA_ROUTES` until PR-13, the active-game
+  `Сцена` link targets the production `/table` route (classic fallback on
+  this branch); no allowlist entry was added here.
+- Browser cases updated and extended: `partitura-home`, `partitura-setup`,
+  `partitura-secrets`, `partitura-seat`, `partitura-notes-room` and
+  `partitura-dictionary` assert the rail/dock split at 320/390/768/960/1120/
+  1280, topbar status/undo/redo/party/language, dynamic 01/02/03 nav, rail
+  foot/brand, hero panels/chips/CTA gating and engine reasons, next-step
+  links, no `/bag` secrets/seat editors, production undo/redo via
+  `ports.history`, the Партия export dialog, separate `/secrets` and `/seat`
+  pages, `/notes` highlighting `Суфлёр`, and the active-game `Сцена` switch.
+  The cases write `partitura-home-1280.png`, `partitura-home-390.png`,
+  `partitura-setup-1280.png` and `partitura-setup-390.png` to the verify
+  screenshots directory. Focused runs PASS: `partitura-home`,
+  `partitura-setup`, `partitura-secrets`, `partitura-seat`,
+  `partitura-notes-room`, `partitura-dictionary`, `partitura-player-handoff`
+  and `partitura-public-privacy`.
+- Gates: `npm run typecheck` PASS; targeted Partitura/setup/secrets/locale/
+  primitives/nav/room tests PASS; `node scripts/check-types-policy.ts` PASS;
+  `npm run completion` PASS (2923 node tests / 142 browser cases manifest);
+  `npm run build` PASS; direct `oxlint` on changed files and `npm run lint`
+  PASS; configured `oxfmt --check` on changed files PASS.

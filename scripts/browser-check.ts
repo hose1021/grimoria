@@ -3951,6 +3951,9 @@ async function partituraHomeShell() {
   await setFlag(true);
   await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
   await page.waitForSelector('body[data-route="home"]');
+  await page.locator(".pt-lang").selectOption("ru");
+  await page.waitForFunction(() => document.documentElement.lang === "ru");
+  setUiLang("ru");
 
   assert.equal(
     await page.locator("main").count(),
@@ -3965,10 +3968,59 @@ async function partituraHomeShell() {
     1,
     "a single live region announces the active section",
   );
-  assert.equal(await page.locator("[data-partitura-nav]").count(), 3);
   assert.equal(
-    await page.locator('[data-partitura-nav="home"]').getAttribute("aria-current"),
+    await page.locator("[data-partitura-rail] [data-partitura-nav]").count(),
+    3,
+    "the desktop rail carries three sections",
+  );
+  assert.equal(
+    await page.locator("[data-partitura-dock] [data-partitura-nav]").count(),
+    3,
+    "the mobile dock carries three sections",
+  );
+  assert.equal(await page.locator("[data-partitura-nav]:visible").count(), 3);
+  assert.equal(await page.locator("[data-partitura-rail]").isVisible(), true, "desktop rail");
+  assert.equal(await page.locator("[data-partitura-dock]").isVisible(), false, "hidden dock");
+  assert.ok(
+    ((await page.locator("[data-partitura-rail]").textContent()) ?? "").includes(
+      t("partitura.brand"),
+    ),
+    "the rail carries the Partitura brand",
+  );
+  assert.ok(
+    ((await page.locator("[data-partitura-rail]").textContent()) ?? "").includes(
+      t("partitura.railFoot"),
+    ),
+    "the rail carries its footer note",
+  );
+  assert.ok(
+    ((await page.locator("[data-partitura-status]").textContent()) ?? "").includes(
+      t("partitura.statusSetup"),
+    ),
+    "the topbar status chip reports the setup phase",
+  );
+  assert.equal(await page.locator('[data-partitura-act="undo"]').count(), 1);
+  assert.equal(await page.locator('[data-partitura-act="redo"]').count(), 1);
+  assert.equal(await page.locator('[data-partitura-act="party"]').isVisible(), true);
+  assert.equal(await page.locator(".pt-lang").isVisible(), true);
+  assert.equal(
+    await page.locator('[data-partitura-nav="stage"]:visible').getAttribute("aria-current"),
     "page",
+  );
+  assert.match(
+    (await page.locator('[data-partitura-nav="stage"]:visible').getAttribute("href")) ?? "",
+    /\/bag$/,
+    "01 Афиша points at the setup route",
+  );
+  assert.match(
+    (await page.locator('[data-partitura-nav="notes"]:visible').getAttribute("href")) ?? "",
+    /\/notes$/,
+    "02 Суфлёр points at the notes room",
+  );
+  assert.match(
+    (await page.locator('[data-partitura-nav="dictionary"]:visible').getAttribute("href")) ?? "",
+    /\/reference$/,
+    "03 Словарь points at the dictionary",
   );
   assert.match(
     (await page.locator('[data-act="home-start"]').getAttribute("href")) ?? "",
@@ -3991,6 +4043,8 @@ async function partituraHomeShell() {
     "the version/changelog capability stays on Home",
   );
 
+  await page.screenshot({ path: join(screenshots, "partitura-home-1280.png"), fullPage: true });
+
   await page.keyboard.press("Tab");
   assert.equal(
     await page.evaluate(() => document.activeElement?.className),
@@ -3998,24 +4052,83 @@ async function partituraHomeShell() {
     "the skip link is the first tab stop",
   );
 
+  await page.locator('[data-partitura-act="party"]').click();
+  await page.waitForSelector("[data-partitura-party]");
+  assert.equal(
+    await page.locator('[data-partitura-party] [data-partitura-act="export"]').isVisible(),
+    true,
+    "the party menu exposes production export",
+  );
+  assert.equal(
+    await page.locator('[data-partitura-party] [data-partitura-act="import-apply"]').isVisible(),
+    true,
+    "the party menu exposes production import",
+  );
+  assert.equal(
+    await page.locator('[data-partitura-party] [data-partitura-act="new-game"]').isVisible(),
+    true,
+    "the party menu exposes the new-game reset",
+  );
+  await page.locator('[data-partitura-party] [data-partitura-act="export"]').click();
+  await page.waitForSelector("[data-partitura-party-export]");
+
+  const exported = JSON.parse(await page.locator("[data-partitura-party-export]").inputValue());
+
+  assert.ok(exported?.game, "the export reads the production game");
+
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("[data-partitura-party]", { state: "detached" });
+
   for (const lang of ["en", "az", "ru"] as const) {
     await page.locator(".pt-lang").selectOption(lang);
     await page.waitForFunction((code) => document.documentElement.lang === code, lang);
     setUiLang(lang);
     const expectedNav = t("partitura.navHome");
+    const expectedNotes = t("partitura.notesTitle");
+    const expectedDictionary = t("partitura.navDictionary");
     const expectedTitle = t("homeTitle");
     await page.waitForFunction(
       (expected) => document.querySelector("h1")?.textContent?.includes(expected) ?? false,
       expectedTitle,
     );
     assert.ok(
-      (await page.locator('[data-partitura-nav="home"]').innerText()).includes(expectedNav),
-      `${lang}: Home navigation is localized`,
+      (await page.locator('[data-partitura-nav="stage"]:visible').innerText()).includes(
+        expectedNav,
+      ),
+      `${lang}: 01 Афиша navigation is localized`,
+    );
+    assert.ok(
+      (await page.locator('[data-partitura-nav="notes"]:visible').innerText()).includes(
+        expectedNotes,
+      ),
+      `${lang}: 02 Суфлёр navigation is localized`,
+    );
+    assert.ok(
+      (await page.locator('[data-partitura-nav="dictionary"]:visible').innerText()).includes(
+        expectedDictionary,
+      ),
+      `${lang}: 03 Словарь navigation is localized`,
     );
   }
 
-  for (const width of [320, 390, 768, 1280]) {
+  for (const width of [320, 390, 768, 960, 1120, 1280]) {
     await page.setViewportSize({ width, height: 844 });
+    const desktop = width >= 960;
+    assert.equal(
+      await page.locator("[data-partitura-rail]").isVisible(),
+      desktop,
+      `${width}: rail visibility`,
+    );
+    assert.equal(
+      await page.locator("[data-partitura-dock]").isVisible(),
+      !desktop,
+      `${width}: dock visibility`,
+    );
+
+    if (width === 390) {
+      await page.screenshot({ path: join(screenshots, "partitura-home-390.png"), fullPage: true });
+    }
+
     await overflow();
   }
 
@@ -4071,6 +4184,9 @@ async function partituraSetup() {
   await setFlag(true);
   await route("/bag");
   await page.waitForSelector('[data-ui="partitura"][data-partitura-shell] [data-partitura-setup]');
+  await page.locator(".pt-lang").selectOption("ru");
+  await page.waitForFunction(() => document.documentElement.lang === "ru");
+  setUiLang("ru");
 
   assert.equal(await page.locator("main").count(), 1, "Partitura Setup has one main landmark");
   assert.equal(await page.locator("h1").count(), 1, "Partitura Setup has one h1");
@@ -4082,6 +4198,59 @@ async function partituraSetup() {
     "the shell owns the single live region",
   );
 
+  // Candidate-3 Афиша structure: hero + Сценарий + Состав + Мешок; seats and
+  // secrets are separate step pages, never editors inside /bag.
+  assert.equal(await page.locator('[data-setup-panel="hero"]').count(), 1, "the hero panel");
+  assert.equal(await page.locator("[data-setup-panel]").count(), 4, "four Афиша panels");
+  assert.equal(
+    await page.locator("[data-setup-panel]").first().getAttribute("data-setup-panel"),
+    "hero",
+  );
+  assert.equal(await page.locator('[data-setup-panel="script"]').count(), 1, "Сценарий panel");
+  assert.equal(await page.locator('[data-setup-panel="composition"]').count(), 1, "Состав panel");
+  assert.equal(await page.locator('[data-setup-panel="bag"]').count(), 1, "Мешок panel");
+  assert.equal(
+    await page.locator("[data-setup-hero-summary] .pt-team-pill").count(),
+    4,
+    "the hero shows four composition chips",
+  );
+  assert.equal(await page.locator("[data-setup-chip]").count(), 4);
+  assert.ok(
+    ((await page.locator('[data-setup-panel="hero"] .pt-kicker').textContent()) ?? "").trim()
+      .length > 0,
+    "the hero kicker identifies Афиша",
+  );
+  assert.equal(await page.locator("[data-partitura-secrets]").count(), 0, "no secrets editor");
+  assert.equal(await page.locator("[data-setup-seat]").count(), 0, "no seat editor");
+  assert.equal(await page.locator("[data-setup-travellers]").count(), 0, "no traveller panel");
+  assert.match(
+    (await page.locator('[data-setup-next="secrets"]').getAttribute("href")) ?? "",
+    /\/secrets$/,
+    "secrets stay a separate deep-linked step",
+  );
+  assert.match(
+    (await page.locator('[data-setup-next="seat"]').getAttribute("href")) ?? "",
+    /\/seat$/,
+    "seats stay a separate deep-linked step",
+  );
+  assert.equal(
+    await page.locator('[data-partitura-nav="stage"]:visible').getAttribute("aria-current"),
+    "page",
+    "01 Афиша marks the setup route active",
+  );
+  assert.match(
+    (await page.locator('[data-partitura-nav="stage"]:visible').getAttribute("href")) ?? "",
+    /\/bag$/,
+  );
+  assert.ok(
+    ((await page.locator("[data-partitura-status]").textContent()) ?? "").includes(
+      t("partitura.statusSetup"),
+    ),
+    "the topbar status reports the setup phase",
+  );
+  assert.equal((await page.locator('[data-setup-act="deal"]').innerText()).trim(), t("deal"));
+  await page.screenshot({ path: join(screenshots, "partitura-setup-1280.png"), fullPage: true });
+
   const initialCount = (await setupState()).count;
 
   await page.locator('[data-setup-act="count-minus"]').click();
@@ -4090,6 +4259,20 @@ async function partituraSetup() {
   await page.locator('[data-setup-act="count-plus"]').click();
   await settled();
   assert.equal((await setupState()).count, initialCount);
+  await page.locator('[data-partitura-act="undo"]').click();
+  await settled();
+  assert.equal(
+    (await setupState()).count,
+    initialCount - 1,
+    "the shell undo reverts the last bagUpdate through production history",
+  );
+  await page.locator('[data-partitura-act="redo"]').click();
+  await settled();
+  assert.equal(
+    (await setupState()).count,
+    initialCount,
+    "the shell redo replays the command through production history",
+  );
 
   await page.locator('[data-setup-scenario="bmr"]').click();
   await page.waitForFunction(
@@ -4113,6 +4296,11 @@ async function partituraSetup() {
 
   assert.equal(preset.script, "tb");
   assert.equal(preset.roles.length, initialCount, "the preset fills the chosen count");
+  assert.equal(
+    await page.locator('[data-setup-act="deal"]').isDisabled(),
+    false,
+    "a legal bag enables the hero deal CTA",
+  );
 
   await page.locator('[data-setup-tab="manual"]').click();
   await page.locator("[data-setup-search]").fill("imp");
@@ -4139,14 +4327,30 @@ async function partituraSetup() {
   assert.equal(withImp.roles.filter((id) => id === "imp").length, 1, "a role is never duplicated");
   await page.locator("[data-setup-search]").fill("");
   await page.locator('[data-setup-act="clear"]').click();
+  await page.waitForSelector('[data-setup-status="illegal"]');
   await settled();
   assert.equal((await setupState()).roles.length, 0, "clear empties the bag");
+  assert.equal(
+    await page.locator('[data-setup-act="deal"]').isDisabled(),
+    true,
+    "an illegal bag disables the hero deal CTA",
+  );
+  assert.ok(
+    (await page.locator("#pt-setup-reasons li").count()) > 0,
+    "the hero lists the engine reasons beside the CTA",
+  );
   await page.locator('[data-setup-act="undo"]').click();
+  await page.waitForSelector('[data-setup-status="legal"]');
   await settled();
   assert.equal(
     (await setupState()).roles.length,
     initialCount,
     "undo restores the production bag patch",
+  );
+  assert.equal(
+    await page.locator('[data-setup-act="deal"]').isDisabled(),
+    false,
+    "undo re-enables the deal CTA",
   );
 
   await page.locator('[data-setup-tab="random"]').click();
@@ -4214,16 +4418,11 @@ async function partituraSetup() {
   await page.keyboard.press("Escape");
   await page.waitForSelector("[data-setup-library-name]", { state: "detached" });
 
-  const beforeOrder = (await setupState()).order;
-
-  await page.locator('[data-setup-seat="0"]').click();
-  await page.locator('[data-setup-seat="1"]').click();
-  await page.locator('[data-setup-act="seat-use"]').click();
-  await settled();
-  const afterOrder = (await setupState()).order;
-
-  assert.equal(afterOrder[0], beforeOrder[1], "setOrder writes the swapped production order");
-  assert.equal(afterOrder[1], beforeOrder[0]);
+  // Seats, names and secrets are separate production steps, not /bag editors.
+  assert.equal(await page.locator("[data-setup-seat]").count(), 0, "seats stay off /bag");
+  assert.equal(await page.locator("[data-setup-seat-grid]").count(), 0);
+  assert.equal(await page.locator('[data-setup-act="seat-use"]').count(), 0);
+  assert.equal(await page.locator("[data-partitura-secrets]").count(), 0);
 
   for (const lang of ["en", "az", "ru"] as const) {
     await page.locator(".pt-lang").selectOption(lang);
@@ -4232,14 +4431,30 @@ async function partituraSetup() {
     const text = await page.locator("[data-partitura-setup]").innerText();
 
     assert.ok(
-      text.includes(t("partitura.setupSeatOrder")),
+      text.includes(t("partitura.setupBagTitle")),
       `${lang}: the setup labels are localized`,
     );
     assert.doesNotMatch(text, /\b(partitura|bag|script|tab)\.[A-Za-z]/, `${lang}: no raw keys`);
   }
 
-  for (const width of [320, 390, 768, 1280]) {
+  for (const width of [320, 390, 768, 960, 1120, 1280]) {
     await page.setViewportSize({ width, height: 844 });
+    const desktop = width >= 960;
+    assert.equal(
+      await page.locator("[data-partitura-rail]").isVisible(),
+      desktop,
+      `${width}: rail visibility`,
+    );
+    assert.equal(
+      await page.locator("[data-partitura-dock]").isVisible(),
+      !desktop,
+      `${width}: dock visibility`,
+    );
+
+    if (width === 390) {
+      await page.screenshot({ path: join(screenshots, "partitura-setup-390.png"), fullPage: true });
+    }
+
     await overflow();
   }
 
@@ -4962,7 +5177,7 @@ async function partituraDictionary() {
 
   await selectLang("en");
   assert.equal(
-    await page.locator('[data-partitura-nav="dictionary"]').getAttribute("aria-current"),
+    await page.locator('[data-partitura-nav="dictionary"]:visible').getAttribute("aria-current"),
     "page",
     "the Dictionary nav marks its section",
   );
@@ -5381,9 +5596,14 @@ async function partituraNotesRoom() {
     "a single live region announces the active section",
   );
   assert.equal(
-    await page.locator('[data-partitura-nav="stage"]').getAttribute("aria-current"),
+    await page.locator('[data-partitura-nav="notes"]:visible').getAttribute("aria-current"),
     "page",
-    "the notes room highlights the stage section",
+    "the notes room highlights its own Суфлёр section",
+  );
+  assert.match(
+    (await page.locator('[data-partitura-nav="notes"]:visible').getAttribute("href")) ?? "",
+    /\/notes$/,
+    "02 Суфлёр points at the notes room",
   );
 
   const notesTitle = await page.locator("h1").innerText();
@@ -5944,6 +6164,8 @@ async function partituraSeat() {
   await setFlag(true);
   await page.goto(new URL("seat", url).href);
   await page.waitForSelector('[data-ui="partitura"][data-partitura-shell] [data-partitura-seat]');
+  await page.locator(".pt-lang").selectOption("ru");
+  await page.waitForFunction(() => document.documentElement.lang === "ru");
   await page.waitForSelector('[data-seat-flow-status="setup-errors"]');
   assert.equal(
     await page.locator('[data-partitura-deal=""]').isDisabled(),
@@ -6080,6 +6302,17 @@ async function partituraSeat() {
   await page.waitForSelector("[data-seat-locked]");
   assert.equal(await page.locator('[data-setup-act="seat-use"]').count(), 0);
   assert.equal(await page.locator("[data-partitura-start]").count(), 0);
+  assert.ok(
+    ((await page.locator('[data-partitura-nav="stage"]:visible').textContent()) ?? "").includes(
+      t("partitura.navStage"),
+    ),
+    "01 navigation switches to Сцена during an active game",
+  );
+  assert.match(
+    (await page.locator('[data-partitura-nav="stage"]:visible').getAttribute("href")) ?? "",
+    /\/table$/,
+    "01 Сцена points at the table route once the game is live",
+  );
 
   // Reset flows: bagUpdate keeps the bag; newGame starts a fresh game.
   const dealt = await page.evaluate(async () => {
