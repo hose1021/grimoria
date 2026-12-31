@@ -66,6 +66,7 @@ export const COMMAND_TYPES = [
   "setReviewOpen",
   "newGame",
   "importGame",
+  "debugState",
 ] as const;
 
 export type CommandType = (typeof COMMAND_TYPES)[number];
@@ -272,6 +273,8 @@ export interface CommandPayloads {
   setReviewOpen: { open?: boolean };
   newGame: { count?: number };
   importGame: { text: string };
+  /** Host-only debug menu: replaces domain state with a validated snapshot. */
+  debugState: { state: ExternalRecord };
 }
 
 // A proposal, not an identity. `id`, `at` and `rulesetVersion` are boundary
@@ -445,6 +448,7 @@ export const PAYLOAD_SCHEMA = {
   setReviewOpen: { open: boolean },
   newGame: { count: number },
   importGame: { text: requiredString },
+  debugState: { state: requiredObject },
 } as const satisfies Record<CommandType, Record<string, FieldSpec>>;
 
 export const PHASES: readonly Phase[] = ["setup", "deal", "seat", "night", "day", "over"];

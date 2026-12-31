@@ -694,11 +694,12 @@ body.is-public #update-banner {
   --pt-muted: #58675f;
   --pt-line: #7c8981;
   --pt-line-2: #e0e6df;
-  --pt-accent: #e4572e;
-  --pt-accent-hover: #ef6a42;
-  --pt-accent-ink: #230d05;
-  --pt-accent-soft: #fbe5dc;
-  --pt-accent-deep: #a83716;
+  --pt-accent: #1f5fc4;
+  --pt-accent-hover: #174c9f;
+  --pt-accent-ink: #ffffff;
+  --pt-accent-soft: #e6effd;
+  --pt-accent-deep: #123c7d;
+  --pt-selected: #dbe8fb;
   --pt-good: #1c6a53;
   --pt-good-bg: #e2f0e9;
   --pt-good-line: #86bdab;
@@ -711,14 +712,55 @@ body.is-public #update-banner {
   --pt-gold: #e9b44c;
   --pt-gold-bg: #fbf1d9;
   --pt-gold-ink: #463107;
-  --pt-focus: #2c4b97;
+  --pt-focus: #123c7d;
+  --pt-overlay: rgba(15, 28, 46, 0.55);
+  --pt-accent-shadow: rgba(18, 60, 125, 0.28);
   --pt-radius: 20px;
   --pt-radius-s: 14px;
   --pt-radius-xs: 10px;
   --pt-font-display: var(--font-role);
   --pt-font-body: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --pt-shadow: 0 1px 0 rgba(23, 35, 30, 0.05), 0 18px 34px -26px rgba(23, 35, 30, 0.45);
-  --pt-shadow-pop: 0 24px 60px -20px rgba(12, 20, 16, 0.55);
+  --pt-shadow: 0 1px 0 rgba(17, 35, 56, 0.06), 0 18px 34px -26px rgba(17, 35, 56, 0.42);
+  --pt-shadow-pop: 0 24px 60px -20px rgba(8, 18, 33, 0.58);
+}
+
+/* Partitura dark theme: the head bootstrap sets data-pt-theme before paint so
+   the light tokens never flash. Every colour token above has a dark value. */
+html[data-pt-theme="dark"] [data-ui="partitura"] {
+  color-scheme: dark;
+  --pt-bg: #101613;
+  --pt-bg-deep: #0b100e;
+  --pt-surface: #17201b;
+  --pt-surface-2: #1e2923;
+  --pt-surface-3: #26342d;
+  --pt-ink: #eef4ef;
+  --pt-ink-2: #c4d2c9;
+  --pt-muted: #96a99e;
+  --pt-line: #60796b;
+  --pt-line-2: #314239;
+  --pt-accent: #4d8df7;
+  --pt-accent-hover: #6aa4ff;
+  --pt-accent-ink: #06142e;
+  --pt-accent-soft: #1a2d4d;
+  --pt-accent-deep: #8bbdff;
+  --pt-selected: #1f3557;
+  --pt-good: #6dd6a8;
+  --pt-good-bg: #163327;
+  --pt-good-line: #2e6f55;
+  --pt-evil: #ff9488;
+  --pt-evil-bg: #3a1d1a;
+  --pt-evil-line: #7d3a33;
+  --pt-out: #9db9ff;
+  --pt-out-bg: #1c2a45;
+  --pt-out-line: #3f5a8f;
+  --pt-gold: #f1c56a;
+  --pt-gold-bg: #3a2f17;
+  --pt-gold-ink: #ffe2a3;
+  --pt-focus: #8bbdff;
+  --pt-overlay: rgba(3, 8, 6, 0.72);
+  --pt-accent-shadow: rgba(0, 0, 0, 0.45);
+  --pt-shadow: 0 1px 0 rgba(0, 0, 0, 0.4), 0 18px 34px -26px rgba(0, 0, 0, 0.85);
+  --pt-shadow-pop: 0 24px 60px -20px rgba(0, 0, 0, 0.85);
 }
 
 [data-ui="partitura"] .pt-btn {
@@ -757,7 +799,7 @@ body.is-public #update-banner {
   border-color: var(--pt-accent);
   background: var(--pt-accent);
   color: var(--pt-accent-ink);
-  box-shadow: 0 2px 0 rgba(35, 13, 5, 0.22);
+  box-shadow: 0 2px 0 var(--pt-accent-shadow);
 }
 [data-ui="partitura"] .pt-btn--primary:hover:not(:disabled) {
   border-color: var(--pt-accent-hover);
@@ -895,7 +937,7 @@ body.is-public #update-banner {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: rgba(23, 35, 30, 0.55);
+  background: var(--pt-overlay);
 }
 [data-ui="partitura"] .pt-dialog {
   position: fixed;
@@ -1238,7 +1280,7 @@ body.is-public #update-banner {
   color: var(--pt-accent-deep);
 }
 [data-ui="partitura"] .pt-dock .pt-nav-link[aria-current="page"] {
-  background: var(--pt-surface-3);
+  background: var(--pt-selected);
   box-shadow: inset 0 3px 0 var(--pt-accent);
 }
 [data-ui="partitura"] .pt-main {
@@ -1834,7 +1876,7 @@ body.is-public #update-banner {
   }
   [data-ui="partitura"] .pt-rail .pt-nav-link[aria-current="page"] {
     border-color: var(--pt-line);
-    background: var(--pt-surface-2);
+    background: var(--pt-selected);
     box-shadow: inset 4px 0 0 var(--pt-accent);
   }
   [data-ui="partitura"] .pt-rail-foot {
@@ -2514,7 +2556,7 @@ body.is-public #update-banner {
 }
 [data-ui="partitura"] .pt-setup-scenario[aria-pressed="true"] {
   border-color: var(--pt-accent);
-  background: var(--pt-accent-soft);
+  background: var(--pt-selected);
   color: var(--pt-ink);
   font-weight: 600;
 }
@@ -2949,7 +2991,7 @@ body.is-public #update-banner {
 }
 [data-ui="partitura"] .pt-setup-seat[aria-pressed="true"] {
   border-color: var(--pt-accent);
-  background: var(--pt-accent-soft);
+  background: var(--pt-selected);
 }
 [data-ui="partitura"] .pt-setup-seat:disabled {
   opacity: 0.7;
@@ -3451,7 +3493,7 @@ body.is-public #update-banner {
   background: var(--pt-surface-3);
 }
 [data-ui="partitura"] .pt-dict-tab[aria-current="page"] {
-  background: var(--pt-accent-soft);
+  background: var(--pt-selected);
   color: var(--pt-ink);
   box-shadow: inset 0 -3px 0 var(--pt-accent);
 }
@@ -4392,7 +4434,7 @@ body.is-public #update-banner {
 }
 [data-ui="partitura"] .pt-secrets-index-item.is-active {
   border-color: var(--pt-accent);
-  background: var(--pt-accent-soft);
+  background: var(--pt-selected);
   color: var(--pt-ink);
   box-shadow: inset 3px 0 0 var(--pt-accent);
 }
@@ -5017,8 +5059,8 @@ body.is-public #update-banner {
 }
 [data-ui="partitura"] .pt-seat[data-selected="true"] .pt-seat-medallion {
   border-color: var(--pt-accent);
-  background: var(--pt-accent-soft);
-  box-shadow: 0 0 0 3px var(--pt-accent-soft);
+  background: var(--pt-selected);
+  box-shadow: 0 0 0 3px var(--pt-selected);
 }
 [data-ui="partitura"] .pt-seat[data-dead="true"] .pt-seat-medallion {
   border-style: dashed;
@@ -5394,7 +5436,7 @@ body.is-public #update-banner {
 }
 [data-ui="partitura"] .pt-target[aria-pressed="true"] {
   border-color: var(--pt-accent);
-  background: var(--pt-accent-soft);
+  background: var(--pt-selected);
   font-weight: 600;
 }
 [data-ui="partitura"] .pt-target:disabled {
@@ -6876,5 +6918,188 @@ body.is-public #update-banner {
   }
   [data-ui="partitura"] .pt-ref-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Partitura host controls: theme picker and the opt-in debug menu. */
+[data-ui="partitura"] .pt-topbar-tools {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+[data-ui="partitura"] .pt-theme-select {
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 120px;
+  padding: 0 8px;
+  border: 1px solid var(--pt-line);
+  border-radius: var(--pt-radius-xs);
+  background: var(--pt-surface-2);
+  color: var(--pt-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+[data-ui="partitura"] .pt-debug-trigger {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+[data-ui="partitura"] .pt-debug-dialog {
+  width: min(calc(100vw - 24px), 980px);
+}
+[data-ui="partitura"] .pt-debug-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+[data-ui="partitura"] .pt-debug-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--pt-line-2);
+  border-radius: var(--pt-radius-xs);
+  background: var(--pt-surface-2);
+  color: var(--pt-ink-2);
+  font-size: 12px;
+  line-height: 1.4;
+}
+[data-ui="partitura"] .pt-debug-status b {
+  color: var(--pt-ink);
+  font-variant-numeric: tabular-nums;
+}
+[data-ui="partitura"] .pt-debug-error {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--pt-evil-line);
+  border-radius: var(--pt-radius-xs);
+  background: var(--pt-evil-bg);
+  color: var(--pt-evil);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+[data-ui="partitura"] .pt-debug-ok {
+  margin: 0;
+  color: var(--pt-good);
+  font-size: 13px;
+  font-weight: 600;
+}
+[data-ui="partitura"] .pt-debug-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--pt-line-2);
+}
+[data-ui="partitura"] .pt-debug-section-title {
+  margin: 0;
+  color: var(--pt-ink);
+  font-family: var(--pt-font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+[data-ui="partitura"] .pt-debug-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+[data-ui="partitura"] .pt-debug-row > * {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+[data-ui="partitura"] .pt-debug-row > .pt-btn,
+[data-ui="partitura"] .pt-debug-row > .pt-debug-check {
+  flex: 0 0 auto;
+}
+[data-ui="partitura"] .pt-debug-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+[data-ui="partitura"] .pt-debug-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--pt-ink-2);
+  font-size: 13px;
+  line-height: 1.2;
+}
+[data-ui="partitura"] .pt-debug-check input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--pt-accent);
+}
+[data-ui="partitura"] .pt-debug-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--pt-line-2);
+  border-radius: var(--pt-radius-xs);
+  background: var(--pt-surface-2);
+}
+[data-ui="partitura"] .pt-debug-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--pt-line-2);
+  border-radius: var(--pt-radius-xs);
+  background: var(--pt-surface);
+  color: var(--pt-ink-2);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+[data-ui="partitura"] .pt-debug-item b {
+  color: var(--pt-ink);
+}
+[data-ui="partitura"] .pt-debug-item[data-done="true"] b {
+  color: var(--pt-good);
+}
+[data-ui="partitura"] .pt-debug-token-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 4px;
+  max-height: 190px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--pt-line-2);
+  border-radius: var(--pt-radius-xs);
+  background: var(--pt-surface-2);
+}
+[data-ui="partitura"] .pt-debug-json {
+  min-height: 140px;
+  font-family: "PT Mono", ui-monospace, monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+[data-ui="partitura"] .pt-debug-timer {
+  font-family: "PT Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--pt-ink);
+}
+@media (max-width: 560px) {
+  [data-ui="partitura"] .pt-debug-dialog {
+    padding: 16px;
+  }
+  [data-ui="partitura"] .pt-debug-row > * {
+    flex-basis: 100%;
+  }
+  [data-ui="partitura"] .pt-debug-row > .pt-btn,
+  [data-ui="partitura"] .pt-debug-row > .pt-debug-check {
+    flex: 1 1 auto;
   }
 }

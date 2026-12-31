@@ -56,7 +56,8 @@ export type CommandType =
   | "setNotes"
   | "setReviewOpen"
   | "newGame"
-  | "importGame";
+  | "importGame"
+  | "debugState";
 
 export type CommandStatus = "allowed" | "rejected" | "requires-storyteller-choice";
 

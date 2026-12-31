@@ -77,7 +77,10 @@ export interface Page {
     resume(): Promise<void>;
   };
   close(): Promise<void>;
-  emulateMedia(options: { reducedMotion?: "reduce" | "no-preference" }): Promise<void>;
+  emulateMedia(options: {
+    reducedMotion?: "reduce" | "no-preference";
+    colorScheme?: "light" | "dark" | "no-preference";
+  }): Promise<void>;
   evaluate<R>(pageFunction: () => R | Promise<R>): Promise<R>;
   evaluate<A, R>(pageFunction: (arg: A) => R | Promise<R>, arg: A): Promise<R>;
   getByRole(role: string, options?: { name?: string | RegExp; exact?: boolean }): PageHandle;
