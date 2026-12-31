@@ -8,6 +8,9 @@ export const PARTITURA_PREFERENCE = "pg.ui.partitura";
 // Each route is added only when its Partitura slice passes its acceptance gate.
 export const PARTITURA_ROUTES: ReadonlySet<string> = new Set<string>([
   "/",
+  "/bag",
+  "/seat",
+  "/secrets",
   "/notes",
   "/reference",
   "/sheet",

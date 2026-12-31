@@ -352,14 +352,19 @@ function fakePorts(options: FakePortsOptions) {
   return { ports, prefs, previewed, dispatched, interrupts };
 }
 
-function tbNight(roles: RoleId[], assignment: Record<string, string>, night = 1): GameState {
+function tbNight(
+  roles: RoleId[],
+  assignment: Record<string, string>,
+  night = 1,
+  bluffs: RoleId[] = [],
+): GameState {
   const game = createGame(roles.length);
 
   game.script = troubleBrewingScript();
   game.scriptId = "tb";
   game.setup.count = roles.length;
   game.setup.roles = roles.slice();
-  game.setup.bluffs = [];
+  game.setup.bluffs = bluffs.slice();
   assert.equal(dealGame(game, { assignment }).ok, true);
 
   if (night > 1) {
@@ -809,6 +814,68 @@ test("the private information card masks the shown role and suppresses host-only
   );
 
   assert.equal(suppressed, "", "host-only information never mounts a player card");
+});
+
+test("minion info never exposes Demon bluffs while demon info still does", () => {
+  const state = tbNight(
+    ["chef", "empath", "soldier", "mayor", "monk", "poisoner", "imp"],
+    {
+      1: "chef",
+      2: "empath",
+      3: "soldier",
+      4: "mayor",
+      5: "monk",
+      6: "poisoner",
+      7: "imp",
+    },
+    1,
+    ["washerwoman", "librarian", "butler"],
+  );
+
+  assert.deepEqual(state.setup.bluffs, ["washerwoman", "librarian", "butler"]);
+  const minionStep = state.night.queue.find((step) => step.system === "minioninfo");
+  const demonStep = state.night.queue.find((step) => step.system === "demoninfo");
+
+  assert.ok(minionStep);
+  assert.ok(demonStep);
+
+  const fake = fakePorts({ state });
+
+  const minionHtml = renderToStaticMarkup(
+    createElement(TablePrivateCard, {
+      state,
+      ports: fake.ports,
+      kind: "info",
+      handoffKey: minionStep.key,
+      context: stepContext(state, draftSource(), minionStep),
+      reveal: null,
+      onClose: () => {},
+    }),
+  );
+
+  assert.match(minionHtml, /data-table-private-generic="minioninfo"/);
+  assert.doesNotMatch(minionHtml, /data-table-private-bluffs/);
+  assert.equal(minionHtml.includes("washerwoman"), false);
+  assert.equal(minionHtml.includes("librarian"), false);
+  assert.equal(minionHtml.includes("butler"), false);
+
+  const demonHtml = renderToStaticMarkup(
+    createElement(TablePrivateCard, {
+      state,
+      ports: fake.ports,
+      kind: "info",
+      handoffKey: demonStep.key,
+      context: stepContext(state, draftSource(), demonStep),
+      reveal: null,
+      onClose: () => {},
+    }),
+  );
+
+  assert.match(demonHtml, /data-table-private-generic="demoninfo"/);
+  assert.match(demonHtml, /data-table-private-bluffs/);
+  assert.equal(demonHtml.includes("washerwoman"), true);
+  assert.equal(demonHtml.includes("librarian"), true);
+  assert.equal(demonHtml.includes("butler"), true);
 });
 
 test("a private reveal card renders its placard, alignment and role parts", () => {

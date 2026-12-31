@@ -142,7 +142,13 @@ function GenericInfoBody({
     players.find((player) => roleTeam(player.roleId || "") === "demon");
 
   const demonRole = demon ? ports.roles.byId(demon.roleId || "") : null;
-  const bluffIds = step.bluffs && step.bluffs.length ? step.bluffs : state.setup.bluffs || [];
+
+  const bluffIds =
+    generic === "demoninfo"
+      ? step.bluffs && step.bluffs.length
+        ? step.bluffs
+        : state.setup.bluffs || []
+      : [];
 
   const bluffRoles = bluffIds.flatMap((id) => {
     const role = ports.roles.byId(String(id));
@@ -187,7 +193,7 @@ function GenericInfoBody({
           </p>
         ) : null}
       </div>
-      {bluffRoles.length ? (
+      {generic === "demoninfo" && bluffRoles.length ? (
         <div className="pt-private__list" data-table-private-bluffs>
           <span className="pt-private__label">{t("bluffs")}</span>
           <div className="pt-private__tokens">
