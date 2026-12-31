@@ -11,6 +11,7 @@ export interface DialogProps {
   children?: ReactNode;
   footer?: ReactNode;
   closeLabel: string;
+  onCloseAutoFocus?: (event: Event) => void;
 }
 
 export function DialogClose({ children }: { children: ReactNode }) {
@@ -26,6 +27,7 @@ export function Dialog({
   children,
   footer,
   closeLabel,
+  onCloseAutoFocus,
 }: DialogProps) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -33,7 +35,11 @@ export function Dialog({
       <DialogPrimitive.Portal>
         <div data-ui="partitura">
           <DialogPrimitive.Overlay className="pt-dialog__overlay" />
-          <DialogPrimitive.Content className="pt-dialog" aria-modal="true">
+          <DialogPrimitive.Content
+            className="pt-dialog"
+            aria-modal="true"
+            onCloseAutoFocus={onCloseAutoFocus}
+          >
             <DialogPrimitive.Title className="pt-dialog__title">{title}</DialogPrimitive.Title>
             {description ? (
               <DialogPrimitive.Description className="pt-dialog__description">
