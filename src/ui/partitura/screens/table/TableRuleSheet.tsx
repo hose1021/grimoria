@@ -10,7 +10,7 @@ import { buttonClassName, Dialog } from "../../components/index.ts";
 export interface TableRuleButtonProps {
   ports: ShellPorts;
   role: Role;
-  step?: NightStep;
+  step?: NightStep | undefined;
 }
 
 export function TableRuleButton({ ports, role, step }: TableRuleButtonProps) {

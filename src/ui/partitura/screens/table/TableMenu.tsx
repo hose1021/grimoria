@@ -20,7 +20,7 @@ import { Button, Dialog, buttonClassName } from "../../components/index.ts";
 import type { TableController, TableRunResult } from "./controller.ts";
 import { TableDayHelp } from "./TableDayHelp.tsx";
 import { TableGameLog } from "./TableGameLog.tsx";
-import type { TableUtilityOverlay } from "./table-utilities.ts";
+import type { TableMenuSection, TableUtilityOverlay } from "./table-utilities.ts";
 
 export interface TableQueuePanelProps {
   state: GameState;
@@ -214,6 +214,7 @@ export interface TableMenuPanelProps {
   onCloseOverlay(): void;
   onOpenReveal(): void;
   onOpenBluffs(): void;
+  menuSection?: TableMenuSection | null | undefined;
 }
 
 export function TableMenuPanel({
@@ -227,8 +228,25 @@ export function TableMenuPanel({
   onCloseOverlay,
   onOpenReveal,
   onOpenBluffs,
+  menuSection,
 }: TableMenuPanelProps) {
   const t = ports.strings.t;
+
+  useEffect(() => {
+    if (!menuSection) return;
+
+    const timer = setTimeout(() => {
+      const selector = menuSection === "log" ? "[data-log]" : `[data-panel="${menuSection}"]`;
+      const node = document.querySelector<HTMLElement>(selector);
+
+      node?.scrollIntoView({ block: "start" });
+      node?.querySelector<HTMLElement>("button, input, textarea, select, [tabindex]")?.focus({
+        preventScroll: true,
+      });
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [menuSection]);
   const canAddTraveller = (state.phase === "night" || state.phase === "day") && !state.winner;
   const hostActions = dayHostActions(state);
   const helpCount = dayHelpFormCount(state);

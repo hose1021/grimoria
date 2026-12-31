@@ -26,6 +26,7 @@ import { correctionContext } from "../../../screens/table/handoff.ts";
 import { buttonClassName } from "../../components/classes.ts";
 import type { TableController, TableRunResult } from "./controller.ts";
 import { TableGameLog } from "./TableGameLog.tsx";
+import { TablePodiumHeader, type TablePodiumTool } from "./TableRoom.tsx";
 import { TableRoleCardDialog } from "./TableRoleDialog.tsx";
 import { TableRuleButton } from "./TableRuleSheet.tsx";
 import {
@@ -53,6 +54,7 @@ export interface DayExecutionProps {
   preview: PreviewOutcome | null;
   endPreview: PreviewOutcome | null;
   onResult(result: TableRunResult): void;
+  onOpenTool?: ((tool: TablePodiumTool) => void) | undefined;
 }
 
 export function TableDayExecution({
@@ -66,6 +68,7 @@ export function TableDayExecution({
   preview,
   endPreview,
   onResult,
+  onOpenTool,
 }: DayExecutionProps) {
   const t = ports.strings.t;
 
@@ -101,19 +104,26 @@ export function TableDayExecution({
       data-day-execution=""
       aria-label={t("ui.dayResult")}
     >
-      <div className="pt-table-section-head">
-        <h2 className="pt-dict-subtitle">{t("ui.dayResult")}</h2>
-        <span className="pt-help">
-          {t("day")} {day.number}
-        </span>
+      <TablePodiumHeader
+        eyebrow={`${t("day")} ${day.number}`}
+        ports={ports}
+        onOpenTool={onOpenTool}
+      />
+      <div className="pt-podium-title-row">
+        <div className="pt-podium-copy">
+          <h2 className="pt-podium-title" tabIndex={-1}>
+            {t("ui.dayResult")}
+          </h2>
+          <p className="pt-help">{t("ui.tableVotes")}</p>
+        </div>
       </div>
       {executed ? (
-        <p className="pt-day-summary" data-day-executed={executed.id}>
+        <p className="pt-podium-text pt-day-summary" data-day-executed={executed.id}>
           {t("execution")}: {displayName(executed, t)} ·{" "}
           {day.execution?.deathId ? t("ui.executedDied") : t("ui.executedNoDeath")}
         </p>
       ) : (
-        <p className="pt-help">{t("noExecutionShort")}</p>
+        <p className="pt-podium-text">{t("noExecutionShort")}</p>
       )}
       {!day.execution && !day.ended && !state.winner ? (
         <div className="pt-day-block">
@@ -186,7 +196,9 @@ export function TableDayExecution({
             </button>
           ) : null}
           <button
-            className={buttonClassName("secondary")}
+            className={buttonClassName(
+              executed || day.ended || day.execution ? "primary" : "secondary",
+            )}
             type="button"
             data-act="end-day"
             disabled={sweetheartPending}
@@ -201,7 +213,6 @@ export function TableDayExecution({
           </button>
         </div>
       ) : null}
-      <p className="pt-help">{t("ui.tableVotes")}</p>
     </section>
   );
 }
@@ -1065,15 +1076,30 @@ export function TableDayOver({
   const winner = state.winner;
 
   return (
-    <section className="pt-table-podium pt-day-over" data-partitura-table-over="" data-day-over="">
-      <p className="pt-kicker">{t("partitura.tableOverKicker")}</p>
-      <h2 className="pt-dict-subtitle">
-        {winner ? t(winner.team === "good" ? "winnerGood" : "winnerEvil") : t("gameOver")}
-      </h2>
-      <p className="pt-table-lead" data-win-reason={winner?.reason ?? ""}>
-        {winner ? t(winReasonKey(state, winner)) : ""}
-      </p>
-      <div className="pt-actions">
+    <section
+      className="pt-table-podium pt-podium pt-day-over"
+      data-partitura-table-over=""
+      data-day-over=""
+    >
+      <header className="pt-podium-head" data-table-podium-head="">
+        <span className="pt-podium-eyebrow pt-kicker">{t("partitura.tableOverKicker")}</span>
+      </header>
+      <div className="pt-podium-title-row">
+        <div className="pt-podium-copy">
+          <h2 className="pt-podium-title" tabIndex={-1}>
+            {winner ? t(winner.team === "good" ? "winnerGood" : "winnerEvil") : t("gameOver")}
+          </h2>
+        </div>
+      </div>
+      <div className="pt-outcome" data-table-over-outcome="">
+        <b className="pt-outcome-title">
+          {winner ? t(winner.team === "good" ? "winnerGood" : "winnerEvil") : t("gameOver")}
+        </b>
+        <p className="pt-outcome-text" data-win-reason={winner?.reason ?? ""}>
+          {winner ? t(winReasonKey(state, winner)) : ""}
+        </p>
+      </div>
+      <div className="pt-podium-actions">
         {!state.reviewOpen ? (
           <button
             className={buttonClassName("primary")}
@@ -1085,7 +1111,18 @@ export function TableDayOver({
           >
             {t("review")}
           </button>
-        ) : null}
+        ) : (
+          <button
+            className={buttonClassName("secondary")}
+            type="button"
+            data-act="hide-review"
+            onClick={() =>
+              onResult(controller.run({ type: "setReviewOpen", payload: { open: false } }))
+            }
+          >
+            {t("partitura.tableHideReview")}
+          </button>
+        )}
         <button
           className={buttonClassName("secondary")}
           type="button"
@@ -1114,10 +1151,33 @@ export function TableDayOver({
       {!state.reviewOpen ? (
         <p className="pt-help">{t("reviewHidden")}</p>
       ) : (
-        <>
+        <div className="pt-over-review" data-table-over-review="">
+          <h3 className="pt-podium-section-title">{t("partitura.tableReviewTitle")}</h3>
           <TableReviewTable state={state} ports={ports} />
+          {state.corrections?.length ? (
+            <section className="pt-over-corrections" data-table-corrections="">
+              <h4 className="pt-podium-section-title">{t("partitura.tableCorrections")}</h4>
+              <ul className="pt-outcome-list">
+                {state.corrections
+                  .slice()
+                  .reverse()
+                  .map((correction, index) => {
+                    const player = correction.playerId
+                      ? playerById(state, correction.playerId)
+                      : null;
+
+                    return (
+                      <li key={correction.id ?? `${correction.at}-${index}`}>
+                        <b>{player ? displayName(player, t) : "—"}</b>
+                        {correction.reason ? ` · ${correction.reason}` : ""}
+                      </li>
+                    );
+                  })}
+              </ul>
+            </section>
+          ) : null}
           <TableGameLog state={state} ports={ports} grouped />
-        </>
+        </div>
       )}
     </section>
   );

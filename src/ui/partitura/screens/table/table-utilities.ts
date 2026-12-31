@@ -8,6 +8,8 @@ export type ExileOutcome = "death" | "survives" | "failed";
 
 export type TableUtilityOverlay = "menu" | "traveller" | "export" | "import" | "roster";
 
+export type TableMenuSection = "queue" | "log" | "timer";
+
 export const TABLE_EXPORT_NAME = "grimoria-tb.json";
 export const TABLE_RECOVERY_NAME = "grimoria-recovered.json";
 

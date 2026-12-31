@@ -108,25 +108,56 @@ export function professorSeatDisabled(player: Player): boolean {
   return !professorTargetLegal(player);
 }
 
-/** Whether a seat cannot be chosen as a target for the current night step. */
-export function targetSeatDisabled(state: GameState, step: NightStep, player: Player): boolean {
-  return Boolean(
+export type SeatBlockReason =
+  | "self"
+  | "traveller"
+  | "alive-only"
+  | "holder"
+  | "previous-target"
+  | "registers-alive";
+
+/** Why a seat cannot be chosen for the current night step, or null when legal. */
+export function targetSeatBlockReason(
+  state: GameState,
+  step: NightStep,
+  player: Player,
+): SeatBlockReason | null {
+  if (
     (step.targetMode === "one-other" && player.id === step.actorId) ||
     (step.sv &&
       ["dreamer", "seamstress"].includes(String(step.roleId)) &&
-      player.id === step.actorId) ||
-    (step.roleId === "dreamer" && isTravellerRole(state.script, player.roleId)) ||
-    (step.sv && step.roleId === "snakecharmer" && !player.alive) ||
-    (step.lilmonstaStep === "holder" && !initialLilMonstaHolderAllowed(state, player.id)) ||
-    step.previousTarget === player.id ||
-    (step.bmr && step.roleId === "professor" && professorSeatDisabled(player)) ||
-    (step.bmr &&
-      step.targetMode === "one-any" &&
-      step.canResurrect &&
-      !player.alive &&
-      step.roleId !== "moonchild" &&
-      String(step.roleId) !== "professor"),
-  );
+      player.id === step.actorId)
+  )
+    return "self";
+
+  if (step.roleId === "dreamer" && isTravellerRole(state.script, player.roleId)) return "traveller";
+
+  if (step.sv && step.roleId === "snakecharmer" && !player.alive) return "alive-only";
+
+  if (step.lilmonstaStep === "holder" && !initialLilMonstaHolderAllowed(state, player.id))
+    return "holder";
+
+  if (step.previousTarget === player.id) return "previous-target";
+
+  if (step.bmr && step.roleId === "professor" && professorSeatDisabled(player))
+    return "registers-alive";
+
+  if (
+    step.bmr &&
+    step.targetMode === "one-any" &&
+    step.canResurrect &&
+    !player.alive &&
+    step.roleId !== "moonchild" &&
+    String(step.roleId) !== "professor"
+  )
+    return "alive-only";
+
+  return null;
+}
+
+/** Whether a seat cannot be chosen as a target for the current night step. */
+export function targetSeatDisabled(state: GameState, step: NightStep, player: Player): boolean {
+  return targetSeatBlockReason(state, step, player) !== null;
 }
 
 export type RegistrationChoice = {

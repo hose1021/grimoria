@@ -18,7 +18,7 @@ import {
   TableTravellerDialog,
 } from "./TableDialogs.tsx";
 import { TableMenuDialog } from "./TableMenu.tsx";
-import type { TableUtilityOverlay } from "./table-utilities.ts";
+import type { TableMenuSection, TableUtilityOverlay } from "./table-utilities.ts";
 
 export interface TableUtilitiesBarProps {
   ports: ShellPorts;
@@ -135,6 +135,7 @@ export interface TableUtilityDialogsProps {
   onCloseOverlay(): void;
   onOpenReveal(): void;
   onOpenBluffs(): void;
+  menuSection?: TableMenuSection | null | undefined;
 }
 
 export function TableUtilityDialogs({
@@ -148,6 +149,7 @@ export function TableUtilityDialogs({
   onCloseOverlay,
   onOpenReveal,
   onOpenBluffs,
+  menuSection,
 }: TableUtilityDialogsProps) {
   switch (drafts.overlay) {
     case "menu":
@@ -163,6 +165,7 @@ export function TableUtilityDialogs({
           onCloseOverlay={onCloseOverlay}
           onOpenReveal={onOpenReveal}
           onOpenBluffs={onOpenBluffs}
+          menuSection={menuSection}
           onClose={onCloseOverlay}
         />
       );
