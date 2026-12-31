@@ -249,7 +249,9 @@ storage/threat-model ADR precedes privacy-sensitive slices.
   `[data-ui="partitura"]` shell, skip link, topbar brand, three-section nav
   (`/`, `/table`, `/reference`), RU/EN/AZ language select and one polite live
   region. `index.html` changes `#screen` from `<main>` to `<div>` so each
-  rendered screen owns the single main landmark.
+  rendered screen owns the single main landmark; classic `player`,
+  `reference`, empty `secrets` and the unavailable fallback gain their own
+  `<main>` wrappers.
 - `src/ui/partitura/screens/home/HomeScreen.tsx` keeps Home capabilities over
   production read models/catalogs: continue/status, script shelf and bundled
   scenarios, first-night order, support/offline material, demo and version

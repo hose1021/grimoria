@@ -175,7 +175,7 @@ export function PlayerScreen({ port }: { port: PlayerHandoffPort }) {
     return (
       <>
         {header}
-        <section className="player-view mx-auto flex min-h-[calc(100dvh-56px)] w-[min(430px,100%)] flex-col justify-center gap-4 px-4 pt-2.5 pb-[calc(28px+env(safe-area-inset-bottom))] max-[560px]:px-3.5 short:gap-3 player-view--numbers justify-start pt-4.5">
+        <main className="player-view mx-auto flex min-h-[calc(100dvh-56px)] w-[min(430px,100%)] flex-col justify-center gap-4 px-4 pt-2.5 pb-[calc(28px+env(safe-area-inset-bottom))] max-[560px]:px-3.5 short:gap-3 player-view--numbers justify-start pt-4.5">
           <div className={`${SURFACE} grid gap-3 p-5`}>
             <h1 className="player-title m-0 font-role text-[clamp(26px,7vw,34px)] leading-[1.1] tracking-[-0.02em] text-text">
               {t("noRoles")}
@@ -190,7 +190,7 @@ export function PlayerScreen({ port }: { port: PlayerHandoffPort }) {
               {t("setup")}
             </a>
           </div>
-        </section>
+        </main>
       </>
     );
   }
@@ -199,7 +199,7 @@ export function PlayerScreen({ port }: { port: PlayerHandoffPort }) {
     return (
       <>
         {header}
-        <section className="player-view mx-auto flex min-h-[calc(100dvh-56px)] w-[min(430px,100%)] flex-col justify-center gap-4 px-4.5 pt-2.5 pb-[calc(28px+env(safe-area-inset-bottom))] max-[560px]:px-3.5 short:gap-3 player-view--role">
+        <main className="player-view mx-auto flex min-h-[calc(100dvh-56px)] w-[min(430px,100%)] flex-col justify-center gap-4 px-4.5 pt-2.5 pb-[calc(28px+env(safe-area-inset-bottom))] max-[560px]:px-3.5 short:gap-3 player-view--role">
           <div className="player-card grid gap-2.5">
             <h1 className="player-role-name sr-only">{card.name}</h1>
             <p className="player-card-seat m-0 text-center text-[11px] font-semibold uppercase tracking-[.08em] text-brass">
@@ -243,7 +243,7 @@ export function PlayerScreen({ port }: { port: PlayerHandoffPort }) {
               {t("playerSave")}
             </button>
           </form>
-        </section>
+        </main>
       </>
     );
   }
@@ -255,7 +255,7 @@ export function PlayerScreen({ port }: { port: PlayerHandoffPort }) {
   return (
     <>
       {header}
-      <section className="player-view mx-auto flex min-h-[calc(100dvh-56px)] w-[min(560px,100%)] flex-col justify-center gap-4 px-4 pt-2.5 pb-[calc(28px+env(safe-area-inset-bottom))] max-[560px]:px-3.5 short:gap-3 player-view--numbers">
+      <main className="player-view mx-auto flex min-h-[calc(100dvh-56px)] w-[min(560px,100%)] flex-col justify-center gap-4 px-4 pt-2.5 pb-[calc(28px+env(safe-area-inset-bottom))] max-[560px]:px-3.5 short:gap-3 player-view--numbers">
         <div className="player-cover grid w-[min(520px,100%)] gap-0 border border-edge border-t-2 border-t-amber bg-crypt-2 p-6 text-center max-[560px]:p-4">
           <p className="player-kicker m-0 text-[11px] font-semibold uppercase tracking-[.08em] text-brass">
             {t("playerHandoff")}
@@ -355,7 +355,7 @@ export function PlayerScreen({ port }: { port: PlayerHandoffPort }) {
           ) : null}
         </div>
         <p className="player-note m-0 text-center text-[10.5px] text-muted">{t("playerWarning")}</p>
-      </section>
+      </main>
     </>
   );
 }

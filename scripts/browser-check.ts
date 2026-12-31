@@ -4031,6 +4031,16 @@ async function partituraHomeShell() {
   await page.locator(".lang-switch").selectOption("ru");
   await page.waitForFunction(() => document.documentElement.lang === "ru");
   setUiLang("ru");
+
+  for (const path of ["/player", "/reference", "/secrets"]) {
+    await route(path);
+    await page.waitForSelector("#screen > *");
+    assert.equal(
+      await page.locator("main").count(),
+      1,
+      `${path} renders exactly one main landmark after the root element change`,
+    );
+  }
 }
 
 export const browserCases: BrowserCase[] = [

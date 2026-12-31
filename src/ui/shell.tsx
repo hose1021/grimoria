@@ -23,7 +23,7 @@ function UnavailableScreen() {
   const ports = useShellPorts();
 
   return (
-    <section className="mx-auto max-w-160 p-4">
+    <main className="mx-auto max-w-160 p-4">
       <h1 role="alert">{ports.strings.t("screenFailed")}</h1>
       <div className="mt-3 flex gap-3">
         <button type="button" className="btn" onClick={() => window.location.reload()}>
@@ -33,7 +33,7 @@ function UnavailableScreen() {
           {ports.strings.t("navHome")}
         </a>
       </div>
-    </section>
+    </main>
   );
 }
 
