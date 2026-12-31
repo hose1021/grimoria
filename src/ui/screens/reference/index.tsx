@@ -3,14 +3,23 @@
 // visual reference: one graphite card, hairlines between sections, no nested
 // cards and no decorative chrome.
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import type { RoleFacts, ReferenceTarget } from "../../../application/reference/role-facts.ts";
-import { alVsAlScript } from "../../../core/model/scripts.ts";
+import type { RoleFacts } from "../../../application/reference/role-facts.ts";
 import type { Role } from "../../../core/model/types.ts";
 import { ArcaneAppBar } from "../../components/arcane/app-bar.tsx";
 import { useShellPorts } from "../../ports.ts";
 import { APP_VERSION } from "../../version.ts";
-import { matchesReference } from "./filter.ts";
 import { inline } from "./inline.tsx";
+import {
+  AL_VS_AL,
+  REFERENCE_FILTERS,
+  filterReferenceRoles,
+  groupReferenceRoles,
+  referenceEditionLabel,
+  referenceRoleEditionLabel,
+  targetKey,
+  tokenText,
+  usesKey,
+} from "./presentation.ts";
 import {
   loadReference,
   referenceFile,
@@ -18,23 +27,6 @@ import {
   type ReferenceEntry,
   type ReferenceRule,
 } from "./data.ts";
-
-const EDITIONS = ["tb", "bmr", "snv", "alvsal"] as const;
-
-const SCENARIO_KEYS = {
-  tb: "sheetScenarioTb",
-  bmr: "sheetScenarioBmr",
-  snv: "sheetScenarioSnv",
-} satisfies Record<string, string>;
-
-type ScenarioKey = keyof typeof SCENARIO_KEYS;
-
-const isScenarioKey = (id: string): id is ScenarioKey => id in SCENARIO_KEYS;
-
-// AL VS AL is a script, not an edition: its roster, title and author come
-// from the bundled script data and its characters are labelled with its title.
-const AL_VS_AL = alVsAlScript();
-const AL_VS_AL_ROSTER: ReadonlySet<string> = new Set(AL_VS_AL.roles);
 
 const TEAM_TEXT = {
   townsfolk: "text-townsfolk",
@@ -53,43 +45,6 @@ const TEAM_DOT = {
   minion: "bg-minion",
   demon: "bg-demon",
 } satisfies Record<string, string>;
-
-const TARGET_KEYS: Record<Exclude<ReferenceTarget, "any">, string> = {
-  none: "referenceNoTarget",
-  "one-any": "referenceAnyPlayer",
-  "one-other": "referenceOneOther",
-  two: "referenceTwoPlayers",
-  po: "referenceOneOrNobody",
-};
-
-function targetKey(target: ReferenceTarget | null | undefined): string {
-  if (target === "any") return "referenceAnyPlayers";
-
-  return TARGET_KEYS[target ?? "none"];
-}
-
-function usesKey(ability: string): string {
-  if (/once per game/i.test(ability)) return "referenceOncePerGame";
-
-  if (/you start knowing/i.test(ability)) return "referenceAtStart";
-
-  if (/each day/i.test(ability)) return "referenceEachDay";
-
-  if (/each night/i.test(ability)) return "referenceEachNight";
-
-  if (/the first time/i.test(ability)) return "referenceFirstTime";
-
-  return "referencePassive";
-}
-
-function tokenText(tokens: readonly string[]): string {
-  if (tokens.length === 0) return "—";
-  const counts = new Map<string, number>();
-
-  for (const token of tokens) counts.set(token, (counts.get(token) ?? 0) + 1);
-
-  return [...counts].map(([token, count]) => (count > 1 ? `${token} ×${count}` : token)).join(", ");
-}
 
 export interface ReferenceScreenProps {
   roleId: string | null;
@@ -298,10 +253,7 @@ function RoleHeader({ role, entry }: { role: Role; entry: ReferenceEntry | undef
   const ports = useShellPorts();
   const t = ports.strings.t;
 
-  const scenario =
-    role.edition === "carousel" && AL_VS_AL_ROSTER.has(role.id)
-      ? AL_VS_AL.name
-      : t(isScenarioKey(role.edition) ? SCENARIO_KEYS[role.edition] : "sheetScenarioAll");
+  const scenario = referenceRoleEditionLabel(role, t);
 
   return (
     <header>
@@ -625,39 +577,12 @@ function ReferenceIndex({
   const ports = useShellPorts();
   const t = ports.strings.t;
 
-  const roles = useMemo(() => {
-    const list = ports.roles
-      .all()
-      .filter(
-        (role) =>
-          role.team !== "traveller" &&
-          (role.edition === "tb" ||
-            role.edition === "bmr" ||
-            role.edition === "snv" ||
-            AL_VS_AL_ROSTER.has(role.id)),
-      );
+  const roles = useMemo(
+    () => filterReferenceRoles(ports.roles.all(), query, edition, lang),
+    [ports, query, edition, lang],
+  );
 
-    return list.filter(
-      (role) =>
-        (edition !== "alvsal" || AL_VS_AL_ROSTER.has(role.id)) &&
-        matchesReference(role, query, edition === "alvsal" ? "all" : edition, lang),
-    );
-  }, [ports, query, edition, lang]);
-
-  // "All" shows each character once, so its script group holds the carousel
-  // characters only; the script tab shows the whole 24-character roster alone.
-  const grouped = EDITIONS.map((key) => {
-    const inGroup = (role: Role): boolean => {
-      if (edition === "alvsal") return key === "alvsal" && AL_VS_AL_ROSTER.has(role.id);
-
-      return key === "alvsal" ? role.edition === "carousel" : role.edition === key;
-    };
-
-    return {
-      key,
-      roles: roles.filter(inGroup).sort((left, right) => left.name.localeCompare(right.name, lang)),
-    };
-  });
+  const grouped = groupReferenceRoles(roles, edition, lang);
 
   return (
     <div className={PAGE}>
@@ -694,7 +619,7 @@ function ReferenceIndex({
               role="group"
               aria-label={t("scriptOfficial")}
             >
-              {["all", ...EDITIONS].map((id) => (
+              {REFERENCE_FILTERS.map((id) => (
                 <button
                   type="button"
                   key={id}
@@ -702,11 +627,7 @@ function ReferenceIndex({
                   onClick={() => onEdition(id)}
                   className={`min-h-11 border px-3 text-sm font-medium ${id === edition ? "border-amber bg-selected text-accent-text" : "border-ref-edge text-ref-muted hover:text-ref-ink"}`}
                 >
-                  {id === "all"
-                    ? t("sheetScenarioAll")
-                    : id === "alvsal"
-                      ? AL_VS_AL.name
-                      : t(isScenarioKey(id) ? SCENARIO_KEYS[id] : "sheetScenarioAll")}
+                  {id === "all" ? t("sheetScenarioAll") : referenceEditionLabel(id, t)}
                 </button>
               ))}
             </div>
@@ -724,9 +645,7 @@ function ReferenceIndex({
             group.length ? (
               <section key={key} className="mt-6 border-t border-ref-divider pt-6">
                 <h2 className="m-0 mb-3 text-[16px] font-semibold leading-[26px]">
-                  {key === "alvsal"
-                    ? AL_VS_AL.name
-                    : t(isScenarioKey(key) ? SCENARIO_KEYS[key] : "sheetScenarioAll")}
+                  {referenceEditionLabel(key, t)}
                 </h2>
                 <ul className="m-0 grid list-none grid-cols-1 gap-1 p-0 min-[560px]:grid-cols-2">
                   {group.map((role) => (

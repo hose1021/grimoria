@@ -1963,6 +1963,7 @@ export default {
   "partitura.navHome": "Афиша",
   "partitura.navStage": "Сцена",
   "partitura.navDictionary": "Словарь",
+  "partitura.dictionaryNav": "Разделы словаря",
   "partitura.skipToMain": "Перейти к содержанию",
   "partitura.liveReady": "Партитура готова.",
   "partitura.homeKicker": "Пульт ведущего",
@@ -1973,4 +1974,11 @@ export default {
   "partitura.setupModifiers": "Модификаторы состава",
   "partitura.setupRosterNote": "Порядок мест задаётся здесь. Имена вводятся после раздачи.",
   "partitura.setupSearchEmpty": "Роли не найдены.",
+  "partitura.notesTitle": "Суфлёр",
+  "partitura.notesKicker": "Комната ведущего",
+  "partitura.notesLead":
+    "Заметки ведущего сохраняются вместе с этой игрой. Они входят в резервную копию и очищаются при сбросе игры.",
+  "partitura.notesField": "Текст заметок",
+  "partitura.notesHint":
+    "Изменения сохраняются автоматически. Несохранённый текст сохраняется при потере фокуса, при экспорте и при выходе из комнаты.",
 };

@@ -1954,6 +1954,7 @@ export default {
   "partitura.navHome": "Afişa",
   "partitura.navStage": "Səhnə",
   "partitura.navDictionary": "Lüğət",
+  "partitura.dictionaryNav": "Lüğət bölmələri",
   "partitura.skipToMain": "Məzmuna keç",
   "partitura.liveReady": "Partitura hazırdır.",
   "partitura.homeKicker": "Hekayəçi pultu",
@@ -1965,4 +1966,11 @@ export default {
   "partitura.setupRosterNote":
     "Yer sırası burada təyin olunur. Adlar paylamadan sonra daxil edilir.",
   "partitura.setupSearchEmpty": "Uyğun rol yoxdur.",
+  "partitura.notesTitle": "Suflör",
+  "partitura.notesKicker": "Hekayəçi otağı",
+  "partitura.notesLead":
+    "Hekayəçi qeydləri bu oyunla birlikdə saxlanılır. Ehtiyat nüsxəyə daxil olur və oyun sıfırlananda təmizlənir.",
+  "partitura.notesField": "Qeyd mətni",
+  "partitura.notesHint":
+    "Dəyişikliklər avtomatik saxlanılır. Gözləyən mətn fokus itəndə, ixracda və otaqdan çıxanda saxlanılır.",
 };

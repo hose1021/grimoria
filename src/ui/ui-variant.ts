@@ -1,11 +1,44 @@
 // UI-only preference contract. The game state, journal and export never carry
 // this flag.
+import { parseReferenceRoute } from "./reference-route.ts";
+import { parseSheetRoute } from "./sheet-route.ts";
+
 export const PARTITURA_PREFERENCE = "pg.ui.partitura";
 
 // Each route is added only when its Partitura slice passes its acceptance gate.
-export const PARTITURA_ROUTES: ReadonlySet<string> = new Set<string>(["/", "/bag"]);
+export const PARTITURA_ROUTES: ReadonlySet<string> = new Set<string>([
+  "/",
+  "/bag",
+  "/notes",
+  "/reference",
+  "/sheet",
+  "/help",
+]);
 
 export type UiVariant = "classic" | "partitura";
+
+function normalizedPath(route: string): string {
+  const path = route.split(/[?#]/, 1)[0] || "/";
+
+  return path.length > 1 ? path.replace(/\/+$/, "") : "/";
+}
+
+export function isPartituraRoute(
+  route: string,
+  routes: ReadonlySet<string> = PARTITURA_ROUTES,
+): boolean {
+  const path = normalizedPath(route);
+
+  if (routes.has(path)) return true;
+
+  // A detail route rides on its section's gate; malformed paths stay classic.
+  if (path.startsWith("/reference/") && routes.has("/reference"))
+    return parseReferenceRoute(path) !== null;
+
+  if (path.startsWith("/sheet/") && routes.has("/sheet")) return parseSheetRoute(path) !== null;
+
+  return false;
+}
 
 export function resolveUiVariant(
   preference: string | null | undefined,
@@ -14,8 +47,5 @@ export function resolveUiVariant(
 ): UiVariant {
   if (preference !== "1") return "classic";
 
-  const path = route.split(/[?#]/, 1)[0] || "/";
-  const normalized = path.length > 1 ? path.replace(/\/+$/, "") : "/";
-
-  return routes.has(normalized) ? "partitura" : "classic";
+  return isPartituraRoute(route, routes) ? "partitura" : "classic";
 }

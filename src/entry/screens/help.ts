@@ -4,47 +4,30 @@ import { assetUrl } from "../../infrastructure/platform/asset-url.ts";
 import { appBarMarkup } from "../../ui/components/arcane/app-bar-html.ts";
 import { initAppBarMenu } from "../../ui/components/arcane/app-bar-menu.ts";
 import { allRoles, imageFor, roleById } from "../../infrastructure/catalog/role-catalog.ts";
-import { isBmrScript, isSupportedRole } from "../../core/model/rules.ts";
-import { scriptCharacterRole } from "../../core/model/scripts.ts";
-import type { Role } from "../../core/model/types.ts";
+import { isBmrScript } from "../../core/model/rules.ts";
 import { scriptNightOrder } from "../../ui/script-night.ts";
 import { t, teamText } from "../../ui/i18n/strings.ts";
 import { createLocalPreferences } from "../../infrastructure/preferences/local-preferences.ts";
 import { path } from "../../infrastructure/routing/history-router.ts";
 import { state } from "../store.ts";
+import {
+  HELP_STAGES,
+  helpNightRoles,
+  helpRoleList,
+  helpRoleName,
+} from "../../ui/screens/help-content.ts";
 
 let abort: AbortController | null = null;
 const preferences = createLocalPreferences();
 
-const STAGES: Array<readonly [string, string]> = [
-  ["setup", "setup"],
-  ["player", "playerHandoff"],
-  ["seats", "seats"],
-  ["secrets", "secrets"],
-  ["night", "firstNight"],
-  ["dawn", "dawn"],
-  ["day", "day"],
-  ["execution", "execution"],
-  ["win", "winHelp"],
-];
-
-function roleName(id: string): string {
-  if (id === "info") return t("system.info");
-
-  return roleById(id)?.name || scriptCharacterRole(state.script, id)?.name || t("system." + id);
-}
-
 function nightList(sequence: string[]): string {
   let order = 0;
 
-  return sequence
-    .flatMap((id) => {
-      if (id === "scarletwoman") return [];
+  return helpNightRoles(sequence)
+    .map((id) => {
       order += 1;
 
-      return [
-        `<li class="flex items-baseline gap-1.5 text-[11.5px] max-[640px]:text-[12.5px]"><span class="min-w-4 text-[9px] tabular-nums text-brass max-[640px]:text-[10px]">${order}</span><b class="font-[550] text-text">${esc(roleName(id))}</b></li>`,
-      ];
+      return `<li class="flex items-baseline gap-1.5 text-[11.5px] max-[640px]:text-[12.5px]"><span class="min-w-4 text-[9px] tabular-nums text-brass max-[640px]:text-[10px]">${order}</span><b class="font-[550] text-text">${esc(helpRoleName(id, state.script, roleById, t))}</b></li>`;
     })
     .join("");
 }
@@ -55,23 +38,7 @@ export function mount(root: HTMLElement): () => void {
   const bmr = isBmrScript(state.script);
   const first = scriptNightOrder(state.script, 1);
   const other = scriptNightOrder(state.script, 2);
-  const listed: Role[] = [];
-  const seen = new Set<string>();
-
-  for (const role of allRoles()) {
-    if (!isSupportedRole(role.id) || role.team === "traveller" || seen.has(role.id)) continue;
-    seen.add(role.id);
-    listed.push(role);
-  }
-
-  for (const id of state.script?.roles ?? []) {
-    if (seen.has(id)) continue;
-    const role = roleById(id) ?? scriptCharacterRole(state.script, id);
-
-    if (!role) continue;
-    seen.add(id);
-    listed.push(role);
-  }
+  const listed = helpRoleList(allRoles(), state.script, roleById);
 
   root.innerHTML = `${appBarMarkup({
     active: "help",
@@ -89,7 +56,7 @@ export function mount(root: HTMLElement): () => void {
     </header>
     <main class="help-shell mt-3.5 grid grid-cols-1 gap-3">
       <section class="help-section min-w-0 rounded-md border border-edge bg-crypt-2 p-4"><h2 class="m-0 mb-2.5 font-role text-[17px] font-normal text-brass">${esc(t("stepHelp"))}</h2><div class="help-walk grid grid-cols-1 gap-2">
-        ${STAGES.map(([key, label]) => `<article class="help-walk-row rounded-sm border border-edge bg-crypt-3 p-2.5"><h3 class="m-0 mb-1.5 font-role text-[13px] font-normal text-accent-text max-[640px]:text-[14px]">${esc(t(label))}</h3><p class="m-0 text-[12px] leading-[1.55] text-muted max-[640px]:text-[13px]">${esc(t("help." + key))}</p></article>`).join("")}
+        ${HELP_STAGES.map(([key, label]) => `<article class="help-walk-row rounded-sm border border-edge bg-crypt-3 p-2.5"><h3 class="m-0 mb-1.5 font-role text-[13px] font-normal text-accent-text max-[640px]:text-[14px]">${esc(t(label))}</h3><p class="m-0 text-[12px] leading-[1.55] text-muted max-[640px]:text-[13px]">${esc(t("help." + key))}</p></article>`).join("")}
       </div></section>
       <section class="help-section min-w-0 rounded-md border border-edge bg-crypt-2 p-4"><h2 class="m-0 mb-2.5 font-role text-[17px] font-normal text-brass">${esc(t("firstNightList"))}</h2><ol class="help-order m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-1 p-0">${nightList(first)}</ol><p class="m-0 mt-2 text-[12px] leading-[1.5] text-muted">${esc(t("noBluffs"))}</p></section>
       <section class="help-section min-w-0 rounded-md border border-edge bg-crypt-2 p-4"><h2 class="m-0 mb-2.5 font-role text-[17px] font-normal text-brass">${esc(t("otherNightList"))}</h2><ol class="help-order m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-1 p-0">${nightList(other)}</ol><p class="m-0 mt-2 text-[12px] leading-[1.5] text-muted">${esc(t("help.nightExceptions"))}</p></section>

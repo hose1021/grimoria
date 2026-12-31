@@ -1974,6 +1974,7 @@ export default {
   "partitura.navHome": "Playbill",
   "partitura.navStage": "Stage",
   "partitura.navDictionary": "Dictionary",
+  "partitura.dictionaryNav": "Dictionary sections",
   "partitura.skipToMain": "Skip to content",
   "partitura.liveReady": "Partitura is ready.",
   "partitura.homeKicker": "Storyteller console",
@@ -1984,4 +1985,11 @@ export default {
   "partitura.setupModifiers": "Setup modifiers",
   "partitura.setupRosterNote": "Seat order is set here. Names are entered after the deal.",
   "partitura.setupSearchEmpty": "No matching roles.",
+  "partitura.notesTitle": "Prompt book",
+  "partitura.notesKicker": "Storyteller room",
+  "partitura.notesLead":
+    "Storyteller notes saved with this game. They travel with the backup export and clear when the game resets.",
+  "partitura.notesField": "Note text",
+  "partitura.notesHint":
+    "Changes save automatically. Pending text saves on blur, on export and when you leave the room.",
 };
