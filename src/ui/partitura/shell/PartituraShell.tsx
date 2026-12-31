@@ -154,12 +154,16 @@ export function PartituraShell({ ports, path, children }: PartituraShellProps) {
     readPartituraTheme(ports.prefs),
   );
   const [systemDark, setSystemDark] = useState(
-    () => window.matchMedia("(prefers-color-scheme: dark)").matches,
-  );
-  const [debugEnabled, setDebugEnabled] = useState(
     () =>
-      readDebugPreference(ports.prefs) || debugQueryFlag(path + window.location.search) === true,
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches,
   );
+  const [debugEnabled, setDebugEnabled] = useState(() => {
+    const search = typeof window !== "undefined" ? (window.location?.search ?? "") : "";
+
+    return readDebugPreference(ports.prefs) || debugQueryFlag(path + search) === true;
+  });
 
   const canUndo = ports.history.canUndo();
   const canRedo = ports.history.canRedo();
@@ -174,7 +178,8 @@ export function PartituraShell({ ports, path, children }: PartituraShellProps) {
   const redoTitle = canRedo ? t("partitura.redoTitle") : t("partitura.redoEmpty");
 
   useEffect(() => {
-    const flag = debugQueryFlag(path + window.location.search);
+    if (typeof window === "undefined") return;
+    const flag = debugQueryFlag(path + (window.location?.search ?? ""));
 
     if (flag === null) return;
     writeDebugPreference(ports.prefs, flag);
@@ -182,6 +187,7 @@ export function PartituraShell({ ports, path, children }: PartituraShellProps) {
   }, [path, ports.prefs]);
 
   useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const update = () => setSystemDark(media.matches);
 
@@ -192,10 +198,12 @@ export function PartituraShell({ ports, path, children }: PartituraShellProps) {
   }, []);
 
   useEffect(() => {
+    if (typeof document === "undefined" || !document.documentElement) return;
     applyPartituraTheme(document.documentElement, resolvePartituraTheme(theme, systemDark));
   }, [theme, systemDark]);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (!event.ctrlKey || !event.shiftKey || event.altKey || event.metaKey) return;
 
