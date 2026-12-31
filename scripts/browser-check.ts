@@ -4256,10 +4256,13 @@ async function partituraSetup() {
 }
 
 // The Partitura public handoff is a standalone minimal surface outside the
-// host shell: setup Names/claim during deal/seat, side choice, role card,
-// no card persistence and the same masks over the shared handoff projection.
+// host shell: a covered picker, one card at a time, an explicit reveal,
+// privacy conceal and confirmed return, with setup Names/claim over the shared
+// projection and the Drunk mask.
 async function partituraPublicHandoff() {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => localStorage.setItem("pg.lang", "ru"));
+  setUiLang("ru");
 
   const setFlag = async (on: boolean) => {
     await page.evaluate((enabled) => {
@@ -4269,8 +4272,25 @@ async function partituraPublicHandoff() {
     await page.goto(url);
   };
 
+  const openSeat = async (seat: number) => {
+    await page.locator(`[data-seat="${seat}"]`).click();
+    await page.waitForSelector('main.handoff[data-stage="cover"]');
+    assert.equal(await page.locator(".reveal-name").count(), 0, "a selected seat starts covered");
+    await page.locator('[data-act="handoff-reveal"]').click();
+    await page.waitForSelector('main.handoff[data-stage="revealed"]');
+    await page.waitForSelector(".reveal-name");
+  };
+
+  const hideToPicker = async () => {
+    await page.keyboard.press("Escape");
+    await page.waitForSelector('main.handoff[data-stage="picker"]');
+    assert.equal(await page.locator(".reveal-name").count(), 0, "hiding unmounts the role card");
+  };
+
   const returnToHost = async () => {
     await page.locator('[data-act="back"]').click();
+    await page.waitForSelector('[data-act="back-confirm"]');
+    assert.equal(await page.locator(".pt-dialog__title").innerText(), t("backToTable"));
     await page.locator('[data-act="back-confirm"]').click();
     await page.waitForFunction(() => document.body.dataset.route === "table");
     await settled();
@@ -4281,6 +4301,7 @@ async function partituraPublicHandoff() {
   await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
   await route("/player");
   await page.waitForSelector('[data-ui="partitura"][data-partitura-handoff]');
+  await page.waitForSelector('main.handoff[data-stage="picker"]');
 
   assert.equal(await page.locator("[data-partitura-shell]").count(), 0, "no host Partitura shell");
   assert.equal(await page.locator("[data-primary-nav]").count(), 0, "no host navigation");
@@ -4288,15 +4309,43 @@ async function partituraPublicHandoff() {
   assert.equal(await page.locator('[data-act="menu"]').count(), 0, "no host table menu");
   assert.equal(await page.locator("main").count(), 1, "the public route renders one main");
   assert.equal(await page.locator("h1").count(), 1, "the public route renders one h1");
+  assert.equal(
+    await page.locator("main.handoff .handoff-shell .handoff-id h1.handoff-name").count(),
+    1,
+    "the minimal public shell holds the seat title and state",
+  );
+  assert.equal(
+    await page.locator(".handoff-top .handoff-brand").count(),
+    1,
+    "the public shell names Partitura and the player card",
+  );
+  assert.equal(await page.locator(".handoff-card").count(), 1, "one card at a time");
+  assert.equal(await page.locator(".handoff-seat-pill").count(), 0, "no seat pill before a choice");
   assert.equal(await page.locator("[data-seat]").count(), 7, "setup Names offers every seat");
   assert.equal(await page.evaluate(() => document.body.classList.contains("is-public")), true);
 
+  await page.waitForFunction(() => document.activeElement?.getAttribute("data-seat") === "0");
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.getAttribute("data-fk")),
+    "handoff-primary",
+    "the first available seat owns initial focus",
+  );
   await page.keyboard.press("Tab");
   assert.equal(
-    await page.evaluate(() => document.activeElement?.getAttribute("data-act")),
-    "back",
-    "the return control is the first tab stop on the public surface",
+    await page.evaluate(() => document.activeElement?.getAttribute("data-seat")),
+    "1",
+    "tab order continues through the number picker",
   );
+
+  const focusRing = await page.evaluate(() => {
+    const node = document.activeElement;
+    const style = node ? getComputedStyle(node) : null;
+
+    return { style: style?.outlineStyle, color: style?.outlineColor };
+  });
+
+  assert.equal(focusRing.style, "solid", "keyboard focus shows a visible ring");
+  assert.equal(focusRing.color, "rgb(255, 210, 122)", "the handoff focus ring is warm amber");
 
   const roleNames = await page.evaluate(() => {
     const names: Record<string, string> = {};
@@ -4307,15 +4356,58 @@ async function partituraPublicHandoff() {
   });
 
   await page.locator('[data-seat="0"]').click();
-  await page.waitForSelector(".player-card");
-  assert.equal(
-    (await page.locator(".player-role-name").innerText()).trim(),
-    roleNames.chef,
-    "the selected role card shows the dealt role in the active language",
+  await page.waitForSelector('main.handoff[data-stage="cover"]');
+  await page.waitForFunction(
+    () => document.activeElement?.getAttribute("data-act") === "handoff-reveal",
   );
+  assert.equal(await page.locator(".cover-seal").innerText(), "1", "the cover shows the seat");
+  assert.equal(await page.locator(".cover-title").innerText(), t("handoffCovered"));
+  assert.equal(
+    (await page.locator(".handoff-seat-pill").textContent())?.trim(),
+    t("handoffSeat", { seat: 1 }),
+  );
+
+  const seatOneName = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+
+    return store.state.players["1"]?.name ?? "";
+  });
+
+  assert.equal(
+    await page.locator(".handoff-name").innerText(),
+    seatOneName,
+    "the cover title uses the public seat name",
+  );
+  assert.equal(await page.locator(".handoff-sub").innerText(), t("handoffCovered"));
+  assert.equal(await page.locator(".reveal-name").count(), 0, "the role is not mounted yet");
+  assert.equal(
+    (await page.locator("body").innerText()).includes(roleNames.chef ?? ""),
+    false,
+    "the covered card does not leak the role",
+  );
+
+  await page.locator('[data-act="handoff-reveal"]').click();
+  await page.waitForSelector('main.handoff[data-stage="revealed"]');
+  await page.waitForFunction(
+    () => document.activeElement?.getAttribute("data-act") === "handoff-conceal",
+  );
+  assert.equal(
+    (await page.locator(".reveal-name").innerText()).trim(),
+    roleNames.chef,
+    "the revealed card shows the dealt role in the active language",
+  );
+  assert.equal(await page.locator(".handoff-sub").innerText(), t("handoffYourRole"));
+  assert.equal(
+    await page.locator(".handoff-card").getAttribute("aria-label"),
+    t("handoffOpenCard"),
+  );
+  assert.equal(await page.locator(".reveal-art").count(), 1, "the safe role art renders");
+  assert.equal(await page.locator(".reveal-ability").count(), 1, "the safe ability renders");
+
   await page.locator("#player-name").fill("Partitura Player");
   await page.locator(".player-save").click();
-  await page.waitForSelector(".player-card", { state: "detached" });
+  await page.waitForSelector('main.handoff[data-stage="picker"]');
+  assert.equal(await page.locator(".reveal-name").count(), 0, "claiming hides the role card");
 
   const claimed = await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
@@ -4341,34 +4433,32 @@ async function partituraPublicHandoff() {
   assert.equal(await page.locator('[data-seat="0"]').count(), 0, "a claimed seat stays hidden");
 
   // Escape and hidden/pagehide dismiss the private card; reload keeps only the picker.
-  await page.locator('[data-seat="1"]').click();
-  await page.waitForSelector(".player-card");
-  await page.keyboard.press("Escape");
-  await page.waitForSelector(".player-card", { state: "detached" });
-  await page.locator('[data-seat="1"]').click();
-  await page.waitForSelector(".player-card");
+  await openSeat(1);
+  await hideToPicker();
+  await openSeat(1);
   await page.evaluate(() => {
     Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
     document.dispatchEvent(new Event("visibilitychange"));
   });
-  await page.waitForSelector(".player-card", { state: "detached" });
+  await page.waitForSelector('main.handoff[data-stage="picker"]');
+  assert.equal(await page.locator(".reveal-name").count(), 0, "hiding the tab clears the role");
   await page.evaluate(() => {
     Object.defineProperty(document, "hidden", { configurable: true, get: () => false });
   });
-  await page.locator('[data-seat="1"]').click();
-  await page.waitForSelector(".player-card");
+  await openSeat(1);
   await page.evaluate(() => {
     window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
   });
-  await page.waitForSelector(".player-card", { state: "detached" });
+  await page.waitForSelector('main.handoff[data-stage="picker"]');
   await page.evaluate(() => {
     window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
   });
   await settled();
-  assert.equal(await page.locator(".player-card").count(), 0, "restored page has no stale card.");
+  assert.equal(await page.locator(".reveal-name").count(), 0, "restored page has no stale card.");
   await page.reload();
   await page.waitForSelector("[data-partitura-handoff]");
-  assert.equal(await page.locator(".player-card").count(), 0, "reload restores only the picker");
+  await page.waitForSelector('main.handoff[data-stage="picker"]');
+  assert.equal(await page.locator(".reveal-name").count(), 0, "reload restores only the picker");
   assert.equal(
     await page.locator('[data-seat="0"]').count(),
     0,
@@ -4378,22 +4468,56 @@ async function partituraPublicHandoff() {
   // Side choice is offered during deal for large games and keeps the Drunk mask.
   await seed(12, "deal");
   await route("/player");
+  await page.waitForSelector('main.handoff[data-stage="picker"]');
   await page.waitForSelector('[data-side-choice="good"]');
   assert.equal(await page.locator('[data-side-choice="evil"]').isEnabled(), true);
   await page.locator('[data-side-choice="good"]').click();
-  await page.waitForSelector(".player-card");
-  await page.keyboard.press("Escape");
-  await page.waitForSelector(".player-card", { state: "detached" });
+  await page.waitForSelector('main.handoff[data-stage="cover"]');
+  assert.equal(await page.locator(".reveal-name").count(), 0, "side choice opens a cover first");
+  await page.locator('[data-act="handoff-reveal"]').click();
+  await page.waitForSelector('main.handoff[data-stage="revealed"]');
+  await hideToPicker();
   await page.locator('[data-side-choice="evil"]').click();
-  await page.waitForSelector(".player-card");
-  await page.keyboard.press("Escape");
-  await page.waitForSelector(".player-card", { state: "detached" });
+  await page.waitForSelector('main.handoff[data-stage="cover"]');
+  await page.locator('[data-act="handoff-reveal"]').click();
+  await page.waitForSelector('main.handoff[data-stage="revealed"]');
+  await page.waitForSelector(".reveal-name");
+  await hideToPicker();
 
   await page.locator('[data-seat="7"]').click();
-  await page.waitForSelector(".player-card");
-  const masked = await page.locator(".player-card").innerText();
+  await page.waitForSelector('main.handoff[data-stage="cover"]');
+  await page.locator('[data-act="handoff-reveal"]').click();
+  await page.waitForSelector('main.handoff[data-stage="revealed"]');
+  const masked = await page.locator(".handoff-card").innerText();
   assert.ok(masked.includes(roleNames.washerwoman), "the Drunk sees the shown Washerwoman card");
   assert.equal(masked.includes(roleNames.drunk), false, "the Drunk mask hides the real role");
+
+  await page.locator('[data-act="handoff-conceal"]').click();
+  await page.waitForSelector('main.handoff[data-stage="concealed"]');
+  await page.waitForFunction(() => document.activeElement?.getAttribute("data-act") === "back");
+  assert.equal(await page.locator(".reveal-name").count(), 0, "concealing unmounts the role card");
+  assert.equal(
+    (await page.locator("body").innerText()).includes(roleNames.washerwoman ?? ""),
+    false,
+    "the concealed card shows no role",
+  );
+  assert.equal(await page.locator(".cover-seal").innerText(), "✓");
+  assert.equal(await page.locator(".cover-title").innerText(), t("handoffConcealed"));
+  assert.equal(await page.locator(".handoff-sub").innerText(), t("handoffConcealed"));
+  assert.equal(
+    (await page.locator(".handoff-divider").textContent())?.trim(),
+    t("handoffHostOnly"),
+  );
+  assert.equal(
+    await page.locator(".handoff-actions .handoff-btn.primary").innerText(),
+    t("handoffReturnHost"),
+  );
+
+  await page.locator('[data-act="handoff-reveal-again"]').click();
+  await page.waitForSelector('main.handoff[data-stage="revealed"]');
+  await page.waitForSelector(".reveal-name");
+  await page.locator('[data-act="handoff-conceal"]').click();
+  await page.waitForSelector('main.handoff[data-stage="concealed"]');
 
   await returnToHost();
   assert.equal(await page.evaluate(() => document.body.classList.contains("is-public")), false);
@@ -4404,16 +4528,124 @@ async function partituraPublicHandoff() {
     await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
     await route("/player");
     await page.waitForSelector("[data-partitura-handoff]");
+    await page.waitForSelector('main.handoff[data-stage="picker"]');
     setUiLang(lang);
     const text = await page.locator("body").innerText();
     assert.equal(await page.evaluate(() => document.documentElement.lang), lang);
     assert.ok(text.includes(t("playerPick")), `${lang}: the picker title is localized`);
+    assert.equal(
+      (await page.locator(".handoff-brand").textContent())?.trim(),
+      t("handoffBrand"),
+      `${lang}: the shell brand is localized`,
+    );
     assert.ok(text.includes(t("playerBack")), `${lang}: the return control is localized`);
     assert.equal(/partitura\.|playerPick|playerBack|hostHandoff/.test(text), false);
+    await page.locator('[data-seat="0"]').click();
+    await page.waitForSelector('main.handoff[data-stage="cover"]');
+    const coverText = await page.locator("body").innerText();
+    assert.ok(coverText.includes(t("handoffCovered")), `${lang}: the cover title is localized`);
+    assert.ok(coverText.includes(t("handoffOpen")), `${lang}: the open action is localized`);
     assert.equal(await page.locator("main").count(), 1);
     assert.equal(await page.locator("h1").count(), 1);
+    await hideToPicker();
     await returnToHost();
   }
+
+  // The covered picker and the revealed card fit 320-1280 with no overflow.
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: width >= 768 ? 900 : 844 });
+    await page.goto(url);
+    await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+    await route("/player");
+    await page.waitForSelector("[data-partitura-handoff]");
+    await page.waitForSelector('main.handoff[data-stage="picker"]');
+
+    const pickerFit = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      inner: window.innerWidth,
+    }));
+
+    assert.ok(
+      pickerFit.scroll <= pickerFit.inner,
+      `${width}px picker fits without horizontal overflow`,
+    );
+    await page.locator('[data-seat="0"]').click();
+    await page.waitForSelector('main.handoff[data-stage="cover"]');
+
+    const coverFit = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      inner: window.innerWidth,
+    }));
+
+    assert.ok(
+      coverFit.scroll <= coverFit.inner,
+      `${width}px cover fits without horizontal overflow`,
+    );
+    await page.locator('[data-act="handoff-reveal"]').click();
+    await page.waitForSelector('main.handoff[data-stage="revealed"]');
+
+    const revealedFit = await page.evaluate(() => {
+      const card = document.querySelector(".handoff-card")?.getBoundingClientRect();
+
+      return {
+        scroll: document.documentElement.scrollWidth,
+        inner: window.innerWidth,
+        left: card?.left ?? -1,
+        right: card?.right ?? window.innerWidth + 1,
+      };
+    });
+
+    assert.ok(
+      revealedFit.scroll <= revealedFit.inner,
+      `${width}px revealed card fits without horizontal overflow`,
+    );
+    assert.ok(
+      revealedFit.left >= 0 && revealedFit.right <= revealedFit.inner,
+      `${width}px revealed card stays inside the viewport`,
+    );
+    await page.locator('[data-act="handoff-conceal"]').click();
+    await page.waitForSelector('main.handoff[data-stage="concealed"]');
+    await returnToHost();
+  }
+
+  // Reduced motion disables every animation and transition in the handoff.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(url);
+  await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+  await route("/player");
+  await page.waitForSelector("[data-partitura-handoff]");
+  await page.waitForSelector('main.handoff[data-stage="picker"]');
+  await page.locator('[data-seat="0"]').click();
+  await page.waitForSelector('main.handoff[data-stage="cover"]');
+  await page.locator('[data-act="handoff-reveal"]').click();
+  await page.waitForSelector('main.handoff[data-stage="revealed"]');
+
+  const motion = await page.evaluate(() => {
+    const nodes = [document.querySelector(".handoff")!, ...document.querySelectorAll(".handoff *")];
+
+    const durations = (value: string) =>
+      value.split(",").map((entry) => entry.trim().replace(/s$/, ""));
+
+    return {
+      reduce: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      animated: nodes.some((node) => {
+        const style = getComputedStyle(node);
+
+        return (
+          durations(style.animationDuration).some((value) => Number(value) > 0) ||
+          durations(style.transitionDuration).some((value) => Number(value) > 0)
+        );
+      }),
+    };
+  });
+
+  assert.equal(motion.reduce, true, "the reduced-motion media query is active");
+  assert.equal(motion.animated, false, "the handoff runs no animation under reduced motion");
+  await page.locator('[data-act="handoff-conceal"]').click();
+  await page.waitForSelector('main.handoff[data-stage="concealed"]');
+  await returnToHost();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
 
   await page.evaluate(() => localStorage.setItem("pg.lang", "ru"));
   await setFlag(false);
@@ -4478,6 +4710,27 @@ async function partituraPublicPrivacy() {
     false,
     "the host notes never reach the public surface",
   );
+  assert.equal(
+    await page.locator(".handoff-card").count(),
+    1,
+    "the privacy surface shows one card",
+  );
+  await page.locator('[data-seat="0"]').click();
+  await page.waitForSelector('main.handoff[data-stage="cover"]');
+  assert.equal(
+    (await page.locator("body").innerText()).includes("HOST-ONLY-SECRET-NOTE"),
+    false,
+    "the covered card never shows host notes",
+  );
+  await page.locator('[data-act="handoff-reveal"]').click();
+  await page.waitForSelector('main.handoff[data-stage="revealed"]');
+  assert.equal(
+    (await page.locator("body").innerText()).includes("HOST-ONLY-SECRET-NOTE"),
+    false,
+    "the revealed player card never shows host notes",
+  );
+  await page.keyboard.press("Escape");
+  await page.waitForSelector('main.handoff[data-stage="picker"]');
   let banners = await bannerState();
   assert.equal(banners.publicMode, true);
   assert.equal(banners.storage?.hidden, true, "storage status is suppressed on /player");
@@ -5538,8 +5791,12 @@ async function partituraSeat() {
 
   for (let seat = 0; seat < 6; seat += 1) {
     await page.locator(`[data-seat="${seat}"]`).click();
+    await page.waitForSelector('main.handoff[data-stage="cover"]');
+    await page.locator('[data-act="handoff-reveal"]').click();
+    await page.waitForSelector('main.handoff[data-stage="revealed"]');
     await page.locator("#player-name").fill("Seat " + (seat + 1));
     await page.locator(".player-save").click();
+    await page.waitForSelector('main.handoff[data-stage="picker"]');
     await settled();
   }
 
