@@ -1,18 +1,35 @@
 // Partitura's three top-level sections. Routes stay in production and remain
 // usable before their Partitura slice is allowlisted.
-export type PartituraSectionId = "home" | "stage" | "dictionary";
+import type { Phase } from "../../../core/model/types.ts";
+
+export type PartituraSectionId = "stage" | "notes" | "dictionary";
 
 export interface PartituraNavItem {
   id: PartituraSectionId;
-  route: "" | "table" | "reference";
+  route: "bag" | "table" | "notes" | "reference";
   labelKey: string;
 }
 
-export const PARTITURA_NAV: readonly PartituraNavItem[] = [
-  { id: "home", route: "", labelKey: "partitura.navHome" },
-  { id: "stage", route: "table", labelKey: "partitura.navStage" },
-  { id: "dictionary", route: "reference", labelKey: "partitura.navDictionary" },
-];
+export function isSetupPhase(phase: Phase): boolean {
+  return phase === "setup" || phase === "deal" || phase === "seat";
+}
+
+/** The first section is Афиша during setup and Сцена once the game is live. */
+export function partituraNavFor(phase: Phase): readonly PartituraNavItem[] {
+  const setup = isSetupPhase(phase);
+
+  return [
+    {
+      id: "stage",
+      route: setup ? "bag" : "table",
+      labelKey: setup ? "partitura.navHome" : "partitura.navStage",
+    },
+    { id: "notes", route: "notes", labelKey: "partitura.notesTitle" },
+    { id: "dictionary", route: "reference", labelKey: "partitura.navDictionary" },
+  ];
+}
+
+export const PARTITURA_NAV: readonly PartituraNavItem[] = partituraNavFor("setup");
 
 export function partituraSectionForPath(path: string): PartituraSectionId | null {
   const clean = path.split(/[?#]/, 1)[0] || "/";
@@ -22,17 +39,14 @@ export function partituraSectionForPath(path: string): PartituraSectionId | null
     normalized === "/" ||
     normalized === "/bag" ||
     normalized === "/seat" ||
-    normalized === "/secrets"
-  )
-    return "home";
-
-  if (
+    normalized === "/secrets" ||
     normalized === "/table" ||
     normalized === "/player" ||
-    normalized === "/intel" ||
-    normalized === "/notes"
+    normalized === "/intel"
   )
     return "stage";
+
+  if (normalized === "/notes") return "notes";
 
   if (
     normalized === "/reference" ||
