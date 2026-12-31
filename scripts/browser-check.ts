@@ -5493,6 +5493,11 @@ async function partituraSeat() {
   assert.equal(legal.ok, true, JSON.stringify(legal));
   await settled();
   await page.waitForSelector('[data-seat-flow-status="setup-legal"]');
+  const seatBox = await page.locator("[data-partitura-seat]").boundingBox();
+  assert.ok(
+    seatBox && seatBox.width >= 600,
+    "Partitura seat room keeps its full layout width: " + JSON.stringify(seatBox),
+  );
   assert.equal(await page.locator("main").count(), 1, "Partitura seat has one main");
   assert.equal(await page.locator("h1").count(), 1, "Partitura seat has one h1");
   assert.equal(await page.locator('[data-console="seat"]').count(), 0, "no classic seat shell");

@@ -99,7 +99,7 @@ export function PartituraSeatScreen({ ports }: { ports: ShellPorts }) {
 
   if (lockedPhase(phase)) {
     return (
-      <div className="pt-setup pt-seat" data-partitura-seat="">
+      <div className="pt-setup pt-seat-screen" data-partitura-seat="">
         {head}
         <section className="pt-panel pt-seat-locked" data-seat-locked="">
           <h2>{t("partitura.seatLockedTitle")}</h2>
@@ -120,7 +120,7 @@ export function PartituraSeatScreen({ ports }: { ports: ShellPorts }) {
 
   if (!order.length) {
     return (
-      <div className="pt-setup pt-seat" data-partitura-seat="">
+      <div className="pt-setup pt-seat-screen" data-partitura-seat="">
         {head}
         <section className="pt-panel pt-seat-locked" data-seat-empty="">
           <h2>{t("partitura.seatEmptyTitle")}</h2>
@@ -200,7 +200,7 @@ export function PartituraSeatScreen({ ports }: { ports: ShellPorts }) {
   };
 
   return (
-    <div className="pt-setup pt-seat" data-partitura-seat="" data-seat-phase={phase}>
+    <div className="pt-setup pt-seat-screen" data-partitura-seat="" data-seat-phase={phase}>
       {head}
 
       {error ? (
