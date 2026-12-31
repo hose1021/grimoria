@@ -2023,4 +2023,11 @@ export default {
   "partitura.tableCircle": "Seat circle",
   "partitura.tableCue": "Night cue",
   "partitura.tablePodium": "Night step",
+  "partitura.tableDayKicker": "Storyteller day",
+  "partitura.tableDayLead":
+    "Record vote notes, the execution decision, day abilities and Storyteller actions. Nominations stay at the table.",
+  "partitura.tableDayVotes": "Vote notes",
+  "partitura.tableOverKicker": "Game over",
+  "partitura.tableOverLead":
+    "The engine decides the winner. Open the review and correct only what the table missed.",
 };

@@ -2005,4 +2005,11 @@ export default {
   "partitura.tableCircle": "Yer dairəsi",
   "partitura.tableCue": "Gecə növbəsi",
   "partitura.tablePodium": "Gecə addımı",
+  "partitura.tableDayKicker": "Aparıcı günü",
+  "partitura.tableDayLead":
+    "Səs qeydlərini, edam qərarını, gündüz qabiliyyətlərini və aparıcı hərəkətlərini qeyd edin. Namizədliklər masada qalır.",
+  "partitura.tableDayVotes": "Səs qeydləri",
+  "partitura.tableOverKicker": "Oyun bitdi",
+  "partitura.tableOverLead":
+    "Qalibi mühərrik müəyyən edir. İcmalı açın və yalnız masada buraxılanı düzəldin.",
 };

@@ -2013,4 +2013,11 @@ export default {
   "partitura.tableCircle": "Круг мест",
   "partitura.tableCue": "Ночная очередь",
   "partitura.tablePodium": "Ночной шаг",
+  "partitura.tableDayKicker": "День ведущего",
+  "partitura.tableDayLead":
+    "Записывайте заметки голосов, решение о казни, дневные способности и действия ведущего. Называния остаются за столом.",
+  "partitura.tableDayVotes": "Заметки голосов",
+  "partitura.tableOverKicker": "Игра окончена",
+  "partitura.tableOverLead":
+    "Победителя определяет движок. Откройте разбор и исправьте только то, что было упущено за столом.",
 };
