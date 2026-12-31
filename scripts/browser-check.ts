@@ -4043,8 +4043,318 @@ async function partituraHomeShell() {
   }
 }
 
+async function assertPartituraDictionaryChrome(label: string) {
+  assert.equal(await page.locator("main").count(), 1, `${label}: one main landmark`);
+  assert.equal(await page.locator("h1").count(), 1, `${label}: one h1`);
+  assert.equal(
+    await page
+      .locator('[data-ui="partitura"] [role="status"][aria-live="polite"][aria-atomic="true"]')
+      .count(),
+    1,
+    `${label}: one polite live region`,
+  );
+  assert.equal(
+    await page.locator(".pt-skip-link").getAttribute("href"),
+    "#partitura-main",
+    `${label}: skip link targets the main landmark`,
+  );
+  assert.equal(await page.locator("#partitura-main").count(), 1, `${label}: main target exists`);
+}
+
+// PR-5 (#1061): the Dictionary room serves the production reference, role
+// sheet and help data on /reference, /sheet and /help without mutating the
+// saved game, in all three catalogs and across the supported widths.
+async function partituraDictionary() {
+  const saved = await page.evaluate(() => ({
+    lang: localStorage.getItem("pg.lang"),
+    scenario: localStorage.getItem("pg.sheetScenario"),
+    travellers: localStorage.getItem("pg.sheetTravellers"),
+  }));
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.evaluate(() => localStorage.setItem("pg.ui.partitura", "1"));
+  await page.goto(new URL("reference", url).href);
+  await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+  await page.waitForSelector('body[data-route="reference"]');
+  await page.waitForSelector("[data-reference-index]");
+
+  const gameBefore = await page.evaluate(() => localStorage.getItem("pg.game.v4"));
+
+  await page.keyboard.press("Tab");
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.className),
+    "pt-skip-link",
+    "the Dictionary keeps the skip link as the first tab stop",
+  );
+  await assertPartituraDictionaryChrome("/reference");
+
+  const selectLang = async (lang: "en" | "ru" | "az") => {
+    if ((await page.evaluate(() => document.documentElement.lang)) !== lang) {
+      await page.locator(".pt-lang").selectOption(lang);
+      await page.waitForFunction((code) => document.documentElement.lang === code, lang);
+    }
+
+    setUiLang(lang);
+    await settled();
+  };
+
+  await selectLang("en");
+  assert.equal(
+    await page.locator('[data-partitura-nav="dictionary"]').getAttribute("aria-current"),
+    "page",
+    "the Dictionary nav marks its section",
+  );
+  assert.equal(
+    await page.locator('[data-dict-tab="reference"]').getAttribute("aria-current"),
+    "page",
+    "the reference tab marks itself",
+  );
+  assert.equal(
+    await page.locator("[data-reference-role]").count(),
+    82,
+    "the reference lists the printed editions and the carousel roster",
+  );
+
+  const search = page.getByRole("searchbox");
+  await search.fill("Chef");
+  await page.waitForFunction(() => document.querySelectorAll("[data-reference-role]").length === 1);
+  assert.equal(
+    await page.locator("[data-reference-role]").getAttribute("data-reference-role"),
+    "chef",
+    "search narrows the reference to the matching character",
+  );
+
+  await page.locator('[data-reference-role="chef"]').click();
+  await page.waitForSelector('[data-reference-detail="chef"]');
+  await page.getByRole("heading", { name: "Chef", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Ability" }).waitFor();
+  await assertPartituraDictionaryChrome("/reference/chef");
+  assert.match(
+    await page.locator("[data-reference-detail]").innerText(),
+    /You start knowing how many pairs of evil players/,
+    "the character page shows the production reference data",
+  );
+  await page.locator(".pt-ref-top a.pt-back").click();
+  await page.waitForSelector("[data-reference-index]");
+  assert.equal(
+    await page.getByRole("searchbox").inputValue(),
+    "Chef",
+    "returning from a character keeps the reference search",
+  );
+  await settled();
+
+  await page.locator('[data-ref-edition="bmr"]').click();
+  await page.waitForSelector("[data-reference-empty]");
+  assert.match(
+    await page.locator("[data-reference-empty]").innerText(),
+    /No matching characters/,
+    "edition and search filters intersect with an empty state",
+  );
+  await page.locator("[data-reference-empty] button").click();
+  await page.locator('[data-reference-role="chef"]').waitFor();
+  assert.equal(
+    await page.getByRole("searchbox").inputValue(),
+    "",
+    "resetting the filters restores the full list",
+  );
+
+  await page.locator('[data-ref-edition="alvsal"]').click();
+  await page.locator("[data-reference-summary]").waitFor();
+  assert.match(
+    await page.locator("[data-reference-summary]").innerText(),
+    /AL VS AL 2\.3 · Ekin · 24 roles/,
+    "the script tab names its script, author and roster",
+  );
+  await page.locator('[data-ref-edition="all"]').click();
+
+  for (const lang of ["en", "ru", "az"] as const) {
+    await selectLang(lang);
+    const title = t("referenceTitle");
+
+    await page.waitForFunction(
+      (expected) => document.querySelector("h1")?.textContent?.trim() === expected,
+      title,
+    );
+    assert.equal(
+      await page.locator(".pt-dict-tabs").getAttribute("aria-label"),
+      t("partitura.dictionaryNav"),
+      `${lang}: the dictionary tabs are localized`,
+    );
+    assert.equal(
+      (await page.locator("h1").textContent())?.trim(),
+      title,
+      `${lang}: the title is localized`,
+    );
+  }
+
+  await selectLang("en");
+  await page.locator('[data-dict-tab="sheet"]').click();
+  await page.waitForSelector("[data-partitura-sheet]");
+  await page.waitForSelector('body[data-route="sheet"]');
+  await assertPartituraDictionaryChrome("/sheet");
+  assert.equal(
+    await page.locator('[data-dict-tab="sheet"]').getAttribute("aria-current"),
+    "page",
+    "the role sheet tab marks itself",
+  );
+
+  await page.locator('[data-scenario="tb"]').click();
+  await page.waitForFunction(() => document.querySelectorAll("[data-role-id]").length === 22);
+  assert.equal(await page.locator('[data-scenario="tb"]').getAttribute("aria-pressed"), "true");
+  assert.match(
+    (await page.locator("[data-sheet-summary]").textContent()) ?? "",
+    /Trouble Brewing · 22 roles/,
+    "the sheet summary counts the scenario roles",
+  );
+
+  const composition = await page
+    .locator("[data-sheet-composition] tbody tr")
+    .evaluateAll((rows) =>
+      Object.fromEntries(
+        rows.map((row) => [
+          row.dataset.team,
+          [...row.querySelectorAll("td")].map((cell) => Number(cell.textContent)),
+        ]),
+      ),
+    );
+
+  assert.deepEqual(
+    composition,
+    {
+      townsfolk: [3, 3, 5, 5, 5, 7, 7, 7, 9, 9, 9],
+      outsider: [0, 1, 0, 1, 2, 0, 1, 2, 0, 1, 2],
+      minion: [1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3],
+      demon: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    },
+    "the sheet shows the official 5 to 15 player composition",
+  );
+  assert.equal(
+    await page.locator("[data-sheet-night-order] section").count(),
+    2,
+    "the sheet shows both night orders",
+  );
+  assert.ok(
+    (await page.locator("[data-sheet-night-order] ol li").count()) > 10,
+    "the night orders list the scenario roles",
+  );
+
+  await page.locator('[data-role-tips="chef"]').click();
+  await page.waitForSelector('[data-tips-dialog="chef"]');
+  assert.ok(
+    (await page.locator('[data-tips-dialog="chef"] .pt-tips-main').innerText()).length > 0,
+    "the tips dialog opens the production advice",
+  );
+  await page.keyboard.press("Escape");
+  await page.waitForSelector('[data-tips-dialog="chef"]', { state: "detached" });
+
+  await page.locator('[data-scenario="snv"]').click();
+  await page.waitForFunction(() => document.querySelectorAll("[data-role-id]").length === 25);
+  assert.equal(await page.locator('[data-role-id="clockmaker"]').count(), 1);
+  assert.equal(await page.locator('[data-role-id="mayor"]').count(), 0);
+  assert.match(
+    (await page.locator("[data-sheet-summary]").textContent()) ?? "",
+    /Sects and Violets · 25 roles/,
+    "the scenario switch changes the roster and summary",
+  );
+  await page.locator('[data-scenario="tb"]').click();
+  await page.waitForFunction(() => document.querySelectorAll("[data-role-id]").length === 22);
+
+  await page.locator("[data-travellers]").click();
+  await page.waitForSelector("[data-sheet-travellers]");
+  assert.equal(await page.locator("[data-travellers]").getAttribute("aria-pressed"), "true");
+  assert.equal(
+    await page.locator("[data-sheet-travellers] [data-role-id]").count(),
+    5,
+    "the Travellers toggle adds the scenario Travellers separately",
+  );
+  await page.locator("[data-travellers]").click();
+  await page.waitForSelector("[data-sheet-travellers]", { state: "detached" });
+
+  for (const lang of ["ru", "az"] as const) {
+    await selectLang(lang);
+    const title = t("roleSheet");
+
+    await page.waitForFunction(
+      (expected) => document.querySelector("h1")?.textContent?.trim() === expected,
+      title,
+    );
+    assert.ok(
+      (await page.locator('[data-scenario="tb"]').innerText()).includes(t("sheetScenarioTb")),
+      `${lang}: the scenario labels are localized`,
+    );
+  }
+
+  await selectLang("en");
+
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await settled();
+    await overflow();
+  }
+
+  await page.locator('[data-dict-tab="help"]').click();
+  await page.waitForSelector("[data-partitura-help]");
+  await page.waitForSelector('body[data-route="help"]');
+  await assertPartituraDictionaryChrome("/help");
+  assert.equal(
+    await page.locator('[data-dict-tab="help"]').getAttribute("aria-current"),
+    "page",
+    "the help tab marks itself",
+  );
+
+  for (const lang of ["en", "ru", "az"] as const) {
+    await selectLang(lang);
+    const heading = t("rulesFull");
+
+    await page.waitForFunction(
+      (expected) => document.querySelector("h1")?.textContent?.includes(expected) ?? false,
+      heading,
+    );
+    assert.equal(
+      await page.locator(".pt-help-role").count(),
+      92,
+      `${lang}: help lists all 92 implemented roles`,
+    );
+    assert.doesNotMatch(
+      await page.locator("[data-partitura-help]").innerText(),
+      /\bsystem\.[a-z]/i,
+      `${lang}: help shows no raw system keys`,
+    );
+  }
+
+  await selectLang("en");
+
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await settled();
+    await overflow();
+  }
+
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("pg.game.v4")),
+    gameBefore,
+    "the Dictionary views never mutate the saved game",
+  );
+
+  await page.evaluate((values) => {
+    const restore = (key: string, value: string | null) => {
+      if (value === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, value);
+    };
+
+    restore("pg.lang", values.lang);
+    restore("pg.sheetScenario", values.scenario);
+    restore("pg.sheetTravellers", values.travellers);
+    localStorage.removeItem("pg.ui.partitura");
+  }, saved);
+  await page.goto(url);
+  await page.waitForSelector("#screen > *");
+  setUiLang("ru");
+}
+
 export const browserCases: BrowserCase[] = [
   { name: "partitura-home", run: partituraHomeShell, focused: true },
+  { name: "partitura-dictionary", run: partituraDictionary, focused: true },
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
   { name: "demo isolation", run: legacyDemoIsolation, focused: false },

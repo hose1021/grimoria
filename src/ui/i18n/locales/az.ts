@@ -1954,6 +1954,7 @@ export default {
   "partitura.navHome": "Afişa",
   "partitura.navStage": "Səhnə",
   "partitura.navDictionary": "Lüğət",
+  "partitura.dictionaryNav": "Lüğət bölmələri",
   "partitura.skipToMain": "Məzmuna keç",
   "partitura.liveReady": "Partitura hazırdır.",
   "partitura.homeKicker": "Hekayəçi pultu",

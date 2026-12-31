@@ -1974,6 +1974,7 @@ export default {
   "partitura.navHome": "Playbill",
   "partitura.navStage": "Stage",
   "partitura.navDictionary": "Dictionary",
+  "partitura.dictionaryNav": "Dictionary sections",
   "partitura.skipToMain": "Skip to content",
   "partitura.liveReady": "Partitura is ready.",
   "partitura.homeKicker": "Storyteller console",

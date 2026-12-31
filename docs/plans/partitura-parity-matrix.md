@@ -265,3 +265,45 @@ storage/threat-model ADR precedes privacy-sensitive slices.
 - Gates: `npm run completion` PASS (2833 node tests / 135 browser cases
   manifest); `npm run typecheck` PASS; direct `oxlint` and configured `oxfmt`
   PASS; type policy PASS; `npm run build` PASS; production smoke PASS.
+
+### PR-5 (#1061): Dictionary room (reference, role sheet, help)
+
+- Shared production presentation modules keep classic and Partitura on one
+  source: `src/ui/screens/reference/presentation.ts` (roster, filters,
+  grouping, edition labels, rule helpers), `src/ui/screens/sheet-presentation.ts`
+  (scenario order/labels, composition rows, sheet IDs, preference keys) and
+  `src/ui/screens/help-content.ts` (stage list, night-order filtering, role
+  list and system labels). Classic `reference/index.tsx`, `sheet.tsx` and
+  `entry/screens/help.ts` import the same modules.
+- `src/ui/partitura/screens/dictionary/`: `DictionaryScreen` tabs between
+  `/reference`, `/sheet` and `/help`; `ReferenceView` reuses
+  `filterReferenceRoles`, `loadReference`, `roleFacts` and `inline` for search,
+  edition filters, character detail and error/retry/empty states;
+  `SheetView` reuses `SCENARIO_ROLES`/`SCENARIO_TRAVELLERS`/`scenarioNightOrder`,
+  `COMPOSITION` and `loadTips` for scenario tabs, Travellers toggle, composition
+  table, both night orders and the Partitura tips dialog; `HelpView` renders the
+  production stage walkthrough, script night orders, voting notes and the
+  92-role list from the loaded catalog. No store dispatch, engine import,
+  prototype data or `partitura.*` storage key exists in the room.
+- `src/ui/ui-variant.ts` adds `/reference`, `/sheet` and `/help` to
+  `PARTITURA_ROUTES`; detail paths ride the section gate only when
+  `parseReferenceRoute`/`parseSheetRoute` accept them, so malformed paths stay
+  on the classic fallback. RU/EN/AZ catalogs add `partitura.dictionaryNav`;
+  all other copy reuses existing catalog keys.
+- `css/app.css` appends scoped `[data-ui="partitura"]` dictionary styles:
+  single-column mobile layout, horizontally contained composition table,
+  wrapping role/help cards, 44px controls, scoped focus ring and no classic
+  token changes.
+- Tests: `src/ui/screens/reference/presentation.test.ts` (4),
+  `src/ui/screens/help-content.test.ts` (3) and the updated
+  `src/ui/ui-variant.test.ts` allowlist PASS (11 targeted node tests).
+- Focused browser case `partitura-dictionary` PASS: flag-on deep link
+  `/reference`, search/filter/empty-reset/detail/back state, AL VS AL summary,
+  `/sheet` scenario/composition/night-order/tips/Travellers, `/help` with 92
+  roles, RU/EN/AZ labels, 320/390/768/1280 without overflow, one main/h1/live,
+  skip link first, and byte-identical `pg.game.v4`; flag and sheet preferences
+  restored after the case. Focused classic cases `partitura-home`,
+  `reference-reading` and `sheet-tips-target` PASS.
+- Gates: `npm run completion` PASS (2840 node tests / 136 browser cases
+  manifest); `npm run typecheck` PASS; targeted `oxlint` on changed files PASS;
+  `node scripts/check-types-policy.ts` PASS; `npm run build` PASS.
