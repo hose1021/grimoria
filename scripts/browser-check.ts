@@ -5158,6 +5158,60 @@ async function partituraSecrets() {
     "no classic secrets shell inside Partitura",
   );
   assert.equal(await page.locator("[data-partitura-setup]").count(), 0, "no setup shell fallback");
+  assert.equal(await page.locator('[data-secrets-panel="hero"]').count(), 1, "secrets hero panel");
+  assert.equal(
+    await page.locator('[data-secrets-panel="secrets"]').count(),
+    1,
+    "secrets Storyteller panel",
+  );
+  assert.equal(
+    (await page.locator("[data-secrets-host-tag]").innerText()).trim(),
+    t("partitura.secretsHostOnly"),
+    "host-only tag is localized",
+  );
+  assert.equal(await page.locator("[data-secrets-host-warning]").isVisible(), true);
+  assert.ok(
+    (await page.locator("[data-secrets-host-warning]").innerText()).includes(
+      t("partitura.secretsHostWarningTitle"),
+    ),
+    "host-only warning explains who may see the panel",
+  );
+  assert.equal(await page.locator('[data-secret-block="bluffs"]').count(), 1);
+  assert.equal(await page.locator('[data-secret-block="herring"]').count(), 1);
+  assert.equal(await page.locator('[data-secret-block="drunk"]').count(), 1);
+  assert.equal(await page.locator('[data-secret-block="first-night"]').count(), 1);
+  assert.equal(await page.locator('[data-secret-block="fabled"]').count(), 1);
+  assert.equal(
+    await page.locator("[data-secrets-scenario-note]").isVisible(),
+    true,
+    "scenario note closes the panel",
+  );
+  assert.ok(
+    (await page.locator("[data-secrets-scenario-note]").innerText()).includes("Trouble Brewing"),
+    "scenario note names the script",
+  );
+  assert.ok(
+    (await page.locator('[data-secrets-next="seat"]').getAttribute("href"))?.endsWith("/seat"),
+    "secrets next-step link opens the seat/deal step",
+  );
+  assert.ok(
+    (await page.locator('[data-secrets-back="bag"]').getAttribute("href"))?.endsWith("/bag"),
+    "secrets back-step link returns to the playbill",
+  );
+  assert.equal(
+    await page.locator("[data-drunk-mask]").isDisabled(),
+    true,
+    "the Drunk mask is disabled when the Drunk is not in the bag",
+  );
+  assert.ok(
+    (await page.locator("[data-secrets-drunk-hint]").innerText()).length > 0,
+    "the Drunk mask block always explains its state",
+  );
+  assert.equal(
+    await page.locator("[data-secrets-first-night]").getAttribute("data-secrets-first-night"),
+    "after-deal",
+    "first-night obligations wait for the deal",
+  );
   assert.equal(
     await page.locator('[data-secrets-status="setup-legal"]').count(),
     1,
@@ -5231,7 +5285,7 @@ async function partituraSecrets() {
     "the Godfather modifier writes bagUpdate",
   );
 
-  // Drunk mask writes bagUpdate.drunkShownId.
+  // Bluff selects and Drunk mask write production bagUpdate patches without auto-filling.
   const drunkSeed = await page.evaluate(async () => {
     const { scripts, store } = await window.PG_MODULES();
 
@@ -5243,7 +5297,7 @@ async function partituraSecrets() {
           count: 8,
           resetRoster: true,
           roles: ["chef", "empath", "monk", "soldier", "virgin", "drunk", "poisoner", "imp"],
-          bluffs: ["librarian", "investigator", "undertaker"],
+          bluffs: [],
           drunkShownId: null,
         },
       },
@@ -5254,6 +5308,31 @@ async function partituraSecrets() {
   await page.waitForSelector('[data-drunk-role="washerwoman"]');
   await page.locator('[data-drunk-role="washerwoman"]').click();
   await settled();
+  assert.deepEqual(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.setup.bluffs),
+    ["librarian"],
+    "the first bluff select writes only the chosen role",
+  );
+  assert.equal(
+    await page.locator('[data-bluff-select="1"]').isDisabled(),
+    false,
+    "the next bluff slot opens after the first choice",
+  );
+  await page.locator('[data-bluff-select="1"]').selectOption("investigator");
+  await settled();
+  assert.deepEqual(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.setup.bluffs),
+    ["librarian", "investigator"],
+    "the second bluff select does not auto-fill the third",
+  );
+  await page.waitForSelector("[data-drunk-mask]:not([disabled])");
+  assert.equal(
+    await page.locator('[data-drunk-mask] option[value="washerwoman"]').count(),
+    1,
+    "the Drunk mask offers unused Townsfolk",
+  );
+  await page.locator("[data-drunk-mask]").selectOption("washerwoman");
+  await settled();
   assert.equal(
     await page.evaluate(async () => (await window.PG_MODULES()).store.state.setup.drunkShownId),
     "washerwoman",
@@ -5263,6 +5342,8 @@ async function partituraSecrets() {
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     await overflow();
+    assert.equal(await page.locator('[data-secrets-panel="hero"]').isVisible(), true);
+    assert.equal(await page.locator('[data-secret-block="drunk"]').isVisible(), true);
   }
 
   // Dealt 8-player game: herring, real info roles and a Drunk-masked Investigator.
@@ -5334,12 +5415,22 @@ async function partituraSecrets() {
     "an unanswered herring is not done",
   );
 
-  const openObligation = async (id: string) => {
-    await page.locator(`[data-obligation="${id}"]`).click();
-    await settled();
-  };
+  assert.equal(
+    await page.locator("[data-herring]").inputValue(),
+    "",
+    "the red herring starts empty rather than auto-filled",
+  );
+  assert.equal(
+    await page.locator('[data-info-role="washerwoman"]').inputValue(),
+    "",
+    "first-night info roles start empty",
+  );
+  assert.equal(
+    await page.locator('[data-player="pair-a-washerwoman"]').inputValue(),
+    "",
+    "first-night player pairs start empty",
+  );
 
-  await openObligation("herring");
   await page.locator("[data-herring]").selectOption("4");
   await settled();
   assert.equal(
@@ -5349,7 +5440,6 @@ async function partituraSecrets() {
   );
   assert.match(await page.locator('[data-obligation="herring"]').innerText(), /✓/);
 
-  await openObligation("washerwoman");
   await page.locator('[data-info-role="washerwoman"]').selectOption("chef");
   await settled();
   await page.locator('[data-player="pair-a-washerwoman"]').selectOption("4");
@@ -5357,7 +5447,6 @@ async function partituraSecrets() {
   await settled();
   assert.match(await page.locator('[data-obligation="washerwoman"]').innerText(), /✓/);
 
-  await openObligation("librarian");
   assert.equal(
     await page.locator('[data-info-zero="librarian"]').count(),
     0,
@@ -5370,7 +5459,6 @@ async function partituraSecrets() {
   await settled();
   assert.match(await page.locator('[data-obligation="librarian"]').innerText(), /✓/);
 
-  await openObligation("investigator");
   await page.locator('[data-info-role="investigator"]').selectOption("poisoner");
   await settled();
   await page.locator('[data-player="pair-a-investigator"]').selectOption("7");
@@ -5400,13 +5488,15 @@ async function partituraSecrets() {
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     await overflow();
+    assert.equal(await page.locator('[data-obligation="herring"]').isVisible(), true);
+    assert.equal(await page.locator("[data-secrets-host-warning]").isVisible(), true);
   }
 
   for (const lang of ["en", "az", "ru"] as const) {
     await page.locator(".pt-lang").selectOption(lang);
     await page.waitForFunction((code) => document.documentElement.lang === code, lang);
     setUiLang(lang);
-    const expected = t("secretsTitle");
+    const expected = t("partitura.secretsTitle");
 
     await page.waitForFunction(
       (title) =>
@@ -5417,6 +5507,10 @@ async function partituraSecrets() {
     const text = (await page.locator("[data-partitura-secrets]").textContent()) ?? "";
 
     assert.ok(text.includes(expected), `${lang}: the secrets title is localized`);
+    assert.ok(
+      text.includes(t("partitura.secretsHostOnly")),
+      `${lang}: the host-only tag is localized`,
+    );
     assert.doesNotMatch(
       text,
       /\b(partitura|secrets|setup|error)\.[A-Za-z]/,
@@ -5501,6 +5595,34 @@ async function partituraSeat() {
   assert.equal(await page.locator("main").count(), 1, "Partitura seat has one main");
   assert.equal(await page.locator("h1").count(), 1, "Partitura seat has one h1");
   assert.equal(await page.locator('[data-console="seat"]').count(), 0, "no classic seat shell");
+  assert.equal(await page.locator('[data-seat-panel="hero"]').count(), 1, "seat hero panel");
+  assert.equal(await page.locator('[data-seat-panel="seats"]').count(), 1, "seat order panel");
+  assert.equal(await page.locator('[data-seat-panel="flow"]').count(), 1, "deal/start panel");
+  assert.equal(await page.locator("[data-seat-ring]").count(), 1, "circular seat ring exists");
+  assert.equal(
+    await page.locator("[data-seat-list] input").count(),
+    0,
+    "the seat step never edits pre-deal names",
+  );
+  assert.equal(
+    await page.locator("[data-seat-list] select").count(),
+    0,
+    "the seat step never edits pre-deal roles",
+  );
+  assert.equal(
+    await page.locator('[data-seat-move="-1"]').first().isDisabled(),
+    true,
+    "the first seat cannot move up",
+  );
+  assert.ok((await page.locator("[data-seat-ring-hint]").innerText()).length > 0);
+  assert.ok(
+    (await page.locator('[data-seat-back="bag"]').getAttribute("href"))?.endsWith("/bag"),
+    "seat step links back to the playbill",
+  );
+  assert.ok(
+    (await page.locator('[data-seat-next="secrets"]').getAttribute("href"))?.endsWith("/secrets"),
+    "seat step links to the secrets step",
+  );
 
   for (const lang of ["en", "az", "ru"] as const) {
     await page.locator(".pt-lang").selectOption(lang);
@@ -5522,6 +5644,9 @@ async function partituraSeat() {
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     await overflow();
+    assert.equal(await page.locator('[data-seat-panel="hero"]').isVisible(), true);
+    assert.equal(await page.locator("[data-seat-ring]").isVisible(), true);
+    assert.equal(await page.locator("[data-seat-ring-seat]").count(), 6);
   }
 
   // The engine gates the deal; dealGame opens the public Names route flag-on.
@@ -5583,7 +5708,6 @@ async function partituraSeat() {
   await page.locator("[data-partitura-secrets-link]").click();
   await page.waitForFunction(() => document.body.dataset.route === "secrets");
   await page.waitForSelector('[data-obligation="herring"]');
-  await page.locator('[data-obligation="herring"]').click();
   await page.locator("[data-herring]").selectOption("1");
   await settled();
   await route("/seat");

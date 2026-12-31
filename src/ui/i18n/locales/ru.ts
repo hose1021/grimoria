@@ -1981,7 +1981,19 @@ export default {
   "partitura.notesField": "Текст заметок",
   "partitura.notesHint":
     "Изменения сохраняются автоматически. Несохранённый текст сохраняется при потере фокуса, при экспорте и при выходе из комнаты.",
-  "partitura.secretsKicker": "Подготовка",
+  "partitura.secretsKicker": "Афиша · тайны ведущего",
+  "partitura.secretsTitle": "Тайны ведущего",
+  "partitura.secretsPanelTitle": "Секреты подготовки",
+  "partitura.secretsLead":
+    "Не показывайте этот экран игрокам. Блефы, красная селёдка, маска Пьяницы и информация первой ночи — ваши решения.",
+  "partitura.secretsHostOnly": "Только ведущий",
+  "partitura.secretsHostWarningTitle": "Только для ведущего",
+  "partitura.secretsHostWarning":
+    "Не показывайте этот блок игрокам. Блефы, красная селёдка, маска Пьяницы и информация первой ночи — ваши решения; приложение не подставляет их само.",
+  "partitura.secretsBackBag": "← К афише",
+  "partitura.secretsNextSeat": "Места и раздача →",
+  "partitura.secretsNextTitle": "Шаги подготовки",
+  "partitura.secretsScenarioNote": "Сценарий: {name} ({edition}), ролей: {count}.",
   "partitura.secretsPreDeal": "До раздачи",
   "partitura.secretsNotDealt":
     "Сначала раздайте роли на экране мест: настройки секретов откроются после раздачи.",
