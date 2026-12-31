@@ -38,17 +38,19 @@
   src: url("/assets/fonts/golos/golos-latin-ext.woff2") format("woff2");
   font-weight: 400 700;
   font-display: swap;
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
-    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
-    U+2C60-2C7F, U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 @font-face {
   font-family: "Golos Text";
   src: url("/assets/fonts/golos/golos-latin.woff2") format("woff2");
   font-weight: 400 700;
   font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
-    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* The system-tag voice. PT Mono carries Cyrillic, Latin and Azerbaijani. */
@@ -71,17 +73,19 @@
   src: url("/assets/fonts/pt-mono/pt-mono-latin-ext.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
-    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
-    U+2C60-2C7F, U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 @font-face {
   font-family: "PT Mono";
   src: url("/assets/fonts/pt-mono/pt-mono-latin.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
-    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
@@ -96,17 +100,19 @@
   src: url("/assets/fonts/oswald/oswald-latin-ext.woff2") format("woff2");
   font-weight: 400 700;
   font-display: swap;
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
-    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
-    U+2C60-2C7F, U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 @font-face {
   font-family: "Oswald";
   src: url("/assets/fonts/oswald/oswald-latin.woff2") format("woff2");
   font-weight: 400 700;
   font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
-    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* The pixel display voice of the welcome page. */
@@ -122,17 +128,19 @@
   src: url("/assets/fonts/handjet/handjet-latin-ext.woff2") format("woff2");
   font-weight: 400 900;
   font-display: swap;
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
-    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
-    U+2C60-2C7F, U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 @font-face {
   font-family: "Handjet";
   src: url("/assets/fonts/handjet/handjet-latin.woff2") format("woff2");
   font-weight: 400 900;
   font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
-    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* Native selects, checkboxes and scrollbars follow the one dark surface. */
@@ -550,11 +558,7 @@ input[type="checkbox"] {
 }
 
 .hazard {
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--color-tape-yellow) 0 10px,
-    #101010 10px 20px
-  );
+  background: repeating-linear-gradient(-45deg, var(--color-tape-yellow) 0 10px, #101010 10px 20px);
 }
 
 .barcode {
@@ -577,8 +581,7 @@ input[type="checkbox"] {
 
 .screen {
   background:
-    radial-gradient(120% 90% at 50% 0%, rgba(62, 111, 182, 0.1), transparent 60%),
-    #0f1012;
+    radial-gradient(120% 90% at 50% 0%, rgba(62, 111, 182, 0.1), transparent 60%), #0f1012;
   border: 1px solid var(--color-amber-dim);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.05),
@@ -1047,8 +1050,10 @@ html[data-pt-theme="dark"] [data-ui="partitura"] {
 [data-ui="partitura"] .pt-brand-mobile {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   flex: none;
+  min-width: 44px;
   min-height: 44px;
   color: var(--pt-ink);
   text-decoration: none;
@@ -1761,6 +1766,9 @@ html[data-pt-theme="dark"] [data-ui="partitura"] {
   max-width: 42ch;
 }
 [data-ui="partitura"] .pt-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--pt-ink-2);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -1928,8 +1936,7 @@ html[data-pt-theme="dark"] [data-ui="partitura"] {
   flex-direction: column;
   gap: 14px;
   padding: max(16px, env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
-  background:
-    radial-gradient(620px 420px at 50% -8%, #2b3f35 0%, transparent 65%), #101613;
+  background: radial-gradient(620px 420px at 50% -8%, #2b3f35 0%, transparent 65%), #101613;
   color: #f4f1e7;
 }
 [data-ui="partitura"].pt-public .handoff-shell {
@@ -3958,6 +3965,9 @@ html[data-pt-theme="dark"] [data-ui="partitura"] {
   overflow-wrap: anywhere;
 }
 [data-ui="partitura"] .pt-ref-source-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--pt-accent-deep);
   font-size: 14px;
   line-height: 1.5;
@@ -4960,7 +4970,7 @@ html[data-pt-theme="dark"] [data-ui="partitura"] {
   inset: 19%;
   border: 1px dashed var(--pt-line);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 70%);
+  background: radial-gradient(circle, var(--pt-surface) 0%, transparent 70%);
   pointer-events: none;
 }
 [data-ui="partitura"] .pt-seat-ring-hub {
@@ -5488,6 +5498,7 @@ html[data-pt-theme="dark"] [data-ui="partitura"] {
 }
 [data-ui="partitura"] .pt-ring {
   position: relative;
+  isolation: isolate;
   width: 100%;
   max-width: 560px;
   min-width: 0;
@@ -5583,7 +5594,9 @@ html[data-pt-theme="dark"] [data-ui="partitura"] {
 }
 [data-ui="partitura"] .pt-seat[data-actor="true"] .pt-seat-medallion {
   border-color: var(--pt-accent);
-  box-shadow: 0 0 0 2px var(--pt-accent-soft), var(--pt-shadow);
+  box-shadow:
+    0 0 0 2px var(--pt-accent-soft),
+    var(--pt-shadow);
 }
 [data-ui="partitura"] .pt-seat[data-selected="true"] .pt-seat-medallion {
   border-color: var(--pt-accent);
@@ -7429,6 +7442,13 @@ html[data-pt-theme="dark"] [data-ui="partitura"] {
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
+[data-ui="partitura"] .pt-role-detail-pos {
+  margin: 8px 0 0;
+  color: var(--pt-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
 @media (min-width: 560px) {
   [data-ui="partitura"] .pt-notes-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -7821,7 +7841,10 @@ html[data-pt-theme="dark"] [data-ui="partitura"] {
   font-size: clamp(15px, 4.5vw, 20px);
 }
 [data-ui="partitura"] .pt-seat {
-  transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    background 120ms ease;
 }
 [data-ui="partitura"] .pt-seat:disabled {
   opacity: 0.55;
@@ -7829,7 +7852,10 @@ html[data-pt-theme="dark"] [data-ui="partitura"] {
 [data-ui="partitura"] .pt-seat.is-actor .pt-seat-medallion,
 [data-ui="partitura"] .pt-seat[data-actor="true"] .pt-seat-medallion {
   border-color: var(--pt-accent);
-  box-shadow: 0 0 0 2px var(--pt-surface), 0 0 0 5px var(--pt-accent), var(--pt-shadow);
+  box-shadow:
+    0 0 0 2px var(--pt-surface),
+    0 0 0 5px var(--pt-accent),
+    var(--pt-shadow);
 }
 [data-ui="partitura"] .pt-seat.is-selected .pt-seat-medallion,
 [data-ui="partitura"] .pt-seat.is-on .pt-seat-medallion {
@@ -7958,14 +7984,14 @@ html[data-pt-theme="dark"] [data-ui="partitura"] {
   color: var(--pt-evil);
   font-weight: 600;
 }
-[data-ui="partitura"] .pt-seat-fallback {
+[data-ui="partitura"] .pt-seat-alt-list {
   margin-top: 8px;
   border: 1px dashed var(--pt-line-2);
   border-radius: var(--pt-radius-xs);
   background: var(--pt-surface-2);
   padding: 4px 10px 8px;
 }
-[data-ui="partitura"] .pt-seat-fallback summary {
+[data-ui="partitura"] .pt-seat-alt-list summary {
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -7974,7 +8000,7 @@ html[data-pt-theme="dark"] [data-ui="partitura"] {
   font-weight: 600;
   cursor: pointer;
 }
-[data-ui="partitura"] .pt-seat-fallback__list {
+[data-ui="partitura"] .pt-seat-alt-list__list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
@@ -8245,7 +8271,7 @@ html[data-pt-theme="dark"] [data-ui="partitura"] {
   }
 }
 @media (min-width: 620px) {
-  [data-ui="partitura"] .pt-seat-fallback__list {
+  [data-ui="partitura"] .pt-seat-alt-list__list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

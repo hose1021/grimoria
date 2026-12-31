@@ -2343,5 +2343,10 @@ export default {
   "partitura.reminderToken.claimed": "Заявил",
   "partitura.reminderToken.keeper": "Хранитель",
   "debug-state-invalid": "Состояние отладки отклонено проверкой игры.",
+  "partitura.roleFirstNightRank": "Первая ночь: ранг {n}.",
+  "partitura.roleOtherNightRank": "Другие ночи: ранг {n}.",
+  "partitura.roleNightRankNote": "Порядок конкретной ночи строит движок Grimoria.",
+  "partitura.roleNightRankNone":
+    "В каталоге нет ночного ранга: способность постоянная или дневная.",
   "partitura.reminderToken.meal": "Обед",
 };

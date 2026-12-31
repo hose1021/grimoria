@@ -2332,5 +2332,10 @@ export default {
   "partitura.reminderToken.claimed": "İddia etdi",
   "partitura.reminderToken.keeper": "Qoruyucu",
   "debug-state-invalid": "Oyun yoxlaması bu sazlama vəziyyətini rədd etdi.",
+  "partitura.roleFirstNightRank": "İlk gecə: sıra {n}.",
+  "partitura.roleOtherNightRank": "Digər gecələr: sıra {n}.",
+  "partitura.roleNightRankNote": "Konkret gecənin sırasını Grimoria mühərriki qurur.",
+  "partitura.roleNightRankNone":
+    "Kataloqda gecə sırası yoxdur: qabiliyyət daimi və ya gündəlikdir.",
   "partitura.reminderToken.meal": "Yemək",
 };

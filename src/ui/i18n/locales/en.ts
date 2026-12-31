@@ -2353,5 +2353,10 @@ export default {
   "partitura.reminderToken.claimed": "Claimed",
   "partitura.reminderToken.keeper": "Keeper",
   "debug-state-invalid": "The game validation rejected this debug state.",
+  "partitura.roleFirstNightRank": "First night: rank {n}.",
+  "partitura.roleOtherNightRank": "Other nights: rank {n}.",
+  "partitura.roleNightRankNote": "The Grimoria engine builds the specific night order.",
+  "partitura.roleNightRankNone":
+    "No night rank in the catalog: the ability is constant or daytime.",
   "partitura.reminderToken.meal": "Meal",
 };

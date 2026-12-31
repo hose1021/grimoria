@@ -69,6 +69,12 @@ export function PartituraDictionaryScreen({ ports, path }: PartituraDictionarySc
     ["help", t("help"), ports.router.path("help")],
   ];
 
+  const activateTab = (id: DictionaryTab, href: string) => {
+    window.history.pushState(null, "", href);
+    ports.router.go(id === "help" ? "help" : "reference");
+    setManualTab(id);
+  };
+
   return (
     <div className="pt-dict pt-room" data-partitura-dictionary="">
       {showRoomHead ? (
@@ -110,12 +116,15 @@ export function PartituraDictionaryScreen({ ports, path }: PartituraDictionarySc
             return (
               <a
                 key={id}
+                id={"dict-tab-" + id}
                 className="pt-dict-tab"
                 data-dict-tab={dataId}
                 href={href}
                 role="tab"
                 aria-selected={on}
+                aria-controls="refPanel"
                 aria-current={on ? "page" : undefined}
+                tabIndex={on ? 0 : -1}
                 onClick={(event) => {
                   if (
                     event.button !== 0 ||
@@ -126,9 +135,26 @@ export function PartituraDictionaryScreen({ ports, path }: PartituraDictionarySc
                   )
                     return;
                   event.preventDefault();
-                  window.history.pushState(null, "", href);
-                  ports.router.go(id === "help" ? "help" : "reference");
-                  setManualTab(id);
+                  activateTab(id, href);
+                }}
+                onKeyDown={(event) => {
+                  const current = tabs.findIndex(([candidate]) => candidate === id);
+                  let nextIndex: number | null = null;
+
+                  if (event.key === "ArrowRight") nextIndex = (current + 1) % tabs.length;
+                  else if (event.key === "ArrowLeft")
+                    nextIndex = (current - 1 + tabs.length) % tabs.length;
+                  else if (event.key === "Home") nextIndex = 0;
+                  else if (event.key === "End") nextIndex = tabs.length - 1;
+
+                  if (nextIndex === null) return;
+                  event.preventDefault();
+                  const [nextId, , nextHref] = tabs[nextIndex]!;
+
+                  activateTab(nextId, nextHref);
+                  requestAnimationFrame(() =>
+                    document.getElementById("dict-tab-" + nextId)?.focus(),
+                  );
                 }}
               >
                 {label}
@@ -144,22 +170,26 @@ export function PartituraDictionaryScreen({ ports, path }: PartituraDictionarySc
           </a>
           <SheetView ports={ports} lang={sheet.lang} edition={sheet.edition} />
         </>
-      ) : active === "help" ? (
-        <HelpView ports={ports} />
       ) : (
-        <ReferenceView
-          ports={ports}
-          roleId={reference?.roleId ?? null}
-          tab={active === "order" ? "order" : "roles"}
-          query={query}
-          onQuery={setQuery}
-          edition={edition}
-          onEdition={setEdition}
-          team={team}
-          onTeam={setTeam}
-          support={support}
-          onSupport={setSupport}
-        />
+        <div id="refPanel" role="tabpanel" aria-labelledby={"dict-tab-" + active} tabIndex={-1}>
+          {active === "help" ? (
+            <HelpView ports={ports} />
+          ) : (
+            <ReferenceView
+              ports={ports}
+              roleId={reference?.roleId ?? null}
+              tab={active === "order" ? "order" : "roles"}
+              query={query}
+              onQuery={setQuery}
+              edition={edition}
+              onEdition={setEdition}
+              team={team}
+              onTeam={setTeam}
+              support={support}
+              onSupport={setSupport}
+            />
+          )}
+        </div>
       )}
     </div>
   );

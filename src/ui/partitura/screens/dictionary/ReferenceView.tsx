@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import type { RoleFacts } from "../../../../application/reference/role-facts.ts";
 import type { Role } from "../../../../core/model/types.ts";
 import type { ShellPorts } from "../../../ports.ts";
@@ -140,6 +140,8 @@ function ReferenceIndex({
   const searchId = useId();
   const supportId = useId();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const { state } = useGame(ports.game);
   const { dataset } = useReferenceDataset(ports, lang);
 
   const englishNames = useMemo(
@@ -255,7 +257,10 @@ function ReferenceIndex({
                   className="pt-ref-card"
                   data-reference-role={role.id}
                   data-reference-support={roleSupportLevel}
-                  onClick={() => setSelectedId(role.id)}
+                  onClick={(event) => {
+                    triggerRef.current = event.currentTarget;
+                    setSelectedId(role.id);
+                  }}
                 >
                   <span className="pt-ref-thumb" aria-hidden="true">
                     {image ? (
@@ -302,6 +307,10 @@ function ReferenceIndex({
           trigger={<span hidden data-reference-dialog-anchor="" />}
           title={selectedRole.name}
           closeLabel={t("close")}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            triggerRef.current?.focus();
+          }}
           footer={
             <>
               <a
@@ -348,6 +357,21 @@ function ReferenceIndex({
                 <span className="pt-panel-tag">{referenceRoleEditionLabel(selectedRole, t)}</span>
               </div>
               <p className="pt-ref-ability">{selectedRole.ability ?? ""}</p>
+              <p className="pt-role-detail-pos" data-reference-night-pos="">
+                {(() => {
+                  const first = scriptNightOrder(state.script, 1).indexOf(selectedRole.id);
+                  const other = scriptNightOrder(state.script, 2).indexOf(selectedRole.id);
+
+                  const parts = [
+                    first >= 0 ? t("partitura.roleFirstNightRank", { n: first + 1 }) : "",
+                    other >= 0 ? t("partitura.roleOtherNightRank", { n: other + 1 }) : "",
+                  ].filter(Boolean);
+
+                  return parts.length
+                    ? parts.join(" ") + " " + t("partitura.roleNightRankNote")
+                    : t("partitura.roleNightRankNone");
+                })()}
+              </p>
             </div>
           </div>
         </Dialog>

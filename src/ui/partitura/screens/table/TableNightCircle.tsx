@@ -370,9 +370,14 @@ export function TableNightCircle({
 
         const side = placement.side;
 
-        const label = [player.seat, name, roleName, badgeText, ...stateParts]
-          .filter(Boolean)
-          .join(", ");
+        const label = [
+          ...new Set(
+            [String(player.seat), name, roleName, badgeText, ...stateParts]
+              .join(", ")
+              .split(", ")
+              .filter(Boolean),
+          ),
+        ].join(", ");
 
         return (
           <button
@@ -473,9 +478,9 @@ export function TableNightCircle({
           </button>
         );
       })}
-      <details className="pt-seat-fallback" data-table-seat-fallback="">
+      <details className="pt-seat-alt-list" data-table-seat-fallback="">
         <summary>{t("partitura.tableSeatList")}</summary>
-        <ol className="pt-seat-fallback__list">
+        <ol className="pt-seat-alt-list__list">
           {seats.map((seatState) => (
             <li key={seatState.player.id}>
               <button
