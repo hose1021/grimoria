@@ -1958,6 +1958,14 @@ export default {
   "partitura.skipToMain": "Məzmuna keç",
   "partitura.liveReady": "Partitura hazırdır.",
   "partitura.homeKicker": "Hekayəçi pultu",
+  "partitura.setupSeatOrder": "Yer sırası",
+  "partitura.setupShuffle": "Qarışdır",
+  "partitura.setupUseOrder": "Bu sıradan istifadə et",
+  "partitura.setupOrderSaved": "Yer sırası saxlandı.",
+  "partitura.setupModifiers": "Quruluş dəyişdiriciləri",
+  "partitura.setupRosterNote":
+    "Yer sırası burada təyin olunur. Adlar paylamadan sonra daxil edilir.",
+  "partitura.setupSearchEmpty": "Uyğun rol yoxdur.",
   "partitura.notesTitle": "Suflör",
   "partitura.notesKicker": "Hekayəçi otağı",
   "partitura.notesLead":
@@ -1965,6 +1973,32 @@ export default {
   "partitura.notesField": "Qeyd mətni",
   "partitura.notesHint":
     "Dəyişikliklər avtomatik saxlanılır. Gözləyən mətn fokus itəndə, ixracda və otaqdan çıxanda saxlanılır.",
+  "partitura.secretsKicker": "Quruluş",
+  "partitura.secretsPreDeal": "Paylamadan əvvəl",
+  "partitura.secretsNotDealt":
+    "Rolları Yerlər ekranında paylayın; quruluş sirləri paylamadan sonra açılır.",
+  "partitura.seatTitle": "Yerlər və paylama",
+  "partitura.seatLead":
+    "Dairəni qurun, rolları paylayın, adları oyunçu ekranında toplayın və ilk gecəni başladın.",
+  "partitura.seatLockedTitle": "Oyun başladıqdan sonra yer sırası dəyişmir.",
+  "partitura.seatLockedHint":
+    "Qonşu qabiliyyətləri fiziki dairədən asılıdır. Yerləşməni ilk gecədən əvvəl təyin edin.",
+  "partitura.seatBackTable": "Masaya qayıt",
+  "partitura.seatEmptyTitle": "Hələ heç kim oturmayıb.",
+  "partitura.seatEmptyHint": "Əvvəlcə çantanı qurun, sonra onu yerlərə paylayın.",
+  "partitura.seatBuildBag": "Çantanı qur",
+  "partitura.seatFlow": "Paylama və başlanğıc",
+  "partitura.seatNamesCount": "Adlar: {total} nəfərdən {claimed}",
+  "partitura.seatNamesDone":
+    "Bütün adlar daxil edilib. Yer sırasını saxlayın, sonra gecəni başladın.",
+  "partitura.seatSecretsReady": "Quruluş sirləri hazırdır.",
+  "partitura.seatSecretsPending": "İlk gecədən əvvəl quruluş sirlərini tamamlayın.",
+  "partitura.backToSetup": "Quruluşa qayıt",
+  "partitura.backToSetupConfirm": "Paylamanı sıfırlayıb quruluşa qayıtmaq? Çanta və ssenari qalır.",
+  "partitura.resetConfirm": "Yeni oyun başlatmaq? Cari paylama, rollar və qeydlər təmizlənir.",
+  "partitura.dealConfirm": "Rolları yenidən paylamaq? Cari paylama və sirlər sıfırlanır.",
+  "partitura.fabledSupported": "Dəstəklənir",
+  "partitura.fabledManual": "Əl ilə işarə",
   "partitura.tableKicker": "Aparıcı masası",
   "partitura.tableLead":
     "Gecə növbəsini izləyin, dairədə qanuni yerləri seçin və masadan çıxmadan şəxsi kartları ötürün.",

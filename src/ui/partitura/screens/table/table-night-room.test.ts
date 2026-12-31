@@ -840,6 +840,7 @@ test("minion info never exposes Demon bluffs while demon info still does", () =>
   assert.ok(demonStep);
 
   const fake = fakePorts({ state });
+
   const minionHtml = renderToStaticMarkup(
     createElement(TablePrivateCard, {
       state,

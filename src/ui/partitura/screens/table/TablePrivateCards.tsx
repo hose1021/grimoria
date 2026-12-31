@@ -142,6 +142,7 @@ function GenericInfoBody({
     players.find((player) => roleTeam(player.roleId || "") === "demon");
 
   const demonRole = demon ? ports.roles.byId(demon.roleId || "") : null;
+
   const bluffIds =
     generic === "demoninfo"
       ? step.bluffs && step.bluffs.length
