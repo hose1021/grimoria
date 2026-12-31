@@ -1,15 +1,13 @@
 // The host table: one stadium of seats around a centre hub. The screen owns
 // every action; a seat only reports the target choice, and the hub reads the
 // published state. The rail, the felt and the seats share one contour.
-import { initialLilMonstaHolderAllowed } from "../../../core/model/lilmonsta.ts";
 import { orderedPlayers, playerById, savedNominationTally } from "../../../core/model/state.ts";
 import {
-  professorSeatDisabled,
   seatProjection,
   tableProjection,
+  targetSeatDisabled,
 } from "../../../application/read-models/table.ts";
 import type { Nomination } from "../../../core/model/types.ts";
-import { isTravellerRole } from "../../../core/model/travellers.ts";
 import { displayName, hasGoodDemonBadge, roleNameOf, stepTitle } from "./helpers.ts";
 import { TableRuleButton } from "./rule-sheet.tsx";
 import {
@@ -136,28 +134,7 @@ export function TableRing({
           ? selectedTargets.includes(player.id)
           : state.phase === "day" && view.drafts.executeTarget === player.id;
 
-        const disabled = targetStep
-          ? Boolean(
-              (targetStep.targetMode === "one-other" && player.id === targetStep.actorId) ||
-              (targetStep.sv &&
-                ["dreamer", "seamstress"].includes(String(targetStep.roleId)) &&
-                player.id === targetStep.actorId) ||
-              (targetStep.roleId === "dreamer" && isTravellerRole(state.script, player.roleId)) ||
-              (targetStep.sv && targetStep.roleId === "snakecharmer" && !player.alive) ||
-              (targetStep.lilmonstaStep === "holder" &&
-                !initialLilMonstaHolderAllowed(state, player.id)) ||
-              targetStep.previousTarget === player.id ||
-              (targetStep.bmr &&
-                targetStep.roleId === "professor" &&
-                professorSeatDisabled(player)) ||
-              (targetStep.bmr &&
-                targetStep.targetMode === "one-any" &&
-                targetStep.canResurrect &&
-                !player.alive &&
-                targetStep.roleId !== "moonchild" &&
-                String(targetStep.roleId) !== "professor"),
-            )
-          : false;
+        const disabled = targetStep ? targetSeatDisabled(state, targetStep, player) : false;
 
         const minionIntro =
           step?.system === "minioninfo" &&

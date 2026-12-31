@@ -1974,4 +1974,10 @@ export default {
   "partitura.notesField": "Текст заметок",
   "partitura.notesHint":
     "Изменения сохраняются автоматически. Несохранённый текст сохраняется при потере фокуса, при экспорте и при выходе из комнаты.",
+  "partitura.tableKicker": "Стол ведущего",
+  "partitura.tableLead":
+    "Следуйте ночной очереди, выбирайте законные места на круге и передавайте закрытые карточки, не покидая стол.",
+  "partitura.tableCircle": "Круг мест",
+  "partitura.tableCue": "Ночная очередь",
+  "partitura.tablePodium": "Ночной шаг",
 };

@@ -1965,4 +1965,10 @@ export default {
   "partitura.notesField": "Qeyd mətni",
   "partitura.notesHint":
     "Dəyişikliklər avtomatik saxlanılır. Gözləyən mətn fokus itəndə, ixracda və otaqdan çıxanda saxlanılır.",
+  "partitura.tableKicker": "Aparıcı masası",
+  "partitura.tableLead":
+    "Gecə növbəsini izləyin, dairədə qanuni yerləri seçin və masadan çıxmadan şəxsi kartları ötürün.",
+  "partitura.tableCircle": "Yer dairəsi",
+  "partitura.tableCue": "Gecə növbəsi",
+  "partitura.tablePodium": "Gecə addımı",
 };

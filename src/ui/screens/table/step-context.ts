@@ -21,8 +21,44 @@ import { isBoolean } from "../../../core/model/external.ts";
 import { orderedPlayers, playerById, realTeamOf } from "../../../core/model/state.ts";
 import type { GameState, NightStep, Player } from "../../../core/model/types.ts";
 import type { StepInfo } from "./helpers.ts";
-import { infoPayload, stepBlockers } from "./helpers.ts";
+import { infoPayload, nextSelection, stepBlockers } from "./helpers.ts";
 import type { StepBlocker } from "./helpers.ts";
+
+export interface SeatTargetDrafts {
+  targets: Map<string, string[]>;
+  putTargets(key: string, value: string[]): void;
+  dropGiven(key: string): void;
+  dropRegistrations(key: string): void;
+  dropTargetDeath(key: string): void;
+  dropRedirect(key: string): void;
+  putBmrPoison(key: string, value: string | null): void;
+}
+
+/** Applies one seat tap to the current step's target draft. */
+export function applySeatTarget(
+  drafts: SeatTargetDrafts,
+  state: GameState,
+  step: NightStep,
+  playerId: string,
+): void {
+  const key = `${state.createdAt}:${state.night.number}:${step.key}`;
+  const list = drafts.targets.get(key) || [];
+  const before = list[0];
+  const next = nextSelection(list, playerId, targetBounds(step).max);
+  drafts.putTargets(key, next);
+  // A new set of targets answers a new question: every answer tuned to the
+  // old choice, including its wording, goes with it.
+  drafts.dropGiven(key);
+  drafts.dropRegistrations(key);
+
+  // A new victim drops the stored redirect. The Mayor's fate is the
+  // Storyteller's choice, so a seat tap never answers it.
+  if (before !== next[0]) {
+    drafts.dropTargetDeath(key);
+    drafts.dropRedirect(key);
+    drafts.putBmrPoison(key, null);
+  }
+}
 
 export interface StepDraftSource {
   registrations: Map<string, Record<string, string>>;

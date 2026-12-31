@@ -1985,4 +1985,10 @@ export default {
   "partitura.notesField": "Note text",
   "partitura.notesHint":
     "Changes save automatically. Pending text saves on blur, on export and when you leave the room.",
+  "partitura.tableKicker": "Storyteller table",
+  "partitura.tableLead":
+    "Follow the night cue, pick legal seats on the circle and hand private cards without leaving the table.",
+  "partitura.tableCircle": "Seat circle",
+  "partitura.tableCue": "Night cue",
+  "partitura.tablePodium": "Night step",
 };

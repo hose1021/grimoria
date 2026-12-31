@@ -57,7 +57,8 @@ import {
   svMayorRedirectNeeded,
   pendingMoonchild,
 } from "../../core/engine/index.ts";
-import { isDemonPlayer } from "../../core/model/lilmonsta.ts";
+import { initialLilMonstaHolderAllowed, isDemonPlayer } from "../../core/model/lilmonsta.ts";
+import { isTravellerRole } from "../../core/model/travellers.ts";
 import {
   hasAbility,
   livingPlayers,
@@ -104,6 +105,27 @@ export function nominatorChoices(state: GameState): Player[] {
  */
 export function professorSeatDisabled(player: Player): boolean {
   return !professorTargetLegal(player);
+}
+
+/** Whether a seat cannot be chosen as a target for the current night step. */
+export function targetSeatDisabled(state: GameState, step: NightStep, player: Player): boolean {
+  return Boolean(
+    (step.targetMode === "one-other" && player.id === step.actorId) ||
+    (step.sv &&
+      ["dreamer", "seamstress"].includes(String(step.roleId)) &&
+      player.id === step.actorId) ||
+    (step.roleId === "dreamer" && isTravellerRole(state.script, player.roleId)) ||
+    (step.sv && step.roleId === "snakecharmer" && !player.alive) ||
+    (step.lilmonstaStep === "holder" && !initialLilMonstaHolderAllowed(state, player.id)) ||
+    step.previousTarget === player.id ||
+    (step.bmr && step.roleId === "professor" && professorSeatDisabled(player)) ||
+    (step.bmr &&
+      step.targetMode === "one-any" &&
+      step.canResurrect &&
+      !player.alive &&
+      step.roleId !== "moonchild" &&
+      String(step.roleId) !== "professor"),
+  );
 }
 
 export type RegistrationChoice = {
