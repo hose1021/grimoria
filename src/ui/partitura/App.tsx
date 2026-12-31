@@ -6,6 +6,8 @@ import { parseSheetRoute } from "../sheet-route.ts";
 import { PartituraShell } from "./shell/PartituraShell.tsx";
 import { PartituraHomeScreen } from "./screens/home/HomeScreen.tsx";
 import { PartituraSetupScreen } from "./screens/setup/PartituraSetupScreen.tsx";
+import { PartituraSecretsScreen } from "./screens/setup/PartituraSecretsScreen.tsx";
+import { PartituraSeatScreen } from "./screens/setup/PartituraSeatScreen.tsx";
 import { PartituraDictionaryScreen } from "./screens/dictionary/DictionaryScreen.tsx";
 import { PartituraNotesScreen } from "./screens/notes/NotesScreen.tsx";
 
@@ -31,6 +33,22 @@ export function PartituraApp({ ports, route }: PartituraAppProps) {
     return (
       <PartituraShell ports={ports} path={snapshot.path}>
         <PartituraSetupScreen ports={ports} />
+      </PartituraShell>
+    );
+  }
+
+  if (path === "/secrets") {
+    return (
+      <PartituraShell ports={ports} path={snapshot.path}>
+        <PartituraSecretsScreen ports={ports} />
+      </PartituraShell>
+    );
+  }
+
+  if (path === "/seat") {
+    return (
+      <PartituraShell ports={ports} path={snapshot.path}>
+        <PartituraSeatScreen ports={ports} />
       </PartituraShell>
     );
   }

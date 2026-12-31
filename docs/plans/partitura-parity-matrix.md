@@ -423,3 +423,63 @@ storage/threat-model ADR precedes privacy-sensitive slices.
   manifest, 207 rules, 92 matrix roles, 88 test files, 752 cited tests);
   `npm run typecheck` PASS; `node scripts/check-types-policy.ts` PASS; direct
   `oxlint` and configured `oxfmt --check` PASS; `npm run build` PASS.
+
+### PR-7: Partitura setup secrets and deal/seat flow
+
+- `src/ui/partitura/screens/setup/PartituraSecretsScreen.tsx` renders the
+  pre-deal setup secrets (demon and Lunatic bluffs, Drunk/Marionette/Lunatic/
+  Evil Twin/Bounty Hunter setup tokens, Godfather/Balloonist modifiers and
+  Fabled selection with the shared `roleSupportEntries` status separating
+  supported sentinel/revolutionary setup from manual markers) and the post-deal
+  checklist (red herring, Washerwoman/Librarian/Investigator obligations with
+  the Drunk `forDrunk` path, Librarian zero rules, reminders, roster and the
+  shared script support entries). Every mutation uses production commands:
+  `bagUpdate` for bluffs/tokens/modifiers/Fabled, `setHerring`,
+  `setSetupInfo`, `normalizeSecrets`, `newGame` and the `bagUpdate` roster reset
+  (`restoreBag`). Validation is engine-only: `setupProjection` in setup and
+  `secretsProjection` after the deal drive the problem list, obligation done
+  marks, start gating and reset visibility. Five- and six-player setup screens
+  render zero bluff slots and `0/0`; the engine also refuses a small-game bluff
+  shuffle.
+- `src/ui/partitura/screens/setup/PartituraSeatScreen.tsx` owns the deal, Names
+  and start flow: seat order reuses `SeatOrderPanel` (`setOrder`), the deal
+  button is gated by `setupProjection` and calls `dealGame` then routes to the
+  flag-on `/player` Names surface (`claimSeat` through PR-9), `useOrder` moves
+  the deal to the seat phase, and `startNight` is gated by `secretsProjection`
+  plus claimed names and routes to `/table`. The existing `SeatOrderPanel`
+  remains the order editor; `night`/`day`/`over` render the locked view with no
+  commit or start controls. Reset actions use `newGame` or the `bagUpdate`
+  roster reset. No component calls `startGame` or validates setup locally.
+- `src/ui/partitura/App.tsx` renders `/secrets` and `/seat` inside the Partitura
+  shell; `src/ui/ui-variant.ts` allowlists both routes only after the focused
+  browser cases passed; `ui-variant.test.ts` covers the allowlist and normalized
+  query/trailing paths. The Partitura screens import production screens' shared
+  headless helpers (`secrets-options`, `bluff-selection`, `setup-messages`,
+  `setup-model`, `bag-model`) and read models instead of duplicating engine
+  rules.
+- Detection and copy: RU/EN/AZ add 22 `partitura.*` secrets/seat keys with
+  parameter parity; `css/app.css` appends scoped `[data-ui="partitura"]` styles
+  for the secrets/seat layouts, 44px controls and 320-1280 overflow. The test
+  manifest is regenerated (2876 node tests / 142 browser cases).
+- Tests: `src/ui/partitura/screens/setup/secrets.test.ts` (9 tests) covers
+  zero-bluff 5-6 player bags, Drunk `forDrunk` info through `setSetupInfo`,
+  red-herring refusals, `normalizeSecrets`, `dealGame`-`claimSeat`-`setOrder`-
+  `startNight`, start gating on missing secrets, `newGame`/roster-reset
+  semantics, Fabled support statuses and catalog parity. Targeted run with
+  setup, `ui-variant`, `strings`, secrets options/contract and architecture
+  tests: 63 tests pass.
+- Focused browser cases `partitura-secrets` and `partitura-seat` PASS with
+  `PLAYWRIGHT_MODULE`: flag-on `/secrets` pre-deal setup (5-6 zero bluffs,
+  Fabled support, modifiers, Drunk mask), post-deal obligations and `forDrunk`
+  info, engine problem/start gating, `bagUpdate` roster reset, `/seat` illegal-
+  bag gating, `dealGame` to flag-on `/player` Names claim, `setOrder`,
+  `startNight`, locked phase, `newGame` reset, RU/EN/AZ labels, 320/390/768/
+  1280 overflow, no classic shell inside Partitura and flag-off classic
+  `/secrets`/`/seat` fallback. Related focused cases `partitura-home`,
+  `partitura-setup`, `partitura-player-handoff`, `partitura-public-privacy`,
+  `partitura-notes-room`, `seat-lock` and `secrets-checks` PASS.
+- Gates: `npm run typecheck` PASS; `node scripts/check-types-policy.ts` PASS;
+  direct `oxlint` and configured `oxfmt --check` on changed files PASS;
+  `npm run completion` PASS (2876 node tests / 142 browser cases manifest, 207
+  rules, 92 matrix roles, 88 test files, 752 cited tests); `npm run build`
+  PASS.

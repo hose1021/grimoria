@@ -1981,4 +1981,30 @@ export default {
   "partitura.notesField": "Текст заметок",
   "partitura.notesHint":
     "Изменения сохраняются автоматически. Несохранённый текст сохраняется при потере фокуса, при экспорте и при выходе из комнаты.",
+  "partitura.secretsKicker": "Подготовка",
+  "partitura.secretsPreDeal": "До раздачи",
+  "partitura.secretsNotDealt":
+    "Сначала раздайте роли на экране мест: настройки секретов откроются после раздачи.",
+  "partitura.seatTitle": "Места и раздача",
+  "partitura.seatLead":
+    "Задайте круг, раздайте роли, соберите имена на экране игрока и начните первую ночь.",
+  "partitura.seatLockedTitle": "Порядок мест фиксируется после начала игры.",
+  "partitura.seatLockedHint":
+    "Способности соседей зависят от физического круга. Задайте посадку до первой ночи.",
+  "partitura.seatBackTable": "К столу",
+  "partitura.seatEmptyTitle": "Пока никто не сидит.",
+  "partitura.seatEmptyHint": "Сначала соберите мешок, затем раздайте его по местам.",
+  "partitura.seatBuildBag": "Собрать мешок",
+  "partitura.seatFlow": "Раздача и старт",
+  "partitura.seatNamesCount": "Имена: {claimed} из {total}",
+  "partitura.seatNamesDone": "Все имена введены. Сохраните порядок мест, затем начните ночь.",
+  "partitura.seatSecretsReady": "Секреты готовы.",
+  "partitura.seatSecretsPending": "Заполните секреты перед первой ночью.",
+  "partitura.backToSetup": "Вернуться к сборке",
+  "partitura.backToSetupConfirm":
+    "Сбросить раздачу и вернуться к сборке? Мешок и сценарий сохранятся.",
+  "partitura.resetConfirm": "Начать новую игру? Текущая раздача, роли и заметки очистятся.",
+  "partitura.dealConfirm": "Раздать роли заново? Текущая раздача и секреты сбросятся.",
+  "partitura.fabledSupported": "Поддерживается",
+  "partitura.fabledManual": "Ручной маркер",
 };
