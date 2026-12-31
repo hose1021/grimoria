@@ -30,6 +30,7 @@ import {
   zeroShown,
 } from "./secrets-options.ts";
 import { commandRejectionText, setupProblemText } from "./setup-messages.ts";
+import { reminderTokenKey } from "../partitura/screens/setup/setup-model.ts";
 
 const INFO_ROLES: Array<[RoleId, Team]> = [
   ["washerwoman", "townsfolk"],
@@ -293,7 +294,13 @@ export function SecretsScreen() {
           <span className="min-w-0">
             <b className="block truncate text-[13px] font-medium text-parchment">{row.name}</b>
             <span className="block text-[12px] leading-tight text-muted">
-              {row.tokens.join(" · ")}
+              {row.tokens
+                .map((token) => {
+                  const key = reminderTokenKey(token);
+
+                  return key ? t(key) : token;
+                })
+                .join(" · ")}
             </span>
           </span>
         </li>
