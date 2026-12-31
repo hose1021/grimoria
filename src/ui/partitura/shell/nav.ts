@@ -26,7 +26,12 @@ export function partituraSectionForPath(path: string): PartituraSectionId | null
   )
     return "home";
 
-  if (normalized === "/table" || normalized === "/player" || normalized === "/intel")
+  if (
+    normalized === "/table" ||
+    normalized === "/player" ||
+    normalized === "/intel" ||
+    normalized === "/notes"
+  )
     return "stage";
 
   if (

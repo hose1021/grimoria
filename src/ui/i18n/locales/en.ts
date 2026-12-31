@@ -1977,4 +1977,11 @@ export default {
   "partitura.skipToMain": "Skip to content",
   "partitura.liveReady": "Partitura is ready.",
   "partitura.homeKicker": "Storyteller console",
+  "partitura.notesTitle": "Prompt book",
+  "partitura.notesKicker": "Storyteller room",
+  "partitura.notesLead":
+    "Storyteller notes saved with this game. They travel with the backup export and clear when the game resets.",
+  "partitura.notesField": "Note text",
+  "partitura.notesHint":
+    "Changes save automatically. Pending text saves on blur, on export and when you leave the room.",
 };

@@ -5,6 +5,7 @@ export function needsRestoredHandoff(persisted: boolean, path: string): boolean 
   return (
     persisted &&
     path !== "/intel" &&
+    path !== "/notes" &&
     path !== "/changelog" &&
     path !== "/help" &&
     path !== "/demo" &&

@@ -101,6 +101,8 @@ function resolveKey(path: string, ports: ShellPorts): string {
 
   if (path === "/intel") return "/intel";
 
+  if (path === "/notes") return "/notes";
+
   if (path === "/player") return "/player";
 
   if (path === "/seat") return "/seat";
@@ -149,7 +151,7 @@ function ClassicShell({ ports, playerHandoff, snapshot }: ClassicShellProps) {
 
   if (reference) return <ReferenceScreen key={key} roleId={reference.roleId} />;
 
-  if (key === "/table") return <TableScreen key={key} />;
+  if (key === "/table" || key === "/notes") return <TableScreen key={key} />;
   const screen = ports.legacy.screens[key];
 
   if (!screen) return null;

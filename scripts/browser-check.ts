@@ -4043,8 +4043,163 @@ async function partituraHomeShell() {
   }
 }
 
+async function partituraNotesRoom() {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.evaluate(() => {
+    localStorage.setItem("pg.ui.partitura", "1");
+    localStorage.removeItem("pg.lang");
+  });
+
+  // Deep link boots straight into the notes room.
+  await page.goto(new URL("notes", url).href);
+  await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+  await page.waitForSelector("[data-partitura-notes]");
+  await page.waitForSelector('body[data-route="notes"]');
+
+  assert.equal(await page.locator("main").count(), 1, "notes room has one main landmark");
+  assert.equal(await page.locator("h1").count(), 1, "notes room has one h1");
+  assert.equal(
+    await page
+      .locator('[data-ui="partitura"] [role="status"][aria-live="polite"][aria-atomic="true"]')
+      .count(),
+    1,
+    "a single live region announces the active section",
+  );
+  assert.equal(
+    await page.locator('[data-partitura-nav="stage"]').getAttribute("aria-current"),
+    "page",
+    "the notes room highlights the stage section",
+  );
+
+  const field = page.locator("[data-partitura-notes-input]");
+  await field.waitFor();
+  assert.equal(await field.inputValue(), "", "a fresh game starts with empty notes");
+
+  // setNotes: typing commits after the pause as at most one journaled command.
+  const before = await page.evaluate(
+    async () => (await window.PG_MODULES()).store.state.journal.entries.length,
+  );
+
+  const first = "The Imp sits at seat 5.";
+  await field.fill(first);
+  await page.waitForTimeout(1100);
+
+  const after = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+
+    return {
+      entries: store.state.journal.entries.length,
+      notes: store.state.notes,
+      saved: JSON.parse(localStorage.getItem("pg.game.v4")!).notes,
+    };
+  });
+
+  assert.equal(after.notes, first, "the paused draft lands in production state.notes");
+  assert.equal(after.saved, first, "the production game save carries the note");
+  assert.ok(after.entries - before <= 1, "one edit journals at most one setNotes command");
+
+  // Export: the production backup carries the note, and no prototype store appears.
+  const pending = "Draft for the backup";
+  await field.fill(pending);
+  await page.locator('[data-act="notes-export"]').click();
+  await page.waitForSelector("[data-partitura-notes-backup]");
+  const backup = JSON.parse(await page.locator("[data-partitura-notes-backup]").inputValue());
+  assert.equal(backup.game.notes, pending, "the backup export carries the pending note");
+  assert.equal(
+    await page.evaluate(() =>
+      Object.keys(localStorage).some((key) => key.startsWith("partitura.")),
+    ),
+    false,
+    "the notes room writes no partitura.* storage",
+  );
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("pg.intel.tb.v1")),
+    null,
+    "storyteller notes never touch the separate player notebook",
+  );
+
+  // Pagehide flush: the pending edit commits before the page leaves.
+  await page.evaluate(() => {
+    window.addEventListener("input", () => window.dispatchEvent(new Event("pagehide")), {
+      once: true,
+    });
+  });
+  await field.fill("Saved on pagehide");
+  assert.equal(
+    await page.evaluate(() => JSON.parse(localStorage.getItem("pg.game.v4")!).notes),
+    "Saved on pagehide",
+  );
+
+  // Reload and bfcache restore both stay on /notes, never redirecting to /player.
+  await page.reload();
+  await page.waitForSelector("[data-partitura-notes]");
+  await page.waitForSelector('body[data-route="notes"]');
+  assert.equal(new URL(page.url()).pathname, "/pocket/notes");
+  assert.equal(
+    await page.locator("[data-partitura-notes-input]").inputValue(),
+    "Saved on pagehide",
+  );
+
+  await page.evaluate(() =>
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })),
+  );
+  await settled();
+  assert.equal(
+    new URL(page.url()).pathname,
+    "/pocket/notes",
+    "a restored notes page never hands off to /player",
+  );
+  assert.equal(await page.evaluate(() => document.body.dataset.route), "notes");
+
+  // /intel stays a separate private notebook with none of the host notes.
+  await route("/intel");
+  await page.waitForSelector("[data-intel-roster]");
+  assert.equal(await page.locator("[data-partitura-notes]").count(), 0);
+  assert.equal((await page.locator("body").innerText()).includes("Saved on pagehide"), false);
+  assert.equal(await page.evaluate(() => localStorage.getItem("pg.intel.tb.v1")), null);
+
+  await route("/notes");
+  await page.waitForSelector("[data-partitura-notes]");
+
+  // Reset: a new game clears production notes and the open room reflects it.
+  await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    store.dispatch({ type: "newGame", payload: { count: 7 } });
+  });
+  await page.waitForFunction(
+    () => document.querySelector<HTMLTextAreaElement>("[data-partitura-notes-input]")?.value === "",
+  );
+  assert.equal(
+    await page.evaluate(() => JSON.parse(localStorage.getItem("pg.game.v4")!).notes),
+    "",
+  );
+
+  // RU/EN/AZ label the room through the catalogs.
+  for (const lang of ["en", "az", "ru"] as const) {
+    await page.locator(".pt-lang").selectOption(lang);
+    await page.waitForFunction((code) => document.documentElement.lang === code, lang);
+    setUiLang(lang);
+    const expected = t("partitura.notesTitle");
+    await page.waitForFunction(
+      (title) => document.querySelector("h1")?.textContent?.includes(title) ?? false,
+      expected,
+    );
+  }
+
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await overflow();
+  }
+
+  // Flag off keeps the classic table route that hosts the notes field.
+  await page.evaluate(() => localStorage.removeItem("pg.ui.partitura"));
+  await page.goto(new URL("notes", url).href);
+  await page.waitForSelector('[data-console="table"]');
+  assert.equal(await page.locator('[data-ui="partitura"]').count(), 0, "flag off stays classic");
+  assert.equal(await page.locator("main").count(), 1, "classic /notes fallback keeps one main");
+}
+
 export const browserCases: BrowserCase[] = [
-  { name: "partitura-home", run: partituraHomeShell, focused: true },
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
   { name: "demo isolation", run: legacyDemoIsolation, focused: false },
@@ -4059,6 +4214,8 @@ export const browserCases: BrowserCase[] = [
   { name: "offline and update", run: legacyOfflineAndUpdate, focused: false },
   { name: "offline-role-art", run: offlineRoleArt, focused: true },
   { name: "phone acceptance", run: legacyPhoneAcceptance, focused: false },
+  { name: "partitura-home", run: partituraHomeShell, focused: true },
+  { name: "partitura-notes-room", run: partituraNotesRoom, focused: true },
   { name: "sheet-tips-target", run: sheetTipsTarget, focused: true },
   { name: "reference-reading", run: referenceReading, focused: true },
   { name: "private-draft-hygiene", run: privateDraftAndRouteHygiene, focused: true },
