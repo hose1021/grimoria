@@ -2,6 +2,8 @@ import { goblinClaimCandidates } from "../../../core/model/goblin.ts";
 // Pure view helpers for the storyteller console. No DOM, no store access:
 // they take the state and the two catalog lookups the screen already has.
 import type { HistoryOutcome, PreviewEffect, PreviewOutcome, PreviewResult } from "../../ports.ts";
+import type { CommandInput } from "../../../core/commands/contracts.ts";
+import type { DispatchResult } from "../../../core/commands/result.ts";
 import { isBoolean, isExternalRecord, isNumber, isString } from "../../../core/model/external.ts";
 import {
   hasAbility,
@@ -273,6 +275,34 @@ export function previewIdentity(outcome: PreviewOutcome | null | undefined): Pre
   if (outcome?.at) identity.at = outcome.at;
 
   return identity;
+}
+
+export interface CommandRunner {
+  run(command: CommandInput): DispatchResult;
+}
+
+/** The existing production action path for Shabaloth's grandmother return. */
+export function runShabalothGrandmotherReturn(
+  actions: CommandRunner,
+  stepKey: string,
+  resurrectId: string,
+): DispatchResult {
+  return actions.run({
+    type: "recordBmrOutcome",
+    payload: { stepKey, options: { resurrectId } },
+  });
+}
+
+/** The existing production action path for the day Sweetheart choice. */
+export function runDaySweetheartChoice(
+  actions: CommandRunner,
+  key: string,
+  targetId: string,
+): DispatchResult {
+  return actions.run({
+    type: "completeStep",
+    payload: { key, options: { targetIds: [targetId] } },
+  });
 }
 
 interface RejectionSource {
