@@ -4,6 +4,7 @@ import { createGameStore } from "../../../../application/store/create-game-store
 import type { GameStore } from "../../../../application/store/create-game-store.ts";
 import type { StorePorts } from "../../../../application/ports/index.ts";
 import { createNotesDraft } from "../../../notes-draft.ts";
+import { appendNoteCard, removeNoteCard, replaceNoteCard, splitNoteCards } from "./notes-cards.ts";
 
 const KEY = "pg.game.v4";
 
@@ -85,6 +86,22 @@ test("a pending story note flushes through setNotes and rides the backup export"
   assert.equal(notes.flush(commit), true);
   assert.equal(game.state.notes, "pending note");
   assert.equal(JSON.parse(storage.readRaw()!).notes, "pending note");
+});
+
+test("note cards split production paragraphs and rebuild the same string on edits", () => {
+  const legacy = "first note\nline two\n\nsecond note";
+
+  assert.deepEqual(splitNoteCards(legacy), ["first note\nline two", "second note"]);
+  assert.equal(appendNoteCard(legacy, "third"), legacy + "\n\nthird");
+  assert.equal(replaceNoteCard(legacy, 1, "changed"), "first note\nline two\n\nchanged");
+  assert.equal(removeNoteCard(legacy, 0), "second note");
+  assert.equal(appendNoteCard("", "only"), "only");
+  assert.deepEqual(splitNoteCards(""), []);
+
+  // One legacy note without a blank line stays one intact card.
+  const single = "everything the host wrote";
+  assert.deepEqual(splitNoteCards(single), [single]);
+  assert.equal(replaceNoteCard(single, 0, single), single);
 });
 
 test("a new game clears production notes and the room writes no partitura or intel storage", () => {

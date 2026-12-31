@@ -162,10 +162,12 @@ interface PickerTestProps {
 interface SeatPanelTestProps {
   state: GameState;
   ports: FakePorts;
+  controller: TableController;
   playerId: string;
   executeTarget: string;
   onExecuteTarget(value: string): void;
   onExecuteSurvives(value: boolean): void;
+  onResult(result: TableRunResult): void;
   onOpenCorrection(playerId: string): void;
   onShowCard(playerId: string): void;
   onClose(): void;
@@ -637,6 +639,7 @@ interface FakePortsOptions {
   handedOff?: boolean;
   beginHandoff?: boolean;
   returnHandoff?: boolean;
+  duplicateSave?: boolean;
   roles?: Role[];
 }
 
@@ -653,9 +656,11 @@ function fakePorts(options: FakePortsOptions) {
     gameRevision: 0,
     viewVersion: 1,
     save: { status: "saved" },
+    duplicateSave: options.duplicateSave,
   };
 
   const ports = {
+    previewDuplicateCopy: () => null,
     notes: { read: () => "" },
     router: {
       current: () => "/table",
@@ -1206,15 +1211,18 @@ test("the generic reveal picker offers placard, alignment, roles, players and re
 test("the seat panel wires private card, correction and execution selection", () => {
   const state = baseDay(5);
   const fake = fakePorts({ state });
+  const controller = controllerFor(fake);
 
   const html = renderToStaticMarkup(
     createElement(TableDaySeatPanel, {
       state,
       ports: fake.ports,
+      controller,
       playerId: "2",
       executeTarget: "",
       onExecuteTarget: () => {},
       onExecuteSurvives: () => {},
+      onResult: () => {},
       onOpenCorrection: () => {},
       onShowCard: () => {},
       onClose: () => {},
@@ -1226,6 +1234,94 @@ test("the seat panel wires private card, correction and execution selection", ()
   assert.match(html, /data-act="open-correction"/);
   assert.match(html, /data-act="select-for-execution"[^>]*aria-pressed="false"/);
   assert.match(html, new RegExp(t("ui.selectForExecution")));
+  assert.match(html, /data-act="table-rule"/);
+  assert.match(html, /data-act="player-role"/);
+  assert.doesNotMatch(html, /data-traveller-exile=""/);
+});
+
+test("the seat panel offers traveller exile only in day for a living traveller", () => {
+  const state = baseDay(5);
+
+  state.players["1"]!.roleId = "beggar";
+  state.players["1"]!.shownRoleId = "beggar";
+  const fake = fakePorts({ state });
+  const controller = controllerFor(fake);
+
+  const props = {
+    state,
+    ports: fake.ports,
+    controller,
+    playerId: "1",
+    executeTarget: "",
+    onExecuteTarget: () => {},
+    onExecuteSurvives: () => {},
+    onResult: () => {},
+    onOpenCorrection: () => {},
+    onShowCard: () => {},
+    onClose: () => {},
+  };
+
+  const html = renderToStaticMarkup(createElement(TableDaySeatPanel, props));
+
+  assert.match(html, /data-traveller-exile=""/);
+  assert.match(html, /data-exile-outcome=""/);
+  assert.match(html, /<option value="death"[^>]*>/);
+  assert.match(html, /<option value="survives"[^>]*>/);
+  assert.match(html, /<option value="failed"[^>]*>/);
+  assert.match(html, /data-act="exile-traveller"/);
+  assert.doesNotMatch(html, /data-act="select-for-execution"/);
+
+  state.players["1"]!.alive = false;
+  assert.doesNotMatch(
+    renderToStaticMarkup(createElement(TableDaySeatPanel, props)),
+    /data-traveller-exile=""/,
+  );
+
+  const nightState = baseDay(5);
+
+  nightState.players["1"]!.roleId = "beggar";
+  nightState.players["1"]!.shownRoleId = "beggar";
+  nightState.phase = "night";
+  assert.doesNotMatch(
+    renderToStaticMarkup(createElement(TableDaySeatPanel, { ...props, state: nightState })),
+    /data-traveller-exile=""/,
+    "night never offers exile",
+  );
+});
+
+test("the day tools, over panel and chronicle expose backup and new-game controls", () => {
+  const state = baseDay(5);
+
+  const { html } = renderRoom(state, { duplicateSave: true });
+
+  assert.match(html, /data-table-tools=""/);
+  assert.match(html, /data-act="menu"/);
+  assert.match(html, /data-act="roster"/);
+  assert.match(html, /data-act="recover-duplicate"/);
+  assert.match(html, /data-act="undo"/);
+
+  state.phase = "over";
+  state.winner = { team: "good", reason: "mayor" };
+  state.reviewOpen = true;
+  state.log.push({
+    id: "log-1",
+    at: "2026-01-01T00:00:00.000Z",
+    phase: "day",
+    kind: "day",
+    title: "Day log",
+    detail: "Detail",
+    playerId: null,
+    secret: false,
+    phaseCode: "day",
+    phaseNumber: 1,
+  });
+  const over = renderRoom(state).html;
+
+  assert.match(over, /data-partitura-table-over=""/);
+  assert.match(over, /data-act="new-game"/);
+  assert.match(over, /data-act="export"/);
+  assert.match(over, /data-log=""/);
+  assert.match(over, /data-log-group="Day 1"/);
 });
 
 test("a reload with an active table handoff opens covered in the day room", () => {
@@ -1236,6 +1332,107 @@ test("a reload with an active table handoff opens covered in the day room", () =
   assert.match(html, /data-table-handoff-return=""/);
   assert.match(html, /hidden=""[^>]*data-table-console=""/);
   assert.match(html, new RegExp(t("tableHandoffReturn")));
+});
+
+test("the day room follows the candidate-3 cue strip, grid and podium structure", () => {
+  const state = baseDay(5);
+
+  state.players["4"]!.alive = false;
+  state.players["4"]!.voteToken = true;
+  const { html } = renderRoom(state);
+
+  assert.match(html, /data-table-room-head=""/);
+  assert.match(html, /<h1[^>]*id="table-title"[^>]*>Day 1<\/h1>/);
+  assert.match(html, /data-table-mode-hint=""/);
+  assert.match(html, /data-partitura-table-cue=""/);
+  assert.match(html, /data-table-day-cue=""/);
+  assert.match(html, /data-table-grid=""/);
+  assert.match(html, /data-table-board-col=""/);
+  assert.match(html, /data-table-podium-col=""/);
+  assert.match(html, /data-table-podium-head=""/);
+  assert.match(html, /data-table-podium-tools=""/);
+  assert.match(html, /data-table-log-preview=""/);
+  assert.match(html, /data-act="open-grimoire-tool"/);
+  assert.match(html, /data-act="open-log"/);
+  assert.match(html, /data-act="open-timer"/);
+  assert.ok(
+    html.indexOf('data-partitura-table-cue=""') < html.indexOf('data-table-grid=""'),
+    "the day cue strip sits above the grid",
+  );
+  assert.ok(
+    html.indexOf('data-table-board-col=""') < html.indexOf('data-table-podium-col=""'),
+    "the board column precedes the podium column",
+  );
+});
+
+test("the day circle surfaces nominee, cast vote, dead and ghost-vote states", () => {
+  const state = baseDay(6);
+
+  state.players["4"]!.alive = false;
+  state.players["4"]!.voteToken = true;
+  state.players["5"]!.alive = false;
+  state.players["5"]!.voteToken = false;
+  state.players["6"]!.alive = false;
+  state.players["6"]!.voteToken = true;
+  state.day.nominations = [
+    {
+      id: "nom-1",
+      nominatorId: "1",
+      nomineeId: "2",
+      at: "2026-01-01T00:00:00.000Z",
+      votes: ["1"],
+      deadVoters: ["4"],
+      count: 2,
+      threshold: 3,
+      recorded: false,
+    },
+  ];
+  state.day.activeNominationId = "nom-1";
+  state.day.voteCounts = { "3": 2 };
+  const { html } = renderRoom(state);
+
+  assert.match(html, /class="pt-seat[^"]*is-selected[^"]*"[^>]*data-table-seat="2"/);
+  assert.match(html, /data-table-seat="2"[^>]*data-nominee="true"/);
+  assert.match(html, /data-table-seat-badge="nominated"/);
+  assert.match(html, /class="pt-seat[^"]*is-on[^"]*"[^>]*data-table-seat="1"/);
+  assert.match(html, /data-table-seat="1"[^>]*data-vote="cast"/);
+  assert.match(html, /class="pt-seat[^"]*is-on[^"]*is-dead[^"]*"[^>]*data-table-seat="4"/);
+  assert.match(html, /data-table-seat="4"[^>]*data-vote="ghost"/);
+  assert.match(html, /data-table-seat="4"[^>]*data-ghost-vote="counted"/);
+  assert.match(html, /class="pt-seat[^"]*is-off[^"]*is-dead[^"]*"[^>]*data-table-seat="5"/);
+  assert.match(html, /data-table-seat="5"[^>]*data-ghost-vote="spent"/);
+  assert.match(html, /class="pt-seat[^"]*is-ghost-ready[^"]*is-dead[^"]*"[^>]*data-table-seat="6"/);
+  assert.match(html, /data-table-seat="6"[^>]*data-ghost-vote="ready"/);
+  assert.match(html, /data-table-seat="3"[^>]*data-vote-count="2"/);
+});
+
+test("the over room follows the candidate-3 room and over podium with review and chronicle", () => {
+  const state = baseDay(5);
+
+  state.phase = "over";
+  state.winner = { team: "good", reason: "mayor" };
+  state.reviewOpen = true;
+  state.corrections = [
+    {
+      at: "2026-01-01T00:00:00.000Z",
+      playerId: "2",
+      reason: "Correct seat",
+      kind: "role",
+    },
+  ];
+  const { html } = renderRoom(state);
+
+  assert.match(html, /data-table-room-head=""/);
+  assert.match(html, /<h1[^>]*id="table-title"[^>]*>Game over<\/h1>/);
+  assert.match(html, /data-table-mode-hint=""/);
+  assert.match(html, /data-partitura-table-over=""/);
+  assert.match(html, /data-table-over-outcome=""/);
+  assert.match(html, /data-win-reason="mayor"/);
+  assert.match(html, /data-table-over-review=""/);
+  assert.match(html, /data-table-review=""/);
+  assert.match(html, /data-table-corrections=""/);
+  assert.match(html, /data-log=""/);
+  assert.match(html, /data-act="hide-review"/);
 });
 
 test("the day room renders the focus selectors its handoff controls use", () => {

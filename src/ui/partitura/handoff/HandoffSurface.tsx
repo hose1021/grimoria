@@ -4,21 +4,13 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { FormEvent } from "react";
 import { RoleCard } from "../../components/arcane/role-card.tsx";
-import {
-  Dialog as LegacyDialog,
-  DialogClose as LegacyDialogClose,
-} from "../../components/dialog.tsx";
+import { Dialog, DialogClose } from "../../components/dialog.tsx";
 import {
   type HandoffSelection,
   type Seat,
   type SeatSide,
 } from "../../../application/read-models/player-handoff.ts";
 import type { PlayerHandoffPort } from "../../player-handoff-port.ts";
-import {
-  Dialog as PartituraDialog,
-  DialogClose as PartituraDialogClose,
-} from "../components/Dialog.tsx";
-import { buttonClassName } from "../components/classes.ts";
 
 // Preflight is on and the legacy stylesheets are gone, so every control is
 // Tailwind utilities plus the shared tokens. The `.player-*` class names stay
@@ -39,19 +31,13 @@ const SIDE_BUTTON: Record<SeatSide, string> = {
   evil: "border-side-evil bg-side-evil/15 text-side-evil hover:bg-side-evil/25",
 };
 
-export type HandoffSurfaceVariant = "classic" | "partitura";
-
 export interface HandoffSurfaceProps {
   port: PlayerHandoffPort;
-  variant?: HandoffSurfaceVariant;
 }
 
-export function HandoffSurface({ port, variant = "classic" }: HandoffSurfaceProps) {
-  const partitura = variant === "partitura";
-  const Dialog = partitura ? PartituraDialog : LegacyDialog;
-  const DialogClose = partitura ? PartituraDialogClose : LegacyDialogClose;
-  const accent = partitura ? buttonClassName("primary") : ACCENT;
-  const neutral = partitura ? buttonClassName("secondary") : `${NEUTRAL} ml-2`;
+export function HandoffSurface({ port }: HandoffSurfaceProps) {
+  const accent = ACCENT;
+  const neutral = `${NEUTRAL} ml-2`;
 
   const snapshot = useSyncExternalStore(port.subscribe, port.getSnapshot, port.getSnapshot);
   const t = port.translate;

@@ -7,7 +7,7 @@ import { restoreBag, seatTeamOf } from "../../../bag-model.ts";
 import type { ShellPorts } from "../../../ports.ts";
 import { commandRejectionText } from "../../../screens/setup-messages.ts";
 import { useGame } from "../../../store/use-game.ts";
-import { Button, Panel, buttonClassName } from "../../components/index.ts";
+import { Button, buttonClassName } from "../../components/index.ts";
 import { SeatOrderPanel } from "./SeatOrderPanel.tsx";
 import { setupProblemTextFor, setupRoleOf } from "./setup-model.ts";
 
@@ -82,37 +82,83 @@ export function PartituraSeatScreen({ ports }: { ports: ShellPorts }) {
     ports.router.go("/bag");
   };
 
-  const head = (
-    <header className="pt-setup-head">
-      <div>
-        <p className="pt-kicker">{t("setup")}</p>
+  const scriptLabel = state.script ? state.script.name : t("scriptCustom");
+
+  const phaseLabel = lockedPhase(phase)
+    ? t("partitura.seatLockedTitle")
+    : phase === "setup"
+      ? t("partitura.seatPhaseSetup")
+      : phase === "deal"
+        ? t("partitura.seatPhaseDeal")
+        : t("partitura.seatPhaseSeat");
+
+  const stepNav = (showTable: boolean) => (
+    <nav className="pt-step-next" aria-label={t("partitura.seatStepsTitle")} data-seat-next-nav="">
+      <a href={ports.router.path("bag")} data-seat-back="bag">
+        {t("partitura.seatBackBag")}
+      </a>
+      <a href={ports.router.path("secrets")} data-seat-next="secrets">
+        {t("partitura.seatNextSecrets")}
+      </a>
+      {showTable ? (
+        <a href={ports.router.path("table")} data-partitura-back-table="" data-seat-next="table">
+          {t("partitura.seatBackTable")}
+        </a>
+      ) : null}
+    </nav>
+  );
+
+  const heroMarkup = (cta: ReactNode, showTable = false) => (
+    <section
+      className="pt-panel pt-step-hero"
+      data-seat-panel="hero"
+      aria-labelledby="pt-seat-title"
+    >
+      <div className="pt-step-hero-copy">
+        <p className="pt-kicker">{t("partitura.seatKicker")}</p>
         <h1 id="pt-seat-title" className="pt-setup-title">
           {t("partitura.seatTitle")}
         </h1>
+        <p className="pt-step-sub">
+          {scriptLabel} · {order.length} {t("players")}
+        </p>
         <p className="pt-setup-lead">{t("partitura.seatLead")}</p>
+        <div className="pt-step-summary">
+          <span className="pt-step-tag" data-seat-phase-tag="">
+            {phaseLabel}
+          </span>
+          <span className="pt-step-tag">
+            {order.length} {t("players")}
+          </span>
+          {dealing ? (
+            <span className="pt-step-tag" data-seat-claimed-tag="">
+              {t("partitura.seatNamesCount", { claimed, total: total || order.length })}
+            </span>
+          ) : null}
+        </div>
       </div>
-      <span className="pt-setup-count">
-        {state.script ? state.script.name : t("scriptCustom")} · {order.length} {t("players")}
-      </span>
-    </header>
+      <div className="pt-step-hero-cta">
+        {cta}
+        {stepNav(showTable)}
+      </div>
+    </section>
   );
 
   if (lockedPhase(phase)) {
     return (
       <div className="pt-setup pt-seat-screen" data-partitura-seat="">
-        {head}
+        {heroMarkup(
+          <a
+            className={buttonClassName("primary")}
+            href={ports.router.path("table")}
+            data-partitura-back-table=""
+          >
+            {t("partitura.seatBackTable")}
+          </a>,
+        )}
         <section className="pt-panel pt-seat-locked" data-seat-locked="">
           <h2>{t("partitura.seatLockedTitle")}</h2>
           <p className="pt-setup-note">{t("partitura.seatLockedHint")}</p>
-          <div className="pt-setup-actions">
-            <a
-              className={buttonClassName("primary")}
-              href={ports.router.path("table")}
-              data-partitura-back-table=""
-            >
-              {t("partitura.seatBackTable")}
-            </a>
-          </div>
         </section>
       </div>
     );
@@ -121,15 +167,14 @@ export function PartituraSeatScreen({ ports }: { ports: ShellPorts }) {
   if (!order.length) {
     return (
       <div className="pt-setup pt-seat-screen" data-partitura-seat="">
-        {head}
+        {heroMarkup(
+          <a className={buttonClassName("primary")} href={ports.router.path("bag")}>
+            {t("partitura.seatBuildBag")}
+          </a>,
+        )}
         <section className="pt-panel pt-seat-locked" data-seat-empty="">
           <h2>{t("partitura.seatEmptyTitle")}</h2>
           <p className="pt-setup-note">{t("partitura.seatEmptyHint")}</p>
-          <div className="pt-setup-actions">
-            <a className={buttonClassName("primary")} href={ports.router.path("bag")}>
-              {t("partitura.seatBuildBag")}
-            </a>
-          </div>
         </section>
       </div>
     );
@@ -156,7 +201,7 @@ export function PartituraSeatScreen({ ports }: { ports: ShellPorts }) {
     }
 
     return (
-      <div className="pt-secrets-fields">
+      <div className="pt-seat-flow-statuses">
         {problems.length ? (
           <div
             className="pt-setup-illegal pt-seat-problems"
@@ -199,9 +244,60 @@ export function PartituraSeatScreen({ ports }: { ports: ShellPorts }) {
     );
   };
 
+  const heroCta = (): ReactNode => {
+    if (phase === "setup") {
+      return (
+        <>
+          <Button
+            variant="primary"
+            block
+            data-act="deal"
+            data-partitura-deal=""
+            disabled={!canDeal}
+            aria-describedby={canDeal ? undefined : "pt-seat-deal-reason"}
+            onClick={deal}
+          >
+            {t("deal")}
+          </Button>
+          {canDeal ? (
+            <p className="pt-step-hint">{t("partitura.seatDealHint")}</p>
+          ) : (
+            <p id="pt-seat-deal-reason" className="pt-step-hint" role="alert">
+              {t("setupErrors")}
+            </p>
+          )}
+        </>
+      );
+    }
+
+    return (
+      <>
+        <Button
+          variant="primary"
+          block
+          data-act="start"
+          data-partitura-start=""
+          disabled={!canStart}
+          onClick={startNight}
+        >
+          {t("startFirstNight")}
+        </Button>
+        <p className="pt-step-hint" data-seat-start-hint="">
+          {!everyoneNamed
+            ? t("partitura.seatNamesCount", { claimed, total })
+            : phase === "deal"
+              ? t("partitura.seatNamesDone")
+              : canStart
+                ? t("partitura.seatSecretsReady")
+                : t("partitura.seatSecretsPending")}
+        </p>
+      </>
+    );
+  };
+
   return (
     <div className="pt-setup pt-seat-screen" data-partitura-seat="" data-seat-phase={phase}>
-      {head}
+      {heroMarkup(heroCta())}
 
       {error ? (
         <p className="pt-setup-alert" role="alert" data-partitura-error="">
@@ -212,29 +308,24 @@ export function PartituraSeatScreen({ ports }: { ports: ShellPorts }) {
       <div className="pt-seat-layout">
         <SeatOrderPanel ports={ports} state={state} />
 
-        <Panel
-          title={t("partitura.seatFlow")}
-          className="pt-seat-flow"
-          actions={
-            <span className="pt-setup-count" data-seat-claimed={claimed}>
+        <section
+          className="pt-panel pt-seat-flow"
+          data-seat-panel="flow"
+          aria-labelledby="pt-seat-flow-title"
+        >
+          <header className="pt-panel__head">
+            <div className="pt-panel__heading">
+              <h2 id="pt-seat-flow-title" className="pt-panel__title">
+                {t("partitura.seatFlow")}
+              </h2>
+            </div>
+            <span className="pt-step-tag" data-seat-claimed={claimed}>
               {claimed}/{total || order.length}
             </span>
-          }
-        >
-          <div className="pt-secrets-fields" data-seat-flow={phase}>
+          </header>
+          <div className="pt-seat-flow-body" data-seat-flow={phase}>
             {flowStatus()}
             <div className="pt-setup-actions">
-              {phase === "setup" ? (
-                <Button
-                  variant="primary"
-                  data-act="deal"
-                  data-partitura-deal=""
-                  disabled={!canDeal}
-                  onClick={deal}
-                >
-                  {t("deal")}
-                </Button>
-              ) : null}
               {dealing ? (
                 <a
                   className={buttonClassName(!everyoneNamed ? "primary" : "secondary")}
@@ -253,24 +344,7 @@ export function PartituraSeatScreen({ ports }: { ports: ShellPorts }) {
                   {t("secrets")}
                 </a>
               ) : null}
-              {dealing ? (
-                <Button
-                  variant="primary"
-                  data-act="start"
-                  data-partitura-start=""
-                  disabled={!canStart}
-                  onClick={startNight}
-                >
-                  {t("startFirstNight")}
-                </Button>
-              ) : null}
             </div>
-            {dealing ? (
-              <div className="pt-setup-links">
-                <a href={ports.router.path("bag")}>{t("setup")}</a>
-                <a href={ports.router.path("table")}>{t("partitura.seatBackTable")}</a>
-              </div>
-            ) : null}
             {dealing ? (
               <div className="pt-setup-actions" data-seat-reset="">
                 <Button variant="secondary" data-partitura-back-setup="" onClick={resetDeal}>
@@ -282,15 +356,8 @@ export function PartituraSeatScreen({ ports }: { ports: ShellPorts }) {
               </div>
             ) : null}
           </div>
-        </Panel>
+        </section>
       </div>
-
-      {phase === "setup" ? (
-        <div className="pt-setup-links">
-          <a href={ports.router.path("bag")}>{t("setup")}</a>
-          <a href={ports.router.path("secrets")}>{t("secrets")}</a>
-        </div>
-      ) : null}
     </div>
   );
 }

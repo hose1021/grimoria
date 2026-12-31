@@ -12,12 +12,12 @@ changed. `Production` is the current Grimoria UI and engine; `Prototype` is
 | Four primary sections, contextual tabs, real routes, back/deep links | `src/ui/navigation.ts:41-88`, `src/ui/shell.tsx:1-170`, `src/ui/components/arcane/app-bar.tsx:61-138`, `src/ui/partitura/shell` | ~ three persisted rooms, no routes (`app.js:1719-1762,3779-3788`) | Keep routes as source of truth; PR-4 adds Partitura shell with three sections and route-aware lazy seam; classic shell stays default |
 | Home: continue game, phase/status, script shelf, first-night preview, version | `src/ui/screens/home.tsx:118-535`, `src/ui/partitura/screens/home/HomeScreen.tsx` | M no home | Partitura Home in PR-4 over production read models/catalogs; preserves all existing home links/capabilities |
 | Language switch RU/AZ/EN and localized role catalog/UI | `src/ui/components/language-switch.tsx:19-44`, `src/ui/partitura/shell/PartituraShell.tsx`, `src/ui/i18n/strings.ts:1-60`, `src/ui/i18n/translate.ts:290-435` | M Russian-only; hardcoded `app.js` and `catalog.js` | Every Partitura string/aria/title via catalogs; PR-4 adds `partitura.*` keys and shell switch; per-screen slices; final gate PR-14 |
-| Changelog and version history | `src/ui/screens/changelog.tsx:1-123` | M | Preserve route; Partitura presentation in PR-14 (classic fallback until then) |
-| Teaching demo `/demo` | `src/entry/main.ts:41-44`, `src/entry/screens/demo.ts:323` | M | Preserve route/capability; Partitura frame in PR-14 |
+| Changelog and version history | `src/ui/screens/changelog.tsx:1-123`, `src/ui/partitura/screens/changelog/ChangelogScreen.tsx` | M | Preserve route; PR-14 renders the repository changelog inside the Partitura frame; classic `/changelog` remains available flag-off |
+| Teaching demo `/demo` | `src/entry/main.ts:41-44`, `src/entry/screens/demo.ts:323` | M | Preserve route/capability; PR-14 keeps `/demo` as an explicit classic route with its isolated flow and shared app bar, reachable flag-on and flag-off |
 | Contextual preferences: last tabs, sheet filters, guided mode, step draft | `src/ui/navigation.ts:41-88`, `src/ui/screens/sheet.tsx:132-187`, `src/ui/screens/table/step-draft.ts:1-42` | M; prototype uses `game.room` and `partitura.*` | Use `PreferenceStore` (`pg.*`), no `partitura.*`; guided/timer in PR-13; nav in PR-4 |
 | Help/rules walkthrough and legend | `src/entry/screens/help.ts:1-94` | ~ 8 bullets only | Merge into Dictionary/Help using production help keys; PR-5 |
 | Offline PWA and service-worker update flow | `src/entry/offline.ts:1-163`, `index.html:18` | M static prototype | Preserve existing production update/storage banners in Partitura shell; PR-4/14 |
-| Feature flag / rollback | none today; `PreferenceStore` at `src/application/ports/index.ts:23-27` | none | `pg.ui.partitura` preference + lazy shell + route allowlist; mandatory localized switch with read-back + rollback rehearsal before default flip; PR-1/14/15 |
+| Feature flag / rollback | `src/ui/ui-variant.ts`, `src/ui/ui-preference.ts`, `src/application/ports/index.ts:23-27` | none | `pg.ui.partitura` preference + lazy shell + route allowlist; PR-14 adds the localized switch in classic `/help` and Partitura Help/menu, validated write/read-back with visible failure, and flag-off/flag-on rollback rehearsal without touching `pg.game.v4`; default remains off; PR-15/16 own flip and opt-out |
 
 ## Setup: script, bag, seats, secrets
 
@@ -74,7 +74,7 @@ changed. `Production` is the current Grimoria UI and engine; `Prototype` is
 | Public projections and isolation | `publicGameView` (`core/model/state.ts:457-493`), `publicGameSummary`/`projectHandoff` (`src/application/read-models/player-handoff.ts`), `publicSeats` (`seat-projection.ts:15-30`), `PlayerScreen({ port })`; global banners `index.html:13-24` | ~ replaces `#app` only; `body.is-public` CSS; raw game reads (`app.js:1645-1685`) | Use `PlayerHandoffPort`/`projectSeats` mounted outside host provider; whitelisted public summary without `winner.reason`; unmount host and suppress body-level global banners; PR-2 promoted projection/port and removed `winner.reason`; PR-9/11 |
 | Setup handoff from player card | not supported; `beginTableHandoff` accepts only `/table` (`history-router.ts:34`) | P prototype-only | Defer; requires explicit guard/privacy decision; not in initial parity |
 | Reload/back/bfcache/visibility guards and failed storage | `history-router.ts:15-160`, `entry/page-restore.ts`, `player.tsx:60-129`, browser privacy cases | ~ missing guards; failed stage write only warns (`app.js:209-227,3476-3482`) | Test two guards separately: `/player` `pg.handoff.active`/`hold` buffering and in-place `pg.table-handoff.active`/`beginTableHandoff` fail-closed only `/table`; PR-9/11 |
-| Private player notebook `/intel` | `src/ui/screens/intel/index.tsx:1-491`, `intel/setup.tsx:1-145`, `editor.tsx:1-180`, `dossier.tsx:1-188`; `pg.intel.tb.v1`; roster setup, self seat/token, rounds/entries/claims/guesses, dossier, poison candidates, recovery | M; prototype notes are not intel | Preserve `/intel` as separate minimal privacy surface with all notebook capabilities; Partitura frame later without host subscription; PR-8/14 |
+| Private player notebook `/intel` | `src/ui/screens/intel/index.tsx:1-491`, `intel/setup.tsx:1-145`, `editor.tsx:1-180`, `dossier.tsx:1-188`; `pg.intel.tb.v1`; roster setup, self seat/token, rounds/entries/claims/guesses, dossier, poison candidates, recovery | M; prototype notes are not intel | Preserve `/intel` as a separate minimal classic privacy surface with all notebook capabilities and no host shell or game subscription while the flag is on; PR-8/14 |
 
 ## Notes, reference, help
 
@@ -102,11 +102,11 @@ changed. `Production` is the current Grimoria UI and engine; `Prototype` is
 
 | Capability / control | Production evidence | Prototype | Integration requirement / slice |
 |---|---|---|---|
-| Feature flag/default-off rollback + opt-out | no flag; preferences separate | none | `pg.ui.partitura` + lazy shell + route allowlist; PR-1; localized switch read-back in PR-14; default-on flip with explicit classic opt-out in PR-15; opt-out retained through PR-16; removal only after PR-17 owner gate |
-| Production-build runtime smoke | no harness today; browser/scenario scripts build with `vite build --mode test` | none | PR-1 adds minimal non-test-entry production-build smoke harness; PR-14 extends it to full parity surfaces; PR-15/16 verify default and opt-out paths |
+| Feature flag/default-off rollback + opt-out | no flag; preferences separate | none | `pg.ui.partitura` + lazy shell + route allowlist; PR-1; PR-14 adds the localized switch with validated write/read-back and rollback rehearsal in classic `/help` and Partitura Help/menu; default-on flip with explicit classic opt-out in PR-15; opt-out retained through PR-16; removal only after PR-17 owner gate |
+| Production-build runtime smoke | `scripts/production-smoke.ts` + `npm run smoke:production` | none | PR-1 adds minimal non-test-entry harness; PR-14 extends it to flag-off classic routes, flag-on Partitura parity routes, preserved `/demo` `/changelog` `/intel`, unknown fallback, EN/AZ catalog audit without raw keys/Cyrillic and the switch read-back/rollback path; PR-15/16 verify default and opt-out paths |
 | Accessibility: one main, skip link, headings, live regions, focus, reduced motion, contrast, 44px | `index.html:25`, `css/app.css:322-354`, `src/ui/partitura/components` (`[data-ui="partitura"]` tokens/primitives), `table/dock.tsx:212`, gaps noted in A11y research | ~ good candidate but clipped/secondary; hardcoded RU; `role=status` duplication; no roving ring | Fix shell semantic model in PR-4; PR-3 adds scoped focus/contrast/44px/reduced-motion primitives; per-screen a11y gates; global contrast/focus audit PR-14 |
 | Responsive: 320/390/768/960/1120/1280, safe areas, single action surface | production ad-hoc breakpoints; `TableDock` always visible | ~ clean 560/960/1120/1280; fixed actions assume dock; two action surfaces if combined | Partitura shell owns layout; remove `TableDock` duplication; PR-4/11/14 |
-| Localization parity RU/EN/AZ for all strings/aria/titles/search/dates | `strings.test.ts`, `role-catalog.test.ts`, `reference-data.test.ts`, `tips-data.test.ts`, scenarios | M; 827 Cyrillic literals; inline data | Add `partitura.*` keys in all three; per-screen tests; PR-14 final gate |
+| Localization parity RU/EN/AZ for all strings/aria/titles/search/dates | `strings.test.ts`, `role-catalog.test.ts`, `reference-data.test.ts`, `tips-data.test.ts`, scenarios | M; 827 Cyrillic literals; inline data | Add `partitura.*` keys in all three; per-screen tests; PR-14 adds a catalog audit test and production smoke for no raw keys/Cyrillic in EN/AZ |
 | Regression gates: unit/store/engine, browser, scenarios, acceptance, mutation | `package.json:11-32`, `scripts/verify...`, CI workflows | external arena audit only, not in repo pipeline | Add focused Partitura browser cases; classic suites with flag off + Partitura parity cases with flag on; PR-1 production smoke + PR-14 extended smoke; PR-15/16/17 separate owner gates |
 
 ## Prototype defects and overclaims to discard, not port
@@ -601,3 +601,211 @@ storage/threat-model ADR precedes privacy-sensitive slices.
   92 matrix roles, 88 cited test files, 752 cited tests); `npm run build`
   PASS; direct `oxlint` and configured `npm run format:check` PASS. No browser
   cases changed; `/table` remains classic until PR-13.
+
+### PR-13 (#1069): Table utilities and `/table` allowlist
+
+- Goal: complete the Partitura table utility surface over the shipped
+  production commands, store methods and read models, then mount `/table` and
+  allowlist it after focused browser cases pass.
+- `src/ui/partitura/screens/table/PartituraTableScreen.tsx` dispatches the
+  existing night/day-over rooms and a setup board for `/table`;
+  `TableSetupBoard.tsx` keeps setup steps, roster, engine secrets errors and
+  `startNight` reachable while setup is unfinished. `src/ui/partitura/App.tsx`
+  mounts the route and `src/ui/ui-variant.ts` allowlists `/table`.
+- Utilities (`TableUtilities.tsx`, `TableMenu.tsx`, `TableDialogs.tsx`,
+  `TableRoleDialog.tsx`, `TableRuleSheet.tsx`, `TableGameLog.tsx`,
+  `table-utilities.ts`): tools bar with menu, roster, undo/redo over
+  `ports.history` and duplicate-save recovery banner; release-note/timer/
+  guided menu; scoped game log from the shared `gameLogEntries` projection
+  (also used by the classic `GameLog` after extraction); queue progression;
+  host notes via `NotesDraft`/`setNotes`; add Traveller in night/day only
+  (`addTraveller`, never setup), day-only living-traveller exile with
+  death/survive/fail outcomes (`exileTraveller`), export (`store.exportGame` +
+  download/copy warning), import (`importGame` with validation and duplicate
+  recovery preview/download/repair), roster with role cards, in-table rule
+  sheet using shared `ruleSheetFacts`, timer (5-minute countdown, reset) and
+  the persisted `pg.guided` toggle. The menu reuses production copy and adds
+  no local rule validation.
+- BMR/SnV outcomes in `TableNightPodium.tsx`: first-death replacement notes,
+  Tinker die/live decision, engine-bounded death marking (`data-bmr-death`,
+  `minDeaths`/`maxDeaths`/`deathChoices`), existing role choice, resurrect,
+  poison, drunk, redirect/registration and Shabaloth grandmother-return
+  (`recordBmrOutcome` helper) controls; normal completion stays on
+  `completeNightStep`. `TableDayPodium.tsx` keeps end-day available after an
+  execution, adds role/rule cards and day-only exile to the seat panel, and
+  adds new-game/export and grouped chronicle log to the over panel. The shared
+  `gameLogEntries` and `ruleSheetFacts` extractions leave classic behavior
+  unchanged.
+- RU/EN/AZ keys: all visible copy reuses existing tri-locale catalog keys
+  (verified by `strings.test.ts`); the new scoped CSS under
+  `[data-ui="partitura"]` covers the tools bar, menu, dialogs, log, roster,
+  rule sheet and setup board without touching classic tokens.
+- Tests: `table-utilities.test.ts` (3) covers traveller/exile payload adapters
+  and backup filenames; night room tests cover tools, duplicate recovery, rule
+  sheet, BMR marking/Tinker/role choices, queue, timer and log; day room tests
+  cover seat-panel rule/role controls, day-only traveller exile, over panel
+  new-game/export/chronicle and tools bar. Targeted run PASS (106 tests in the
+  table/controller/variant/primitive/locale/reachability slice).
+- Focused browser cases with `PLAYWRIGHT_MODULE` PASS: new
+  `partitura-table-night`, `partitura-table-day`, `partitura-table-over`,
+  `partitura-table-utilities`, `partitura-table-handoff`,
+  `partitura-table-privacy`, `partitura-table-export-import`,
+  `partitura-table-timer-guided`, `partitura-table-bmr` (9/9; evidence
+  `grimoria-verify/2026-12-31T03-13-34-917Z-6ic`), and classic table cases
+  `traveller-exile-once SYS-EXILE-01`, `queue-panel`, `player-voting`,
+  `bmr-first-death-playthrough`, `shabaloth-grandmother-prewake`,
+  `spy-grimoire`, `duplicate-save-recovery`, `sweetheart-day`, `bluffs-card`
+  (9/9; evidence `grimoria-verify/2026-12-31T03-10-36-187Z-m6c`). The Partitura
+  suite covers night/day/over, utilities, handoff masks and covered reload,
+  privacy, cross-UI export/import, duplicate recovery, timer/guided, Shabaloth
+  grandmother return, BMR/SnV completion and flag-off classic fallback.
+- Gates: `npm run typecheck` PASS; `node scripts/check-types-policy.ts` PASS;
+  `npm run completion` PASS (2933 node tests / 151 browser cases manifest, 207
+  rules, 92 matrix roles, 88 cited test files, 752 cited tests); `npm run
+  build` PASS; direct `oxlint` and configured `npm run format:check` PASS.
+
+### Афиша parity: Partitura shell and `/bag` aligned to candidate-3
+
+- Goal: fix the owner-reported mismatch between
+  `design/arena/candidate-3/index.html` (Афиша and shell chrome) and the
+  Partitura `/bag`. The change is presentation and navigation only: no engine,
+  rules, storage, schema, command or allowlist change.
+- `src/ui/partitura/shell/PartituraShell.tsx` now renders the candidate-3
+  frame inside `[data-ui="partitura"]`: desktop `aside.pt-rail` (brand mark,
+  `Партитура`, `пульт ведущего`, 01/02/03 nav, rail foot), mobile fixed
+  `nav.pt-dock`, and a topbar with status chip (phase-derived text and dot),
+  language select, undo/redo wired to `ports.history` (store journal, title
+  and disabled state from `canUndo`/`canRedo`/`undoBlockedReason`) and a
+  `Партия` dialog over production `ports.game.exportGame`, `importGame`,
+  `newGame` and `/help`. The single polite `LiveRegion` stays the only live
+  region.
+- `src/ui/partitura/shell/nav.ts` exposes the three candidate-3 sections:
+  `01` is dynamic (`Афиша` → `/bag` during setup/deal/seat, `Сцена` → `/table`
+  during night/day/over), `02` is `Суфлёр` → `/notes` (fixes `/notes` being
+  highlighted as Сцена), `03` is `Словарь` → `/reference`. `/notes` maps to
+  its own section; `/`, `/bag`, `/seat`, `/secrets`, `/table` resolve to the
+  first section. `/` stays a Partitura route through the brand link and the
+  existing allowlist; `/table`, `/intel`, `/demo`, `/changelog` keep their
+  production routing unchanged.
+- `src/ui/partitura/screens/setup/PartituraSetupScreen.tsx` is rebuilt as the
+  Афиша page: hero panel (kicker, script title, source/count subtitle, four
+  team composition chips plus the Storyteller-screen chip, primary deal CTA
+  gated by `setupProjection` with engine reasons and one `…и ещё N` overflow
+  line, next-step links to `/secrets` and `/seat`), then a two-column
+  `.pt-setup-grid` with `Сценарий` (production scenario buttons, script
+  dialog/import, `ScriptSupport`), `Состав` (5–15 stepper, current/target
+  composition lines, got/need cells, Godfather/Balloonist modifiers, engine
+  status) and `Мешок` (recommended/manual/random tabs, presets, role search,
+  clear/undo/repair, pool editing, random swap/reroll, saved bags library).
+  Every existing `data-setup-*` hook and the production `bagUpdate` /
+  `setOrder` / library paths are preserved; the deal CTA calls `dealGame` and
+  routes to `/player` (Names) as before.
+- Owner correction applied: the `/bag` does not embed secrets, seats, player
+  name/role rows or Travellers. The prototype's `Тайны ведущего`,
+  `Игроки и мешок` seat rows and `Странники` panels were deliberately dropped
+  from Афиша; `/secrets` and `/seat` remain the separate step pages (linked
+  from the hero) and keep their production editors, including
+  `SeatOrderPanel` on `/seat`, all Fabled/Drunk/bluff/modifier commands and
+  the red-herring/first-night obligations. No pre-deal name or role mutation
+  was added (`claimSeat` stays only on `/player` after the deal).
+- `css/app.css` extends only the scoped `[data-ui="partitura"]` section:
+  rail/dock/topbar/status/party dialog rules, the hero/grid/tag/team-pill/
+  step-button/next-step setup layout, 960px rail breakpoint and 560px menu
+  label, and 1/2-column bag grids in the right column. Tokens, fonts,
+  focus ring, reduced motion and classic styles are untouched.
+- RU/EN/AZ add the `partitura.*` shell, status, party, hero, composition and
+  bag keys with matching parameters; no component literal is left
+  untranslated. `nav.test.ts` covers setup/active routes and section mapping;
+  `PartituraShell` SSR room tests continue to assert one main/h1/live region.
+- Documented deviations from the prototype: (1) no secrets/seat/player/
+  traveller editor on `/bag` per owner correction; (2) hero CTA says
+  `Раздать роли` (existing `deal` key) because production deals to Names then
+  Seats/Secrets before Night 1 rather than jumping straight to night;
+  (3) composition chips use localized team labels plus counts instead of
+  Russian-only pluralized words; (4) `Сценарий` keeps production scenario
+  buttons and the script import dialog instead of a native select; (5) the
+  bag panel is titled `Мешок` and contains only bag assembly; (6) while
+  `/table` remains outside `PARTITURA_ROUTES` until PR-13, the active-game
+  `Сцена` link targets the production `/table` route (classic fallback on
+  this branch); no allowlist entry was added here.
+- Browser cases updated and extended: `partitura-home`, `partitura-setup`,
+  `partitura-secrets`, `partitura-seat`, `partitura-notes-room` and
+  `partitura-dictionary` assert the rail/dock split at 320/390/768/960/1120/
+  1280, topbar status/undo/redo/party/language, dynamic 01/02/03 nav, rail
+  foot/brand, hero panels/chips/CTA gating and engine reasons, next-step
+  links, no `/bag` secrets/seat editors, production undo/redo via
+  `ports.history`, the Партия export dialog, separate `/secrets` and `/seat`
+  pages, `/notes` highlighting `Суфлёр`, and the active-game `Сцена` switch.
+  The cases write `partitura-home-1280.png`, `partitura-home-390.png`,
+  `partitura-setup-1280.png` and `partitura-setup-390.png` to the verify
+  screenshots directory. Focused runs PASS: `partitura-home`,
+  `partitura-setup`, `partitura-secrets`, `partitura-seat`,
+  `partitura-notes-room`, `partitura-dictionary`, `partitura-player-handoff`
+  and `partitura-public-privacy`.
+- Gates: `npm run typecheck` PASS; targeted Partitura/setup/secrets/locale/
+  primitives/nav/room tests PASS; `node scripts/check-types-policy.ts` PASS;
+  `npm run completion` PASS (2923 node tests / 142 browser cases manifest);
+  `npm run build` PASS; direct `oxlint` on changed files and `npm run lint`
+  PASS; configured `oxfmt --check` on changed files PASS.
+
+### PR-14 (#1070): parity, accessibility, localization and rollout readiness gate
+
+- Goal: finish Partitura readiness without flipping the default or deleting
+  classic: preserved-route correctness, a validated localized classic/Partitura
+  switch with rollback rehearsal, full parity production-build smoke and the
+  RU/EN/AZ, contrast, focus, reduced-motion and responsive audit.
+- Routing: `src/ui/ui-variant.ts` keeps `pg.ui.partitura` default-off and adds
+  `/changelog` to the Partitura allowlist. `/demo` (isolated teaching flow) and
+  `/intel` (minimal private notebook) are explicit preserved classic routes
+  in `PRESERVED_CLASSIC_ROUTES`; both stay reachable flag-on without mounting
+  the host Partitura shell or game subscription. Unknown and malformed paths
+  keep the production `/table` fallback inside the active shell instead of
+  dropping to classic or blanking. `PartituraApp` renders the `/changelog`
+  frame (`src/ui/partitura/screens/changelog/ChangelogScreen.tsx`) and falls
+  back to its table room for unknown paths. `/help`, `/reference`, `/sheet`
+  and public `/player` behavior is unchanged.
+- Interface switch: `src/ui/ui-preference.ts` writes `pg.ui.partitura` (`"1"`
+  Partitura, `"0"` classic) through the preference path, reads it back and
+  resolves the variant before claiming success; storage errors, mismatched
+  values and unresolved routes return a visible failure instead of reloading
+  or claiming success. `UiVariantSwitch.tsx` renders the localized switch in
+  Partitura Help and the Partitura Game menu; `src/entry/screens/help.ts`
+  renders the matching switch in classic `/help` using the production
+  `PreferenceStore` adapter. `src/entry/main.ts` now routes preference reads
+  and writes through `createLocalPreferences()`. A successful switch reloads;
+  rollback is the same switch back to classic. Nothing writes `pg.game.v4` or
+  `partitura.*`.
+- Localization: RU/EN/AZ add the `partitura.switchUiLabel`,
+  `switchUiHint`, `switchClassic`, `switchPartitura` and `switchFailed` keys.
+  `strings.test.ts` audits every `partitura.*` key for presence, raw-key values
+  and Cyrillic outside Russian.
+- Accessibility and responsive: the new switch uses scoped `pt` tokens, 44px
+  targets, visible focus and reduced-motion-safe transitions; the Partitura
+  changelog frame uses the existing room/card/footer classes with scoped
+  wrapping styles. `partitura-rollout-readiness` checks scoped token contrast
+  ratios, keyboard focus visibility, reduced motion and all six widths
+  (320/390/768/960/1120/1280) across Home, Help, Changelog, Reference and Table.
+- Production-build smoke: `scripts/production-smoke.ts` still boots the normal
+  non-test-entry `/pocket/` build flag-off, then covers flag-off classic routes
+  including preserved routes and unknown fallback, flag-on Partitura parity
+  routes on the same build, public `/player` isolation, `/demo`/`/intel`
+  preservation, unknown fallback, EN/AZ surfaces with no raw keys or Cyrillic,
+  and the switch read-back/rollback path leaving `pg.game.v4` unchanged.
+- Browser cases: new focused `partitura-rollout-readiness` covers routing,
+  switch write/read-back failures in both shells, rollback byte-identical
+  `pg.game.v4`, contrast, focus, reduced motion and the six widths. The full
+  Partitura set and `navigation-architecture` passed focused; flag-off classic
+  checks `reference-reading`, `player-back-guard`,
+  `table-private-back-guard`, `compact-storyteller-dock`, `seat-lock`,
+  `storefront-welcome` and `demo-languages` passed focused.
+- Gates: `npm run typecheck` PASS; targeted unit/policy tests PASS (47 tests);
+  `node scripts/check-types-policy.ts` PASS; `npm run completion` PASS (2944
+  node tests / 152 browser cases manifest, 207 rules, 92 matrix roles, 88 test
+  files, 752 cited tests); `npm run build` PASS; `npm run format:check` PASS;
+  direct `oxlint` and `npm run --silent lint` PASS; `npm run smoke:production`
+  PASS. `npm run lint` without `--silent` fails in this environment with a
+  wrapper JSON parse error while the same oxlint invocation exits 0; no lint
+  finding remains in changed files.
+- Scope preserved: no engine, rules, schema, persistence, migration or export
+  changes; default stays classic; classic UI retained; no debug-menu or theme
+  files touched.

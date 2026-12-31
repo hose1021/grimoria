@@ -24,6 +24,7 @@ import { setUiLang, t } from "../src/ui/i18n/strings.ts";
 import { createGame as createModelGame } from "../src/core/model/state.ts";
 import { isNumber, isString } from "../src/core/model/external.ts";
 import type { CommandInput } from "../src/core/commands/contracts.ts";
+import type { GameState } from "../src/core/model/types.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const BASE = "/pocket/";
@@ -3951,6 +3952,9 @@ async function partituraHomeShell() {
   await setFlag(true);
   await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
   await page.waitForSelector('body[data-route="home"]');
+  await page.locator(".pt-lang").selectOption("ru");
+  await page.waitForFunction(() => document.documentElement.lang === "ru");
+  setUiLang("ru");
 
   assert.equal(
     await page.locator("main").count(),
@@ -3965,10 +3969,59 @@ async function partituraHomeShell() {
     1,
     "a single live region announces the active section",
   );
-  assert.equal(await page.locator("[data-partitura-nav]").count(), 3);
   assert.equal(
-    await page.locator('[data-partitura-nav="home"]').getAttribute("aria-current"),
+    await page.locator("[data-partitura-rail] [data-partitura-nav]").count(),
+    3,
+    "the desktop rail carries three sections",
+  );
+  assert.equal(
+    await page.locator("[data-partitura-dock] [data-partitura-nav]").count(),
+    3,
+    "the mobile dock carries three sections",
+  );
+  assert.equal(await page.locator("[data-partitura-nav]:visible").count(), 3);
+  assert.equal(await page.locator("[data-partitura-rail]").isVisible(), true, "desktop rail");
+  assert.equal(await page.locator("[data-partitura-dock]").isVisible(), false, "hidden dock");
+  assert.ok(
+    ((await page.locator("[data-partitura-rail]").textContent()) ?? "").includes(
+      t("partitura.brand"),
+    ),
+    "the rail carries the Partitura brand",
+  );
+  assert.ok(
+    ((await page.locator("[data-partitura-rail]").textContent()) ?? "").includes(
+      t("partitura.railFoot"),
+    ),
+    "the rail carries its footer note",
+  );
+  assert.ok(
+    ((await page.locator("[data-partitura-status]").textContent()) ?? "").includes(
+      t("partitura.statusSetup"),
+    ),
+    "the topbar status chip reports the setup phase",
+  );
+  assert.equal(await page.locator('[data-partitura-act="undo"]').count(), 1);
+  assert.equal(await page.locator('[data-partitura-act="redo"]').count(), 1);
+  assert.equal(await page.locator('[data-partitura-act="party"]').isVisible(), true);
+  assert.equal(await page.locator(".pt-lang").isVisible(), true);
+  assert.equal(
+    await page.locator('[data-partitura-nav="stage"]:visible').getAttribute("aria-current"),
     "page",
+  );
+  assert.match(
+    (await page.locator('[data-partitura-nav="stage"]:visible').getAttribute("href")) ?? "",
+    /\/bag$/,
+    "01 Афиша points at the setup route",
+  );
+  assert.match(
+    (await page.locator('[data-partitura-nav="notes"]:visible').getAttribute("href")) ?? "",
+    /\/notes$/,
+    "02 Суфлёр points at the notes room",
+  );
+  assert.match(
+    (await page.locator('[data-partitura-nav="dictionary"]:visible').getAttribute("href")) ?? "",
+    /\/reference$/,
+    "03 Словарь points at the dictionary",
   );
   assert.match(
     (await page.locator('[data-act="home-start"]').getAttribute("href")) ?? "",
@@ -3991,6 +4044,8 @@ async function partituraHomeShell() {
     "the version/changelog capability stays on Home",
   );
 
+  await page.screenshot({ path: join(screenshots, "partitura-home-1280.png"), fullPage: true });
+
   await page.keyboard.press("Tab");
   assert.equal(
     await page.evaluate(() => document.activeElement?.className),
@@ -3998,24 +4053,83 @@ async function partituraHomeShell() {
     "the skip link is the first tab stop",
   );
 
+  await page.locator('[data-partitura-act="party"]').click();
+  await page.waitForSelector("[data-partitura-party]");
+  assert.equal(
+    await page.locator('[data-partitura-party] [data-partitura-act="export"]').isVisible(),
+    true,
+    "the party menu exposes production export",
+  );
+  assert.equal(
+    await page.locator('[data-partitura-party] [data-partitura-act="import-apply"]').isVisible(),
+    true,
+    "the party menu exposes production import",
+  );
+  assert.equal(
+    await page.locator('[data-partitura-party] [data-partitura-act="new-game"]').isVisible(),
+    true,
+    "the party menu exposes the new-game reset",
+  );
+  await page.locator('[data-partitura-party] [data-partitura-act="export"]').click();
+  await page.waitForSelector("[data-partitura-party-export]");
+
+  const exported = JSON.parse(await page.locator("[data-partitura-party-export]").inputValue());
+
+  assert.ok(exported?.game, "the export reads the production game");
+
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("[data-partitura-party]", { state: "detached" });
+
   for (const lang of ["en", "az", "ru"] as const) {
     await page.locator(".pt-lang").selectOption(lang);
     await page.waitForFunction((code) => document.documentElement.lang === code, lang);
     setUiLang(lang);
     const expectedNav = t("partitura.navHome");
+    const expectedNotes = t("partitura.notesTitle");
+    const expectedDictionary = t("partitura.navDictionary");
     const expectedTitle = t("homeTitle");
     await page.waitForFunction(
       (expected) => document.querySelector("h1")?.textContent?.includes(expected) ?? false,
       expectedTitle,
     );
     assert.ok(
-      (await page.locator('[data-partitura-nav="home"]').innerText()).includes(expectedNav),
-      `${lang}: Home navigation is localized`,
+      (await page.locator('[data-partitura-nav="stage"]:visible').innerText()).includes(
+        expectedNav,
+      ),
+      `${lang}: 01 Афиша navigation is localized`,
+    );
+    assert.ok(
+      (await page.locator('[data-partitura-nav="notes"]:visible').innerText()).includes(
+        expectedNotes,
+      ),
+      `${lang}: 02 Суфлёр navigation is localized`,
+    );
+    assert.ok(
+      (await page.locator('[data-partitura-nav="dictionary"]:visible').innerText()).includes(
+        expectedDictionary,
+      ),
+      `${lang}: 03 Словарь navigation is localized`,
     );
   }
 
-  for (const width of [320, 390, 768, 1280]) {
+  for (const width of [320, 390, 768, 960, 1120, 1280]) {
     await page.setViewportSize({ width, height: 844 });
+    const desktop = width >= 960;
+    assert.equal(
+      await page.locator("[data-partitura-rail]").isVisible(),
+      desktop,
+      `${width}: rail visibility`,
+    );
+    assert.equal(
+      await page.locator("[data-partitura-dock]").isVisible(),
+      !desktop,
+      `${width}: dock visibility`,
+    );
+
+    if (width === 390) {
+      await page.screenshot({ path: join(screenshots, "partitura-home-390.png"), fullPage: true });
+    }
+
     await overflow();
   }
 
@@ -4071,6 +4185,9 @@ async function partituraSetup() {
   await setFlag(true);
   await route("/bag");
   await page.waitForSelector('[data-ui="partitura"][data-partitura-shell] [data-partitura-setup]');
+  await page.locator(".pt-lang").selectOption("ru");
+  await page.waitForFunction(() => document.documentElement.lang === "ru");
+  setUiLang("ru");
 
   assert.equal(await page.locator("main").count(), 1, "Partitura Setup has one main landmark");
   assert.equal(await page.locator("h1").count(), 1, "Partitura Setup has one h1");
@@ -4082,6 +4199,59 @@ async function partituraSetup() {
     "the shell owns the single live region",
   );
 
+  // Candidate-3 Афиша structure: hero + Сценарий + Состав + Мешок; seats and
+  // secrets are separate step pages, never editors inside /bag.
+  assert.equal(await page.locator('[data-setup-panel="hero"]').count(), 1, "the hero panel");
+  assert.equal(await page.locator("[data-setup-panel]").count(), 4, "four Афиша panels");
+  assert.equal(
+    await page.locator("[data-setup-panel]").first().getAttribute("data-setup-panel"),
+    "hero",
+  );
+  assert.equal(await page.locator('[data-setup-panel="script"]').count(), 1, "Сценарий panel");
+  assert.equal(await page.locator('[data-setup-panel="composition"]').count(), 1, "Состав panel");
+  assert.equal(await page.locator('[data-setup-panel="bag"]').count(), 1, "Мешок panel");
+  assert.equal(
+    await page.locator("[data-setup-hero-summary] .pt-team-pill").count(),
+    4,
+    "the hero shows four composition chips",
+  );
+  assert.equal(await page.locator("[data-setup-chip]").count(), 4);
+  assert.ok(
+    ((await page.locator('[data-setup-panel="hero"] .pt-kicker').textContent()) ?? "").trim()
+      .length > 0,
+    "the hero kicker identifies Афиша",
+  );
+  assert.equal(await page.locator("[data-partitura-secrets]").count(), 0, "no secrets editor");
+  assert.equal(await page.locator("[data-setup-seat]").count(), 0, "no seat editor");
+  assert.equal(await page.locator("[data-setup-travellers]").count(), 0, "no traveller panel");
+  assert.match(
+    (await page.locator('[data-setup-next="secrets"]').getAttribute("href")) ?? "",
+    /\/secrets$/,
+    "secrets stay a separate deep-linked step",
+  );
+  assert.match(
+    (await page.locator('[data-setup-next="seat"]').getAttribute("href")) ?? "",
+    /\/seat$/,
+    "seats stay a separate deep-linked step",
+  );
+  assert.equal(
+    await page.locator('[data-partitura-nav="stage"]:visible').getAttribute("aria-current"),
+    "page",
+    "01 Афиша marks the setup route active",
+  );
+  assert.match(
+    (await page.locator('[data-partitura-nav="stage"]:visible').getAttribute("href")) ?? "",
+    /\/bag$/,
+  );
+  assert.ok(
+    ((await page.locator("[data-partitura-status]").textContent()) ?? "").includes(
+      t("partitura.statusSetup"),
+    ),
+    "the topbar status reports the setup phase",
+  );
+  assert.equal((await page.locator('[data-setup-act="deal"]').innerText()).trim(), t("deal"));
+  await page.screenshot({ path: join(screenshots, "partitura-setup-1280.png"), fullPage: true });
+
   const initialCount = (await setupState()).count;
 
   await page.locator('[data-setup-act="count-minus"]').click();
@@ -4090,6 +4260,20 @@ async function partituraSetup() {
   await page.locator('[data-setup-act="count-plus"]').click();
   await settled();
   assert.equal((await setupState()).count, initialCount);
+  await page.locator('[data-partitura-act="undo"]').click();
+  await settled();
+  assert.equal(
+    (await setupState()).count,
+    initialCount - 1,
+    "the shell undo reverts the last bagUpdate through production history",
+  );
+  await page.locator('[data-partitura-act="redo"]').click();
+  await settled();
+  assert.equal(
+    (await setupState()).count,
+    initialCount,
+    "the shell redo replays the command through production history",
+  );
 
   await page.locator('[data-setup-scenario="bmr"]').click();
   await page.waitForFunction(
@@ -4113,6 +4297,11 @@ async function partituraSetup() {
 
   assert.equal(preset.script, "tb");
   assert.equal(preset.roles.length, initialCount, "the preset fills the chosen count");
+  assert.equal(
+    await page.locator('[data-setup-act="deal"]').isDisabled(),
+    false,
+    "a legal bag enables the hero deal CTA",
+  );
 
   await page.locator('[data-setup-tab="manual"]').click();
   await page.locator("[data-setup-search]").fill("imp");
@@ -4139,14 +4328,30 @@ async function partituraSetup() {
   assert.equal(withImp.roles.filter((id) => id === "imp").length, 1, "a role is never duplicated");
   await page.locator("[data-setup-search]").fill("");
   await page.locator('[data-setup-act="clear"]').click();
+  await page.waitForSelector('[data-setup-status="illegal"]');
   await settled();
   assert.equal((await setupState()).roles.length, 0, "clear empties the bag");
+  assert.equal(
+    await page.locator('[data-setup-act="deal"]').isDisabled(),
+    true,
+    "an illegal bag disables the hero deal CTA",
+  );
+  assert.ok(
+    (await page.locator("#pt-setup-reasons li").count()) > 0,
+    "the hero lists the engine reasons beside the CTA",
+  );
   await page.locator('[data-setup-act="undo"]').click();
+  await page.waitForSelector('[data-setup-status="legal"]');
   await settled();
   assert.equal(
     (await setupState()).roles.length,
     initialCount,
     "undo restores the production bag patch",
+  );
+  assert.equal(
+    await page.locator('[data-setup-act="deal"]').isDisabled(),
+    false,
+    "undo re-enables the deal CTA",
   );
 
   await page.locator('[data-setup-tab="random"]').click();
@@ -4214,16 +4419,11 @@ async function partituraSetup() {
   await page.keyboard.press("Escape");
   await page.waitForSelector("[data-setup-library-name]", { state: "detached" });
 
-  const beforeOrder = (await setupState()).order;
-
-  await page.locator('[data-setup-seat="0"]').click();
-  await page.locator('[data-setup-seat="1"]').click();
-  await page.locator('[data-setup-act="seat-use"]').click();
-  await settled();
-  const afterOrder = (await setupState()).order;
-
-  assert.equal(afterOrder[0], beforeOrder[1], "setOrder writes the swapped production order");
-  assert.equal(afterOrder[1], beforeOrder[0]);
+  // Seats, names and secrets are separate production steps, not /bag editors.
+  assert.equal(await page.locator("[data-setup-seat]").count(), 0, "seats stay off /bag");
+  assert.equal(await page.locator("[data-setup-seat-grid]").count(), 0);
+  assert.equal(await page.locator('[data-setup-act="seat-use"]').count(), 0);
+  assert.equal(await page.locator("[data-partitura-secrets]").count(), 0);
 
   for (const lang of ["en", "az", "ru"] as const) {
     await page.locator(".pt-lang").selectOption(lang);
@@ -4232,14 +4432,30 @@ async function partituraSetup() {
     const text = await page.locator("[data-partitura-setup]").innerText();
 
     assert.ok(
-      text.includes(t("partitura.setupSeatOrder")),
+      text.includes(t("partitura.setupBagTitle")),
       `${lang}: the setup labels are localized`,
     );
     assert.doesNotMatch(text, /\b(partitura|bag|script|tab)\.[A-Za-z]/, `${lang}: no raw keys`);
   }
 
-  for (const width of [320, 390, 768, 1280]) {
+  for (const width of [320, 390, 768, 960, 1120, 1280]) {
     await page.setViewportSize({ width, height: 844 });
+    const desktop = width >= 960;
+    assert.equal(
+      await page.locator("[data-partitura-rail]").isVisible(),
+      desktop,
+      `${width}: rail visibility`,
+    );
+    assert.equal(
+      await page.locator("[data-partitura-dock]").isVisible(),
+      !desktop,
+      `${width}: dock visibility`,
+    );
+
+    if (width === 390) {
+      await page.screenshot({ path: join(screenshots, "partitura-setup-390.png"), fullPage: true });
+    }
+
     await overflow();
   }
 
@@ -4256,10 +4472,13 @@ async function partituraSetup() {
 }
 
 // The Partitura public handoff is a standalone minimal surface outside the
-// host shell: setup Names/claim during deal/seat, side choice, role card,
-// no card persistence and the same masks over the shared handoff projection.
+// host shell: a covered picker, one card at a time, an explicit reveal,
+// privacy conceal and confirmed return, with setup Names/claim over the shared
+// projection and the Drunk mask.
 async function partituraPublicHandoff() {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => localStorage.setItem("pg.lang", "ru"));
+  setUiLang("ru");
 
   const setFlag = async (on: boolean) => {
     await page.evaluate((enabled) => {
@@ -4269,8 +4488,25 @@ async function partituraPublicHandoff() {
     await page.goto(url);
   };
 
+  const openSeat = async (seat: number) => {
+    await page.locator(`[data-seat="${seat}"]`).click();
+    await page.waitForSelector('main.handoff[data-stage="cover"]');
+    assert.equal(await page.locator(".reveal-name").count(), 0, "a selected seat starts covered");
+    await page.locator('[data-act="handoff-reveal"]').click();
+    await page.waitForSelector('main.handoff[data-stage="revealed"]');
+    await page.waitForSelector(".reveal-name");
+  };
+
+  const hideToPicker = async () => {
+    await page.keyboard.press("Escape");
+    await page.waitForSelector('main.handoff[data-stage="picker"]');
+    assert.equal(await page.locator(".reveal-name").count(), 0, "hiding unmounts the role card");
+  };
+
   const returnToHost = async () => {
     await page.locator('[data-act="back"]').click();
+    await page.waitForSelector('[data-act="back-confirm"]');
+    assert.equal(await page.locator(".pt-dialog__title").innerText(), t("backToTable"));
     await page.locator('[data-act="back-confirm"]').click();
     await page.waitForFunction(() => document.body.dataset.route === "table");
     await settled();
@@ -4281,6 +4517,7 @@ async function partituraPublicHandoff() {
   await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
   await route("/player");
   await page.waitForSelector('[data-ui="partitura"][data-partitura-handoff]');
+  await page.waitForSelector('main.handoff[data-stage="picker"]');
 
   assert.equal(await page.locator("[data-partitura-shell]").count(), 0, "no host Partitura shell");
   assert.equal(await page.locator("[data-primary-nav]").count(), 0, "no host navigation");
@@ -4288,15 +4525,43 @@ async function partituraPublicHandoff() {
   assert.equal(await page.locator('[data-act="menu"]').count(), 0, "no host table menu");
   assert.equal(await page.locator("main").count(), 1, "the public route renders one main");
   assert.equal(await page.locator("h1").count(), 1, "the public route renders one h1");
+  assert.equal(
+    await page.locator("main.handoff .handoff-shell .handoff-id h1.handoff-name").count(),
+    1,
+    "the minimal public shell holds the seat title and state",
+  );
+  assert.equal(
+    await page.locator(".handoff-top .handoff-brand").count(),
+    1,
+    "the public shell names Partitura and the player card",
+  );
+  assert.equal(await page.locator(".handoff-card").count(), 1, "one card at a time");
+  assert.equal(await page.locator(".handoff-seat-pill").count(), 0, "no seat pill before a choice");
   assert.equal(await page.locator("[data-seat]").count(), 7, "setup Names offers every seat");
   assert.equal(await page.evaluate(() => document.body.classList.contains("is-public")), true);
 
+  await page.waitForFunction(() => document.activeElement?.getAttribute("data-seat") === "0");
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.getAttribute("data-fk")),
+    "handoff-primary",
+    "the first available seat owns initial focus",
+  );
   await page.keyboard.press("Tab");
   assert.equal(
-    await page.evaluate(() => document.activeElement?.getAttribute("data-act")),
-    "back",
-    "the return control is the first tab stop on the public surface",
+    await page.evaluate(() => document.activeElement?.getAttribute("data-seat")),
+    "1",
+    "tab order continues through the number picker",
   );
+
+  const focusRing = await page.evaluate(() => {
+    const node = document.activeElement;
+    const style = node ? getComputedStyle(node) : null;
+
+    return { style: style?.outlineStyle, color: style?.outlineColor };
+  });
+
+  assert.equal(focusRing.style, "solid", "keyboard focus shows a visible ring");
+  assert.equal(focusRing.color, "rgb(255, 210, 122)", "the handoff focus ring is warm amber");
 
   const roleNames = await page.evaluate(() => {
     const names: Record<string, string> = {};
@@ -4307,15 +4572,58 @@ async function partituraPublicHandoff() {
   });
 
   await page.locator('[data-seat="0"]').click();
-  await page.waitForSelector(".player-card");
-  assert.equal(
-    (await page.locator(".player-role-name").innerText()).trim(),
-    roleNames.chef,
-    "the selected role card shows the dealt role in the active language",
+  await page.waitForSelector('main.handoff[data-stage="cover"]');
+  await page.waitForFunction(
+    () => document.activeElement?.getAttribute("data-act") === "handoff-reveal",
   );
+  assert.equal(await page.locator(".cover-seal").innerText(), "1", "the cover shows the seat");
+  assert.equal(await page.locator(".cover-title").innerText(), t("handoffCovered"));
+  assert.equal(
+    (await page.locator(".handoff-seat-pill").textContent())?.trim(),
+    t("handoffSeat", { seat: 1 }),
+  );
+
+  const seatOneName = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+
+    return store.state.players["1"]?.name ?? "";
+  });
+
+  assert.equal(
+    await page.locator(".handoff-name").innerText(),
+    seatOneName,
+    "the cover title uses the public seat name",
+  );
+  assert.equal(await page.locator(".handoff-sub").innerText(), t("handoffCovered"));
+  assert.equal(await page.locator(".reveal-name").count(), 0, "the role is not mounted yet");
+  assert.equal(
+    (await page.locator("body").innerText()).includes(roleNames.chef ?? ""),
+    false,
+    "the covered card does not leak the role",
+  );
+
+  await page.locator('[data-act="handoff-reveal"]').click();
+  await page.waitForSelector('main.handoff[data-stage="revealed"]');
+  await page.waitForFunction(
+    () => document.activeElement?.getAttribute("data-act") === "handoff-conceal",
+  );
+  assert.equal(
+    (await page.locator(".reveal-name").innerText()).trim(),
+    roleNames.chef,
+    "the revealed card shows the dealt role in the active language",
+  );
+  assert.equal(await page.locator(".handoff-sub").innerText(), t("handoffYourRole"));
+  assert.equal(
+    await page.locator(".handoff-card").getAttribute("aria-label"),
+    t("handoffOpenCard"),
+  );
+  assert.equal(await page.locator(".reveal-art").count(), 1, "the safe role art renders");
+  assert.equal(await page.locator(".reveal-ability").count(), 1, "the safe ability renders");
+
   await page.locator("#player-name").fill("Partitura Player");
   await page.locator(".player-save").click();
-  await page.waitForSelector(".player-card", { state: "detached" });
+  await page.waitForSelector('main.handoff[data-stage="picker"]');
+  assert.equal(await page.locator(".reveal-name").count(), 0, "claiming hides the role card");
 
   const claimed = await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
@@ -4341,34 +4649,32 @@ async function partituraPublicHandoff() {
   assert.equal(await page.locator('[data-seat="0"]').count(), 0, "a claimed seat stays hidden");
 
   // Escape and hidden/pagehide dismiss the private card; reload keeps only the picker.
-  await page.locator('[data-seat="1"]').click();
-  await page.waitForSelector(".player-card");
-  await page.keyboard.press("Escape");
-  await page.waitForSelector(".player-card", { state: "detached" });
-  await page.locator('[data-seat="1"]').click();
-  await page.waitForSelector(".player-card");
+  await openSeat(1);
+  await hideToPicker();
+  await openSeat(1);
   await page.evaluate(() => {
     Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
     document.dispatchEvent(new Event("visibilitychange"));
   });
-  await page.waitForSelector(".player-card", { state: "detached" });
+  await page.waitForSelector('main.handoff[data-stage="picker"]');
+  assert.equal(await page.locator(".reveal-name").count(), 0, "hiding the tab clears the role");
   await page.evaluate(() => {
     Object.defineProperty(document, "hidden", { configurable: true, get: () => false });
   });
-  await page.locator('[data-seat="1"]').click();
-  await page.waitForSelector(".player-card");
+  await openSeat(1);
   await page.evaluate(() => {
     window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
   });
-  await page.waitForSelector(".player-card", { state: "detached" });
+  await page.waitForSelector('main.handoff[data-stage="picker"]');
   await page.evaluate(() => {
     window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
   });
   await settled();
-  assert.equal(await page.locator(".player-card").count(), 0, "restored page has no stale card.");
+  assert.equal(await page.locator(".reveal-name").count(), 0, "restored page has no stale card.");
   await page.reload();
   await page.waitForSelector("[data-partitura-handoff]");
-  assert.equal(await page.locator(".player-card").count(), 0, "reload restores only the picker");
+  await page.waitForSelector('main.handoff[data-stage="picker"]');
+  assert.equal(await page.locator(".reveal-name").count(), 0, "reload restores only the picker");
   assert.equal(
     await page.locator('[data-seat="0"]').count(),
     0,
@@ -4378,22 +4684,56 @@ async function partituraPublicHandoff() {
   // Side choice is offered during deal for large games and keeps the Drunk mask.
   await seed(12, "deal");
   await route("/player");
+  await page.waitForSelector('main.handoff[data-stage="picker"]');
   await page.waitForSelector('[data-side-choice="good"]');
   assert.equal(await page.locator('[data-side-choice="evil"]').isEnabled(), true);
   await page.locator('[data-side-choice="good"]').click();
-  await page.waitForSelector(".player-card");
-  await page.keyboard.press("Escape");
-  await page.waitForSelector(".player-card", { state: "detached" });
+  await page.waitForSelector('main.handoff[data-stage="cover"]');
+  assert.equal(await page.locator(".reveal-name").count(), 0, "side choice opens a cover first");
+  await page.locator('[data-act="handoff-reveal"]').click();
+  await page.waitForSelector('main.handoff[data-stage="revealed"]');
+  await hideToPicker();
   await page.locator('[data-side-choice="evil"]').click();
-  await page.waitForSelector(".player-card");
-  await page.keyboard.press("Escape");
-  await page.waitForSelector(".player-card", { state: "detached" });
+  await page.waitForSelector('main.handoff[data-stage="cover"]');
+  await page.locator('[data-act="handoff-reveal"]').click();
+  await page.waitForSelector('main.handoff[data-stage="revealed"]');
+  await page.waitForSelector(".reveal-name");
+  await hideToPicker();
 
   await page.locator('[data-seat="7"]').click();
-  await page.waitForSelector(".player-card");
-  const masked = await page.locator(".player-card").innerText();
+  await page.waitForSelector('main.handoff[data-stage="cover"]');
+  await page.locator('[data-act="handoff-reveal"]').click();
+  await page.waitForSelector('main.handoff[data-stage="revealed"]');
+  const masked = await page.locator(".handoff-card").innerText();
   assert.ok(masked.includes(roleNames.washerwoman), "the Drunk sees the shown Washerwoman card");
   assert.equal(masked.includes(roleNames.drunk), false, "the Drunk mask hides the real role");
+
+  await page.locator('[data-act="handoff-conceal"]').click();
+  await page.waitForSelector('main.handoff[data-stage="concealed"]');
+  await page.waitForFunction(() => document.activeElement?.getAttribute("data-act") === "back");
+  assert.equal(await page.locator(".reveal-name").count(), 0, "concealing unmounts the role card");
+  assert.equal(
+    (await page.locator("body").innerText()).includes(roleNames.washerwoman ?? ""),
+    false,
+    "the concealed card shows no role",
+  );
+  assert.equal(await page.locator(".cover-seal").innerText(), "✓");
+  assert.equal(await page.locator(".cover-title").innerText(), t("handoffConcealed"));
+  assert.equal(await page.locator(".handoff-sub").innerText(), t("handoffConcealed"));
+  assert.equal(
+    (await page.locator(".handoff-divider").textContent())?.trim(),
+    t("handoffHostOnly"),
+  );
+  assert.equal(
+    await page.locator(".handoff-actions .handoff-btn.primary").innerText(),
+    t("handoffReturnHost"),
+  );
+
+  await page.locator('[data-act="handoff-reveal-again"]').click();
+  await page.waitForSelector('main.handoff[data-stage="revealed"]');
+  await page.waitForSelector(".reveal-name");
+  await page.locator('[data-act="handoff-conceal"]').click();
+  await page.waitForSelector('main.handoff[data-stage="concealed"]');
 
   await returnToHost();
   assert.equal(await page.evaluate(() => document.body.classList.contains("is-public")), false);
@@ -4404,16 +4744,124 @@ async function partituraPublicHandoff() {
     await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
     await route("/player");
     await page.waitForSelector("[data-partitura-handoff]");
+    await page.waitForSelector('main.handoff[data-stage="picker"]');
     setUiLang(lang);
     const text = await page.locator("body").innerText();
     assert.equal(await page.evaluate(() => document.documentElement.lang), lang);
     assert.ok(text.includes(t("playerPick")), `${lang}: the picker title is localized`);
+    assert.equal(
+      (await page.locator(".handoff-brand").textContent())?.trim(),
+      t("handoffBrand"),
+      `${lang}: the shell brand is localized`,
+    );
     assert.ok(text.includes(t("playerBack")), `${lang}: the return control is localized`);
     assert.equal(/partitura\.|playerPick|playerBack|hostHandoff/.test(text), false);
+    await page.locator('[data-seat="0"]').click();
+    await page.waitForSelector('main.handoff[data-stage="cover"]');
+    const coverText = await page.locator("body").innerText();
+    assert.ok(coverText.includes(t("handoffCovered")), `${lang}: the cover title is localized`);
+    assert.ok(coverText.includes(t("handoffOpen")), `${lang}: the open action is localized`);
     assert.equal(await page.locator("main").count(), 1);
     assert.equal(await page.locator("h1").count(), 1);
+    await hideToPicker();
     await returnToHost();
   }
+
+  // The covered picker and the revealed card fit 320-1280 with no overflow.
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: width >= 768 ? 900 : 844 });
+    await page.goto(url);
+    await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+    await route("/player");
+    await page.waitForSelector("[data-partitura-handoff]");
+    await page.waitForSelector('main.handoff[data-stage="picker"]');
+
+    const pickerFit = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      inner: window.innerWidth,
+    }));
+
+    assert.ok(
+      pickerFit.scroll <= pickerFit.inner,
+      `${width}px picker fits without horizontal overflow`,
+    );
+    await page.locator('[data-seat="0"]').click();
+    await page.waitForSelector('main.handoff[data-stage="cover"]');
+
+    const coverFit = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      inner: window.innerWidth,
+    }));
+
+    assert.ok(
+      coverFit.scroll <= coverFit.inner,
+      `${width}px cover fits without horizontal overflow`,
+    );
+    await page.locator('[data-act="handoff-reveal"]').click();
+    await page.waitForSelector('main.handoff[data-stage="revealed"]');
+
+    const revealedFit = await page.evaluate(() => {
+      const card = document.querySelector(".handoff-card")?.getBoundingClientRect();
+
+      return {
+        scroll: document.documentElement.scrollWidth,
+        inner: window.innerWidth,
+        left: card?.left ?? -1,
+        right: card?.right ?? window.innerWidth + 1,
+      };
+    });
+
+    assert.ok(
+      revealedFit.scroll <= revealedFit.inner,
+      `${width}px revealed card fits without horizontal overflow`,
+    );
+    assert.ok(
+      revealedFit.left >= 0 && revealedFit.right <= revealedFit.inner,
+      `${width}px revealed card stays inside the viewport`,
+    );
+    await page.locator('[data-act="handoff-conceal"]').click();
+    await page.waitForSelector('main.handoff[data-stage="concealed"]');
+    await returnToHost();
+  }
+
+  // Reduced motion disables every animation and transition in the handoff.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(url);
+  await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+  await route("/player");
+  await page.waitForSelector("[data-partitura-handoff]");
+  await page.waitForSelector('main.handoff[data-stage="picker"]');
+  await page.locator('[data-seat="0"]').click();
+  await page.waitForSelector('main.handoff[data-stage="cover"]');
+  await page.locator('[data-act="handoff-reveal"]').click();
+  await page.waitForSelector('main.handoff[data-stage="revealed"]');
+
+  const motion = await page.evaluate(() => {
+    const nodes = [document.querySelector(".handoff")!, ...document.querySelectorAll(".handoff *")];
+
+    const durations = (value: string) =>
+      value.split(",").map((entry) => entry.trim().replace(/s$/, ""));
+
+    return {
+      reduce: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      animated: nodes.some((node) => {
+        const style = getComputedStyle(node);
+
+        return (
+          durations(style.animationDuration).some((value) => Number(value) > 0) ||
+          durations(style.transitionDuration).some((value) => Number(value) > 0)
+        );
+      }),
+    };
+  });
+
+  assert.equal(motion.reduce, true, "the reduced-motion media query is active");
+  assert.equal(motion.animated, false, "the handoff runs no animation under reduced motion");
+  await page.locator('[data-act="handoff-conceal"]').click();
+  await page.waitForSelector('main.handoff[data-stage="concealed"]');
+  await returnToHost();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
 
   await page.evaluate(() => localStorage.setItem("pg.lang", "ru"));
   await setFlag(false);
@@ -4478,6 +4926,27 @@ async function partituraPublicPrivacy() {
     false,
     "the host notes never reach the public surface",
   );
+  assert.equal(
+    await page.locator(".handoff-card").count(),
+    1,
+    "the privacy surface shows one card",
+  );
+  await page.locator('[data-seat="0"]').click();
+  await page.waitForSelector('main.handoff[data-stage="cover"]');
+  assert.equal(
+    (await page.locator("body").innerText()).includes("HOST-ONLY-SECRET-NOTE"),
+    false,
+    "the covered card never shows host notes",
+  );
+  await page.locator('[data-act="handoff-reveal"]').click();
+  await page.waitForSelector('main.handoff[data-stage="revealed"]');
+  assert.equal(
+    (await page.locator("body").innerText()).includes("HOST-ONLY-SECRET-NOTE"),
+    false,
+    "the revealed player card never shows host notes",
+  );
+  await page.keyboard.press("Escape");
+  await page.waitForSelector('main.handoff[data-stage="picker"]');
   let banners = await bannerState();
   assert.equal(banners.publicMode, true);
   assert.equal(banners.storage?.hidden, true, "storage status is suppressed on /player");
@@ -4709,7 +5178,7 @@ async function partituraDictionary() {
 
   await selectLang("en");
   assert.equal(
-    await page.locator('[data-partitura-nav="dictionary"]').getAttribute("aria-current"),
+    await page.locator('[data-partitura-nav="dictionary"]:visible').getAttribute("aria-current"),
     "page",
     "the Dictionary nav marks its section",
   );
@@ -4719,9 +5188,52 @@ async function partituraDictionary() {
     "the reference tab marks itself",
   );
   assert.equal(
+    await page.locator("h1").innerText(),
+    t("partitura.navDictionary"),
+    "the dictionary room shows its title",
+  );
+  assert.ok(
+    await page.locator(".pt-room-head .pt-eyebrow").innerText(),
+    "the dictionary room shows an eyebrow",
+  );
+  assert.equal(
+    await page.locator(".pt-dict-tabs [role='tab']").count(),
+    3,
+    "the reference room has role, order and help tabs",
+  );
+  assert.equal(
+    await page.locator('[data-dict-tab="sheet"]').count(),
+    1,
+    "the production role sheet link stays available",
+  );
+  assert.equal(
     await page.locator("[data-reference-role]").count(),
-    82,
-    "the reference lists the printed editions and the carousel roster",
+    124,
+    "the reference lists the full production catalog",
+  );
+  assert.equal(
+    await page.locator("[data-reference-role] [class*='pt-support-']").count(),
+    124,
+    "every role card carries a support badge",
+  );
+  assert.equal(
+    await page.locator("[data-reference-role] .pt-team-pill").count(),
+    124,
+    "every role card carries a team badge",
+  );
+  assert.ok(
+    await page.locator('[data-reference-role="chef"] img').count(),
+    "role cards render role art",
+  );
+  assert.match(
+    await page.locator('[data-reference-role="chef"]').innerText(),
+    /Chef/,
+    "role cards show the localized name and English name",
+  );
+  assert.match(
+    await page.locator("[data-reference-count]").innerText(),
+    /124/,
+    "the result count names the catalog total",
   );
 
   const search = page.getByRole("searchbox");
@@ -4734,21 +5246,37 @@ async function partituraDictionary() {
   );
 
   await page.locator('[data-reference-role="chef"]').click();
-  await page.waitForSelector('[data-reference-detail="chef"]');
+  await page.waitForSelector('[data-reference-dialog="chef"]');
   await page.getByRole("heading", { name: "Chef", exact: true }).waitFor();
-  await page.getByRole("heading", { name: "Ability" }).waitFor();
-  await assertPartituraDictionaryChrome("/reference/chef");
-  assert.match(
-    await page.locator("[data-reference-detail]").innerText(),
-    /You start knowing how many pairs of evil players/,
-    "the character page shows the production reference data",
+  const chefDialog = page.locator('[data-reference-dialog="chef"]');
+  assert.ok(await chefDialog.locator("img").count(), "the role dialog shows role art");
+  assert.equal(
+    (await chefDialog.locator(".pt-role-detail-en").innerText()).trim(),
+    "Chef",
+    "the role dialog shows the English name",
   );
-  await page.locator(".pt-ref-top a.pt-back").click();
-  await page.waitForSelector("[data-reference-index]");
+  assert.equal(await chefDialog.locator(".pt-team-pill").count(), 1);
+  assert.equal(
+    await chefDialog.locator("[data-reference-support]").getAttribute("data-reference-support"),
+    "requires-storyteller-choice",
+    "the role dialog shows the support badge",
+  );
+  assert.match(
+    (await chefDialog.locator(".pt-panel-tag").last().innerText()).trim(),
+    /Trouble Brewing/,
+    "the role dialog shows the edition",
+  );
+  assert.match(
+    (await chefDialog.locator(".pt-ref-ability").innerText()).trim(),
+    /You start knowing how many pairs of evil players/,
+    "the role dialog shows the production ability text",
+  );
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.waitForSelector('[data-reference-dialog="chef"]', { state: "detached" });
   assert.equal(
     await page.getByRole("searchbox").inputValue(),
     "Chef",
-    "returning from a character keeps the reference search",
+    "closing the role dialog keeps the reference search",
   );
   await settled();
 
@@ -4767,18 +5295,84 @@ async function partituraDictionary() {
     "resetting the filters restores the full list",
   );
 
+  await page.locator('[data-ref-team="traveller"]').click();
+  await page.waitForFunction(
+    () => document.querySelectorAll("[data-reference-role]").length === 18,
+  );
+  assert.match(
+    await page.locator("[data-reference-count]").innerText(),
+    /18/,
+    "the team filter narrows the result count",
+  );
+  await page.locator('[data-ref-team="all"]').click();
+  await page.locator("[data-ref-support]").selectOption("manual");
+  await page.waitForFunction(
+    () =>
+      document.querySelectorAll("[data-reference-role]").length > 0 &&
+      [...document.querySelectorAll("[data-reference-role]")].every(
+        (card) => card.getAttribute("data-reference-support") === "manual",
+      ),
+  );
+  assert.match(
+    await page.locator("[data-reference-count]").innerText(),
+    /30/,
+    "manual support covers travellers and non-engine Fabled roles",
+  );
+  await page.locator("[data-ref-support]").selectOption("all");
+
   await page.locator('[data-ref-edition="alvsal"]').click();
   await page.locator("[data-reference-summary]").waitFor();
   assert.match(
     await page.locator("[data-reference-summary]").innerText(),
     /AL VS AL 2\.3 · Ekin · 24 roles/,
-    "the script tab names its script, author and roster",
+    "the script filter names its script, author and roster",
   );
   await page.locator('[data-ref-edition="all"]').click();
 
+  await page.locator('[data-dict-tab="order"]').click();
+  await page.waitForSelector("[data-reference-order]");
+  assert.match(new URL(page.url()).search, /tab=order/);
+  assert.equal(
+    await page.locator('[data-dict-tab="order"]').getAttribute("aria-current"),
+    "page",
+    "the night-order tab marks itself",
+  );
+  assert.equal(
+    await page.locator("[data-reference-order] .pt-order-grid section").count(),
+    2,
+    "the order tab shows first-night and other-night panels",
+  );
+  assert.ok(
+    (await page.locator("[data-reference-order] [data-order-role]").count()) > 10,
+    "the night-order panels list the production order",
+  );
+
+  await page.locator('[data-dict-tab="help"]').click();
+  await page.waitForSelector("[data-partitura-help]");
+  await page.waitForSelector("[data-partitura-legend]");
+  assert.equal(new URL(page.url()).pathname, "/pocket/help");
+  assert.equal(
+    await page.locator('[data-dict-tab="help"]').getAttribute("aria-current"),
+    "page",
+    "the help tab marks itself",
+  );
+  assert.equal(
+    await page.locator("[data-partitura-legend] .pt-team-pill").count(),
+    4,
+    "the help legend names the four seat teams",
+  );
+  assert.equal(
+    await page.locator("[data-partitura-legend] .pt-panel-tag").count(),
+    3,
+    "the help legend names dead, ghost vote and yes vote markers",
+  );
+
+  await page.locator('[data-dict-tab="reference"]').click();
+  await page.waitForSelector("[data-reference-index]");
+
   for (const lang of ["en", "ru", "az"] as const) {
     await selectLang(lang);
-    const title = t("referenceTitle");
+    const title = t("partitura.navDictionary");
 
     await page.waitForFunction(
       (expected) => document.querySelector("h1")?.textContent?.trim() === expected,
@@ -4794,17 +5388,36 @@ async function partituraDictionary() {
       title,
       `${lang}: the title is localized`,
     );
+    assert.equal(
+      (await page.locator('[data-dict-tab="order"]').innerText()).trim(),
+      t("partitura.dictionaryOrder"),
+      `${lang}: the night-order tab is localized`,
+    );
   }
 
   await selectLang("en");
+  await page.goto(new URL("reference/chef", url).href);
+  await page.waitForSelector('[data-reference-detail="chef"]');
+  await page.getByRole("heading", { name: "Chef", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Ability" }).waitFor();
+  await assertPartituraDictionaryChrome("/reference/chef");
+  assert.match(
+    await page.locator("[data-reference-detail]").innerText(),
+    /You start knowing how many pairs of evil players/,
+    "the character page shows the production reference data",
+  );
+  await page.locator(".pt-ref-top a.pt-back").click();
+  await page.waitForSelector("[data-reference-index]");
+  await selectLang("en");
+
   await page.locator('[data-dict-tab="sheet"]').click();
   await page.waitForSelector("[data-partitura-sheet]");
   await page.waitForSelector('body[data-route="sheet"]');
   await assertPartituraDictionaryChrome("/sheet");
   assert.equal(
-    await page.locator('[data-dict-tab="sheet"]').getAttribute("aria-current"),
-    "page",
-    "the role sheet tab marks itself",
+    (await page.locator("h1").textContent())?.trim(),
+    t("roleSheet"),
+    "the production role sheet keeps its title",
   );
 
   await page.locator('[data-scenario="tb"]').click();
@@ -4901,9 +5514,8 @@ async function partituraDictionary() {
     await overflow();
   }
 
-  await page.locator('[data-dict-tab="help"]').click();
+  await route("/help");
   await page.waitForSelector("[data-partitura-help]");
-  await page.waitForSelector('body[data-route="help"]');
   await assertPartituraDictionaryChrome("/help");
   assert.equal(
     await page.locator('[data-dict-tab="help"]').getAttribute("aria-current"),
@@ -4913,11 +5525,11 @@ async function partituraDictionary() {
 
   for (const lang of ["en", "ru", "az"] as const) {
     await selectLang(lang);
-    const heading = t("rulesFull");
+    const title = t("partitura.navDictionary");
 
     await page.waitForFunction(
-      (expected) => document.querySelector("h1")?.textContent?.includes(expected) ?? false,
-      heading,
+      (expected) => document.querySelector("h1")?.textContent?.trim() === expected,
+      title,
     );
     assert.equal(
       await page.locator(".pt-help-role").count(),
@@ -4973,6 +5585,7 @@ async function partituraNotesRoom() {
   await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
   await page.waitForSelector("[data-partitura-notes]");
   await page.waitForSelector('body[data-route="notes"]');
+  setUiLang("ru");
 
   assert.equal(await page.locator("main").count(), 1, "notes room has one main landmark");
   assert.equal(await page.locator("h1").count(), 1, "notes room has one h1");
@@ -4984,23 +5597,42 @@ async function partituraNotesRoom() {
     "a single live region announces the active section",
   );
   assert.equal(
-    await page.locator('[data-partitura-nav="stage"]').getAttribute("aria-current"),
+    await page.locator('[data-partitura-nav="notes"]:visible').getAttribute("aria-current"),
     "page",
-    "the notes room highlights the stage section",
+    "the notes room highlights its own Суфлёр section",
+  );
+  assert.match(
+    (await page.locator('[data-partitura-nav="notes"]:visible').getAttribute("href")) ?? "",
+    /\/notes$/,
+    "02 Суфлёр points at the notes room",
   );
 
-  const field = page.locator("[data-partitura-notes-input]");
-  await field.waitFor();
-  assert.equal(await field.inputValue(), "", "a fresh game starts with empty notes");
+  const notesTitle = await page.locator("h1").innerText();
+  assert.equal(notesTitle, t("partitura.notesTitle"), "the notes room title is localized");
+  assert.ok(
+    await page.locator(".pt-room-head .pt-eyebrow").innerText(),
+    "the notes room shows its eyebrow",
+  );
+  await page.waitForSelector("[data-notes-empty]");
+  assert.equal(await page.locator("[data-note-card]").count(), 0, "a fresh game has no notes");
 
-  // setNotes: typing commits after the pause as at most one journaled command.
+  // Empty state opens the add dialog; save commits through production setNotes.
   const before = await page.evaluate(
     async () => (await window.PG_MODULES()).store.state.journal.entries.length,
   );
 
+  await page.locator("[data-notes-empty] button").click();
+  const field = page.locator("[data-partitura-notes-input]");
+  await field.waitFor();
   const first = "The Imp sits at seat 5.";
   await field.fill(first);
-  await page.waitForTimeout(1100);
+  await page.locator("[data-note-save]").click();
+  await page.waitForSelector('[data-note-card="0"]');
+  assert.match(
+    await page.locator('[data-note-card="0"]').innerText(),
+    /The Imp sits at seat 5\./,
+    "the saved note renders as a card",
+  );
 
   const after = await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
@@ -5012,17 +5644,62 @@ async function partituraNotesRoom() {
     };
   });
 
-  assert.equal(after.notes, first, "the paused draft lands in production state.notes");
+  assert.equal(after.notes, first, "the saved note lands in production state.notes");
   assert.equal(after.saved, first, "the production game save carries the note");
-  assert.ok(after.entries - before <= 1, "one edit journals at most one setNotes command");
+  assert.ok(after.entries - before <= 1, "one note save journals at most one setNotes command");
 
-  // Export: the production backup carries the note, and no prototype store appears.
-  const pending = "Draft for the backup";
-  await field.fill(pending);
+  // Add a second card and edit it in place.
+  await page.locator("[data-partitura-notes-add]").click();
+  await page.locator("[data-partitura-notes-input]").fill("Second observation");
+  await page.locator("[data-note-save]").click();
+  await page.waitForSelector('[data-note-card="1"]');
+  assert.equal(await page.locator("[data-note-card]").count(), 2, "each paragraph is a card");
+
+  await page.locator('[data-note-edit="1"]').click();
+  await page.locator("[data-partitura-notes-input]").fill("Second observation, revised");
+  await page.locator("[data-note-save]").click();
+  await page.waitForFunction(
+    () => document.querySelector('[data-note-card="1"]')?.textContent?.includes("revised") ?? false,
+  );
+  assert.equal(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.notes),
+    "The Imp sits at seat 5.\n\nSecond observation, revised",
+    "editing one card rewrites only that paragraph of state.notes",
+  );
+
+  // Failed save keeps the draft; the backup export carries it and pagehide flushes it.
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    // SAFETY: this test window owns the temporary restore hook and checks its shape via the optional call below.
+    (window as typeof window & { __restoreSetItem?: () => void }).__restoreSetItem = () => {
+      Storage.prototype.setItem = original;
+    };
+
+    Storage.prototype.setItem = function (key: string, value: string) {
+      if (key === "pg.game.v4") throw new Error("quota exceeded");
+
+      return original.call(this, key, value);
+    };
+  });
+  const pending = "The Imp sits at seat 5.\n\nDraft for the backup";
+  await page.locator('[data-note-edit="1"]').click();
+  await page.locator("[data-partitura-notes-input]").fill("Draft for the backup");
+  await page.locator("[data-note-save]").click();
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelector('[data-note-card="1"]')
+        ?.textContent?.includes("Draft for the backup") ?? false,
+  );
   await page.locator('[data-act="notes-export"]').click();
   await page.waitForSelector("[data-partitura-notes-backup]");
   const backup = JSON.parse(await page.locator("[data-partitura-notes-backup]").inputValue());
   assert.equal(backup.game.notes, pending, "the backup export carries the pending note");
+  assert.equal(
+    await page.evaluate(() => JSON.parse(localStorage.getItem("pg.game.v4")!).notes),
+    "The Imp sits at seat 5.\n\nSecond observation, revised",
+    "a failed save leaves the production save untouched",
+  );
   assert.equal(
     await page.evaluate(() =>
       Object.keys(localStorage).some((key) => key.startsWith("partitura.")),
@@ -5036,16 +5713,15 @@ async function partituraNotesRoom() {
     "storyteller notes never touch the separate player notebook",
   );
 
-  // Pagehide flush: the pending edit commits before the page leaves.
   await page.evaluate(() => {
-    window.addEventListener("input", () => window.dispatchEvent(new Event("pagehide")), {
-      once: true,
-    });
+    // SAFETY: the same test window set this optional restore hook above before triggering pagehide.
+    (window as typeof window & { __restoreSetItem?: () => void }).__restoreSetItem?.();
+    window.dispatchEvent(new Event("pagehide"));
   });
-  await field.fill("Saved on pagehide");
   assert.equal(
     await page.evaluate(() => JSON.parse(localStorage.getItem("pg.game.v4")!).notes),
-    "Saved on pagehide",
+    pending,
+    "pagehide flushes the pending draft",
   );
 
   // Reload and bfcache restore both stay on /notes, never redirecting to /player.
@@ -5053,9 +5729,11 @@ async function partituraNotesRoom() {
   await page.waitForSelector("[data-partitura-notes]");
   await page.waitForSelector('body[data-route="notes"]');
   assert.equal(new URL(page.url()).pathname, "/pocket/notes");
-  assert.equal(
-    await page.locator("[data-partitura-notes-input]").inputValue(),
-    "Saved on pagehide",
+  assert.equal(await page.locator("[data-note-card]").count(), 2, "reload restores both cards");
+  assert.match(
+    await page.locator('[data-note-card="1"]').innerText(),
+    /Draft for the backup/,
+    "the second note renders from the saved string",
   );
 
   await page.evaluate(() =>
@@ -5073,20 +5751,29 @@ async function partituraNotesRoom() {
   await route("/intel");
   await page.waitForSelector("[data-intel-roster]");
   assert.equal(await page.locator("[data-partitura-notes]").count(), 0);
-  assert.equal((await page.locator("body").innerText()).includes("Saved on pagehide"), false);
+  assert.equal((await page.locator("body").innerText()).includes("Draft for the backup"), false);
   assert.equal(await page.evaluate(() => localStorage.getItem("pg.intel.tb.v1")), null);
 
   await route("/notes");
   await page.waitForSelector("[data-partitura-notes]");
+
+  // Delete confirmation removes one paragraph and keeps the other.
+  await page.locator('[data-note-delete="1"]').click();
+  await page.locator('[data-note-delete-confirm="1"]').click();
+  await page.waitForFunction(() => document.querySelectorAll("[data-note-card]").length === 1);
+  assert.equal(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.notes),
+    "The Imp sits at seat 5.",
+    "deleting a card removes only its paragraph",
+  );
 
   // Reset: a new game clears production notes and the open room reflects it.
   await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
     store.dispatch({ type: "newGame", payload: { count: 7 } });
   });
-  await page.waitForFunction(
-    () => document.querySelector<HTMLTextAreaElement>("[data-partitura-notes-input]")?.value === "",
-  );
+  await page.waitForSelector("[data-notes-empty]");
+  assert.equal(await page.locator("[data-note-card]").count(), 0, "reset clears note cards");
   assert.equal(
     await page.evaluate(() => JSON.parse(localStorage.getItem("pg.game.v4")!).notes),
     "",
@@ -5158,6 +5845,60 @@ async function partituraSecrets() {
     "no classic secrets shell inside Partitura",
   );
   assert.equal(await page.locator("[data-partitura-setup]").count(), 0, "no setup shell fallback");
+  assert.equal(await page.locator('[data-secrets-panel="hero"]').count(), 1, "secrets hero panel");
+  assert.equal(
+    await page.locator('[data-secrets-panel="secrets"]').count(),
+    1,
+    "secrets Storyteller panel",
+  );
+  assert.equal(
+    (await page.locator("[data-secrets-host-tag]").innerText()).trim(),
+    t("partitura.secretsHostOnly"),
+    "host-only tag is localized",
+  );
+  assert.equal(await page.locator("[data-secrets-host-warning]").isVisible(), true);
+  assert.ok(
+    (await page.locator("[data-secrets-host-warning]").innerText()).includes(
+      t("partitura.secretsHostWarningTitle"),
+    ),
+    "host-only warning explains who may see the panel",
+  );
+  assert.equal(await page.locator('[data-secret-block="bluffs"]').count(), 1);
+  assert.equal(await page.locator('[data-secret-block="herring"]').count(), 1);
+  assert.equal(await page.locator('[data-secret-block="drunk"]').count(), 1);
+  assert.equal(await page.locator('[data-secret-block="first-night"]').count(), 1);
+  assert.equal(await page.locator('[data-secret-block="fabled"]').count(), 1);
+  assert.equal(
+    await page.locator("[data-secrets-scenario-note]").isVisible(),
+    true,
+    "scenario note closes the panel",
+  );
+  assert.ok(
+    (await page.locator("[data-secrets-scenario-note]").innerText()).includes("Trouble Brewing"),
+    "scenario note names the script",
+  );
+  assert.ok(
+    (await page.locator('[data-secrets-next="seat"]').getAttribute("href"))?.endsWith("/seat"),
+    "secrets next-step link opens the seat/deal step",
+  );
+  assert.ok(
+    (await page.locator('[data-secrets-back="bag"]').getAttribute("href"))?.endsWith("/bag"),
+    "secrets back-step link returns to the playbill",
+  );
+  assert.equal(
+    await page.locator("[data-drunk-mask]").isDisabled(),
+    true,
+    "the Drunk mask is disabled when the Drunk is not in the bag",
+  );
+  assert.ok(
+    (await page.locator("[data-secrets-drunk-hint]").innerText()).length > 0,
+    "the Drunk mask block always explains its state",
+  );
+  assert.equal(
+    await page.locator("[data-secrets-first-night]").getAttribute("data-secrets-first-night"),
+    "after-deal",
+    "first-night obligations wait for the deal",
+  );
   assert.equal(
     await page.locator('[data-secrets-status="setup-legal"]').count(),
     1,
@@ -5170,7 +5911,10 @@ async function partituraSecrets() {
   );
   assert.equal(await page.locator("[data-bluff-role]").count(), 0, "no bluff candidates at 6");
   assert.equal(
-    (await page.locator('[data-bluffs-count="demon"]').innerText()).trim(),
+    await page
+      .locator('[data-bluffs-count="demon"]')
+      .innerText()
+      .then((text) => text.trim()),
     "0/0",
     "the bluff counter reports zero at 6",
   );
@@ -5231,7 +5975,7 @@ async function partituraSecrets() {
     "the Godfather modifier writes bagUpdate",
   );
 
-  // Drunk mask writes bagUpdate.drunkShownId.
+  // Bluff selects and Drunk mask write production bagUpdate patches without auto-filling.
   const drunkSeed = await page.evaluate(async () => {
     const { scripts, store } = await window.PG_MODULES();
 
@@ -5243,7 +5987,7 @@ async function partituraSecrets() {
           count: 8,
           resetRoster: true,
           roles: ["chef", "empath", "monk", "soldier", "virgin", "drunk", "poisoner", "imp"],
-          bluffs: ["librarian", "investigator", "undertaker"],
+          bluffs: [],
           drunkShownId: null,
         },
       },
@@ -5251,8 +5995,51 @@ async function partituraSecrets() {
   });
 
   assert.equal(drunkSeed.status, "allowed", JSON.stringify(drunkSeed));
-  await page.waitForSelector('[data-drunk-role="washerwoman"]');
-  await page.locator('[data-drunk-role="washerwoman"]').click();
+  assert.equal(
+    await page.locator("[data-bluff-select]").count(),
+    3,
+    "seven-plus games render three selects",
+  );
+  assert.equal(await page.locator("[data-bluff-select]").nth(0).isDisabled(), false);
+  assert.equal(
+    await page.locator("[data-bluff-select]").nth(1).isDisabled(),
+    true,
+    "a later bluff slot waits for the previous one",
+  );
+  assert.equal(
+    await page
+      .locator('[data-bluffs-count="demon"]')
+      .innerText()
+      .then((text) => text.trim()),
+    "0/3",
+    "empty demon bluffs start at zero",
+  );
+  await page.locator('[data-bluff-select="0"]').selectOption("librarian");
+  await settled();
+  assert.deepEqual(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.setup.bluffs),
+    ["librarian"],
+    "the first bluff select writes only the chosen role",
+  );
+  assert.equal(
+    await page.locator('[data-bluff-select="1"]').isDisabled(),
+    false,
+    "the next bluff slot opens after the first choice",
+  );
+  await page.locator('[data-bluff-select="1"]').selectOption("investigator");
+  await settled();
+  assert.deepEqual(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.setup.bluffs),
+    ["librarian", "investigator"],
+    "the second bluff select does not auto-fill the third",
+  );
+  await page.waitForSelector("[data-drunk-mask]:not([disabled])");
+  assert.equal(
+    await page.locator('[data-drunk-mask] option[value="washerwoman"]').count(),
+    1,
+    "the Drunk mask offers unused Townsfolk",
+  );
+  await page.locator("[data-drunk-mask]").selectOption("washerwoman");
   await settled();
   assert.equal(
     await page.evaluate(async () => (await window.PG_MODULES()).store.state.setup.drunkShownId),
@@ -5263,6 +6050,8 @@ async function partituraSecrets() {
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     await overflow();
+    assert.equal(await page.locator('[data-secrets-panel="hero"]').isVisible(), true);
+    assert.equal(await page.locator('[data-secret-block="drunk"]').isVisible(), true);
   }
 
   // Dealt 8-player game: herring, real info roles and a Drunk-masked Investigator.
@@ -5334,12 +6123,22 @@ async function partituraSecrets() {
     "an unanswered herring is not done",
   );
 
-  const openObligation = async (id: string) => {
-    await page.locator(`[data-obligation="${id}"]`).click();
-    await settled();
-  };
+  assert.equal(
+    await page.locator("[data-herring]").inputValue(),
+    "",
+    "the red herring starts empty rather than auto-filled",
+  );
+  assert.equal(
+    await page.locator('[data-info-role="washerwoman"]').inputValue(),
+    "",
+    "first-night info roles start empty",
+  );
+  assert.equal(
+    await page.locator('[data-player="pair-a-washerwoman"]').inputValue(),
+    "",
+    "first-night player pairs start empty",
+  );
 
-  await openObligation("herring");
   await page.locator("[data-herring]").selectOption("4");
   await settled();
   assert.equal(
@@ -5349,7 +6148,6 @@ async function partituraSecrets() {
   );
   assert.match(await page.locator('[data-obligation="herring"]').innerText(), /✓/);
 
-  await openObligation("washerwoman");
   await page.locator('[data-info-role="washerwoman"]').selectOption("chef");
   await settled();
   await page.locator('[data-player="pair-a-washerwoman"]').selectOption("4");
@@ -5357,7 +6155,6 @@ async function partituraSecrets() {
   await settled();
   assert.match(await page.locator('[data-obligation="washerwoman"]').innerText(), /✓/);
 
-  await openObligation("librarian");
   assert.equal(
     await page.locator('[data-info-zero="librarian"]').count(),
     0,
@@ -5370,7 +6167,6 @@ async function partituraSecrets() {
   await settled();
   assert.match(await page.locator('[data-obligation="librarian"]').innerText(), /✓/);
 
-  await openObligation("investigator");
   await page.locator('[data-info-role="investigator"]').selectOption("poisoner");
   await settled();
   await page.locator('[data-player="pair-a-investigator"]').selectOption("7");
@@ -5400,13 +6196,15 @@ async function partituraSecrets() {
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     await overflow();
+    assert.equal(await page.locator('[data-obligation="herring"]').isVisible(), true);
+    assert.equal(await page.locator("[data-secrets-host-warning]").isVisible(), true);
   }
 
   for (const lang of ["en", "az", "ru"] as const) {
     await page.locator(".pt-lang").selectOption(lang);
     await page.waitForFunction((code) => document.documentElement.lang === code, lang);
     setUiLang(lang);
-    const expected = t("secretsTitle");
+    const expected = t("partitura.secretsTitle");
 
     await page.waitForFunction(
       (title) =>
@@ -5417,12 +6215,43 @@ async function partituraSecrets() {
     const text = (await page.locator("[data-partitura-secrets]").textContent()) ?? "";
 
     assert.ok(text.includes(expected), `${lang}: the secrets title is localized`);
+    assert.ok(
+      text.includes(t("partitura.secretsHostOnly")),
+      `${lang}: the host-only tag is localized`,
+    );
     assert.doesNotMatch(
       text,
       /\b(partitura|secrets|setup|error)\.[A-Za-z]/,
       `${lang}: no raw keys`,
     );
   }
+
+  // Public screens never receive the host secrets step DOM or its hidden data,
+  // and stay overflow-free at every supported width.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/player");
+  await page.waitForSelector("[data-partitura-handoff]");
+
+  assert.equal(await page.locator("[data-partitura-secrets]").count(), 0, "no host secrets step");
+  assert.equal(
+    await page.locator("[data-secret-block]").count(),
+    0,
+    "no secret blocks in public DOM",
+  );
+  assert.equal(await page.locator("[data-obligation]").count(), 0, "no obligations in public DOM");
+  assert.equal(await page.locator("[data-herring]").count(), 0, "no red herring control publicly");
+  assert.equal(await page.locator("[data-secrets-host-warning]").count(), 0);
+  assert.equal(await page.locator("[data-partitura-start]").count(), 0, "no host start control");
+
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await overflow();
+  }
+
+  await route("/secrets");
+  await page.waitForSelector("[data-partitura-secrets]");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  setUiLang("ru");
 
   // Reset through the production bagUpdate roster reset keeps the bag and script.
   page.once("dialog", (dialog) => dialog.accept());
@@ -5478,6 +6307,8 @@ async function partituraSeat() {
   await setFlag(true);
   await page.goto(new URL("seat", url).href);
   await page.waitForSelector('[data-ui="partitura"][data-partitura-shell] [data-partitura-seat]');
+  await page.locator(".pt-lang").selectOption("ru");
+  await page.waitForFunction(() => document.documentElement.lang === "ru");
   await page.waitForSelector('[data-seat-flow-status="setup-errors"]');
   assert.equal(
     await page.locator('[data-partitura-deal=""]').isDisabled(),
@@ -5501,6 +6332,131 @@ async function partituraSeat() {
   assert.equal(await page.locator("main").count(), 1, "Partitura seat has one main");
   assert.equal(await page.locator("h1").count(), 1, "Partitura seat has one h1");
   assert.equal(await page.locator('[data-console="seat"]').count(), 0, "no classic seat shell");
+  assert.equal(await page.locator('[data-seat-panel="hero"]').count(), 1, "seat hero panel");
+  assert.equal(await page.locator('[data-seat-panel="seats"]').count(), 1, "seat order panel");
+  assert.equal(await page.locator('[data-seat-panel="flow"]').count(), 1, "deal/start panel");
+  assert.equal(await page.locator("[data-seat-ring]").count(), 1, "circular seat ring exists");
+  assert.equal(
+    await page.locator("[data-seat-ring-seat]").count(),
+    6,
+    "ring has one seat per player",
+  );
+  assert.equal(
+    await page.locator("[data-seat-row]").count(),
+    6,
+    "list alternative has one row per player",
+  );
+  assert.equal(
+    await page.locator("[data-seat-list] input").count(),
+    0,
+    "the seat step never edits pre-deal names",
+  );
+  assert.equal(
+    await page.locator("[data-seat-list] select").count(),
+    0,
+    "the seat step never edits pre-deal roles",
+  );
+  assert.equal(
+    await page.locator('[data-seat-move="-1"]').first().isDisabled(),
+    true,
+    "the first seat cannot move up",
+  );
+  assert.ok((await page.locator("[data-seat-ring-hint]").innerText()).length > 0);
+  assert.ok(
+    (await page.locator('[data-seat-back="bag"]').getAttribute("href"))?.endsWith("/bag"),
+    "seat step links back to the playbill",
+  );
+  assert.ok(
+    (await page.locator('[data-seat-next="secrets"]').getAttribute("href"))?.endsWith("/secrets"),
+    "seat step links to the secrets step",
+  );
+
+  const ringBox = await page.locator("[data-seat-ring]").boundingBox();
+  const ringSeats = page.locator("[data-seat-ring-seat]");
+  const firstSeatBox = await ringSeats.nth(0).boundingBox();
+  const fourthSeatBox = await ringSeats.nth(3).boundingBox();
+
+  assert.ok(ringBox && firstSeatBox && fourthSeatBox, "ring and seats have boxes");
+  assert.ok(
+    firstSeatBox.x > ringBox.x && firstSeatBox.x < ringBox.x + ringBox.width,
+    "the first seat sits inside the ring horizontally",
+  );
+  assert.ok(
+    firstSeatBox.y >= ringBox.y && firstSeatBox.y < ringBox.y + ringBox.height / 2,
+    "seat 1 sits at the top of the circle",
+  );
+  assert.ok(
+    fourthSeatBox.y > ringBox.y + ringBox.height / 2,
+    "the opposite seat sits at the bottom of the circle",
+  );
+
+  const publishedOrder = await page.evaluate(async () =>
+    (await window.PG_MODULES()).store.state.order.slice(),
+  );
+
+  await ringSeats.nth(0).focus();
+  assert.equal(
+    await ringSeats.nth(0).getAttribute("data-seat-active"),
+    "true",
+    "the focused seat is highlighted as active on the ring",
+  );
+  await ringSeats.nth(0).click();
+  assert.equal(await ringSeats.nth(0).getAttribute("data-seat-selected"), "true");
+  assert.equal(await ringSeats.nth(0).getAttribute("data-seat-moving"), "true");
+  assert.equal(await ringSeats.nth(0).getAttribute("aria-pressed"), "true");
+  await ringSeats.nth(1).click();
+  await settled();
+  assert.ok(
+    (await page.locator('[data-seat-ring-seat][data-seat-changed="true"]').count()) >= 2,
+    "swapped seats are highlighted around the ring",
+  );
+  assert.ok(
+    (await page.locator('[data-seat-ring-seat][data-seat-moving="true"]').count()) >= 1,
+    "the moved seat stays highlighted around the ring",
+  );
+  assert.equal(
+    await page.locator('[data-seat-row][data-seat-changed="true"]').count(),
+    2,
+    "the list rows mirror the order change",
+  );
+  assert.deepEqual(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.order.slice()),
+    publishedOrder,
+    "a draft ring swap does not publish before Use this order",
+  );
+
+  await page.locator('[data-seat-ring-seat="2"]').focus();
+  await page.keyboard.press("ArrowRight");
+  await settled();
+  assert.ok(
+    (await page.locator('[data-seat-ring-seat][data-seat-changed="true"]').count()) >= 2,
+    "arrow keys move a ring seat to its neighbour",
+  );
+  await page.locator('[data-seat-move="1"][data-seat-move-index="0"]').click();
+  await settled();
+  assert.ok(
+    (await page.locator('[data-seat-row][data-seat-changed="true"]').count()) >= 2,
+    "the list move button changes the seat order",
+  );
+
+  for (let undo = 0; undo < 3; undo += 1) {
+    const button = page.locator('[data-setup-act="seat-undo"]');
+
+    if (await button.isDisabled()) break;
+    await button.click();
+    await settled();
+  }
+
+  assert.equal(
+    await page.locator('[data-seat-ring-seat][data-seat-changed="true"]').count(),
+    0,
+    "undo clears the order-change highlight",
+  );
+  assert.deepEqual(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.order.slice()),
+    publishedOrder,
+    "undo leaves the published order unchanged",
+  );
 
   for (const lang of ["en", "az", "ru"] as const) {
     await page.locator(".pt-lang").selectOption(lang);
@@ -5522,6 +6478,9 @@ async function partituraSeat() {
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     await overflow();
+    assert.equal(await page.locator('[data-seat-panel="hero"]').isVisible(), true);
+    assert.equal(await page.locator("[data-seat-ring]").isVisible(), true);
+    assert.equal(await page.locator("[data-seat-ring-seat]").count(), 6);
   }
 
   // The engine gates the deal; dealGame opens the public Names route flag-on.
@@ -5536,10 +6495,34 @@ async function partituraSeat() {
   );
   assert.equal(await page.locator("[data-partitura-shell]").count(), 0, "Names has no host shell");
 
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await overflow();
+    assert.equal(
+      await page.locator("[data-partitura-seat]").count(),
+      0,
+      "public Names has no seat step DOM",
+    );
+    assert.equal(await page.locator("[data-seat-ring]").count(), 0, "no host seat ring publicly");
+    assert.equal(
+      await page.locator("[data-seat-next-nav]").count(),
+      0,
+      "no host step navigation publicly",
+    );
+    assert.equal(await page.locator("[data-partitura-secrets]").count(), 0);
+    assert.equal(await page.locator("[data-secret-block]").count(), 0);
+  }
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+
   for (let seat = 0; seat < 6; seat += 1) {
     await page.locator(`[data-seat="${seat}"]`).click();
+    await page.waitForSelector('main.handoff[data-stage="cover"]');
+    await page.locator('[data-act="handoff-reveal"]').click();
+    await page.waitForSelector('main.handoff[data-stage="revealed"]');
     await page.locator("#player-name").fill("Seat " + (seat + 1));
     await page.locator(".player-save").click();
+    await page.waitForSelector('main.handoff[data-stage="picker"]');
     await settled();
   }
 
@@ -5583,8 +6566,14 @@ async function partituraSeat() {
   await page.locator("[data-partitura-secrets-link]").click();
   await page.waitForFunction(() => document.body.dataset.route === "secrets");
   await page.waitForSelector('[data-obligation="herring"]');
-  await page.locator('[data-obligation="herring"]').click();
-  await page.locator("[data-herring]").selectOption("1");
+
+  const herringSeat = await page
+    .locator('[data-herring] option:not([value=""])')
+    .first()
+    .getAttribute("value");
+
+  assert.ok(herringSeat, "the red herring select lists at least one good seat");
+  await page.locator("[data-herring]").selectOption(herringSeat);
   await settled();
   await route("/seat");
   await page.waitForSelector('[data-seat-flow-status="names-done"]');
@@ -5610,6 +6599,23 @@ async function partituraSeat() {
   await page.waitForSelector("[data-seat-locked]");
   assert.equal(await page.locator('[data-setup-act="seat-use"]').count(), 0);
   assert.equal(await page.locator("[data-partitura-start]").count(), 0);
+  assert.ok(
+    ((await page.locator('[data-partitura-nav="stage"]:visible').textContent()) ?? "").includes(
+      t("partitura.navStage"),
+    ),
+    "01 navigation switches to Сцена during an active game",
+  );
+  assert.match(
+    (await page.locator('[data-partitura-nav="stage"]:visible').getAttribute("href")) ?? "",
+    /\/table$/,
+    "01 Сцена points at the table route once the game is live",
+  );
+  assert.equal(
+    await page.locator("[data-seat-ring]").count(),
+    0,
+    "locked seat step hides the ring",
+  );
+  assert.equal(await page.locator("[data-seat-row]").count(), 0, "locked seat step hides the rows");
 
   // Reset flows: bagUpdate keeps the bag; newGame starts a fresh game.
   const dealt = await page.evaluate(async () => {
@@ -5717,6 +6723,562 @@ async function partituraSeat() {
   assert.equal(await page.locator(".seat-ring").count(), 1, "classic seat ring renders");
 }
 
+async function partituraDebugMenu() {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.evaluate(() => {
+    localStorage.setItem("pg.ui.partitura", "1");
+    localStorage.removeItem("pg.debug.menu");
+    localStorage.removeItem("pg.partitura.theme");
+  });
+  await page.goto(url);
+  await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+  await page.waitForSelector('[data-act="home-start"]');
+
+  assert.equal(
+    await page.locator("[data-partitura-debug-open]").count(),
+    0,
+    "the debug menu is hidden by default",
+  );
+
+  await page.keyboard.press("Control+Shift+D");
+  await page.waitForSelector("[data-partitura-debug-open]");
+  assert.equal(await page.evaluate(() => localStorage.getItem("pg.debug.menu")), "1");
+  await page.keyboard.press("Control+Shift+D");
+  await page.waitForSelector("[data-partitura-debug-open]", { state: "detached" });
+  assert.equal(await page.evaluate(() => localStorage.getItem("pg.debug.menu")), null);
+
+  await page.goto(url + "?debug=1");
+  await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+  await page.waitForSelector("[data-partitura-debug-open]");
+  assert.equal(await page.evaluate(() => localStorage.getItem("pg.debug.menu")), "1");
+
+  await page.locator("[data-partitura-debug-open]").click();
+  await page.waitForSelector("[data-partitura-debug-dialog]");
+
+  for (const lang of ["en", "az", "ru"] as const) {
+    await page.locator(".pt-lang").selectOption(lang);
+    await page.waitForFunction((code) => document.documentElement.lang === code, lang);
+    setUiLang(lang);
+    const dialogText = await page.locator("[data-partitura-debug-dialog]").innerText();
+    const themeText = await page.locator("[data-partitura-theme-select]").innerText();
+
+    assert.ok(
+      dialogText.includes(t("partitura.debugTitle")),
+      `${lang}: the debug dialog title is localized`,
+    );
+    assert.ok(
+      themeText.includes(t("partitura.themeDark")),
+      `${lang}: the theme options are localized`,
+    );
+    assert.doesNotMatch(dialogText, /\b(partitura|debug)\.[A-Za-z]/, `${lang}: no raw debug keys`);
+    assert.doesNotMatch(themeText, /\b(partitura|theme)\.[A-Za-z]/, `${lang}: no raw theme keys`);
+  }
+
+  const read = () =>
+    page.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+      const s = store.state;
+
+      return {
+        phase: s.phase,
+        scriptId: s.scriptId,
+        nightNumber: s.night.number,
+        currentIndex: s.night.currentIndex,
+        queue: s.night.queue.map((step) => ({
+          key: step.key,
+          done: Boolean(step.done),
+          skipped: Boolean(step.skipped),
+        })),
+        dayNumber: s.day.number,
+        dayOpen: s.day.open,
+        dayEnded: s.day.ended,
+        nominations: s.day.nominations.map((nomination) => ({
+          id: nomination.id,
+          nominatorId: nomination.nominatorId,
+          nomineeId: nomination.nomineeId,
+          count: nomination.count,
+          threshold: nomination.threshold,
+        })),
+        voteCounts: s.day.voteCounts ?? {},
+        execution: s.day.execution?.playerId ?? null,
+        order: s.order.slice(),
+        players: Object.fromEntries(
+          Object.entries(s.players).map(([id, player]) => [
+            id,
+            {
+              name: player.name,
+              seat: player.seat,
+              roleId: player.roleId,
+              alive: player.alive,
+              claimed: player.claimed,
+              team: player.team,
+              shownRoleId: player.shownRoleId,
+              registeredDead: Boolean(player.registeredDead),
+              voteToken: player.voteToken,
+              reminders: player.reminders.slice(),
+            },
+          ]),
+        ),
+        bluffs: s.setup.bluffs.slice(),
+        herringId: s.setup.herringId,
+        drunkShownId: s.setup.drunkShownId,
+        fabled: (s.setup.fabled ?? []).slice(),
+        info: s.setup.info,
+        effects: s.effects.map((effect) => ({
+          kind: effect.kind,
+          targetId: effect.targetId,
+          active: effect.active,
+        })),
+        winner: s.winner ? { team: s.winner.team, reason: s.winner.reason } : null,
+        reviewOpen: s.reviewOpen,
+        notes: s.notes,
+        journal: s.journal.entries.length,
+      };
+    });
+
+  // Scenario and phase controls dispatch debugState through the store.
+  assert.equal((await read()).scriptId, "tb");
+  await page.locator("[data-debug-script]").selectOption("bmr");
+  await page.locator("[data-debug-script-apply]").click();
+  await settled();
+  assert.equal((await read()).scriptId, "bmr", "scenario control writes the production store");
+  await page.locator("[data-debug-script]").selectOption("tb");
+  await page.locator("[data-debug-script-apply]").click();
+  await settled();
+  assert.equal((await read()).scriptId, "tb");
+
+  await page.locator("[data-debug-phase]").selectOption("day");
+  await page.locator("[data-debug-phase-apply]").click();
+  await settled();
+  assert.equal((await read()).phase, "day", "phase control reaches the production store");
+
+  await page.locator("[data-debug-undo]").click();
+  await settled();
+  assert.equal((await read()).phase, "setup", "undo restores the pre-debug phase");
+  await page.locator("[data-debug-redo]").click();
+  await settled();
+  assert.equal((await read()).phase, "day", "redo reapplies the debug command");
+  await page.locator("[data-debug-undo]").click();
+  await settled();
+  assert.equal((await read()).phase, "setup");
+
+  await page.locator("[data-debug-close]").click();
+  await page.waitForSelector("[data-partitura-debug-dialog]", { state: "detached" });
+
+  await seed(7, "night");
+  await page.locator("[data-partitura-debug-open]").click();
+  await page.waitForSelector("[data-partitura-debug-dialog]");
+
+  const nightState = await read();
+
+  assert.ok(nightState.queue.length > 0, "the seeded night has a queue");
+  await page.locator('[data-debug-step-jump="1"]').click();
+  await settled();
+  assert.equal((await read()).currentIndex, 1, "jump sets the current night step");
+  await page.locator('[data-debug-step-resolve="1"]').click();
+  await settled();
+  {
+    const step = (await read()).queue[1];
+
+    assert.equal(step?.done, true);
+    assert.equal(step?.skipped, false);
+  }
+
+  await page.locator('[data-debug-step-skip="1"]').click();
+  await settled();
+  {
+    const step = (await read()).queue[1];
+
+    assert.equal(step?.done, true);
+    assert.equal(step?.skipped, true, "skip marks the step skipped");
+  }
+
+  await page.locator("[data-debug-night-number]").fill("2");
+  await page.locator("[data-debug-night-number-apply]").click();
+  await settled();
+  assert.equal((await read()).nightNumber, 2, "night number control writes state");
+
+  await page.locator("[data-debug-phase]").selectOption("day");
+  await page.locator("[data-debug-phase-apply]").click();
+  await settled();
+  assert.equal((await read()).phase, "day");
+
+  await page.locator("[data-debug-day-number]").fill("3");
+  await page.locator("[data-debug-day-number-apply]").click();
+  await settled();
+  assert.equal((await read()).dayNumber, 3);
+
+  await page.locator("[data-debug-day-open]").check();
+  await page.locator("[data-debug-day-stage-apply]").click();
+  await settled();
+  {
+    const day = await read();
+
+    assert.equal(day.dayOpen, true);
+    assert.equal(day.dayEnded, false);
+  }
+
+  await page.locator("[data-debug-nom-add]").click();
+  await settled();
+  {
+    const nominations = (await read()).nominations;
+
+    assert.equal(nominations.length, 1, "nomination control adds a record");
+    assert.ok(nominations[0]);
+    await page.locator("[data-debug-nom-count]").fill("2");
+    await page.locator("[data-debug-nom-threshold]").fill("3");
+    await page.locator("[data-debug-nom-edit-apply]").click();
+    await settled();
+    const edited = (await read()).nominations[0];
+
+    assert.equal(edited?.count, 2);
+    assert.equal(edited?.threshold, 3);
+  }
+
+  await page.locator("[data-debug-vote-player]").selectOption("2");
+  await page.locator("[data-debug-vote-count]").fill("3");
+  await page.locator("[data-debug-vote-apply]").click();
+  await settled();
+  assert.equal((await read()).voteCounts["2"], 3, "vote count control writes the day ledger");
+
+  await page.locator("[data-debug-execute-player]").selectOption("3");
+  await page.locator("[data-debug-execute]").click();
+  await settled();
+  {
+    const executed = await read();
+
+    assert.equal(executed.execution, "3", "execution control uses the production command");
+    assert.equal(executed.players["3"]?.alive, false);
+  }
+
+  // Player editor: name, seat, role, alignment, masks, ghost vote, reminders and effects.
+  await page.locator("[data-debug-player-select]").selectOption("2");
+  await page.locator("[data-debug-player-name]").fill("Debug Player");
+  await page.locator("[data-debug-player-seat]").fill("4");
+  await page.locator("[data-debug-player-role]").selectOption("monk");
+  await page.locator("[data-debug-player-shown]").selectOption("saint");
+  await page.locator("[data-debug-player-team]").selectOption("evil");
+  await page.locator("[data-debug-player-reminders]").fill("debug mark, watched");
+  await page.locator("[data-debug-player-alive]").click();
+  await page.locator("[data-debug-player-claimed]").check();
+  await page.locator("[data-debug-player-registered-dead]").check();
+  await page.locator("[data-debug-player-vote-token]").click();
+  await page.locator('[data-debug-player-effect="poison"]').check();
+  await page.locator('[data-debug-player-effect="drunk"]').check();
+  await page.locator('[data-debug-player-effect="protected"]').check();
+  await page.locator("[data-debug-player-apply]").click();
+  await settled();
+  {
+    const playerState = await read();
+    const player = playerState.players["2"];
+
+    assert.equal(player?.name, "Debug Player");
+    assert.equal(player?.seat, 4);
+    assert.equal(playerState.order[3], "2");
+    assert.equal(player?.roleId, "monk");
+    assert.equal(player?.shownRoleId, "saint");
+    assert.equal(player?.team, "evil");
+    assert.equal(player?.alive, false);
+    assert.equal(player?.claimed, true);
+    assert.equal(player?.registeredDead, true);
+    assert.equal(player?.voteToken, false);
+    assert.deepEqual(player?.reminders, ["debug mark", "watched"]);
+
+    for (const kind of ["poison", "drunk", "protected"]) {
+      assert.ok(
+        playerState.effects.some(
+          (effect) => effect.targetId === "2" && effect.kind === kind && effect.active !== false,
+        ),
+        `${kind} effect is present in state`,
+      );
+    }
+  }
+
+  // Setup secrets: bluffs, red herring, drunk mask, first-night info and Fabled.
+  await page.locator('[data-debug-bluff="washerwoman"]').click();
+  await page.locator('[data-debug-bluff="soldier"]').check();
+  await page.locator("[data-debug-bluffs-apply]").click();
+  await settled();
+  {
+    const bluffs = (await read()).bluffs;
+
+    assert.ok(bluffs.includes("soldier"));
+    assert.equal(bluffs.includes("washerwoman"), false);
+  }
+
+  await page.locator("[data-debug-herring]").selectOption("1");
+  await page.locator("[data-debug-herring-apply]").click();
+  await settled();
+  assert.equal((await read()).herringId, "1");
+
+  await page.locator("[data-debug-drunk-mask]").selectOption("chef");
+  await page.locator("[data-debug-drunk-mask-apply]").click();
+  await settled();
+  assert.equal((await read()).drunkShownId, "chef");
+
+  await page.locator('[data-debug-fabled="sentinel"]').check();
+  await page.locator("[data-debug-fabled-apply]").click();
+  await settled();
+  assert.ok((await read()).fabled.includes("sentinel"));
+
+  await page.locator('[data-debug-info-role="washerwoman"]').selectOption("chef");
+  await page.locator('[data-debug-info-pair0="washerwoman"]').selectOption("1");
+  await page.locator('[data-debug-info-pair1="washerwoman"]').selectOption("2");
+  await page.locator('[data-debug-info-apply="washerwoman"]').click();
+  await settled();
+  assert.deepEqual((await read()).info.washerwoman, { roleId: "chef", pair: ["1", "2"] });
+
+  // Winner and review controls.
+  await page.locator("[data-debug-winner-team]").selectOption("evil");
+  await page.locator("[data-debug-winner-reason]").fill("Debug win");
+  await page.locator("[data-debug-winner-apply]").click();
+  await settled();
+  {
+    const outcome = await read();
+
+    assert.equal(outcome.phase, "over");
+    assert.deepEqual(outcome.winner, { team: "evil", reason: "Debug win" });
+  }
+
+  await page.locator("[data-debug-review]").check();
+  await settled();
+  assert.equal((await read()).reviewOpen, true);
+  await page.locator("[data-debug-winner-team]").selectOption("");
+  await page.locator("[data-debug-winner-apply]").click();
+  await settled();
+  assert.equal((await read()).winner, null);
+
+  // Local timer is a control only; it never changes the game snapshot.
+  await page.locator("[data-debug-timer-seconds]").fill("5");
+  await page.locator("[data-debug-timer-start]").click();
+  await page.waitForFunction(
+    () => (document.querySelector("[data-debug-timer]")?.textContent ?? "").trim() !== "—",
+  );
+  await page.locator("[data-debug-timer-pause]").click();
+  await page.locator("[data-debug-timer-reset]").click();
+  assert.equal(
+    (await page.locator("[data-debug-timer]").innerText()).trim(),
+    "—",
+    "timer reset clears the display",
+  );
+
+  // Validated JSON snapshot edit and invalid snapshot rejection.
+  const snapshot = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    // SAFETY: JSON round-trip of the store's own GameState fixture; only existing fields are edited.
+    const next = JSON.parse(JSON.stringify(store.state)) as GameState;
+
+    Reflect.deleteProperty(next, "journal");
+    next.applied = {};
+    next.players["1"].name = "Snapshot Name";
+
+    return JSON.stringify(next, null, 2);
+  });
+
+  await page.locator("[data-debug-snapshot-text]").fill(snapshot);
+  await page.locator("[data-debug-snapshot-apply]").click();
+  await settled();
+  assert.equal((await read()).players["1"]?.name, "Snapshot Name");
+
+  await page.locator("[data-debug-snapshot-text]").fill("{");
+  await page.locator("[data-debug-snapshot-apply]").click();
+  await page.waitForSelector("[data-debug-error]");
+  assert.equal((await read()).players["1"]?.name, "Snapshot Name", "invalid JSON changes nothing");
+  await page.locator("[data-debug-snapshot-refresh]").click();
+
+  // Export, reset and import round-trip through the production commands.
+  await page.locator("[data-debug-reset-count]").fill("5");
+  await page.locator("[data-debug-reset]").click();
+  await settled();
+  assert.equal((await read()).order.length, 5, "reset starts a new game");
+  assert.equal((await read()).phase, "setup");
+
+  const importSnapshot = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    // SAFETY: JSON round-trip of the store's own GameState fixture; only existing fields are edited.
+    const next = JSON.parse(JSON.stringify(store.state)) as GameState;
+
+    Reflect.deleteProperty(next, "journal");
+    next.applied = {};
+    next.players["1"].name = "Imported Name";
+
+    return JSON.stringify(next, null, 2);
+  });
+
+  await page.locator("[data-debug-snapshot-text]").fill(importSnapshot);
+  await page.locator("[data-debug-snapshot-apply]").click();
+  await settled();
+  assert.equal((await read()).players["1"]?.name, "Imported Name");
+
+  await page.locator("[data-debug-export]").click();
+  await settled();
+  const exported = await page.locator("[data-debug-export-text]").inputValue();
+
+  assert.match(exported, /"format": "pocket-grimoire"/);
+  assert.ok(exported.includes("Imported Name"), "the export includes the edited snapshot");
+
+  await page.locator("[data-debug-reset]").click();
+  await settled();
+  assert.equal((await read()).players["1"]?.name, "", "reset clears the edited state");
+
+  await page.locator("[data-debug-import-text]").fill(exported);
+  await page.locator("[data-debug-import]").click();
+  await settled();
+  assert.equal((await read()).players["1"]?.name, "Imported Name", "import restores the export");
+  assert.equal((await read()).order.length, 5);
+
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await settled();
+    await overflow();
+    assert.equal(
+      await page
+        .locator("[data-partitura-debug-dialog]")
+        .evaluate((node) => node.scrollWidth > node.clientWidth + 1),
+      false,
+      `${width}px: the debug dialog has no horizontal overflow`,
+    );
+  }
+
+  await page.screenshot({ path: join(screenshots, "partitura-debug-390.png") });
+
+  await page.locator("[data-debug-close]").click();
+  await page.waitForSelector("[data-partitura-debug-dialog]", { state: "detached" });
+  await seed(7, "deal");
+  await route("/player");
+  await page.waitForSelector("[data-ui='partitura'][data-partitura-handoff]");
+  assert.equal(await page.locator("[data-partitura-debug]").count(), 0, "no debug DOM on /player");
+  assert.equal(await page.locator("[data-partitura-debug-open]").count(), 0);
+  assert.equal(await page.locator("[data-partitura-shell]").count(), 0);
+  assert.equal(
+    (await page.locator("body").innerText()).includes("Отладка ведущего"),
+    false,
+    "the debug copy never reaches the public handoff",
+  );
+  assert.equal(await page.evaluate(() => localStorage.getItem("pg.debug.menu")), "1");
+
+  await route("/notes");
+  await page.waitForSelector('[data-ui="partitura"][data-partitura-shell] [data-partitura-notes]');
+  await page.waitForSelector("[data-partitura-debug-open]");
+  assert.equal(
+    await page.locator("[data-partitura-debug-open]").count(),
+    1,
+    "the host debug trigger returns on host routes",
+  );
+
+  await page.locator("[data-partitura-debug-open]").click();
+  await page.locator("[data-debug-disable]").click();
+  await page.waitForSelector("[data-partitura-debug-dialog]", { state: "detached" });
+  await page.waitForSelector("[data-partitura-debug-open]", { state: "detached" });
+  assert.equal(await page.evaluate(() => localStorage.getItem("pg.debug.menu")), null);
+}
+
+async function partituraTheme() {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.evaluate(() => {
+    localStorage.setItem("pg.ui.partitura", "1");
+    localStorage.removeItem("pg.partitura.theme");
+    localStorage.removeItem("pg.debug.menu");
+  });
+  await page.goto(url);
+  await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+  await page.waitForSelector("[data-partitura-theme-select]");
+
+  const readTheme = () =>
+    page.evaluate(() => {
+      const root = document.querySelector('[data-ui="partitura"]');
+      const primary = document.querySelector('[data-act="home-start"]');
+      const style = root ? getComputedStyle(root) : null;
+      const primaryStyle = primary ? getComputedStyle(primary) : null;
+
+      return {
+        attribute: document.documentElement.dataset.ptTheme ?? "",
+        stored: localStorage.getItem("pg.partitura.theme"),
+        game: localStorage.getItem("pg.game.v4"),
+        select:
+          document.querySelector<HTMLSelectElement>("[data-partitura-theme-select]")?.value ?? "",
+        scheme: style?.colorScheme ?? "",
+        background: style?.backgroundColor ?? "",
+        accent: style?.getPropertyValue("--pt-accent").trim() ?? "",
+        primaryBackground: primaryStyle?.backgroundColor ?? "",
+        primaryColor: primaryStyle?.color ?? "",
+      };
+    });
+
+  const initial = await readTheme();
+
+  assert.equal(initial.attribute, "light", "system light is the default");
+  assert.equal(initial.select, "system");
+  assert.equal(initial.accent, "#1f5fc4", "the Partitura primary token is blue");
+  assert.equal(initial.primaryBackground, "rgb(31, 95, 196)", "primary buttons use the blue token");
+  assert.equal(initial.primaryColor, "rgb(255, 255, 255)");
+  assert.equal(initial.scheme, "light");
+
+  await page.locator("[data-partitura-theme-select]").selectOption("dark");
+  await page.waitForFunction(() => document.documentElement.dataset.ptTheme === "dark");
+  await page.waitForTimeout(250);
+  const dark = await readTheme();
+
+  assert.equal(dark.stored, "dark", "theme preference is stored separately from the game");
+  assert.equal(dark.game, initial.game, "changing the theme never writes the game save");
+  assert.equal(dark.scheme, "dark");
+  assert.equal(dark.background, "rgb(16, 22, 19)");
+  assert.equal(dark.accent, "#4d8df7");
+  assert.equal(dark.primaryBackground, "rgb(77, 141, 247)");
+  assert.equal(dark.primaryColor, "rgb(6, 20, 46)");
+
+  await page.reload();
+  await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+  await page.waitForSelector("[data-partitura-theme-select]");
+  await page.waitForSelector('[data-act="home-start"]');
+  await settled();
+  const persisted = await readTheme();
+
+  assert.equal(persisted.attribute, "dark", "the no-flash bootstrap restores dark before paint");
+  assert.equal(persisted.select, "dark");
+  assert.equal(persisted.background, "rgb(16, 22, 19)");
+  assert.equal(persisted.primaryBackground, "rgb(77, 141, 247)");
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.locator("[data-partitura-theme-select]").selectOption("system");
+  await page.waitForFunction(() => document.documentElement.dataset.ptTheme === "dark");
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.waitForFunction(() => document.documentElement.dataset.ptTheme === "light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.locator("[data-partitura-theme-select]").selectOption("light");
+  await page.waitForFunction(() => document.documentElement.dataset.ptTheme === "light");
+  assert.equal((await readTheme()).background, "rgb(234, 236, 229)");
+
+  await page.locator("[data-partitura-theme-select]").selectOption("dark");
+  await page.waitForFunction(() => document.documentElement.dataset.ptTheme === "dark");
+
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await settled();
+    await overflow();
+  }
+
+  await page.screenshot({ path: join(screenshots, "partitura-theme-dark-390.png") });
+
+  await page.evaluate(() => localStorage.setItem("pg.debug.menu", "1"));
+  await seed(7, "deal");
+  await route("/player");
+  await page.waitForSelector('[data-ui="partitura"][data-partitura-handoff]');
+
+  const handoff = await page.evaluate(() => ({
+    background: getComputedStyle(document.querySelector(".pt-public")!).backgroundColor,
+    debug: document.querySelectorAll("[data-partitura-debug]").length,
+    themeSelect: document.querySelectorAll("[data-partitura-theme-select]").length,
+    shell: document.querySelectorAll("[data-partitura-shell]").length,
+  }));
+
+  assert.equal(handoff.background, "rgb(16, 22, 19)", "the handoff uses the dark token set");
+  assert.equal(handoff.debug, 0, "the debug menu never renders on the public handoff");
+  assert.equal(handoff.themeSelect, 0, "the public handoff has no host theme control");
+  assert.equal(handoff.shell, 0);
+}
+
 export const browserCases: BrowserCase[] = [
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
@@ -5740,6 +7302,8 @@ export const browserCases: BrowserCase[] = [
   { name: "partitura-notes-room", run: partituraNotesRoom, focused: true },
   { name: "partitura-player-handoff", run: partituraPublicHandoff, focused: true },
   { name: "partitura-public-privacy", run: partituraPublicPrivacy, focused: true },
+  { name: "partitura-debug-menu", run: partituraDebugMenu, focused: true },
+  { name: "partitura-theme", run: partituraTheme, focused: true },
   { name: "sheet-tips-target", run: sheetTipsTarget, focused: true },
   { name: "reference-reading", run: referenceReading, focused: true },
   { name: "private-draft-hygiene", run: privateDraftAndRouteHygiene, focused: true },
@@ -5872,6 +7436,16 @@ export const browserCases: BrowserCase[] = [
   { name: "player-back-guard", run: playerBackStaysOnHandoff, focused: true },
   { name: "table-private-back-guard", run: tablePrivateBackGuard, focused: true },
   { name: "traveller-exile-once SYS-EXILE-01", run: travellerExileOnce, focused: true },
+  { name: "partitura-table-night", run: partituraTableNight, focused: true },
+  { name: "partitura-table-day", run: partituraTableDay, focused: true },
+  { name: "partitura-table-over", run: partituraTableOver, focused: true },
+  { name: "partitura-table-utilities", run: partituraTableUtilities, focused: true },
+  { name: "partitura-table-handoff", run: partituraTableHandoff, focused: true },
+  { name: "partitura-table-privacy", run: partituraTablePrivacy, focused: true },
+  { name: "partitura-table-export-import", run: partituraTableExportImport, focused: true },
+  { name: "partitura-table-timer-guided", run: partituraTableTimerGuided, focused: true },
+  { name: "partitura-table-bmr", run: partituraTableBmr, focused: true },
+  { name: "partitura-rollout-readiness", run: partituraRolloutReadiness, focused: true },
 ];
 
 const browserCaseByName = new Map<string, BrowserCase>();
@@ -24033,4 +25607,1411 @@ async function travellerExileOnce() {
   await route("/table");
   await page.waitForSelector('[data-seat-open="t1"]');
   await assertRepeatRejected();
+}
+
+async function partituraFlag(on: boolean) {
+  await page.evaluate((enabled) => {
+    if (enabled) localStorage.setItem("pg.ui.partitura", "1");
+    else localStorage.removeItem("pg.ui.partitura");
+  }, on);
+}
+
+async function restorePartituraFlag(saved: string | null) {
+  await page.evaluate((value) => {
+    if (value === null) localStorage.removeItem("pg.ui.partitura");
+    else localStorage.setItem("pg.ui.partitura", value);
+  }, saved);
+}
+
+async function partituraBoot(path = "/table") {
+  await partituraFlag(true);
+  await page.goto(new URL(path.replace(/^\//, ""), url).href);
+  await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+  await page.waitForFunction((route) => document.body.dataset.route === route, path.slice(1));
+  await settled();
+}
+
+async function partituraOpenMenu() {
+  if (await page.locator("[data-menu]").count()) return;
+  await page.locator('[data-act="menu"]:visible').click();
+  await page.waitForSelector("[data-menu]");
+}
+
+async function partituraAdvanceSystemSteps() {
+  for (let i = 0; i < 4; i += 1) {
+    const current = await page.evaluate(async () => {
+      const { store, engine } = await window.PG_MODULES();
+      const step = engine.currentStep(store.state);
+
+      return step ? { key: step.key, roleId: step.roleId ?? null } : null;
+    });
+
+    if (!current || current.roleId) return current;
+    await page.locator('[data-act="complete"]').click();
+    await page.waitForFunction(async (key) => {
+      const { store } = await window.PG_MODULES();
+
+      return store.state.night.queue.find((entry) => entry.key === key)?.done === true;
+    }, current.key);
+    await settled();
+  }
+
+  return null;
+}
+
+async function closePartituraDialog() {
+  const close = page.locator('[role="dialog"] [data-act="close"]').last();
+
+  if (await close.count()) await close.click();
+  else await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+  await settled();
+}
+
+async function partituraTableNight() {
+  const saved = await page.evaluate(() => localStorage.getItem("pg.ui.partitura"));
+
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await partituraBoot();
+    await seed(7);
+    await page.waitForSelector("[data-partitura-table]");
+    assert.equal(await page.locator("main").count(), 1, "one main landmark");
+    assert.equal(await page.locator("h1").count(), 1, "one h1 heading");
+    assert.equal(
+      await page.locator('[data-ui="partitura"] [role="status"]').count(),
+      1,
+      "one polite live region",
+    );
+    assert.equal(await page.locator('[data-console="table"]').count(), 0, "no classic console");
+    assert.equal(await page.locator("[data-table-seat]").count(), 7, "seven seats render");
+    assert.equal(await page.locator("[data-table-tools]").count(), 1, "tools bar renders");
+    assert.equal(await page.locator("[data-table-room-head]").count(), 1, "room header renders");
+    assert.equal(await page.locator("[data-table-mode-hint]").count(), 1, "mode hint renders");
+    assert.equal(await page.locator("[data-partitura-table-cue]").count(), 1, "cue strip renders");
+    assert.equal(await page.locator("[data-table-grid]").count(), 1, "table grid renders");
+    assert.equal(await page.locator("[data-table-board-col]").count(), 1, "board column renders");
+    assert.equal(await page.locator("[data-table-podium-col]").count(), 1, "podium column renders");
+    assert.equal(await page.locator("[data-table-podium-head]").count(), 1, "podium head renders");
+    assert.equal(await page.locator("[data-table-podium-tools]").count(), 1, "podium tools render");
+    assert.equal(await page.locator("[data-table-log-preview]").count(), 1, "log preview renders");
+    assert.equal(await page.locator("[data-table-guidance]").count(), 1, "step guidance renders");
+    assert.match(
+      (await page.locator("#table-title").innerText()).trim(),
+      /^(Night|Ночь|Gecə) 1$/,
+      "the room title names the night",
+    );
+    assert.equal(await page.locator('[data-act="menu"]').count(), 1);
+    assert.equal(await page.locator('[data-act="roster"]').count(), 1);
+    assert.equal(
+      await page.locator('[data-act="table-rule"]').count(),
+      0,
+      "a system step has no role sheet",
+    );
+    await partituraAdvanceSystemSteps();
+    assert.equal(await page.locator('[data-act="table-rule"]').count(), 1);
+    assert.equal(await page.locator("[data-traveller-exile]").count(), 0, "night has no exile");
+    assert.equal(
+      await page.locator("[data-table-queue-item]").count(),
+      await page.evaluate(async () => (await window.PG_MODULES()).store.state.night.queue.length),
+      "every queued step is listed",
+    );
+
+    const first = await page.evaluate(async () => {
+      const { engine, store } = await window.PG_MODULES();
+      const step = engine.currentStep(store.state);
+
+      return step ? { key: step.key, role: step.roleId ?? step.system ?? null } : null;
+    });
+
+    assert.equal(first?.role, "poisoner", "the first wake is the Poisoner");
+    const actorClass = (await page.locator('[data-table-seat="6"]').getAttribute("class")) ?? "";
+    assert.match(actorClass, /\bis-actor\b/, "the actor seat is highlighted");
+
+    const doneBefore = await page.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+
+      return store.state.night.queue.filter((entry) => entry.done).length;
+    });
+
+    await page.locator('[data-table-seat="2"]').click();
+    const selectedClass = (await page.locator('[data-table-seat="2"]').getAttribute("class")) ?? "";
+    assert.match(selectedClass, /\bis-selected\b/, "the chosen target is highlighted");
+    assert.equal(
+      await page.locator('[data-table-seat="2"] [data-table-seat-flag]').innerText(),
+      "✓",
+      "a selected target carries a visible marker",
+    );
+    await page.locator('[data-act="complete"]').click();
+    await page.waitForFunction(async (key) => {
+      const { store } = await window.PG_MODULES();
+      const step = store.state.night.queue.find((entry) => entry.key === key);
+
+      return step?.done === true;
+    }, first?.key);
+    await settled();
+    assert.equal(
+      await page.evaluate(async () => {
+        const { store } = await window.PG_MODULES();
+
+        return store.state.night.queue.filter((entry) => entry.done).length;
+      }),
+      doneBefore + 1,
+      "the first step completes through completeNightStep",
+    );
+
+    for (const width of [320, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      await settled();
+      await overflow();
+      assert.equal(
+        await page.locator("[data-table-log-preview]").isVisible(),
+        width >= 960,
+        `log preview visibility matches the ${width}px layout`,
+      );
+    }
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+
+    const reducedMotion = await page.evaluate(() => {
+      const seat = document.querySelector("[data-table-seat]");
+
+      return seat ? getComputedStyle(seat).transitionDuration : "";
+    });
+
+    assert.ok(reducedMotion === "0s", "reduced motion removes seat transitions");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+
+    await page.locator('[data-table-seat="2"]').focus();
+
+    const focusOutline = await page.evaluate(() => {
+      const active = document.activeElement;
+
+      if (!(active instanceof HTMLElement)) return "";
+      const style = getComputedStyle(active);
+
+      return `${style.outlineStyle}|${style.outlineWidth}`;
+    });
+
+    assert.notEqual(focusOutline, "none|0px", "a focused seat shows a visible focus ring");
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({ path: join(screenshots, "partitura-table-night-390.png") });
+
+    const titles: string[] = [];
+
+    for (const lang of ["en", "az", "ru"]) {
+      await page.evaluate((code) => localStorage.setItem("pg.lang", code), lang);
+      await page.reload();
+      await page.waitForFunction((code) => document.documentElement.lang === code, lang);
+      await page.waitForSelector("[data-partitura-table]");
+      const title = (await page.locator("#table-title").innerText()).trim();
+      titles.push(title);
+      const hint = await page.locator("[data-table-mode-hint]").innerText();
+      assert.equal(hint.includes("partitura."), false, `the ${lang} mode hint is translated`);
+      assert.equal(await page.locator("[data-table-room-head]").count(), 1);
+    }
+
+    assert.equal(new Set(titles).size, 3, "the room title is localized in all three languages");
+
+    // Flag off keeps the classic table unchanged.
+    await partituraFlag(false);
+    await page.goto(new URL("table", url).href);
+    await page.waitForSelector('[data-console="table"]');
+    assert.equal(await page.locator('[data-ui="partitura"]').count(), 0, "flag off is classic");
+    assert.equal(await page.locator("[data-game-table]").count(), 1, "classic ring renders");
+    await page.waitForSelector("[data-seat-open]");
+  } finally {
+    await restorePartituraFlag(saved);
+  }
+}
+
+async function partituraTableDay() {
+  const saved = await page.evaluate(() => localStorage.getItem("pg.ui.partitura"));
+
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await partituraBoot();
+    await seedSnvDayTable();
+    await page.waitForSelector("[data-partitura-table-day]");
+    assert.equal(await page.locator("[data-table-seat]").count(), 10, "ten seats render");
+    assert.equal(
+      await page.locator("[data-table-room-head]").count(),
+      1,
+      "day room header renders",
+    );
+    assert.equal(await page.locator("[data-table-mode-hint]").count(), 1, "day mode hint renders");
+    assert.equal(await page.locator("[data-table-day-cue]").count(), 1, "day cue strip renders");
+    assert.equal(await page.locator("[data-table-grid]").count(), 1, "day grid renders");
+    assert.equal(
+      await page.locator("[data-table-board-col]").count(),
+      1,
+      "day board column renders",
+    );
+    assert.equal(
+      await page.locator("[data-table-podium-col]").count(),
+      1,
+      "day podium column renders",
+    );
+    assert.equal(
+      await page.locator("[data-table-podium-tools]").count(),
+      1,
+      "day podium tools render",
+    );
+    assert.equal(
+      await page.locator("[data-table-log-preview]").count(),
+      1,
+      "day log preview renders",
+    );
+    assert.match(
+      (await page.locator("#table-title").innerText()).trim(),
+      /^(Day|День|Gün) 1$/,
+      "the day room title names the day",
+    );
+    assert.equal(await page.locator("[data-table-vote-row]").count(), 10, "vote notes cover seats");
+    assert.equal(
+      await page.locator("[data-partitura-day-help]").count(),
+      1,
+      "day-help forms render",
+    );
+    assert.equal(await page.locator("[data-traveller-exile]").count(), 0, "no traveller exile yet");
+
+    await page.locator('[data-table-vote-count="2"]').fill("3");
+    await page.locator('[data-table-vote-save="2"]').click();
+    await page.waitForFunction(
+      async () => (await window.PG_MODULES()).store.state.day.voteCounts?.["2"] === 3,
+    );
+    await page.locator('[data-table-vote-count="2"]').fill("99");
+    assert.equal(
+      await page.locator('[data-table-vote-save="2"]').isDisabled(),
+      true,
+      "an out-of-range vote note cannot be saved",
+    );
+    assert.equal(
+      await page.evaluate(
+        async () => (await window.PG_MODULES()).store.state.day.voteCounts?.["2"],
+      ),
+      3,
+      "the saved count stays unchanged",
+    );
+
+    await partituraOpenMenu();
+    await page.locator('[data-act="add-traveller"]').click();
+    await page.waitForSelector("[data-traveller-dialog]");
+    await page.locator("[data-traveller-role]").selectOption("beggar");
+    await page.locator("[data-traveller-alignment]").selectOption("evil");
+    await page.locator("[data-traveller-name]").fill("Day Guest");
+    await page.locator('[data-act="traveller-add"]').click();
+    await page.locator("[data-traveller-dialog]").waitFor({ state: "detached" });
+
+    const travellerId = await page.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+
+      const player = Object.values(store.state.players).find(
+        (candidate) => candidate.roleId === "beggar",
+      );
+
+      return player
+        ? {
+            id: player.id,
+            name: player.name,
+            alive: player.alive,
+            count: Object.keys(store.state.players).length,
+          }
+        : null;
+    });
+
+    assert.deepEqual(travellerId, { id: "t1", name: "Day Guest", alive: true, count: 11 });
+
+    await page.locator('[data-table-seat="t1"]').click();
+    await page.waitForSelector('[data-table-seat-panel="t1"]');
+    assert.equal(await page.locator("[data-traveller-exile]").count(), 1, "day offers exile");
+    await page.locator("[data-exile-outcome]").selectOption("failed");
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.locator('[data-act="exile-traveller"]').click();
+    await page.waitForFunction(async () => {
+      const { store } = await window.PG_MODULES();
+
+      return (
+        store.state.day.execution === null &&
+        store.state.log.some((entry) => entry.case === "traveller-exile" && entry.playerId === "t1")
+      );
+    });
+    await page.locator("[data-traveller-exile]").waitFor({ state: "detached" });
+
+    await page.locator("[data-table-execute-target]").selectOption("3");
+
+    const targetClass = (await page.locator('[data-table-seat="3"]').getAttribute("class")) ?? "";
+
+    assert.match(targetClass, /\bis-selected\b/, "the selected execution target is highlighted");
+    assert.equal(
+      await page.locator('[data-table-seat="3"]').getAttribute("data-execution-target"),
+      "true",
+      "the execution target carries its state",
+    );
+    await page.locator('[data-act="execute"]').click();
+    await page.waitForFunction(
+      async () => (await window.PG_MODULES()).store.state.day.execution?.playerId === "3",
+    );
+    await page.locator('[data-act="end-day"]').waitFor();
+
+    const deadClass = (await page.locator('[data-table-seat="3"]').getAttribute("class")) ?? "";
+
+    assert.match(deadClass, /\bis-dead\b/, "the executed seat is marked dead");
+    assert.equal(
+      await page.locator('[data-table-seat="3"]').getAttribute("data-ghost-vote"),
+      "ready",
+      "the executed victim still has a ghost vote",
+    );
+
+    for (const width of [320, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      await settled();
+      await overflow();
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('[data-act="end-day"]').click();
+    await page.waitForFunction(async () => (await window.PG_MODULES()).store.state.phase !== "day");
+    await settled();
+
+    for (const width of [320, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      await settled();
+      await overflow();
+    }
+  } finally {
+    await restorePartituraFlag(saved);
+  }
+}
+
+async function partituraTableOver() {
+  const saved = await page.evaluate(() => localStorage.getItem("pg.ui.partitura"));
+
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await partituraBoot();
+    await seedSnvDayTable();
+    await page.waitForSelector("[data-partitura-table-day]");
+
+    const declared = await page.evaluate(async () =>
+      (await window.PG_MODULES()).store.dispatch({
+        type: "setWinner",
+        payload: { team: "good", reason: "manual" },
+      }),
+    );
+
+    assert.equal(declared.status, "allowed", JSON.stringify(declared));
+    await page.waitForSelector("[data-partitura-table-over]");
+    assert.equal(await page.locator("[data-table-room-head]").count(), 1, "over room head renders");
+    assert.equal(await page.locator("[data-table-mode-hint]").count(), 1, "over mode hint renders");
+    assert.equal(
+      await page.locator("[data-table-over-outcome]").count(),
+      1,
+      "the over outcome renders",
+    );
+    assert.match(
+      (await page.locator("#table-title").innerText()).trim(),
+      /^(Game over|Игра завершена|Oyun bitdi)$/,
+      "the over room title names the result",
+    );
+    assert.equal(
+      await page.locator("[data-win-reason]").first().getAttribute("data-win-reason"),
+      "manual",
+    );
+    assert.equal(await page.locator("[data-table-review]").count(), 0, "review starts closed");
+    assert.equal(await page.locator('[data-act="review"]').count(), 1);
+    assert.equal(await page.locator('[data-act="new-game"]').count(), 1);
+    assert.equal(await page.locator('[data-act="export"]').count(), 1);
+
+    await page.locator('[data-act="review"]').click();
+    await page.waitForSelector("[data-table-review]");
+    assert.equal(await page.locator("[data-table-over-review]").count(), 1);
+    assert.equal(await page.locator('[data-act="hide-review"]').count(), 1);
+    assert.equal(await page.locator("[data-table-review-player]").count(), 10);
+    assert.ok((await page.locator("[data-log]").count()) > 0, "the chronicle log renders");
+    assert.ok((await page.locator("[data-log-group]").count()) > 0, "the chronicle is grouped");
+
+    await page.locator('[data-act="export"]').click();
+    await page.waitForSelector("[data-partitura-export]");
+    const exported = await page.locator("[data-export-text]").inputValue();
+
+    assert.match(exported, /"format": "pocket-grimoire"|"format":"pocket-grimoire"/);
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector("[data-partitura-export]"));
+
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.locator('[data-act="new-game"]').click();
+    await page.locator('[data-act="new-game"]').click();
+    await page.waitForFunction(() => document.body.dataset.route === "bag");
+    await page.waitForSelector("[data-partitura-setup]");
+    assert.equal(
+      await page.evaluate(async () => (await window.PG_MODULES()).store.state.phase),
+      "setup",
+    );
+    assert.equal(
+      await page.evaluate(async () => (await window.PG_MODULES()).store.state.setup.count),
+      8,
+    );
+  } finally {
+    await restorePartituraFlag(saved);
+  }
+}
+
+async function partituraTableUtilities() {
+  const saved = await page.evaluate(() => localStorage.getItem("pg.ui.partitura"));
+
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await partituraBoot();
+    await seed(7);
+    await page.waitForSelector("[data-partitura-table]");
+    await partituraAdvanceSystemSteps();
+
+    await partituraOpenMenu();
+    assert.equal(await page.locator("[data-partitura-menu]").count(), 1);
+    assert.equal(await page.locator("[data-log]").count(), 1);
+    assert.equal(await page.locator('[data-panel="queue"]').count(), 1);
+    assert.equal(await page.locator('[data-panel="timer"]').count(), 1);
+    assert.equal(await page.locator("[data-guided-toggle]").count(), 1);
+    assert.equal(await page.locator("[data-notes]").count(), 1);
+    assert.equal(await page.locator('[data-act="export"]').count(), 1);
+    assert.equal(await page.locator('[data-act="import"]').count(), 1);
+    assert.equal(await page.locator('[data-act="add-traveller"]').count(), 1);
+
+    await page.locator('[data-act="show-order"]').click();
+    assert.equal(
+      await page.locator('[data-act="show-order"]').getAttribute("aria-expanded"),
+      "true",
+    );
+    assert.ok((await page.locator("[data-queue-item]").count()) > 0, "queue order lists steps");
+    await page.locator('[data-log-filter="night"]').click();
+    assert.equal(
+      await page.locator('[data-log-filter="night"]').getAttribute("aria-pressed"),
+      "true",
+    );
+    await page.locator("[data-notes]").fill("Partitura utility note");
+    await page.waitForFunction(
+      async () => (await window.PG_MODULES()).store.state.notes === "Partitura utility note",
+      undefined,
+      { timeout: 4000 },
+    );
+
+    await page.locator('[data-act="add-traveller"]').click();
+    await page.waitForSelector("[data-traveller-dialog]");
+    await page.locator("[data-traveller-role]").selectOption("beggar");
+    await page.locator("[data-traveller-alignment]").selectOption("good");
+    await page.locator("[data-traveller-name]").fill("Night Guest");
+    await page.locator('[data-act="traveller-add"]').click();
+    await page.locator("[data-traveller-dialog]").waitFor({ state: "detached" });
+    assert.deepEqual(
+      await page.evaluate(async () => {
+        const { store } = await window.PG_MODULES();
+
+        const player = Object.values(store.state.players).find(
+          (candidate) => candidate.roleId === "beggar",
+        );
+
+        return {
+          phase: store.state.phase,
+          count: Object.keys(store.state.players).length,
+          name: player?.name ?? null,
+        };
+      }),
+      { phase: "night", count: 8, name: "Night Guest" },
+    );
+
+    await page.locator('[data-act="roster"]').click();
+    await page.waitForSelector("[data-roster]");
+    assert.equal(await page.locator("[data-roster-player]").count(), 8);
+    assert.ok((await page.locator('[data-roster] [data-act="role-card"]').count()) > 0);
+    await closePartituraDialog();
+
+    await page.locator('[data-act="table-rule"]').click();
+    await page.waitForSelector("[data-table-rule-sheet]");
+    assert.ok(
+      ((await page.locator("[data-table-rule-sheet]").innerText()) ?? "").trim().length > 10,
+      "the quick rule sheet names the role",
+    );
+    assert.ok(
+      (await page.locator('[data-table-rule-sheet] a[href*="reference/"]').count()) > 0,
+      "the rule sheet links to the reference",
+    );
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+  } finally {
+    await restorePartituraFlag(saved);
+  }
+}
+
+async function partituraTableTimerGuided() {
+  const saved = await page.evaluate(() => localStorage.getItem("pg.ui.partitura"));
+
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await partituraBoot();
+    await seed(7);
+    await page.waitForSelector("[data-partitura-table]");
+
+    await partituraOpenMenu();
+    await page.locator("[data-guided-toggle]").check();
+    assert.equal(await page.evaluate(() => localStorage.getItem("pg.guided")), "true");
+    await page.locator('[data-act="timer-start"]').click();
+    assert.match(await page.locator("[data-countdown]").innerText(), /\d{2}:\d{2}/);
+    await closePartituraDialog();
+    await page.waitForSelector("[data-timer]");
+    await page.waitForFunction(
+      () => document.querySelector("details[data-guide]")?.hasAttribute("open") === true,
+      undefined,
+      { timeout: 2000 },
+    );
+
+    await page.reload();
+    await page.waitForSelector("[data-partitura-table]");
+    await page.waitForFunction(
+      () => document.querySelector("details[data-guide]")?.hasAttribute("open") === true,
+      undefined,
+      { timeout: 2000 },
+    );
+    assert.equal(await page.evaluate(() => localStorage.getItem("pg.guided")), "true");
+    assert.equal(await page.locator("[data-timer]").count(), 0, "timer resets on reload");
+
+    await partituraOpenMenu();
+    await page.locator('[data-act="timer-start"]').click();
+    await closePartituraDialog();
+    await page.waitForSelector("[data-timer]");
+    await partituraOpenMenu();
+    await page.locator('[data-act="timer-stop"]').click();
+    await closePartituraDialog();
+    await page.waitForFunction(() => !document.querySelector("[data-timer]"));
+  } finally {
+    await restorePartituraFlag(saved);
+  }
+}
+
+async function partituraTableHandoff() {
+  const saved = await page.evaluate(() => localStorage.getItem("pg.ui.partitura"));
+
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await partituraBoot();
+    await seed(7);
+    await page.waitForSelector("[data-partitura-table]");
+    await page.locator('[data-act="open-bluffs"]').click();
+    await page.waitForSelector('[data-table-private="bluffs"]');
+    assert.equal(await page.locator('[data-table-private-bluffs="dealt"]').count(), 1);
+    assert.equal(await page.locator("[data-table-private-bluffs] .pt-private__token").count(), 3);
+    await page.waitForFunction(
+      () => document.querySelector<HTMLElement>(".pt-topbar")?.inert === true,
+    );
+    assert.equal(
+      await page.evaluate(() => document.querySelector<HTMLElement>(".pt-topbar")?.inert === true),
+      true,
+      "the host topbar is inert behind the private handoff",
+    );
+    await page.keyboard.press("Shift+Tab");
+    assert.equal(
+      await page.evaluate(() => !!document.activeElement?.closest("[data-table-private]")),
+      true,
+      "keyboard focus stays inside the private handoff",
+    );
+    await page.locator('[data-act="hide-card"]').click();
+    await page.waitForSelector("[data-table-covered]");
+    assert.equal(await page.locator("[data-table-console]").isVisible(), false);
+    await page.locator('[data-act="return-host"]').click();
+    await page.waitForSelector("[data-table-private]", { state: "detached" });
+    assert.equal(await page.locator("[data-table-console]").isVisible(), true);
+
+    // Drunk mask: the private card shows the Washerwoman token, never the Drunk.
+    await seed(12);
+    await page.waitForSelector("[data-partitura-table]");
+
+    const ended = await page.evaluate(async () => {
+      const { store, engine } = await window.PG_MODULES();
+      const game = structuredClone(store.state);
+
+      for (let i = 0; i < 40 && engine.currentStep(game); i++)
+        window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+      const result = engine.endNight(game);
+
+      if (!result.ok) return result;
+
+      return store.replaceState(game);
+    });
+
+    assert.equal(ended.ok, true, JSON.stringify(ended));
+    await page.waitForSelector("[data-partitura-table-day]");
+    await page.locator('[data-table-seat="8"]').click();
+    await page.waitForSelector('[data-table-seat-panel="8"]');
+    await page.locator('[data-act="show-card"]').click();
+    await page.waitForSelector('[data-table-private="player"]');
+    assert.equal(await page.locator('[data-table-private-role="washerwoman"]').count(), 1);
+    assert.doesNotMatch(
+      await page.locator('[data-table-private-role="washerwoman"]').innerText(),
+      /Drunk/i,
+    );
+    await page.locator('[data-act="hide-card"]').click();
+    await page.waitForSelector("[data-table-covered]");
+    assert.equal(await page.locator("[data-table-seat]:visible").count(), 0);
+    await page.locator('[data-act="return-host"]').click();
+    await page.waitForSelector("[data-table-covered]", { state: "detached" });
+    assert.equal(await page.locator("[data-table-console]").isVisible(), true);
+  } finally {
+    await restorePartituraFlag(saved);
+  }
+}
+
+async function partituraTablePrivacy() {
+  const saved = await page.evaluate(() => localStorage.getItem("pg.ui.partitura"));
+
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await partituraBoot();
+    await seedSnvDayTable();
+    await page.waitForSelector("[data-partitura-table-day]");
+    await page.locator('[data-table-seat="1"]').click();
+    await page.waitForSelector('[data-table-seat-panel="1"]');
+    await page.locator('[data-act="show-card"]').click();
+    await page.waitForSelector('[data-table-private="player"]');
+    assert.equal(
+      await page.evaluate(() => sessionStorage.getItem("pg.table-handoff.active")),
+      "1",
+      "the handoff guard stores only a boolean marker",
+    );
+    assert.equal(await page.locator("[data-table-console]").isVisible(), false);
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("[data-table-covered]");
+    assert.equal(await page.locator("[data-table-private]").count(), 0);
+    assert.equal(await page.locator("[data-table-seat]:visible").count(), 0);
+    assert.doesNotMatch(
+      await page.locator("body").innerText(),
+      /Clockmaker|Savant|Fang Gu|Cerenovus/i,
+      "covered handoff hides the host console",
+    );
+
+    await page.reload();
+    await page.waitForSelector("[data-table-covered]");
+    assert.equal(await page.locator("[data-table-console]").isVisible(), false);
+    assert.equal(await page.locator("[data-table-seat]:visible").count(), 0);
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("pg.table-handoff.active")), "1");
+    await page.locator('[data-act="return-host"]').click();
+    await page.waitForSelector("[data-table-covered]", { state: "detached" });
+    assert.equal(await page.locator("[data-table-console]").isVisible(), true);
+    assert.equal(
+      await page.evaluate(() => sessionStorage.getItem("pg.table-handoff.active")),
+      null,
+    );
+  } finally {
+    await restorePartituraFlag(saved);
+  }
+}
+
+async function partituraTableExportImport() {
+  const saved = await page.evaluate(() => localStorage.getItem("pg.ui.partitura"));
+
+  const source = await readFile(
+    join(root, "fixtures/regression/v0.20.0-duplicate-chef.json"),
+    "utf8",
+  );
+
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await partituraBoot();
+    await seed(7);
+    await page.waitForSelector("[data-partitura-table]");
+    await partituraOpenMenu();
+    await page.locator("[data-notes]").fill("Partitura roundtrip");
+    await page.waitForFunction(
+      async () => (await window.PG_MODULES()).store.state.notes === "Partitura roundtrip",
+      undefined,
+      { timeout: 4000 },
+    );
+    await page.locator('[data-act="export"]').click();
+    await page.waitForSelector("[data-partitura-export]");
+    const exported = await page.locator("[data-export-text]").inputValue();
+
+    assert.match(exported, /"format": "pocket-grimoire"|"format":"pocket-grimoire"/);
+    const downloadPromise = page.waitForEvent("download");
+    await page.locator('[data-act="download"]').click();
+    assert.equal((await downloadPromise).suggestedFilename(), "grimoria-tb.json");
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector("[data-partitura-export]"));
+
+    // Partitura export imports into the classic table.
+    await partituraFlag(false);
+    await page.goto(new URL("table", url).href);
+    await page.waitForSelector('[data-console="table"]');
+    await openTableMenu();
+    await page.locator('[data-act="import"]:visible').click();
+    await page.locator("[data-import-text]").fill(exported);
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.locator('[data-act="apply-import"]').click();
+    await page.locator("[data-import-text]").waitFor({ state: "detached" });
+    assert.deepEqual(
+      await page.evaluate(async () => {
+        const { store } = await window.PG_MODULES();
+
+        return { notes: store.state.notes, first: store.state.players["1"]?.name ?? null };
+      }),
+      { notes: "Partitura roundtrip", first: "Alice" },
+    );
+
+    // Classic export imports back into the Partitura table.
+    await openTableMenu();
+    await page.locator("[data-notes]").fill("Classic roundtrip");
+    await page.waitForFunction(
+      async () => (await window.PG_MODULES()).store.state.notes === "Classic roundtrip",
+      undefined,
+      { timeout: 4000 },
+    );
+    await page.locator('[data-act="export"]:visible').click();
+    const classicExport = await page.locator('[role="dialog"] textarea').inputValue();
+
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+    await partituraFlag(true);
+    await page.goto(new URL("table", url).href);
+    await page.waitForSelector("[data-partitura-table]");
+    await partituraOpenMenu();
+    await page.locator('[data-act="import"]').click();
+    await page.waitForSelector("[data-partitura-import]");
+    await page.locator("[data-import-text]").fill(classicExport);
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.locator('[data-act="apply-import"]').click();
+    await page.locator("[data-import-text]").waitFor({ state: "detached" });
+    assert.deepEqual(
+      await page.evaluate(async () => {
+        const { store } = await window.PG_MODULES();
+
+        return { notes: store.state.notes, first: store.state.players["1"]?.name ?? null };
+      }),
+      { notes: "Classic roundtrip", first: "Alice" },
+    );
+
+    // Duplicate recovery previews the saved copy, downloads it and imports the repaired copy.
+    await context.addInitScript(() => {
+      if (!sessionStorage.getItem("pg-partitura-block-backup")) return;
+      const original = Storage.prototype.setItem;
+
+      Storage.prototype.setItem = function (key, value) {
+        if (key.startsWith("pg.game.broken.")) throw new Error("Quota exceeded");
+
+        return original.call(this, key, value);
+      };
+    });
+    await partituraOpenMenu();
+    await page.locator('[data-act="import"]').click();
+    await page.waitForSelector("[data-partitura-import]");
+    await page.locator("[data-import-text]").fill(source);
+    await page.locator('[data-act="apply-import"]').click();
+    await page.waitForSelector("[data-duplicate-preview]");
+    assert.match(
+      await page.locator("[data-duplicate-preview]").innerText(),
+      /(Chef|Повар).*(1.*2|2.*1).*(Empath|Эмпат)/,
+    );
+    const before = await page.evaluate(() => localStorage.getItem("pg.game.v4"));
+    const recoveryDownload = page.waitForEvent("download");
+    await page.locator('[data-act="download-duplicate-copy"]').click();
+    const recoveredPath = await (await recoveryDownload).path();
+    const recovered = await readFile(recoveredPath, "utf8");
+    assert.equal(await page.evaluate(() => localStorage.getItem("pg.game.v4")), before);
+    await page.locator('[data-act="back-to-import"]').click();
+    await page.locator("[data-import-text]").fill(recovered);
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.locator('[data-act="apply-import"]').click();
+    await page.locator("[data-import-text]").waitFor({ state: "detached" });
+    await settled();
+    assert.equal(
+      await page.evaluate(async () => {
+        const { store } = await window.PG_MODULES();
+
+        return store.state.players["2"]?.roleId ?? null;
+      }),
+      "empath",
+    );
+
+    // The table banner opens the same recovery preview.
+    await page.evaluate(
+      (raw) => {
+        localStorage.setItem("pg.game.v4", raw);
+        sessionStorage.setItem("pg-partitura-block-backup", "1");
+      },
+      JSON.stringify(JSON.parse(source).game),
+    );
+    await page.reload();
+    await page.waitForSelector('[data-act="recover-duplicate"]');
+    await page.locator('[data-act="recover-duplicate"]').click();
+    await page.waitForSelector("[data-duplicate-preview]");
+    assert.match(
+      await page.locator("[data-duplicate-preview]").innerText(),
+      /(Chef|Повар).*(1.*2|2.*1).*(Empath|Эмпат)/,
+    );
+    await page.keyboard.press("Escape");
+    await page.evaluate(() => sessionStorage.removeItem("pg-partitura-block-backup"));
+  } finally {
+    await restorePartituraFlag(saved);
+  }
+}
+
+async function partituraTableBmr() {
+  const saved = await page.evaluate(() => localStorage.getItem("pg.ui.partitura"));
+
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await partituraBoot("/table");
+
+    const seeded = await page.evaluate(async () => {
+      const { store, scripts, engine } = await window.PG_MODULES();
+
+      const assignment = {
+        1: "shabaloth",
+        2: "mastermind",
+        3: "grandmother",
+        4: "innkeeper",
+        5: "pacifist",
+        6: "gossip",
+        7: "professor",
+      };
+
+      const run = (type: string, payload: ExternalRecord = {}) => {
+        const r = store.dispatch({ type, payload });
+
+        if (r.status !== "allowed") throw new Error(JSON.stringify(r));
+      };
+
+      run("bagUpdate", {
+        patch: {
+          script: scripts.badMoonRisingScript(),
+          phase: "setup",
+          count: 7,
+          resetRoster: true,
+          roles: Object.values(assignment),
+          bluffs: ["sailor", "courtier", "chambermaid"],
+        },
+      });
+      run("startGame", { options: { assignment } });
+
+      const finish = () => {
+        for (let i = 0; i < 25 && engine.currentStep(store.state); i++) {
+          const step = engine.currentStep(store.state)!;
+
+          if (step.roleId === "grandmother" && step.infoKind === "character")
+            run("completeNightStep", { key: step.key, targetIds: ["5"] });
+          else run(step.optional ? "skipStep" : "completeNightStep", { key: step.key });
+        }
+
+        run("endNight");
+        run("endDay");
+      };
+
+      finish();
+      run("completeNightStep", {
+        key: engine.currentStep(store.state)!.key,
+        targetIds: ["5", "6"],
+        drunkId: "5",
+      });
+      run("completeNightStep", {
+        key: engine.currentStep(store.state)!.key,
+        targetIds: ["3", "4"],
+        deathIds: ["3", "4"],
+      });
+      finish();
+
+      return engine.currentStep(store.state)?.roleId;
+    });
+
+    assert.equal(seeded, "shabaloth");
+    await page.waitForSelector("[data-partitura-table]");
+    await page.locator("[data-bmr-outcome]").waitFor();
+    assert.ok((await page.locator('[data-bmr-decision="marking"]').count()) === 1);
+    await page.locator("[data-bmr-resurrect]").selectOption("3");
+    await page.locator('[data-act="shabaloth-return-grandmother"]').waitFor();
+    assert.equal(await page.locator('[data-act="complete"]').isDisabled(), true);
+    await page.locator('[data-act="shabaloth-return-grandmother"]').click();
+    await page.waitForFunction(async () => {
+      const { store, engine } = await window.PG_MODULES();
+
+      return (
+        engine.currentStep(store.state)?.roleId === "grandmother" &&
+        store.state.setup.grandmotherId === null
+      );
+    });
+    await page.reload();
+    await page.waitForSelector("[data-partitura-table]");
+    await page.locator('[data-table-seat="7"]').click();
+    await page.locator('[data-act="complete"]').click();
+    await page.waitForFunction(async () => {
+      const { store, engine } = await window.PG_MODULES();
+
+      return engine.currentStep(store.state)?.roleId === "shabaloth";
+    });
+    await page.locator('[data-table-seat="5"]').click();
+    await page.locator('[data-table-seat="6"]').click();
+    assert.equal(await page.locator("[data-bmr-resurrect]").count(), 0);
+    await page.locator('[data-act="complete"]').click();
+    await page.waitForFunction(async () => {
+      const { store } = await window.PG_MODULES();
+
+      return (
+        store.state.setup.grandmotherId === "7" &&
+        store.state.players["3"].alive === true &&
+        store.state.players["5"].alive === false
+      );
+    });
+
+    const result = await page.evaluate(async () => {
+      const { store, engine } = await window.PG_MODULES();
+
+      return {
+        grandmother: store.state.players["3"].alive,
+        child: store.state.setup.grandmotherId,
+        former: store.state.players["5"].alive,
+        replay: engine.replay(store.state.journal).ok,
+      };
+    });
+
+    assert.deepEqual(result, { grandmother: true, child: "7", former: false, replay: true });
+  } finally {
+    await restorePartituraFlag(saved);
+  }
+}
+
+// PR-14 release-readiness gate: preserved routes never blank or switch to the
+// wrong shell, the localized interface switch validates its write by read-back
+// and rolls back without touching pg.game.v4, and Partitura surfaces keep
+// contrast, focus, reduced motion and the six supported widths.
+async function partituraRolloutReadiness() {
+  const savedFlag = await page.evaluate(() => localStorage.getItem("pg.ui.partitura"));
+  const savedLang = await page.evaluate(() => localStorage.getItem("pg.lang"));
+  setUiLang("ru");
+
+  const spaRoute = async (path: string, routeName: string) => {
+    await page.evaluate((href) => {
+      history.pushState(null, "", href);
+      dispatchEvent(new PopStateEvent("popstate"));
+    }, "/pocket" + path);
+    await page.waitForFunction((expected) => document.body.dataset.route === expected, routeName);
+    await settled();
+  };
+
+  try {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await seed(7);
+    await page.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+      store.dispatch({ type: "setNotes", payload: { notes: "Rollback rehearsal" } });
+    });
+    await partituraFlag(false);
+    await page.evaluate(() => localStorage.setItem("pg.lang", "ru"));
+    await page.goto(url);
+    await page.waitForSelector('body[data-route="home"] [data-act="home-start"]');
+
+    const before = await page.evaluate(() => ({
+      game: localStorage.getItem("pg.game.v4"),
+      partituraKeys: Object.keys(localStorage).filter((key) => key.startsWith("partitura.")),
+    }));
+
+    assert.ok(before.game, "the seeded game is persisted");
+    assert.deepEqual(before.partituraKeys, [], "no partitura.* storage exists");
+
+    // Flag-off classic routes, including preserved routes and unknown fallback.
+    const classicSurfaces: Array<[string, string]> = [
+      ["/help", "#screen .help"],
+      ["/demo", "#screen .demo"],
+      ["/changelog", "#screen h1"],
+      ["/intel", "#screen main"],
+      ["/reference", "#screen > *"],
+      ["/sheet", "#screen > *"],
+      ["/bag", "#screen > *"],
+      ["/seat", "#screen > *"],
+      ["/secrets", "#screen > *"],
+      ["/notes", "#screen > *"],
+      ["/table", "#screen > *"],
+      ["/player", "#screen > *"],
+    ];
+
+    for (const [path, selector] of classicSurfaces) {
+      await route(path);
+      await page.waitForSelector(selector);
+      assert.equal(await page.locator('[data-ui="partitura"]').count(), 0, `${path}: classic`);
+      assert.ok(
+        ((await page.locator("#screen").innerText()) ?? "").trim().length > 0,
+        `${path}: classic route renders content`,
+      );
+      await overflow();
+    }
+
+    await spaRoute("/no-such-route", "table");
+    await page.waitForSelector('[data-console="table"]');
+    assert.equal(
+      await page.locator('[data-ui="partitura"]').count(),
+      0,
+      "unknown fallback classic",
+    );
+
+    // Classic /help exposes the localized switch and writes the validated flag.
+    await route("/help");
+    await page.waitForSelector("#screen .help");
+    await page.locator("[data-ui-variant-section]").waitFor();
+    const classicSwitchText = (await page.locator("[data-ui-variant-section]").textContent()) ?? "";
+
+    for (const key of [
+      "partitura.switchUiLabel",
+      "partitura.switchUiHint",
+      "partitura.switchClassic",
+      "partitura.switchPartitura",
+    ]) {
+      assert.ok(
+        classicSwitchText.includes(t(key)),
+        `classic help switch shows ${key}: ${JSON.stringify(classicSwitchText.slice(0, 300))}`,
+      );
+    }
+
+    await page.locator('[data-ui-variant="partitura"]').click();
+    await page.waitForSelector('[data-ui="partitura"][data-partitura-shell] [data-partitura-help]');
+    assert.equal(
+      await page.evaluate(() => localStorage.getItem("pg.ui.partitura")),
+      "1",
+      "switch to Partitura writes the flag",
+    );
+    assert.equal(
+      await page.evaluate(() => localStorage.getItem("pg.game.v4")),
+      before.game,
+      "switching interfaces leaves pg.game.v4 byte-identical",
+    );
+    assert.deepEqual(
+      await page.evaluate(() =>
+        Object.keys(localStorage).filter((key) => key.startsWith("partitura.")),
+      ),
+      [],
+      "switching writes no partitura.* keys",
+    );
+    assert.equal(await page.locator("main").count(), 1, "Partitura help has one main");
+    assert.equal(await page.locator("h1").count(), 1, "Partitura help has one h1");
+
+    const helpSwitch = page.locator("[data-partitura-help] [data-partitura-ui-switch]");
+
+    await helpSwitch.waitFor();
+    assert.ok(
+      (await helpSwitch.innerText()).includes(t("partitura.switchUiLabel")),
+      "Partitura help carries the localized switch",
+    );
+
+    // The privileged interface switch is also in the Partitura menu.
+    await page.locator('[data-partitura-act="party"]').click();
+    await page.waitForSelector("[data-partitura-party]");
+    assert.equal(
+      await page.locator("[data-partitura-party] [data-partitura-ui-switch]").count(),
+      1,
+      "the Partitura party menu carries the interface switch",
+    );
+    assert.ok(
+      (await page.locator("[data-partitura-party]").innerText()).includes(
+        t("partitura.switchClassic"),
+      ),
+      "the menu switch is localized",
+    );
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("[data-partitura-party]", { state: "detached" });
+
+    // Partitura routes while flag-on.
+    await route("/changelog");
+    await page.waitForSelector(
+      '[data-ui="partitura"][data-partitura-shell] [data-partitura-changelog]',
+    );
+    assert.equal(await page.locator("main").count(), 1, "Partitura changelog has one main");
+    assert.equal(await page.locator("h1").count(), 1, "Partitura changelog has one h1");
+    assert.ok(
+      ((await page.locator("[data-partitura-changelog]").innerText()) ?? "").trim().length > 0,
+      "Partitura changelog renders the repository history",
+    );
+
+    for (const [path, selector] of [
+      ["/reference", "[data-partitura-dictionary]"],
+      ["/sheet", "[data-partitura-dictionary]"],
+      ["/bag", "[data-partitura-setup]"],
+      ["/seat", "[data-partitura-seat]"],
+      ["/secrets", "[data-partitura-secrets]"],
+      ["/notes", "[data-partitura-notes]"],
+      ["/table", "[data-partitura-table]"],
+    ] as const) {
+      await route(path);
+      await page.waitForSelector(`[data-ui="partitura"][data-partitura-shell] ${selector}`);
+      assert.equal(await page.locator("main").count(), 1, `${path}: one main landmark`);
+    }
+
+    // Preserved classic routes stay reachable but never mount the host shell.
+    await route("/demo");
+    await page.waitForSelector("#screen .demo");
+    assert.equal(await page.locator('[data-ui="partitura"]').count(), 0, "demo preserved classic");
+    assert.ok(
+      ((await page.locator("#screen .demo").innerText()) ?? "").trim().length > 0,
+      "demo renders",
+    );
+
+    await route("/intel");
+    await page.waitForSelector("#screen main");
+    assert.equal(
+      await page.locator("[data-partitura-shell]").count(),
+      0,
+      "Intel keeps its minimal private surface without the host shell",
+    );
+    assert.ok(
+      ((await page.locator("#screen").innerText()) ?? "").trim().length > 0,
+      "intel renders",
+    );
+
+    // Public /player mounts only the public handoff boundary.
+    await route("/player");
+    await page.waitForSelector("[data-partitura-handoff]");
+    assert.equal(
+      await page.locator("[data-partitura-shell]").count(),
+      0,
+      "no host shell on player",
+    );
+    assert.equal(await page.locator("[data-console]").count(), 0, "no host console on player");
+
+    // Unknown path keeps the /table fallback inside Partitura.
+    await spaRoute("/no-such-route", "table");
+    await page.waitForSelector(
+      '[data-ui="partitura"][data-partitura-shell] [data-partitura-table]',
+    );
+    assert.equal(
+      await page.locator('[data-console="table"]').count(),
+      0,
+      "flag-on unknown fallback stays Partitura, never classic",
+    );
+
+    // Contrast, keyboard focus and reduced motion in the built artifact.
+    await spaRoute("/", "home");
+    await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+
+    const contrast = await page.evaluate(() => {
+      const root = document.querySelector<HTMLElement>('[data-ui="partitura"]');
+
+      if (!root) return null;
+      const style = getComputedStyle(root);
+
+      const luminance = (value: string) => {
+        const hex = value.trim();
+        const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex);
+
+        if (!match) return null;
+
+        const digits =
+          match[1]!.length === 3 ? [...match[1]!].map((char) => char + char).join("") : match[1]!;
+
+        const channels = [0, 2, 4].map((index) => {
+          const channel = Number.parseInt(digits.slice(index, index + 2), 16) / 255;
+
+          return channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+        });
+
+        return 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!;
+      };
+
+      const ratio = (foreground: string, background: string) => {
+        const a = luminance(style.getPropertyValue(foreground));
+        const b = luminance(style.getPropertyValue(background));
+
+        if (a === null || b === null) return null;
+        const high = Math.max(a, b);
+        const low = Math.min(a, b);
+
+        return (high + 0.05) / (low + 0.05);
+      };
+
+      const pairs: Array<[string, string, number]> = [
+        ["--pt-ink", "--pt-surface", 4.5],
+        ["--pt-ink", "--pt-bg", 4.5],
+        ["--pt-muted", "--pt-surface", 4.5],
+        ["--pt-ink-2", "--pt-surface", 4.5],
+        ["--pt-accent-ink", "--pt-accent", 4.5],
+        ["--pt-good", "--pt-good-bg", 4.5],
+        ["--pt-evil", "--pt-evil-bg", 4.5],
+        ["--pt-out", "--pt-out-bg", 4.5],
+        ["--pt-gold-ink", "--pt-gold-bg", 4.5],
+        ["--pt-focus", "--pt-surface", 3],
+        ["--pt-line", "--pt-surface", 3],
+      ];
+
+      return pairs.map(([foreground, background, minimum]) => ({
+        foreground,
+        background,
+        minimum,
+        value: ratio(foreground, background),
+      }));
+    });
+
+    assert.ok(contrast && contrast.length > 0, "the scoped Partitura tokens resolve");
+
+    for (const pair of contrast!) {
+      assert.ok(
+        pair.value !== null && pair.value >= pair.minimum,
+        `${pair.foreground} on ${pair.background}: ${pair.value} must reach ${pair.minimum}:1`,
+      );
+    }
+
+    await page.evaluate(() => {
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    });
+    await page.keyboard.press("Tab");
+
+    const focus = await page.evaluate(() => {
+      const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+      if (!active) return null;
+      const style = getComputedStyle(active);
+
+      return {
+        focusVisible: active.matches(":focus-visible"),
+        outlineStyle: style.outlineStyle,
+        outlineWidth: Number.parseFloat(style.outlineWidth),
+      };
+    });
+
+    assert.ok(focus, "a first tab stop exists");
+    assert.equal(focus!.focusVisible, true, "the first tab stop matches :focus-visible");
+    assert.notEqual(focus!.outlineStyle, "none", "the focus ring uses an outline");
+    assert.ok(focus!.outlineWidth >= 2, `focus outline width ${focus!.outlineWidth}`);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+
+    const reduced = await page.evaluate(() => {
+      const button = document.querySelector<HTMLElement>('[data-ui="partitura"] .pt-btn');
+
+      if (!button) return null;
+      const style = getComputedStyle(button);
+
+      return {
+        transitionDuration: style.transitionDuration,
+        animationName: style.animationName,
+      };
+    });
+
+    assert.ok(reduced, "a Partitura button exists for the motion check");
+    assert.equal(
+      reduced!.transitionDuration.split(",").every((part) => Number.parseFloat(part) === 0),
+      true,
+      `reduced motion removes transitions: ${reduced!.transitionDuration}`,
+    );
+    assert.equal(reduced!.animationName, "none", "reduced motion removes animations");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+
+    // Six supported widths on the primary Partitura reading surfaces.
+    for (const width of [320, 390, 768, 960, 1120, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+
+      for (const path of ["/", "/help", "/changelog", "/reference", "/table"]) {
+        if (path === "/") await spaRoute("/", "home");
+        else await route(path);
+        await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+        await overflow();
+      }
+    }
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    // Roll back to classic through the Partitura menu switch.
+    await route("/help");
+    await page.waitForSelector("[data-partitura-help]");
+    await page.locator('[data-partitura-act="party"]').click();
+    await page.waitForSelector("[data-partitura-party]");
+    await page.locator('[data-partitura-party] [data-ui-variant="classic"]').click();
+    await page.waitForSelector("#screen .help");
+    assert.equal(
+      await page.evaluate(() => localStorage.getItem("pg.ui.partitura")),
+      "0",
+      "rollback writes the explicit classic flag",
+    );
+    assert.equal(await page.locator('[data-ui="partitura"]').count(), 0, "rollback is classic");
+    assert.equal(
+      await page.evaluate(() => localStorage.getItem("pg.game.v4")),
+      before.game,
+      "rollback leaves pg.game.v4 byte-identical",
+    );
+
+    // Failed writes report failure instead of claiming success in both shells.
+    const failureContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+
+    const partituraFailureContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+    });
+
+    try {
+      await failureContext.addInitScript(() => {
+        const original = Storage.prototype.setItem;
+
+        Storage.prototype.setItem = function (key, value) {
+          if (key === "pg.ui.partitura") throw new Error("blocked");
+
+          return original.call(this, key, value);
+        };
+      });
+      const classicTab = await failureContext.newPage();
+
+      await classicTab.goto(new URL("help", url).href);
+      await classicTab.waitForSelector("[data-ui-variant-section]");
+      await classicTab.locator('[data-ui-variant="partitura"]').click();
+      const classicError = classicTab.locator("[data-ui-variant-error]");
+
+      await classicError.waitFor({ state: "visible" });
+      assert.ok(
+        (await classicError.innerText()).includes(t("partitura.switchFailed")),
+        "classic help reports the read-back failure",
+      );
+      assert.equal(
+        await classicTab.locator('[data-ui="partitura"]').count(),
+        0,
+        "a failed classic switch does not reload into Partitura",
+      );
+      assert.equal(
+        await classicTab.evaluate(() => localStorage.getItem("pg.ui.partitura")),
+        null,
+        "a failed classic write leaves no flag",
+      );
+
+      await partituraFailureContext.addInitScript(() => {
+        const original = Storage.prototype.setItem;
+
+        original.call(localStorage, "pg.ui.partitura", "1");
+        Storage.prototype.setItem = function (key, value) {
+          if (key === "pg.ui.partitura") throw new Error("blocked");
+
+          return original.call(this, key, value);
+        };
+      });
+      const partituraTab = await partituraFailureContext.newPage();
+
+      await partituraTab.goto(new URL("help", url).href);
+      await partituraTab.waitForSelector("[data-partitura-help]");
+      await partituraTab.locator('[data-partitura-help] [data-ui-variant="classic"]').click();
+      const partituraError = partituraTab.locator("[data-partitura-help] [data-ui-variant-error]");
+
+      await partituraError.waitFor({ state: "visible" });
+      assert.ok(
+        (await partituraError.innerText()).includes(t("partitura.switchFailed")),
+        "Partitura help reports the read-back failure",
+      );
+      assert.equal(
+        await partituraTab.locator("[data-partitura-shell]").count(),
+        1,
+        "a failed Partitura switch stays on Partitura",
+      );
+      assert.equal(
+        await partituraTab.evaluate(() => localStorage.getItem("pg.ui.partitura")),
+        "1",
+        "a failed Partitura write leaves the previous flag",
+      );
+    } finally {
+      await failureContext.close();
+      await partituraFailureContext.close();
+    }
+  } finally {
+    await restorePartituraFlag(savedFlag);
+    await page.evaluate((value) => {
+      if (value === null) localStorage.removeItem("pg.lang");
+      else localStorage.setItem("pg.lang", value);
+    }, savedLang);
+  }
 }

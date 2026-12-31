@@ -47,12 +47,11 @@ import {
 import type { ShellPorts } from "../../../ports.ts";
 import { commandRejectionText } from "../../../screens/setup-messages.ts";
 import { useGame } from "../../../store/use-game.ts";
-import { Button, Field, Panel } from "../../components/index.ts";
+import { Button, Field } from "../../components/index.ts";
 import { LibraryDialog } from "./LibraryDialog.tsx";
 import { PreviewDialog } from "./PreviewDialog.tsx";
 import { ScriptDialog } from "./ScriptDialog.tsx";
 import { ScriptSupport } from "./ScriptSupport.tsx";
-import { SeatOrderPanel } from "./SeatOrderPanel.tsx";
 import {
   filterRoles,
   groupRolesByTeam,
@@ -106,6 +105,7 @@ export function PartituraSetupScreen({ ports }: { ports: ShellPorts }) {
   const [search, setSearch] = useState("");
   const [poolMode, setPoolMode] = useState(false);
   const [bagError, setBagError] = useState("");
+  const [dealError, setDealError] = useState("");
   const [swapFrom, setSwapFrom] = useState<RoleId | null>(null);
   const [preview, setPreview] = useState<SetupEntry | null>(null);
 
@@ -442,6 +442,28 @@ export function PartituraSetupScreen({ ports }: { ports: ShellPorts }) {
     tab === "recommended" ? recommendedEntries(state, ports.presets, scriptRoles) : null;
 
   const selectedComposition = composition ?? { townsfolk: 0, outsider: 0, minion: 0, demon: 0 };
+  const targetComposition = composition;
+
+  const compositionMatches =
+    targetComposition !== null &&
+    SETUP_TEAMS.every((team) => gotCounts[team] === targetComposition[team]);
+
+  const teamSummary = (values: Record<string, number>) =>
+    SETUP_TEAMS.map((team) => `${t(team)} ${values[team] ?? 0}`).join(" · ");
+
+  const deal = () => {
+    if (state.phase !== "setup" || !legal) return;
+    const result = ports.commands.dealGame();
+
+    if (result.status !== "allowed") {
+      setDealError(commandRejectionText(result) || t("illegal"));
+
+      return;
+    }
+
+    setDealError("");
+    ports.router.go("/player");
+  };
 
   const statusMarkup = () =>
     legal ? (
@@ -1038,124 +1060,134 @@ export function PartituraSetupScreen({ ports }: { ports: ShellPorts }) {
     if (!showModifiers) return null;
 
     return (
-      <Panel title={t("partitura.setupModifiers")}>
-        <div className="pt-setup-modifiers">
-          {state.setup.roles.includes("godfather") ? (
-            <div className="pt-setup-modifier" data-setup-modifier="godfather">
-              <span className="pt-setup-label">{t("godfatherSetup")}</span>
-              <div className="pt-setup-actions">
-                {([1, -1] as const).map((value) => (
-                  <Button
-                    key={value}
-                    variant={shiftOf(state) === value ? "primary" : "secondary"}
-                    data-setup-godfather={value}
-                    aria-pressed={shiftOf(state) === value}
-                    onClick={() => {
-                      if (!confirmSetupEdit()) return;
-                      run({ godfatherOutsider: value });
-                    }}
-                  >
-                    {value === 1 ? t("godfatherPlus") : t("godfatherMinus")}
-                  </Button>
-                ))}
-              </div>
-              <p className="pt-setup-note">{t("godfatherHint")}</p>
+      <div className="pt-setup-modifiers" data-setup-modifiers="">
+        {state.setup.roles.includes("godfather") ? (
+          <div className="pt-setup-modifier" data-setup-modifier="godfather">
+            <span className="pt-setup-label">{t("godfatherSetup")}</span>
+            <div className="pt-setup-actions">
+              {([1, -1] as const).map((value) => (
+                <Button
+                  key={value}
+                  variant={shiftOf(state) === value ? "primary" : "secondary"}
+                  data-setup-godfather={value}
+                  aria-pressed={shiftOf(state) === value}
+                  onClick={() => {
+                    if (!confirmSetupEdit()) return;
+                    run({ godfatherOutsider: value });
+                  }}
+                >
+                  {value === 1 ? t("godfatherPlus") : t("godfatherMinus")}
+                </Button>
+              ))}
             </div>
-          ) : null}
-          {state.setup.roles.includes("balloonist") ||
-          state.setup.marionetteShownId === "balloonist" ? (
-            <div className="pt-setup-modifier" data-setup-modifier="balloonist">
-              <span className="pt-setup-label">{t("balloonistSetup")}</span>
-              <div className="pt-setup-actions">
-                {([0, 1] as const).map((value) => (
-                  <Button
-                    key={value}
-                    variant={balloonistShiftOf(state) === value ? "primary" : "secondary"}
-                    data-setup-balloonist={value}
-                    aria-pressed={balloonistShiftOf(state) === value}
-                    onClick={() => {
-                      if (!confirmSetupEdit()) return;
-                      run({ balloonistOutsider: value });
-                    }}
-                  >
-                    {value === 1 ? t("balloonistPlus") : t("balloonistZero")}
-                  </Button>
-                ))}
-              </div>
-              <p className="pt-setup-note">{t("balloonistHint")}</p>
+            <p className="pt-setup-note">{t("godfatherHint")}</p>
+          </div>
+        ) : null}
+        {state.setup.roles.includes("balloonist") ||
+        state.setup.marionetteShownId === "balloonist" ? (
+          <div className="pt-setup-modifier" data-setup-modifier="balloonist">
+            <span className="pt-setup-label">{t("balloonistSetup")}</span>
+            <div className="pt-setup-actions">
+              {([0, 1] as const).map((value) => (
+                <Button
+                  key={value}
+                  variant={balloonistShiftOf(state) === value ? "primary" : "secondary"}
+                  data-setup-balloonist={value}
+                  aria-pressed={balloonistShiftOf(state) === value}
+                  onClick={() => {
+                    if (!confirmSetupEdit()) return;
+                    run({ balloonistOutsider: value });
+                  }}
+                >
+                  {value === 1 ? t("balloonistPlus") : t("balloonistZero")}
+                </Button>
+              ))}
             </div>
-          ) : null}
-        </div>
-      </Panel>
+            <p className="pt-setup-note">{t("balloonistHint")}</p>
+          </div>
+        ) : null}
+      </div>
     );
   };
 
-  const compositionMarkup = () => (
-    <Panel
-      title={t("composition")}
-      actions={
-        <span className="pt-setup-count">
-          {count} {t("players")}
-        </span>
-      }
-    >
-      <div className="pt-setup-composition">
-        {SETUP_TEAMS.map((team) => {
-          const got = gotCounts[team];
-          const need = selectedComposition[team];
-
-          return (
-            <div key={team} className="pt-setup-composition-cell" data-setup-composition={team}>
-              <span>{t(team)}</span>
-              <b className={got === need ? "" : "pt-setup-bad"}>
-                {got}/{need}
-              </b>
-            </div>
-          );
-        })}
-      </div>
-      <p className="pt-setup-note">{t("legalNotBalanced")}</p>
-      {scriptHasCharacters(state.script) ? null : (
-        <ScriptSupport ports={ports} script={state.script} />
-      )}
-    </Panel>
-  );
-
   return (
     <div className="pt-setup" data-partitura-setup="">
-      <header className="pt-setup-head">
-        <div>
-          <p className="pt-kicker">{t("setup")}</p>
+      <section
+        className="pt-panel pt-setup-hero"
+        data-setup-panel="hero"
+        aria-labelledby="pt-setup-title"
+      >
+        <div className="pt-setup-hero-copy">
+          <p className="pt-kicker">{t("partitura.setupKicker")}</p>
           <h1 id="pt-setup-title" className="pt-setup-title">
             {state.script ? state.script.name : t("scriptCustom")}
           </h1>
-          <p className="pt-setup-lead">{t("setupIntro")}</p>
-        </div>
-        <div className="pt-setup-count-box">
-          <span className="pt-setup-label">{t("players")}</span>
-          <div className="pt-setup-stepper">
-            <Button
-              variant="secondary"
-              data-setup-act="count-minus"
-              aria-label={t("ui.fewer")}
-              disabled={count <= MIN}
-              onClick={() => setCount(count - 1)}
-            >
-              −
-            </Button>
-            <b data-setup-count="">{count}</b>
-            <Button
-              variant="secondary"
-              data-setup-act="count-plus"
-              aria-label={t("ui.more")}
-              disabled={count >= MAX}
-              onClick={() => setCount(count + 1)}
-            >
-              +
-            </Button>
+          <p className="pt-hero-sub">
+            {isOfficial ? t("scriptOfficial") : t("scriptCustom")} · {count} {t("players")}
+          </p>
+          <div className="pt-hero-summary" data-setup-hero-summary="">
+            <span className="pt-tag">{t("partitura.setupScreenChip")}</span>
+            {SETUP_TEAMS.map((team) => (
+              <span
+                key={team}
+                className={`pt-tag pt-team-pill pt-team-pill--${team}`}
+                data-setup-chip={team}
+              >
+                <span className="pt-team-dot" aria-hidden="true" />
+                {t(team)} {gotCounts[team]}
+              </span>
+            ))}
           </div>
         </div>
-      </header>
+        <div className="pt-setup-hero-cta">
+          {state.phase === "setup" ? (
+            <Button
+              variant="primary"
+              block
+              data-setup-act="deal"
+              disabled={!legal}
+              aria-describedby={legal ? undefined : "pt-setup-reasons"}
+              onClick={deal}
+            >
+              {t("deal")}
+            </Button>
+          ) : (
+            <a
+              className="pt-btn pt-btn--primary pt-btn--block"
+              data-setup-go="seat"
+              href={ports.router.path("seat")}
+            >
+              {t("partitura.seatTitle")}
+            </a>
+          )}
+          {state.phase === "setup" && errors.length ? (
+            <ul className="pt-reason-list" id="pt-setup-reasons" role="alert">
+              {errors.slice(0, 6).map((error, index) => (
+                <li key={error.code + ":" + index} data-setup-error={error.code}>
+                  {setupProblemTextFor(state, error, teamOf, (id) => roleOf(id).name)}
+                </li>
+              ))}
+              {errors.length > 6 ? (
+                <li>{t("partitura.moreReasons", { count: errors.length - 6 })}</li>
+              ) : null}
+            </ul>
+          ) : (
+            <p className="pt-setup-note">{t("partitura.setupCtaHint")}</p>
+          )}
+          <nav
+            className="pt-setup-next"
+            aria-label={t("partitura.setupNextTitle")}
+            data-setup-next-nav=""
+          >
+            <a href={ports.router.path("secrets")} data-setup-next="secrets">
+              {t("secrets")} →
+            </a>
+            <a href={ports.router.path("seat")} data-setup-next="seat">
+              {t("partitura.seatTitle")} →
+            </a>
+          </nav>
+        </div>
+      </section>
 
       {hasGame ? (
         <div className="pt-setup-banner pt-setup-banner--warn" data-setup-banner="redeal">
@@ -1198,30 +1230,47 @@ export function PartituraSetupScreen({ ports }: { ports: ShellPorts }) {
           {bagError}
         </p>
       ) : null}
+      {dealError ? (
+        <p className="pt-setup-alert" role="alert" data-setup-deal-error="">
+          {dealError}
+        </p>
+      ) : null}
       {state.storageError ? (
         <p className="pt-setup-alert" role="alert">
           {t("storageError")}: {state.storageError}
         </p>
       ) : null}
 
-      <div className="pt-setup-layout">
-        <aside className="pt-setup-side">
-          <Panel
-            title={t("script")}
-            actions={
-              <ScriptDialog
-                ports={ports}
-                state={state}
-                onApply={(script) => {
-                  const changed = applyScript(script);
-
-                  if (changed) setSwapFrom(null);
-
-                  return changed;
-                }}
-              />
-            }
+      <div className="pt-setup-grid" data-setup-grid="">
+        <div className="pt-setup-stack">
+          <section
+            className="pt-panel"
+            data-setup-panel="script"
+            aria-labelledby="pt-setup-script-title"
           >
+            <header className="pt-panel__head">
+              <div className="pt-panel__heading">
+                <h2 id="pt-setup-script-title" className="pt-panel__title">
+                  {t("script")}
+                </h2>
+              </div>
+              <div className="pt-panel__actions">
+                <span className="pt-tag">
+                  {t("partitura.setupScriptCount", { count: OFFICIAL_SCRIPTS.length })}
+                </span>
+                <ScriptDialog
+                  ports={ports}
+                  state={state}
+                  onApply={(script) => {
+                    const changed = applyScript(script);
+
+                    if (changed) setSwapFrom(null);
+
+                    return changed;
+                  }}
+                />
+              </div>
+            </header>
             <div className="pt-setup-scenarios" role="group" aria-label={t("script")}>
               {SCENARIO_TABS.map((key) => {
                 const official = OFFICIAL_SCRIPTS.find((entry) => entry.id === key);
@@ -1245,45 +1294,124 @@ export function PartituraSetupScreen({ ports }: { ports: ShellPorts }) {
                 );
               })}
             </div>
-            <LibraryDialog
-              ports={ports}
-              state={state}
-              send={send}
-              onLoaded={(kind) => {
-                setSwapFrom(null);
-                setTab("manual");
-                setPoolMode(kind === "pool");
-                setBagError("");
-              }}
-            />
-          </Panel>
+            {scriptHasCharacters(state.script) ? null : (
+              <ScriptSupport ports={ports} script={state.script} />
+            )}
+          </section>
 
-          {modifiersMarkup()}
-
-          {compositionMarkup()}
-
-          <nav className="pt-setup-links" aria-label={t("setup")}>
-            <a href={ports.router.path("secrets")}>{t("secrets")} →</a>
-            <a href={ports.router.path("seat")}>{t("seats")} →</a>
-          </nav>
-        </aside>
-
-        <div className="pt-setup-main">
-          <section className="pt-panel pt-setup-bag" aria-labelledby="pt-setup-bag-title">
+          <section
+            className="pt-panel"
+            data-setup-panel="composition"
+            aria-labelledby="pt-setup-composition-title"
+          >
             <header className="pt-panel__head">
               <div className="pt-panel__heading">
-                <h2 id="pt-setup-bag-title" className="pt-panel__title">
-                  {t("navBag")}
+                <h2 id="pt-setup-composition-title" className="pt-panel__title">
+                  {t("composition")}
                 </h2>
               </div>
-              <span className="pt-setup-count" data-setup-total="">
-                {state.setup.roles.length}/{count}
-              </span>
+              <div className="pt-panel__actions">
+                <span className="pt-tag">
+                  {MIN}–{MAX} {t("players")}
+                </span>
+              </div>
             </header>
+            <div className="pt-setup-count-row">
+              <div className="pt-setup-count-control">
+                <button
+                  type="button"
+                  className="pt-step-btn"
+                  data-setup-act="count-minus"
+                  aria-label={t("ui.fewer")}
+                  disabled={count <= MIN}
+                  onClick={() => setCount(count - 1)}
+                >
+                  −
+                </button>
+                <b className="pt-setup-count-val" data-setup-count="" aria-live="off">
+                  {count}
+                </b>
+                <button
+                  type="button"
+                  className="pt-step-btn"
+                  data-setup-act="count-plus"
+                  aria-label={t("ui.more")}
+                  disabled={count >= MAX}
+                  onClick={() => setCount(count + 1)}
+                >
+                  +
+                </button>
+              </div>
+              <div className="pt-setup-comp-lines">
+                <p className="pt-setup-comp-line">
+                  {t("partitura.compCurrent", { composition: teamSummary(gotCounts) })}
+                </p>
+                <p className={`pt-setup-comp-line${compositionMatches ? "" : " is-off"}`}>
+                  {t("partitura.compRecommended", {
+                    count,
+                    composition: teamSummary(selectedComposition),
+                  })}
+                  {compositionMatches ? t("partitura.compMatches") : t("partitura.compCustom")}
+                </p>
+              </div>
+            </div>
+            <div className="pt-setup-composition">
+              {SETUP_TEAMS.map((team) => {
+                const got = gotCounts[team];
+                const need = selectedComposition[team];
+
+                return (
+                  <div
+                    key={team}
+                    className="pt-setup-composition-cell"
+                    data-setup-composition={team}
+                  >
+                    <span>{t(team)}</span>
+                    <b className={got === need ? "" : "pt-setup-bad"}>
+                      {got}/{need}
+                    </b>
+                  </div>
+                );
+              })}
+            </div>
+            {modifiersMarkup()}
             <div className="pt-setup-status" data-setup-status-block="">
               {statusMarkup()}
             </div>
-            <div className="pt-setup-tabs" role="tablist" aria-label={t("navBag")}>
+            <p className="pt-setup-note">{t("partitura.setupCountHint")}</p>
+          </section>
+        </div>
+
+        <div className="pt-setup-stack">
+          <section
+            className="pt-panel pt-setup-bag"
+            data-setup-panel="bag"
+            aria-labelledby="pt-setup-bag-title"
+          >
+            <header className="pt-panel__head">
+              <div className="pt-panel__heading">
+                <h2 id="pt-setup-bag-title" className="pt-panel__title">
+                  {t("partitura.setupBagTitle")}
+                </h2>
+              </div>
+              <div className="pt-panel__actions">
+                <span className="pt-setup-count" data-setup-total="">
+                  {state.setup.roles.length}/{count}
+                </span>
+                <LibraryDialog
+                  ports={ports}
+                  state={state}
+                  send={send}
+                  onLoaded={(kind) => {
+                    setSwapFrom(null);
+                    setTab("manual");
+                    setPoolMode(kind === "pool");
+                    setBagError("");
+                  }}
+                />
+              </div>
+            </header>
+            <div className="pt-setup-tabs" role="tablist" aria-label={t("partitura.setupBagTitle")}>
               {(["recommended", "manual", "random"] as const).map((key) => (
                 <button
                   key={key}
@@ -1305,8 +1433,6 @@ export function PartituraSetupScreen({ ports }: { ports: ShellPorts }) {
             {tab === "manual" ? manualMarkup() : null}
             {tab === "random" ? randomMarkup() : null}
           </section>
-
-          <SeatOrderPanel ports={ports} state={state} />
         </div>
       </div>
 

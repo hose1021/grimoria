@@ -21,12 +21,14 @@ import {
   applyGiven,
   blockerActionText,
   blockerText,
+  canMarkStepDeaths,
   consequencesOf,
   displayName,
   givenLabelKey,
   hostOnlyAcquiredSetup,
   hostOnlyInformation,
   infoText,
+  pitHagDemonAlignment,
   redirectChoiceValue,
   rejectionOf,
   rejectionText,
@@ -39,6 +41,7 @@ import type { StepContext } from "../../../screens/table/step-context.ts";
 import type { StorytellerChoice } from "../../../../core/commands/result.ts";
 import { buttonClassName } from "../../components/classes.ts";
 import type { ChoiceField, TableController, TableRunResult } from "./controller.ts";
+import { TablePodiumHeader, type TablePodiumTool } from "./TableRoom.tsx";
 import {
   applyChoiceOption,
   choiceOptionRaw,
@@ -72,6 +75,7 @@ export interface NightPodiumProps {
   onShowReveal(reveal: PrivateReveal): void;
   onResetStep(draftKey: string): void;
   onChoiceApplied(): void;
+  onOpenTool?: ((tool: TablePodiumTool) => void) | undefined;
 }
 
 export function TableChoicePrompt({
@@ -519,9 +523,32 @@ export function TableNightPodium({
   onShowReveal,
   onResetStep,
   onChoiceApplied,
+  onOpenTool,
 }: NightPodiumProps) {
   const t = ports.strings.t;
   const projection = tableProjection(state);
+  const queueStep = projection.pendingDemonChange ? null : projection.step;
+
+  const queueIndex = queueStep
+    ? state.night.queue.findIndex((entry) => entry.key === queueStep.key)
+    : -1;
+
+  const nodeEyebrow = `${t("night")} ${state.night.number}${
+    queueStep ? ` · ${t("ui.step")} ${queueIndex + 1}/${state.night.queue.length}` : ""
+  }`;
+
+  const headerRole = queueStep?.roleId ? ports.roles.byId(queueStep.roleId) : null;
+
+  const header = (
+    <TablePodiumHeader
+      eyebrow={nodeEyebrow}
+      ports={ports}
+      role={headerRole}
+      step={queueStep ?? undefined}
+      showQueue
+      onOpenTool={onOpenTool}
+    />
+  );
 
   if (state.phase !== "night") {
     return (
@@ -530,6 +557,7 @@ export function TableNightPodium({
         data-partitura-table-podium=""
         aria-label={t("partitura.tablePodium")}
       >
+        {header}
         <h2 className="pt-dict-subtitle">{t("currentStep")}</h2>
         <p className="pt-help">{phaseLabel(t, state)}</p>
         <p className="pt-table-lead">{t("partitura.tableLead")}</p>
@@ -549,6 +577,7 @@ export function TableNightPodium({
         data-table-pending-heir=""
         aria-label={t("partitura.tablePodium")}
       >
+        {header}
         <p className="pt-kicker">{t("pendingHeir")}</p>
         <h2 className="pt-dict-subtitle">{t("pendingHeirText")}</h2>
         <div className="pt-target-grid" data-table-heir={heir.key}>
@@ -582,6 +611,7 @@ export function TableNightPodium({
         data-table-all-done=""
         aria-label={t("partitura.tablePodium")}
       >
+        {header}
         <p className="pt-kicker">
           {t("night")} {state.night.number}
         </p>
@@ -598,7 +628,7 @@ export function TableNightPodium({
             data-act="end-night"
             onClick={() => onResult(runEndNight(controller, endPreview), null)}
           >
-            {t("finishNight")}
+            {t("partitura.tableStartDay", { n: state.night.number })}
           </button>
         </div>
         {runState?.outcome.status === "allowed" && runState.outcome.followUp ? (
@@ -641,6 +671,46 @@ export function TableNightPodium({
   const resurrectId = context.payload.resurrectId ?? "";
   const needsGrandmotherReturn = requiresShabalothGrandmotherReturn(state, step, resurrectId);
   const chosenDeath = drafts.bmrResurrect.get(draftKey) || "";
+  const deaths = context.payload.deathIds ?? [];
+  const deathChoices = context.derived.deathChoices;
+  const minDeaths = context.derived.minDeaths;
+  const maxDeaths = context.derived.maxDeaths;
+
+  const deathSeats = alive.filter(
+    (player) => deathChoices === null || deathChoices.includes(player.id),
+  );
+
+  const canMarkDeaths = canMarkStepDeaths(
+    state,
+    step.roleId,
+    drafts.bmrRoles.get(draftKey) || null,
+    Boolean(step.canKill),
+  );
+
+  const pitHagTarget = context.selectedPlayer;
+  const pitHagRole = context.payload.roleId;
+
+  const pitHagPreview =
+    step.roleId === "pithag" && pitHagTarget && pitHagRole
+      ? (() => {
+          const alignment = pitHagDemonAlignment(step.roleId, pitHagTarget, pitHagRole, () =>
+            controller.preview({ type: "completeNightStep", payload: context.payload }),
+          );
+
+          return alignment
+            ? t(alignment === "good" ? "ui.pitHagDemonGood" : "ui.pitHagDemonEvil", {
+                name: displayName(pitHagTarget, t),
+                role: roleNameOf(pitHagRole, ports.roles.byId),
+              })
+            : null;
+        })()
+      : null;
+
+  const hasNextPending = state.night.queue.some(
+    (entry) => !entry.done && !entry.skipped && entry.key !== step.key,
+  );
+
+  const actorProtected = Boolean(actor && seatProjection(state, actor.id).protected);
 
   return (
     <section
@@ -650,11 +720,11 @@ export function TableNightPodium({
       data-table-target-bounds={`${context.minTargets}-${context.maxTargets}`}
       aria-label={t("partitura.tablePodium")}
     >
-      <header className="pt-podium-head">
+      {header}
+      <div className="pt-podium-title-row">
         {role ? <img className="pt-podium-art" src={ports.roles.image(role)} alt="" /> : null}
         <div className="pt-podium-copy">
-          <p className="pt-kicker">{actor ? displayName(actor, t) : t("ui.activeRole")}</p>
-          <h2 className="pt-dict-subtitle pt-podium-title">
+          <h2 className="pt-podium-title" tabIndex={-1} data-table-step-title="">
             {stepTitle(step, ports.roles.byId, t)}
           </h2>
           <p className="pt-help">
@@ -662,14 +732,40 @@ export function TableNightPodium({
             {step.targetMode !== "none" ? ` · ${t("chooseTarget")}` : ""}
           </p>
         </div>
-      </header>
+      </div>
+      <div className="pt-podium-actor" data-table-actor-line="">
+        {role ? (
+          <span className={`pt-team-pill pt-team-pill--${role.team}`}>
+            <span className="pt-team-dot" aria-hidden="true" />
+            {roleNameOf(step.roleId ?? "", ports.roles.byId)}
+          </span>
+        ) : null}
+        <span>
+          {actor
+            ? `${displayName(actor, t)} · ${t("seatNumber", { seat: actor.seat })}`
+            : t("ui.activeRole")}
+        </span>
+        {roleSupport ? (
+          <span className="pt-podium-support" data-role-support={roleSupport.roleId}>
+            {t("roleSupport")}: {t("roleSupport." + roleSupport.status)}
+          </span>
+        ) : null}
+        {context.derived.actorImpaired ? (
+          <span className="pt-podium-warn">
+            {actor?.roleId === "drunk" ? t("ui.drunk") : t("ui.poisoned")}
+          </span>
+        ) : null}
+        {actorProtected ? <span className="pt-podium-good">{t("ui.protected")}</span> : null}
+      </div>
       {info.sameBalloonistType ? (
         <p className="pt-alert" data-step-note="">
           {t("note.carousel.balloonistFalse")}
         </p>
-      ) : role?.ability ? (
-        <p className="pt-help">{role.ability}</p>
-      ) : null}
+      ) : (
+        <p className="pt-podium-text" data-table-guidance="">
+          {role?.ability || guide.host || t("partitura.tableLead")}
+        </p>
+      )}
       {info.textKey === "note.bmr.lunaticReportSuppressed" ? (
         <p className="pt-alert" data-lunatic-report-suppressed="">
           {t("note.bmr.lunaticReportSuppressed")}
@@ -914,23 +1010,122 @@ export function TableNightPodium({
         </div>
       ) : null}
 
+      {step.bmr || step.sv ? (
+        <div className="pt-podium-stack" data-bmr-outcome="">
+          <span className="pt-field__label">{t("bmrOutcome")}</span>
+          <p className="pt-help">{t(step.roleId === "pukka" ? "bmrPukkaAuto" : "bmrHostRuns")}</p>
+          {context.derived.firstDeathReplacements.map(({ playerId, kind }) => (
+            <p key={playerId} className="pt-alert" data-first-death-replacement={kind}>
+              {targetNames([playerId], state, t)}:{" "}
+              {t(kind === "fool" ? "ui.foolFirstDeath" : "ui.zombuulFirstDeath")}
+            </p>
+          ))}
+        </div>
+      ) : null}
+
       {Array.isArray(step.roleChoices) && step.roleChoices.length ? (
-        <label className="pt-field">
-          <span className="pt-field__label">{t("bmrRoleChoice")}</span>
-          <select
-            className="pt-field__control"
-            data-table-bmr-role={step.key}
-            value={drafts.bmrRoles.get(draftKey) || ""}
-            onChange={(event) => drafts.putBmrRole(draftKey, event.target.value || null)}
-          >
-            <option value="">{t("ui.chooseRole")}</option>
-            {step.roleChoices.map((id: RoleId) => (
-              <option key={String(id)} value={String(id)}>
-                {roleNameOf(String(id), ports.roles.byId)}
-              </option>
+        <div className="pt-podium-stack" data-bmr-decision="role">
+          <label className="pt-field">
+            <span className="pt-field__label">{t("bmrRoleChoice")}</span>
+            <select
+              className="pt-field__control"
+              data-table-bmr-role={step.key}
+              data-bmr-role={step.key}
+              value={drafts.bmrRoles.get(draftKey) || ""}
+              onChange={(event) => drafts.putBmrRole(draftKey, event.target.value || null)}
+            >
+              <option value="">{t("ui.chooseRole")}</option>
+              {step.roleChoices.map((id: RoleId) => (
+                <option key={String(id)} value={String(id)}>
+                  {roleNameOf(String(id), ports.roles.byId)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {pitHagPreview ? (
+            <p className="pt-help" data-pithag-alignment-preview="" role="note">
+              {pitHagPreview}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {step.roleId === "tinker" ? (
+        <div className="pt-podium-stack" data-bmr-decision="tinker">
+          <span className="pt-field__label">{t("ui.tinkerDecision")}</span>
+          <p className="pt-help">{t("ui.tinkerHint")}</p>
+          <div className="pt-actions">
+            <button
+              className="pt-target"
+              type="button"
+              data-tinker-decision="die"
+              aria-pressed={deaths.includes(String(step.actorId))}
+              onClick={() =>
+                drafts.putBmrDeaths(draftKey, step.actorId ? [String(step.actorId)] : [])
+              }
+            >
+              {t("ui.tinkerDies")}
+            </button>
+            <button
+              className="pt-target"
+              type="button"
+              data-tinker-decision="live"
+              aria-pressed={deaths.length === 0}
+              onClick={() => drafts.putBmrDeaths(draftKey, [])}
+            >
+              {t("ui.tinkerLives")}
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {canMarkDeaths &&
+      step.roleId !== "tinker" &&
+      (deathChoices === null || deathChoices.length > 0) ? (
+        <div className="pt-podium-stack" data-bmr-decision="marking">
+          <div className="pt-target-grid">
+            {deathSeats.map((player) => (
+              <button
+                key={player.id}
+                className="pt-target"
+                type="button"
+                aria-pressed={deaths.includes(player.id)}
+                data-bmr-death={step.key}
+                data-id={player.id}
+                onClick={() => {
+                  const list = deaths.slice();
+                  const at = list.indexOf(player.id);
+
+                  if (at === -1) {
+                    if (list.length >= maxDeaths) return;
+                    list.push(player.id);
+                  } else {
+                    if (list.length <= minDeaths) return;
+                    list.splice(at, 1);
+                  }
+
+                  if (context.sourceTarget === player.id) {
+                    drafts.dropTargetDeath(draftKey);
+                    drafts.putBmrPoison(draftKey, null);
+                  }
+
+                  drafts.putBmrDeaths(draftKey, list);
+                }}
+              >
+                <span>
+                  {player.seat} · {displayName(player, t)}
+                </span>
+                <small>{roleNameOf(player.roleId, ports.roles.byId)}</small>
+              </button>
             ))}
-          </select>
-        </label>
+          </div>
+          <p className="pt-help" data-bmr-deaths="">
+            {t("bmrDeaths")}: {targetNames(deaths, state, t) || "—"}
+            {context.deathsAreDefault ? (
+              <span data-bmr-deaths-default=""> {t("ui.defaultDeaths")}</span>
+            ) : null}
+          </p>
+        </div>
       ) : null}
 
       {step.canResurrect && dead.length ? (
@@ -939,6 +1134,7 @@ export function TableNightPodium({
           <select
             className="pt-field__control"
             data-table-resurrect={step.key}
+            data-bmr-resurrect={step.key}
             value={chosenDeath}
             onChange={(event) => {
               drafts.putBmrResurrect(draftKey, event.target.value || null);
@@ -1002,6 +1198,7 @@ export function TableNightPodium({
           <select
             className="pt-field__control"
             data-table-bmr-poison={step.key}
+            data-bmr-poison={step.key}
             value={context.payload.poisonId ?? ""}
             onChange={(event) => drafts.putBmrPoison(draftKey, event.target.value || null)}
           >
@@ -1027,6 +1224,7 @@ export function TableNightPodium({
           <select
             className="pt-field__control"
             data-table-bmr-drunk={step.key}
+            data-bmr-drunk={step.key}
             value={drafts.bmrDrunk.get(draftKey) || ""}
             onChange={(event) => drafts.putBmrDrunk(draftKey, event.target.value || null)}
           >
@@ -1146,7 +1344,11 @@ export function TableNightPodium({
             onResult(runCompleteNightStep(controller, drafts, context, preview), step.key)
           }
         >
-          {firstBlocker ? blockerActionText(firstBlocker, t) : t("ui.action")}
+          {firstBlocker
+            ? blockerActionText(firstBlocker, t)
+            : hasNextPending
+              ? t("partitura.tableNextStep")
+              : t("partitura.tableRecordStep")}
         </button>
         {projection.skippable ? (
           <button

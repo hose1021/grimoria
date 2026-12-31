@@ -185,6 +185,37 @@ const podiumModule = loadModule(
   join(SRC, "ui", "partitura", "screens", "table", "TableNightPodium.tsx"),
 );
 
+const menuModule = loadModule(join(SRC, "ui", "partitura", "screens", "table", "TableMenu.tsx"));
+
+const logModule = loadModule(join(SRC, "ui", "partitura", "screens", "table", "TableGameLog.tsx"));
+
+interface QueueTestProps {
+  state: GameState;
+  ports: FakePorts;
+}
+
+interface TimerTestProps {
+  state: GameState;
+  ports: FakePorts;
+  drafts: { timerEnd: number | null; setTimerEnd(value: number | null): void };
+}
+
+interface LogTestProps {
+  state: GameState;
+  ports: FakePorts;
+  grouped?: boolean;
+  previewCount?: number;
+}
+
+// SAFETY: the loaded menu module exports the queue and timer sections with these props.
+const TableQueuePanel = menuModule.TableQueuePanel as ComponentType<QueueTestProps>;
+
+// SAFETY: the loaded menu module exports the timer section with these props.
+const TableTimerPanel = menuModule.TableTimerPanel as ComponentType<TimerTestProps>;
+
+// SAFETY: the loaded log module exports the scoped game log with these props.
+const TableGameLog = logModule.TableGameLog as ComponentType<LogTestProps>;
+
 // SAFETY: the loaded modules export these components with the named props used in the test.
 const PartituraTableNightScreen =
   roomModule.PartituraTableNightScreen as ComponentType<ScreenTestProps>;
@@ -251,6 +282,7 @@ interface FakePortsOptions {
   handedOff?: boolean;
   beginHandoff?: boolean;
   returnHandoff?: boolean;
+  duplicateSave?: boolean;
   preview?: (command: CommandInput) => PreviewOutcome;
 }
 
@@ -283,6 +315,7 @@ function fakePorts(options: FakePortsOptions) {
         gameRevision: 0,
         viewVersion: 1,
         save: { status: "saved" },
+        duplicateSave: options.duplicateSave,
       }),
       exportGame: () => "",
     },
@@ -489,6 +522,124 @@ test("the night room keeps one main/h1/live region and renders the production qu
   assert.match(html, /data-table-seat="4"[^>]*data-actor="true"/);
   assert.match(html, /data-act="complete"/);
   assert.doesNotMatch(html, /data-act="skip"/, "a living mandatory wake has no skip control");
+});
+
+test("the night room follows the candidate-3 room, cue strip, grid and podium structure", () => {
+  const state = baseNight(1);
+  const { html } = renderRoom(state);
+
+  assert.match(html, /data-table-room-head=""/);
+  assert.match(html, /data-table-room-eyebrow=""[^>]*>Stage · Night</);
+  assert.match(html, /<h1[^>]*id="table-title"[^>]*>Night 1<\/h1>/);
+  assert.match(html, /data-table-mode-hint=""/);
+  assert.match(html, /data-table-grid=""/);
+  assert.match(html, /data-table-board-col=""/);
+  assert.match(html, /data-table-podium-col=""/);
+  assert.match(html, /data-table-podium-head=""/);
+  assert.match(html, /data-table-podium-tools=""/);
+  assert.match(html, /data-table-guidance=""/);
+  assert.match(html, /data-table-actor-line=""/);
+
+  for (const act of [
+    "open-queue",
+    "open-grimoire-tool",
+    "open-log",
+    "open-timer",
+    "open-tools-menu",
+  ])
+    assert.match(html, new RegExp(`data-act="${act}"`));
+
+  assert.match(html, /data-table-log-preview=""/);
+  assert.ok(
+    html.indexOf('data-partitura-table-cue=""') < html.indexOf('data-table-grid=""'),
+    "the cue strip sits above the grid",
+  );
+  assert.ok(
+    html.indexOf('data-table-board-col=""') < html.indexOf('data-table-podium-col=""'),
+    "the board column precedes the podium column",
+  );
+});
+
+test("the night cue strip exposes done, skipped and current steps", () => {
+  const state = baseNight(1);
+  const queue = state.night.queue;
+
+  assert.equal(queue.length >= 3, true);
+  queue[0] = { ...queue[0]!, done: true, skipped: false };
+  queue[1] = { ...queue[1]!, done: false, skipped: true };
+  const current = tableProjection(state).step;
+
+  assert.ok(current);
+  const { html } = renderRoom(state);
+
+  assert.match(html, /class="pt-cue-item is-done"/);
+  assert.match(html, /class="pt-cue-item is-skipped"/);
+  assert.match(html, /class="pt-cue-item is-current"/);
+  assert.match(html, new RegExp(`data-table-queue-item="${queue[0]!.key}" data-state="done"`));
+  assert.match(html, new RegExp(`data-table-queue-item="${queue[1]!.key}" data-state="skipped"`));
+  assert.match(html, /aria-current="step"/);
+});
+
+test("the seat circle highlights actor, numbered pair targets, disabled reasons and a keyboard list", () => {
+  const state = baseNight(2);
+  const step = currentStepFor(state, "imp");
+
+  step.targetMode = "two";
+  step.minTargets = 2;
+  step.maxTargets = 2;
+  step.previousTarget = "3";
+  const prefs = prefsWithDraft(state, ["2", "4"]);
+  const { html } = renderRoom(state, { prefs });
+
+  assert.match(html, /class="pt-seat[^"]*is-actor[^"]*"[^>]*data-table-seat="5"/);
+  assert.match(html, /class="pt-seat[^"]*is-selected[^"]*"[^>]*data-table-seat="2"/);
+  assert.match(html, /class="pt-seat[^"]*is-selected[^"]*"[^>]*data-table-seat="4"/);
+  assert.match(html, /data-table-seat-flag=""[^>]*>1</);
+  assert.match(html, /data-table-seat-flag=""[^>]*>2</);
+  assert.match(html, /data-table-seat="3"[^>]*data-disabled-reason="previous-target"/);
+  assert.match(
+    html,
+    new RegExp(`data-table-seat="3"[^>]*aria-label="[^"]*${displayName(state.players["3"]!, t)}`),
+  );
+  assert.match(html, /data-table-seat-fallback=""/);
+  assert.match(html, /data-table-seat-list-item="2"/);
+  assert.equal(html.split('data-table-seat-list-item="').length - 1, 5);
+});
+
+test("the seat circle exposes dead, ghost-vote, poison and protection states", () => {
+  const state = baseNight(2);
+
+  currentStepFor(state, "imp");
+  state.players["3"]!.alive = false;
+  state.players["3"]!.voteToken = true;
+  state.effects.push(
+    {
+      id: "circle-poison",
+      kind: "poison",
+      sourceId: "4",
+      targetId: "2",
+      start: { phase: "night", number: 1 },
+      expires: null,
+      active: true,
+    },
+    {
+      id: "circle-protection",
+      kind: "protected",
+      sourceId: "1",
+      targetId: "4",
+      start: { phase: "night", number: 1 },
+      expires: null,
+      active: true,
+    },
+  );
+  const { html } = renderRoom(state);
+
+  assert.match(html, /class="pt-seat[^"]*is-dead[^"]*"[^>]*data-table-seat="3"/);
+  assert.match(html, /data-table-seat="3"[^>]*data-ghost-vote="ready"/);
+  assert.match(html, /data-table-seat-badge="poison"/);
+  assert.match(html, /data-table-seat-badge="protection"/);
+  assert.match(html, /data-table-seat-badge="dead"/);
+  assert.match(html, /data-table-seat-badge="ghost-vote"/);
 });
 
 test("a dead actor makes the step skippable in the podium", () => {
@@ -920,6 +1071,106 @@ test("a reload with an active table handoff opens covered and hides the host con
   assert.doesNotMatch(html, /data-table-private="/);
   assert.match(html, /hidden=""[^>]*data-table-console=""/);
   assert.match(html, new RegExp(t("tableHandoffReturn")));
+});
+
+test("the night room exposes the table tools, rule sheet and duplicate recovery", () => {
+  const state = baseNight(1);
+  const { html } = renderRoom(state, { duplicateSave: true });
+
+  assert.match(html, /data-table-tools=""/);
+  assert.match(html, /data-act="menu"/);
+  assert.match(html, /data-act="roster"/);
+  assert.match(html, /data-act="undo"[^>]*disabled=""/);
+  assert.match(html, /data-act="redo"[^>]*disabled=""/);
+  assert.match(html, /data-act="recover-duplicate"/);
+  assert.match(html, /data-act="table-rule"/);
+  assert.match(html, /data-act="open-bluffs"/);
+});
+
+test("the night podium renders the BMR/SnV outcome controls without local rule math", () => {
+  const state = baseNight(2);
+  const step = currentStepFor(state, "imp");
+
+  step.bmr = true;
+  step.sv = false;
+  step.canKill = true;
+  step.targetMode = "two";
+  step.minTargets = 2;
+  step.maxTargets = 2;
+  const { html } = renderRoom(state);
+
+  assert.match(html, /data-bmr-outcome=""/);
+  assert.match(html, new RegExp(t("bmrOutcome")));
+  assert.match(html, /data-bmr-decision="marking"/);
+  assert.match(html, new RegExp(`data-bmr-death="${step.key}"`));
+  assert.match(html, /data-bmr-deaths=""/);
+  assert.match(html, /data-act="complete"/);
+});
+
+test("the Tinker outcome offers die or live and never the generic death marking", () => {
+  const state = baseNight(2);
+  const step = currentStepFor(state, "imp");
+
+  step.roleId = "tinker";
+  step.bmr = true;
+  step.canKill = true;
+  step.targetMode = "one-any";
+  step.minTargets = 1;
+  step.maxTargets = 1;
+  const { html } = renderRoom(state);
+
+  assert.match(html, /data-bmr-decision="tinker"/);
+  assert.match(html, /data-tinker-decision="die"/);
+  assert.match(html, /data-tinker-decision="live"/);
+  assert.doesNotMatch(html, /data-bmr-decision="marking"/);
+});
+
+test("a BMR role choice renders the role decision block and the grandmother-return action", () => {
+  const state = baseNight(2);
+  const step = currentStepFor(state, "imp");
+
+  step.bmr = true;
+  step.canResurrect = true;
+  step.roleChoices = ["imp", "chef"];
+  state.players["2"]!.alive = false;
+  const { html } = renderRoom(state);
+
+  assert.match(html, /data-bmr-decision="role"/);
+  assert.match(html, new RegExp(`data-bmr-role="${step.key}"`));
+  assert.match(html, /data-bmr-resurrect="[^"]*"/);
+  assert.match(html, new RegExp(t("bmrRoleChoice")));
+});
+
+test("the queue, timer and game log utilities render their production controls", () => {
+  const state = baseNight(1);
+  const fake = fakePorts({ state });
+  const timerValues: Array<number | null> = [];
+  const queue = renderToStaticMarkup(createElement(TableQueuePanel, { state, ports: fake.ports }));
+
+  const timer = renderToStaticMarkup(
+    createElement(TableTimerPanel, {
+      state,
+      ports: fake.ports,
+      drafts: { timerEnd: null, setTimerEnd: (value) => timerValues.push(value) },
+    }),
+  );
+
+  const log = renderToStaticMarkup(
+    createElement(TableGameLog, { state, ports: fake.ports, previewCount: 8 }),
+  );
+
+  assert.match(queue, /data-panel="queue"/);
+  assert.match(queue, /data-act="show-order"[^>]*aria-expanded="false"/);
+  assert.match(queue, new RegExp(`aria-label="${t("queue")}"`));
+  assert.match(timer, /data-panel="timer"/);
+  assert.match(timer, /data-countdown=""/);
+  assert.match(timer, /data-act="timer-start"/);
+  assert.match(timer, /data-act="timer-stop"/);
+  assert.match(log, /data-log=""/);
+  assert.match(log, /data-log-filter="night"/);
+  assert.match(log, /data-log-filter="day"/);
+  assert.match(log, /data-log-filter="death"/);
+  assert.equal(timerValues.length, 0);
 });
 
 test("the room renders the focus selectors its handoff controls use", () => {

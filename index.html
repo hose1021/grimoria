@@ -5,6 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121314">
 <title>Grimoria</title>
+<script>
+  (function () {
+    var preference = "system";
+    try {
+      preference = localStorage.getItem("pg.partitura.theme") || "system";
+    } catch (error) {
+      /* storage can be unavailable; the system theme still applies */
+    }
+    var systemDark = false;
+    try {
+      systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    } catch (error) {
+      /* matchMedia can be unavailable */
+    }
+    var dark = preference === "dark" || (preference === "system" && systemDark);
+    document.documentElement.dataset.ptTheme = dark ? "dark" : "light";
+  })();
+</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="css/app.css">

@@ -38,6 +38,7 @@ import { createRouteStore } from "../ui/router.ts";
 import { recordNavVisit, screenFromPath } from "../ui/navigation.ts";
 import { roleFacts } from "../application/reference/role-facts.ts";
 import { createPlayerHandoffPort } from "./player-handoff-port.ts";
+import { createLocalPreferences } from "../infrastructure/preferences/local-preferences.ts";
 import { PARTITURA_PREFERENCE } from "../ui/ui-variant.ts";
 import { isPublicRoute } from "../ui/public-route.ts";
 
@@ -89,21 +90,24 @@ async function changeLanguage(code: string): Promise<void> {
   go(sheet ? sheetPath(code, sheet.edition) : route);
 }
 
+const preferences = createLocalPreferences();
+
 function readPreference(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
+  return preferences.get(key);
 }
 
 function writePreference(key: string, value: string | null): void {
-  try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, value);
-  } catch {
-    /* keep the preference for this visit */
+  if (value === null) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      /* keep the preference for this visit */
+    }
+
+    return;
   }
+
+  preferences.set(key, value);
 }
 
 function paintStorageStatus(status: HTMLElement): void {

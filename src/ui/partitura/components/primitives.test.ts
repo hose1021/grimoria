@@ -30,6 +30,12 @@ const ptBlockMatch = partituraSection.match(/\[data-ui="partitura"\]\s*\{([^}]*)
 
 assert.ok(ptBlockMatch, "the scoped Partitura token block must exist");
 
+const darkBlockMatch = partituraSection.match(
+  /html\[data-pt-theme="dark"\]\s*\[data-ui="partitura"\]\s*\{([^}]*)\}/,
+);
+
+assert.ok(darkBlockMatch, "the scoped Partitura dark token block must exist");
+
 const ptBlock = ptBlockMatch[1]!;
 
 const ptTokens = Object.fromEntries(
@@ -144,7 +150,7 @@ test("Partitura tokens are scoped, prefixed and leave classic tokens untouched",
 
   assert.ok(tokenNames.length > 20, "Partitura semantic tokens are declared");
 
-  const classicCss = css.replace(ptBlockMatch[0], "");
+  const classicCss = css.replace(ptBlockMatch[0], "").replace(darkBlockMatch[0], "");
 
   const classicTokens = new Set(
     [...classicCss.matchAll(/(--[A-Za-z0-9-]+)\s*:/g)].map((match) => match[1]!),

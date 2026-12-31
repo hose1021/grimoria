@@ -1,6 +1,6 @@
 // Partitura's private table cards. They render a frozen handoff state on an
 // opaque card, focus the safe control on mount and never read the live game.
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { roleTeam } from "../../../../core/model/rules.ts";
 import type { GameState, NightStep } from "../../../../core/model/types.ts";
 import type { PrivateReveal } from "../../../../core/model/reveal.ts";
@@ -32,6 +32,67 @@ export interface TablePrivateCardProps {
   context: StepContext | null;
   reveal: PrivateReveal | null;
   onClose(): void;
+}
+
+function usePrivateOverlayGuard<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+
+  useEffect(() => {
+    const root = ref.current;
+
+    if (!root) return;
+    const shell = root.closest("[data-partitura-shell]");
+    const main = root.closest("main");
+    const container = main?.parentElement ?? shell;
+
+    // SAFETY: the shell container renders only HTMLElement children (rail, topbar, main, dock).
+    const outside = container
+      ? ([...container.children].filter((child) => child !== main) as HTMLElement[])
+      : [];
+
+    const previous = outside.map((element) => element.inert);
+
+    for (const element of outside) element.inert = true;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+
+      const focusable = [
+        ...root.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+        ),
+      ].filter((element) => element.getClientRects().length > 0);
+
+      if (!focusable.length) {
+        event.preventDefault();
+
+        return;
+      }
+
+      const first = focusable[0]!;
+      const last = focusable[focusable.length - 1]!;
+      const active = document.activeElement;
+
+      if (event.shiftKey && (active === first || !root.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !root.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown, true);
+
+    return () => {
+      document.removeEventListener("keydown", onKeyDown, true);
+      outside.forEach((element, index) => {
+        element.inert = previous[index] ?? false;
+      });
+    };
+  }, []);
+
+  return ref;
 }
 
 function PlayerCardBody({
@@ -508,6 +569,7 @@ export function TablePrivateCard({
   onClose,
 }: TablePrivateCardProps) {
   const t = ports.strings.t;
+  const overlayRef = usePrivateOverlayGuard<HTMLDivElement>();
 
   const step = handoffKey
     ? (state.night.queue.find((candidate) => candidate.key === handoffKey) ?? null)
@@ -545,6 +607,7 @@ export function TablePrivateCard({
 
   return (
     <div
+      ref={overlayRef}
       className="pt-private"
       role="dialog"
       aria-modal="true"
@@ -585,6 +648,7 @@ export function TableCoveredCard({
   onReturn(): void;
 }) {
   const t = ports.strings.t;
+  const overlayRef = usePrivateOverlayGuard<HTMLDivElement>();
 
   useEffect(() => {
     focusTableHandoff(document, "covered");
@@ -592,6 +656,7 @@ export function TableCoveredCard({
 
   return (
     <div
+      ref={overlayRef}
       className="pt-private pt-private--cover"
       role="dialog"
       aria-modal="true"

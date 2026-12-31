@@ -63,6 +63,15 @@ below adjusts it: Seats and Secrets are preparation screens only, and the shared
    fallback remain unchanged. No game command, projection or persistence key
    changes.
 
+## Partitura coexistence (PR-14)
+
+While `pg.ui.partitura` is on, Partitura's three-section navigation replaces
+this model, but existing routes and deep links stay valid. `/demo` and `/intel`
+remain on their minimal classic surfaces, `/changelog` renders in the Partitura
+frame, and unknown or malformed paths keep the `/table` fallback inside the
+active shell. The flag stays off by default; with the flag off this ADR's
+behavior is unchanged.
+
 ## Consequences
 
 - The header carries hierarchy instead of one flat list; the active section and

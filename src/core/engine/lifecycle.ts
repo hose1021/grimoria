@@ -106,6 +106,8 @@ export const COMMAND_PHASES: Record<CommandType, PhasePolicy> = {
   setReviewOpen: { phases: "any", reject: GAME_OVER },
   newGame: { phases: "any", reject: GAME_OVER },
   importGame: { phases: "any", reject: GAME_OVER },
+  // Explicit host-only debug snapshot command; normal play never dispatches it.
+  debugState: { phases: "any", reject: GAME_OVER },
 };
 
 export function lifecycleGuard(

@@ -26,7 +26,6 @@ import {
   shiftOf,
 } from "../../../bag-model.ts";
 import type { ShellPorts } from "../../../ports.ts";
-import { chooseBluff } from "../../../screens/bluff-selection.ts";
 import {
   infoRoleChoices,
   librarianZeroLegal,
@@ -36,8 +35,8 @@ import {
 } from "../../../screens/secrets-options.ts";
 import { commandRejectionText } from "../../../screens/setup-messages.ts";
 import { useGame } from "../../../store/use-game.ts";
-import { Button, Panel, buttonClassName } from "../../components/index.ts";
-import { setupProblemTextFor, setupRoleOf } from "./setup-model.ts";
+import { Button, buttonClassName } from "../../components/index.ts";
+import { reminderTokenKey, setupProblemTextFor, setupRoleOf } from "./setup-model.ts";
 
 const INFO_ROLES: ReadonlyArray<readonly [InfoRoleId, Team]> = [
   ["washerwoman", "townsfolk"],
@@ -83,10 +82,7 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
   const bmr = isBmrScript(state.script);
   const snv = isSnvScript(state.script);
 
-  const [openId, setOpenId] = useState<string | null>(null);
   const [error, setError] = useState("");
-  const [bluffEdit, setBluffEdit] = useState(false);
-  const [lunaticBluffEdit, setLunaticBluffEdit] = useState(false);
   const normalized = useRef(false);
 
   const roleOf = (id: RoleId | null | undefined): Role =>
@@ -238,12 +234,15 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
     const has = (roleId: RoleId) => roles.includes(roleId);
 
     return (
-      <section
-        className="pt-panel pt-secrets-support"
+      <div
+        className="pt-secret-block pt-secret-block--wide pt-secrets-support"
+        data-secret-block="support"
         data-script-support={level}
         data-script-compatibility={compatibility.level}
       >
-        <h2 className="pt-panel__title">{t("roleSupport")}</h2>
+        <div className="pt-secret-block-head">
+          <h3>{t("roleSupport")}</h3>
+        </div>
         <p className="pt-setup-note">{t(SUPPORT_LEVEL_KEY[level])}</p>
         <p className="pt-setup-note">
           {t("scriptSupportVerified", { count: support.counts.verified })} ·{" "}
@@ -319,7 +318,7 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
               ))}
           </div>
         ) : null}
-      </section>
+      </div>
     );
   };
 
@@ -332,7 +331,15 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
           <img src={ports.roles.image(ports.roles.byId(row.roleId))} alt="" />
           <span>
             <b>{row.name}</b>
-            <small>{row.tokens.join(" · ")}</small>
+            <small>
+              {row.tokens
+                .map((token) => {
+                  const key = reminderTokenKey(token);
+
+                  return key ? t(key) : token;
+                })
+                .join(" · ")}
+            </small>
           </span>
         </li>
       ))}
@@ -366,56 +373,8 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
     }
   }
 
-  const checks: SecretsEntry[] = [
-    {
-      id: "reminders",
-      title: t("reminders"),
-      meta: `${reminders.length} ${ports.strings.roleCount(reminders.length)}`,
-      done: false,
-    },
-    {
-      id: "roster",
-      title: t("roster"),
-      meta: `${players.length} ${t("players")}`,
-      done: false,
-    },
-  ];
-
-  const entries = [...obligations, ...checks];
-
-  const activeId =
-    (openId && entries.some((entry) => entry.id === openId) ? openId : null) ??
-    obligations.find((entry) => !entry.done)?.id ??
-    entries[0]?.id ??
-    "";
-
   const doneCount = obligations.filter((entry) => entry.done).length;
   const totalCount = obligations.length;
-
-  const indexItem = (entry: SecretsEntry) => {
-    const active = activeId === entry.id;
-
-    return (
-      <button
-        key={entry.id}
-        type="button"
-        className={`pt-secrets-index-item${active ? " is-active" : ""}`}
-        data-obligation={entry.id}
-        aria-current={active ? "true" : undefined}
-        aria-label={`${entry.title}: ${entry.done ? t("secretsDone") : t("secretsToDo")}`}
-        onClick={() => setOpenId(entry.id)}
-      >
-        <span>{entry.title}</span>
-        {entry.id === "reminders" || entry.id === "roster" ? (
-          <small>{entry.meta}</small>
-        ) : (
-          <small className={entry.done ? "is-done" : ""}>
-            {entry.done ? "✓" : "○"} {entry.done ? t("secretsDone") : t("secretsToDo")}
-          </small>
-        )}
-      </button>
-    );
-  };
 
   const playerSelect = (roleId: InfoRoleId, index: 0 | 1) => {
     const pair = pairOf(roleId);
@@ -472,10 +431,6 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
 
     return (
       <div className="pt-secrets-info">
-        <div className="pt-secrets-info-head">
-          <h2>{infoLabel(roleId)}</h2>
-          <span className="pt-secrets-tag">{forDrunk ? t("ui.drunk") : t("pair")}</span>
-        </div>
         {zeroAllowed ? (
           <label className="pt-setup-check">
             <input
@@ -524,51 +479,143 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
     );
   };
 
-  const herringPane = (): ReactNode => {
+  const herringDone =
+    dealt && realHas("fortuneteller") ? obligationDone("herring", secretProblems) : false;
+
+  const herringBlock = (): ReactNode => {
     const good = players.filter((player) => {
       const team = roleTeam(player.roleId ?? "");
 
       return team !== "minion" && team !== "demon";
     });
 
+    const needed = dealt && realHas("fortuneteller");
+    const waiting = !dealt && state.setup.roles.includes("fortuneteller");
+
     return (
-      <div className="pt-secrets-info">
-        <div className="pt-secrets-info-head">
-          <h2>{t("herring")}</h2>
+      <div
+        className="pt-secret-block"
+        data-secret-block="herring"
+        data-obligation={needed ? "herring" : undefined}
+        data-secret-status={needed ? (herringDone ? "done" : "todo") : undefined}
+      >
+        <div className="pt-secret-block-head">
+          <h3>{t("herring")}</h3>
           <span className="pt-secrets-tag">{t("secretsPermanent")}</span>
+          {needed ? (
+            <span className={`pt-secret-state${herringDone ? " is-done" : ""}`}>
+              {herringDone ? "✓" : "○"} {herringDone ? t("secretsDone") : t("secretsToDo")}
+            </span>
+          ) : null}
         </div>
-        <label className="pt-field">
-          <span className="pt-field__label">{t("secretsHerringSentence")}</span>
-          <select
-            className="pt-field__control"
-            aria-label={t("herring")}
-            data-herring=""
-            value={state.setup.herringId ?? ""}
-            onChange={(event) => setHerring(event.target.value)}
+        {needed ? (
+          <>
+            <label className="pt-field">
+              <span className="pt-field__label">{t("secretsHerringSentence")}</span>
+              <select
+                className="pt-field__control"
+                aria-label={t("herring")}
+                data-herring=""
+                value={state.setup.herringId ?? ""}
+                onChange={(event) => setHerring(event.target.value)}
+              >
+                <option value="">{t("ui.choosePlayer")}</option>
+                {good.map((player) => (
+                  <option key={player.id} value={player.id}>
+                    {displayName(player)} · {roleOf(player.roleId).name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p className="pt-setup-note">{t("ui.permanentHerring")}</p>
+          </>
+        ) : (
+          <p
+            className="pt-setup-note"
+            data-secrets-herring-reason={waiting ? "after-deal" : "none"}
           >
-            <option value="">{t("ui.choosePlayer")}</option>
-            {good.map((player) => (
-              <option key={player.id} value={player.id}>
-                {displayName(player)} · {roleOf(player.roleId).name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <p className="pt-setup-note">{t("ui.permanentHerring")}</p>
+            {waiting ? t("partitura.secretsAfterDeal") : t("partitura.secretsNoFortuneTeller")}
+          </p>
+        )}
       </div>
     );
   };
 
-  const remindersPane = (): ReactNode => (
-    <div className="pt-secrets-info">
-      <h2>{t("reminders")}</h2>
+  const infoBlock = (roleId: InfoRoleId, team: Team, forDrunk: boolean): ReactNode => {
+    const entry = obligations.find((item) => item.id === roleId);
+
+    if (!entry) return null;
+
+    return (
+      <div
+        key={entry.id}
+        className="pt-secret-subblock"
+        data-secret-subblock="first-night"
+        data-obligation={roleId}
+        data-secret-status={entry.done ? "done" : "todo"}
+      >
+        <div className="pt-secret-block-head">
+          <h3>{entry.title}</h3>
+          <span className="pt-secrets-tag">{forDrunk ? t("ui.drunk") : t("pair")}</span>
+          <span className={`pt-secret-state${entry.done ? " is-done" : ""}`}>
+            {entry.done ? "✓" : "○"} {entry.done ? t("secretsDone") : t("secretsToDo")}
+          </span>
+        </div>
+        {infoEditor(roleId, team, forDrunk)}
+      </div>
+    );
+  };
+
+  const firstNightBlock = (): ReactNode => (
+    <div className="pt-secret-block pt-secret-block--wide" data-secret-block="first-night">
+      <div className="pt-secret-block-head">
+        <h3>{t("partitura.secretsFirstNightTitle")}</h3>
+        {dealt && totalCount ? (
+          <span className="pt-secrets-tag" data-secrets-progress="">
+            {t("secretsProgress", { done: doneCount, total: totalCount })}
+          </span>
+        ) : null}
+      </div>
+      {!dealt ? (
+        <p className="pt-setup-note" data-secrets-first-night="after-deal">
+          {t("partitura.secretsNotDealt")}
+        </p>
+      ) : null}
+      {dealt && !obligations.some((entry) => entry.id !== "herring") ? (
+        <p className="pt-setup-note" data-secrets-first-night="none">
+          {t("partitura.secretsFirstNightNone")}
+        </p>
+      ) : null}
+      {dealt
+        ? INFO_ROLES.map(([roleId, team]) => {
+            const shownDrunk = drunkMask === roleId && !realHas(roleId);
+
+            return realHas(roleId) || shownDrunk ? infoBlock(roleId, team, shownDrunk) : null;
+          })
+        : null}
+    </div>
+  );
+
+  const remindersBlock = (): ReactNode => (
+    <div className="pt-secret-block" data-secret-block="reminders">
+      <div className="pt-secret-block-head">
+        <h3>{t("reminders")}</h3>
+        <span className="pt-secrets-tag">
+          {reminders.length} {ports.strings.roleCount(reminders.length)}
+        </span>
+      </div>
       {reminders.length ? remindersList : <p className="pt-setup-note">{t("noReminders")}</p>}
     </div>
   );
 
-  const rosterPane = (): ReactNode => (
-    <div className="pt-secrets-info">
-      <h2>{t("roster")}</h2>
+  const rosterBlock = (): ReactNode => (
+    <div className="pt-secret-block" data-secret-block="roster">
+      <div className="pt-secret-block-head">
+        <h3>{t("roster")}</h3>
+        <span className="pt-secrets-tag">
+          {players.length} {t("players")}
+        </span>
+      </div>
       <p className="pt-setup-note">
         {t("warning")}: {t("discussWarning")}
       </p>
@@ -605,34 +652,14 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
     </div>
   );
 
-  const activePair = INFO_ROLES.find(([roleId]) => roleId === activeId);
-
-  const pane =
-    activeId === "herring"
-      ? herringPane()
-      : activeId === "reminders"
-        ? remindersPane()
-        : activeId === "roster"
-          ? rosterPane()
-          : activePair
-            ? infoEditor(
-                activePair[0],
-                activePair[1],
-                drunkMask === activePair[0] && !realHas(activePair[0]),
-              )
-            : null;
-
-  const updateBluffs = (recipient: "demon" | "lunatic", next: string[]) => {
-    run(recipient === "lunatic" ? { lunaticBluffs: next } : { bluffs: next });
-  };
-
-  const bluffPanel = (recipient: "demon" | "lunatic"): ReactNode => {
+  const bluffBlock = (recipient: "demon" | "lunatic"): ReactNode => {
     const lunatic = recipient === "lunatic";
+
+    if (lunatic && !state.setup.roles.includes("lunatic")) return null;
     const needed = lunatic ? 3 : requiredBluffs(state.setup.count);
     const selected = lunatic ? (state.setup.lunaticBluffs ?? []) : state.setup.bluffs;
-    const editing = lunatic ? lunaticBluffEdit : bluffEdit;
-    const setEditing = lunatic ? setLunaticBluffEdit : setBluffEdit;
     const label = t(lunatic ? "lunaticBluffs" : "bluffs");
+    const editable = phase === "setup" || phase === "deal" || phase === "seat";
 
     const candidates = bluffCandidates({
       pool: scriptRoles,
@@ -642,120 +669,116 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
       teamOf,
     });
 
-    const options = candidates.filter((id) => !selected.includes(id)).map((id) => roleOf(id));
+    const setAt = (index: number, value: string) => {
+      const next = selected.slice();
+
+      if (!value) {
+        if (index < next.length) next.splice(index, 1);
+      } else if (index < next.length) {
+        next[index] = value;
+      } else if (index === next.length) {
+        next.push(value);
+      } else {
+        return;
+      }
+
+      run(lunatic ? { lunaticBluffs: next } : { bluffs: next });
+    };
 
     if (!needed) {
       return (
-        <Panel
-          title={label}
-          actions={
+        <div
+          className="pt-secret-block pt-secret-block--wide"
+          data-secret-block={lunatic ? "lunatic-bluffs" : "bluffs"}
+          data-bluffs-recipient={recipient}
+        >
+          <div className="pt-secret-block-head">
+            <h3>{label}</h3>
             <span className="pt-setup-count" data-bluffs-count={recipient}>
               0/0
             </span>
-          }
-        >
+          </div>
           <p className="pt-setup-note" data-bluffs-none={recipient}>
             {t("noBluffs")}
           </p>
-        </Panel>
+        </div>
       );
     }
 
     return (
-      <Panel
-        title={label}
-        actions={
+      <div
+        className="pt-secret-block pt-secret-block--wide"
+        data-secret-block={lunatic ? "lunatic-bluffs" : "bluffs"}
+        data-bluffs-recipient={recipient}
+      >
+        <div className="pt-secret-block-head">
+          <h3>{label}</h3>
           <span className="pt-setup-count" data-bluffs-count={recipient}>
             {selected.length}/{needed}
           </span>
-        }
-      >
-        <div className="pt-secrets-bluff-body">
-          <div className="pt-secrets-bluff-slots" aria-label={label}>
-            {[0, 1, 2].map((index) => {
-              const role = selected[index] ? roleOf(selected[index]) : null;
-
-              return (
-                <button
-                  key={index}
-                  type="button"
-                  className={`pt-secrets-bluff-slot${role ? " is-filled" : ""}`}
-                  data-bluff-slot={lunatic ? undefined : index}
-                  data-lunatic-bluff-slot={lunatic ? index : undefined}
-                  aria-label={`${label} ${index + 1}`}
-                  onClick={() => {
-                    const next = selected.slice();
-
-                    next.splice(index, 1);
-                    updateBluffs(recipient, next);
-                  }}
-                >
-                  {role ? (
-                    <>
-                      <img src={ports.roles.image(role)} alt="" />
-                      <b>{role.name}</b>
-                    </>
-                  ) : (
-                    <span>{t("ui.empty")}</span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-          <div className="pt-setup-actions">
-            <Button
-              variant="secondary"
-              data-shuffle-bluffs={recipient}
-              disabled={candidates.length < needed}
-              onClick={() => run({ shuffleBluffs: recipient })}
-            >
-              {t("ui.shuffleBluffs")}
-            </Button>
-            {editing || selected.length < needed ? null : (
-              <Button
-                variant="secondary"
-                data-act={lunatic ? "edit-lunatic-bluffs" : "edit-bluffs"}
-                onClick={() => setEditing(true)}
-              >
-                {t("ui.editBluffs")}
-              </Button>
-            )}
-            {editing && selected.length >= needed ? (
-              <Button variant="ghost" onClick={() => setEditing(false)}>
-                {t("bag.poolDone")}
-              </Button>
-            ) : null}
-          </div>
-          {editing || selected.length < needed ? (
-            <div
-              className="pt-secrets-token-grid"
-              aria-label={t(lunatic ? "ui.availableLunaticBluffs" : "ui.availableBluffs")}
-            >
-              {options.length ? (
-                options.map((role) => (
-                  <button
-                    key={role.id}
-                    type="button"
-                    className="pt-secrets-token"
-                    data-bluff-role={lunatic ? undefined : role.id}
-                    data-lunatic-bluff-role={lunatic ? role.id : undefined}
-                    aria-label={role.name}
-                    onClick={() => updateBluffs(recipient, chooseBluff(selected, role.id, needed))}
-                  >
-                    <img src={ports.roles.image(role)} alt="" />
-                    <span>{role.name}</span>
-                  </button>
-                ))
-              ) : (
-                <p className="pt-setup-note">{t("none")}</p>
-              )}
-            </div>
-          ) : null}
-          <p className="pt-setup-note">
-            {lunatic ? t("ui.chooseLunaticBluffs") : `${t("chooseBluffs")} ${t("drunkWarning")}`}
-          </p>
+          <Button
+            variant="secondary"
+            data-shuffle-bluffs={recipient}
+            disabled={!editable || candidates.length < needed}
+            onClick={() => run({ shuffleBluffs: recipient })}
+          >
+            {t("ui.shuffleBluffs")}
+          </Button>
         </div>
-      </Panel>
+        <div className="pt-secret-select-grid" role="group" aria-label={label}>
+          {[0, 1, 2].map((index) => {
+            const current = selected[index] ?? "";
+            const others = selected.filter((_, slot) => slot !== index);
+            const ids = candidates.filter((id) => id === current || !others.includes(id));
+            const slotLabel = t("partitura.secretsBluffSlot", { n: index + 1 });
+
+            return (
+              <label
+                key={index}
+                className="pt-field pt-secret-field"
+                data-bluff-slot={lunatic ? undefined : index}
+                data-lunatic-bluff-slot={lunatic ? index : undefined}
+              >
+                <span className="pt-field__label">{slotLabel}</span>
+                <select
+                  className="pt-field__control"
+                  aria-label={slotLabel}
+                  data-bluff-select={lunatic ? undefined : index}
+                  data-lunatic-bluff-select={lunatic ? index : undefined}
+                  data-index={index}
+                  value={current}
+                  disabled={!editable || index > selected.length}
+                  onChange={(event) => setAt(index, event.target.value)}
+                >
+                  <option value="">{t("partitura.secretsChooseBluff")}</option>
+                  {(["townsfolk", "outsider"] as const).map((team) => {
+                    const group = ids.filter((id) => teamOf(id) === team);
+
+                    if (!group.length) return null;
+
+                    return (
+                      <optgroup key={team} label={t(team)}>
+                        {group.map((id) => (
+                          <option key={id} value={id}>
+                            {roleOf(id).name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    );
+                  })}
+                </select>
+              </label>
+            );
+          })}
+        </div>
+        <p className="pt-setup-note" data-bluffs-hint={recipient}>
+          {lunatic
+            ? t("ui.chooseLunaticBluffs")
+            : selected.some((id) => state.setup.roles.includes(id))
+              ? t("partitura.secretsBluffsInBag")
+              : t("partitura.secretsBluffsHint")}
+        </p>
+      </div>
     );
   };
 
@@ -787,20 +810,38 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
     </div>
   );
 
-  const drunkPanel = (): ReactNode => {
-    if (!state.setup.roles.includes("drunk")) return null;
-
-    const candidates = unusedTownsfolk();
+  const drunkBlock = (): ReactNode => {
+    const hasDrunk = state.setup.roles.includes("drunk");
+    const candidates = hasDrunk ? unusedTownsfolk() : [];
+    const editable = phase === "setup" || phase === "deal" || phase === "seat";
 
     return (
-      <Panel title={t("drunkShown")} description={t("ui.drunkMaskHint")}>
-        {tokenGrid(
-          candidates.map((role) => role.id),
-          (role) => ({ "data-drunk-role": role.id }),
-          (role) => state.setup.drunkShownId === role.id,
-          (role) => run({ drunkShownId: role.id }),
-        )}
-      </Panel>
+      <div className="pt-secret-block" data-secret-block="drunk">
+        <div className="pt-secret-block-head">
+          <h3>{t("partitura.secretsDrunkMask")}</h3>
+        </div>
+        <select
+          className="pt-field__control pt-secret-select"
+          aria-label={t("partitura.secretsDrunkMask")}
+          aria-describedby="pt-drunk-mask-hint"
+          data-drunk-mask=""
+          value={hasDrunk ? (state.setup.drunkShownId ?? "") : ""}
+          disabled={!hasDrunk || !editable}
+          onChange={(event) => run({ drunkShownId: event.target.value || null })}
+        >
+          <option value="">
+            {hasDrunk ? t("ui.chooseRole") : t("partitura.secretsNotRequired")}
+          </option>
+          {candidates.map((role) => (
+            <option key={role.id} value={role.id} data-drunk-role={role.id}>
+              {role.name}
+            </option>
+          ))}
+        </select>
+        <p id="pt-drunk-mask-hint" className="pt-setup-note" data-secrets-drunk-hint="">
+          {hasDrunk ? t("partitura.secretsDrunkMaskHint") : t("partitura.secretsDrunkNotInBag")}
+        </p>
+      </div>
     );
   };
 
@@ -814,14 +855,18 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
     );
 
     return (
-      <Panel title={t("marionetteShown")} description={t("marionetteHint")}>
+      <div className="pt-secret-block" data-secret-block="marionette">
+        <div className="pt-secret-block-head">
+          <h3>{t("marionetteShown")}</h3>
+        </div>
+        <p className="pt-setup-note">{t("marionetteHint")}</p>
         {tokenGrid(
           good,
           (role) => ({ "data-marionette-role": role.id }),
           (role) => state.setup.marionetteShownId === role.id,
           (role) => run({ marionetteShownId: role.id }),
         )}
-      </Panel>
+      </div>
     );
   };
 
@@ -833,14 +878,18 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
     );
 
     return (
-      <Panel title={t("evilTwinGood")} description={t("evilTwinHint")}>
+      <div className="pt-secret-block" data-secret-block="evil-twin">
+        <div className="pt-secret-block-head">
+          <h3>{t("evilTwinGood")}</h3>
+        </div>
+        <p className="pt-setup-note">{t("evilTwinHint")}</p>
         {tokenGrid(
           good,
           (role) => ({ "data-evil-twin": role.id }),
           (role) => state.setup.evilTwinGoodId === role.id,
           (role) => run({ evilTwinGoodId: role.id }),
         )}
-      </Panel>
+      </div>
     );
   };
 
@@ -850,14 +899,18 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
     const townsfolk = state.setup.roles.filter((id) => roleTeam(id) === "townsfolk");
 
     return (
-      <Panel title={t("bountyHunterEvil")} description={t("bountyHunterHint")}>
+      <div className="pt-secret-block" data-secret-block="bounty-hunter">
+        <div className="pt-secret-block-head">
+          <h3>{t("bountyHunterEvil")}</h3>
+        </div>
+        <p className="pt-setup-note">{t("bountyHunterHint")}</p>
         {tokenGrid(
           townsfolk,
           (role) => ({ "data-bounty-hunter": role.id }),
           (role) => state.setup.bountyHunterEvilId === role.id,
           (role) => run({ bountyHunterEvilId: role.id }),
         )}
-      </Panel>
+      </div>
     );
   };
 
@@ -867,7 +920,11 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
     const demons = poolRoles().filter((role) => role.team === "demon");
 
     return (
-      <Panel title={t("lunaticShown")} description={t("lunaticHint")}>
+      <div className="pt-secret-block" data-secret-block="lunatic">
+        <div className="pt-secret-block-head">
+          <h3>{t("lunaticShown")}</h3>
+        </div>
+        <p className="pt-setup-note">{t("lunaticHint")}</p>
         <div className="pt-secrets-fields">
           <Button
             variant={state.setup.lunaticShownExplicit === false ? "primary" : "secondary"}
@@ -884,7 +941,7 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
             (role) => run({ lunaticShownId: role.id, lunaticShownExplicit: true }),
           )}
         </div>
-      </Panel>
+      </div>
     );
   };
 
@@ -897,7 +954,10 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
     if (!hasGodfather && !hasBalloonist) return null;
 
     return (
-      <Panel title={t("partitura.setupModifiers")}>
+      <div className="pt-secret-block pt-secret-block--wide" data-secret-block="modifiers">
+        <div className="pt-secret-block-head">
+          <h3>{t("partitura.setupModifiers")}</h3>
+        </div>
         <div className="pt-secrets-fields">
           {hasGodfather ? (
             <div className="pt-secrets-field" data-setup-modifier="godfather">
@@ -938,7 +998,7 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
             </div>
           ) : null}
         </div>
-      </Panel>
+      </div>
     );
   };
 
@@ -947,11 +1007,12 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
     const selected = state.setup.fabled ?? [];
 
     return (
-      <Panel
-        title={t("fabled")}
-        description={t("ui.fabledHint")}
-        actions={<span className="pt-setup-count">{selected.length}</span>}
-      >
+      <div className="pt-secret-block pt-secret-block--wide" data-secret-block="fabled">
+        <div className="pt-secret-block-head">
+          <h3>{t("fabled")}</h3>
+          <span className="pt-setup-count">{selected.length}</span>
+        </div>
+        <p className="pt-setup-note">{t("ui.fabledHint")}</p>
         <div className="pt-secrets-token-grid" data-fabled-picker="">
           {choices.map((role) => {
             const active = selected.includes(role.id);
@@ -981,7 +1042,7 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
             );
           })}
         </div>
-      </Panel>
+      </div>
     );
   };
 
@@ -1014,7 +1075,6 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
   const claimed = players.filter((player) => player.claimed).length;
   const everyoneNamed = players.length > 0 && claimed === players.length;
   const seated = phase === "seat";
-  const firstProblem = displayErrors[0];
 
   const primaryAction = (): ReactNode => {
     if (preDeal) {
@@ -1074,18 +1134,15 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
     );
   };
 
-  const footerSummary = firstProblem
-    ? problemText(firstProblem)
-    : totalCount
-      ? t("secretsProgress", { done: doneCount, total: totalCount })
-      : t("secretsReady");
-
   const specialSummary = (): ReactNode => {
     if (manual || mixed || (!bmr && !snv)) return null;
     const has = (roleId: RoleId) => state.setup.roles.includes(roleId);
 
     return (
-      <Panel title={t(bmr ? "bmrSecretsTitle" : "svSecretsTitle")}>
+      <div className="pt-secret-block pt-secret-block--wide" data-secret-block="scenario-support">
+        <div className="pt-secret-block-head">
+          <h3>{t(bmr ? "bmrSecretsTitle" : "svSecretsTitle")}</h3>
+        </div>
         <div className="pt-secrets-fields">
           <div className="pt-setup-banner pt-setup-banner--warn" data-partitura-host-warning="">
             <b>{t("bmrHostWarningTitle")}</b>
@@ -1124,32 +1181,79 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
               </div>
             )}
           </dl>
-          {supportSection(state.setup.roles)}
-          {reminders.length ? (
-            <div>
-              <span className="pt-setup-label">{t("remindersToPlace")}</span>
-              {remindersList}
-            </div>
-          ) : null}
         </div>
-      </Panel>
+      </div>
     );
   };
 
+  const scriptLabel = state.script ? state.script.name : t("scriptCustom");
+  const edition = state.script?.edition ?? "custom";
+
+  const editionLabel =
+    edition === "tb"
+      ? t("sheetScenarioTb")
+      : edition === "bmr"
+        ? t("sheetScenarioBmr")
+        : edition === "snv"
+          ? t("sheetScenarioSnv")
+          : t("scriptCustom");
+
   return (
     <div className="pt-setup pt-secrets" data-partitura-secrets="">
-      <header className="pt-setup-head">
-        <div>
+      <section
+        className="pt-panel pt-step-hero"
+        data-secrets-panel="hero"
+        aria-labelledby="pt-secrets-title"
+      >
+        <div className="pt-step-hero-copy">
           <p className="pt-kicker">{t("partitura.secretsKicker")}</p>
           <h1 id="pt-secrets-title" className="pt-setup-title">
-            {t("secretsTitle")}
+            {t("partitura.secretsTitle")}
           </h1>
-          <p className="pt-setup-lead">{t("secretsIntro")}</p>
+          <p className="pt-step-sub">
+            {scriptLabel} · {players.length || state.setup.count} {t("players")}
+          </p>
+          <p className="pt-setup-lead">{t("partitura.secretsLead")}</p>
+          <div className="pt-step-summary">
+            <span className="pt-step-tag pt-step-tag--host" data-secrets-host-tag="">
+              {t("partitura.secretsHostOnly")}
+            </span>
+            {totalCount ? (
+              <span className="pt-step-tag" data-secrets-progress-tag="">
+                {t("secretsProgress", { done: doneCount, total: totalCount })}
+              </span>
+            ) : null}
+          </div>
         </div>
-        <span className="pt-setup-count">
-          {state.script ? state.script.name : t("scriptCustom")} · {players.length} {t("players")}
-        </span>
-      </header>
+        <div className="pt-step-hero-cta">
+          {statusMarkup()}
+          <div className="pt-setup-actions">
+            {primaryAction()}
+            {dealt ? (
+              <Button variant="ghost" data-partitura-back-setup="" onClick={resetDeal}>
+                {t("partitura.backToSetup")}
+              </Button>
+            ) : null}
+            {dealt ? (
+              <Button variant="ghost" data-partitura-new-game="" onClick={startNewGame}>
+                {t("newGame")}
+              </Button>
+            ) : null}
+          </div>
+          <nav
+            className="pt-step-next"
+            aria-label={t("partitura.secretsNextTitle")}
+            data-secrets-next-nav=""
+          >
+            <a href={ports.router.path("bag")} data-secrets-back="bag">
+              {t("partitura.secretsBackBag")}
+            </a>
+            <a href={ports.router.path("seat")} data-secrets-next="seat">
+              {t("partitura.secretsNextSeat")}
+            </a>
+          </nav>
+        </div>
+      </section>
 
       {error ? (
         <p className="pt-setup-alert" role="alert" data-partitura-error="">
@@ -1157,83 +1261,52 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
         </p>
       ) : null}
 
-      {statusMarkup()}
-
-      {preDeal ? (
-        <>
-          <Panel title={t("partitura.secretsPreDeal")} description={t("partitura.secretsNotDealt")}>
-            <div className="pt-setup-actions">
-              <a className={buttonClassName("secondary")} href={ports.router.path("bag")}>
-                {t("setup")}
-              </a>
-              <a
-                className={buttonClassName("secondary")}
-                href={ports.router.path("seat")}
-                data-partitura-seats=""
-              >
-                {t("seats")}
-              </a>
-            </div>
-          </Panel>
-          {modifiersPanel()}
-          {bluffPanel("demon")}
-          {state.setup.roles.includes("lunatic") ? bluffPanel("lunatic") : null}
-          {drunkPanel()}
+      <section
+        className="pt-panel pt-secrets-panel"
+        data-secrets-panel="secrets"
+        aria-labelledby="pt-secrets-panel-title"
+      >
+        <header className="pt-panel__head">
+          <div className="pt-panel__heading">
+            <h2 id="pt-secrets-panel-title" className="pt-panel__title">
+              {t("partitura.secretsPanelTitle")}
+            </h2>
+          </div>
+          <span className="pt-step-tag pt-step-tag--host">{t("partitura.secretsHostOnly")}</span>
+        </header>
+        <div
+          className="pt-setup-banner pt-setup-banner--warn pt-secrets-host-warning"
+          data-secrets-host-warning=""
+          role="note"
+        >
+          <b>{t("partitura.secretsHostWarningTitle")}</b>
+          <span>{t("partitura.secretsHostWarning")}</span>
+        </div>
+        <div className="pt-secret-blocks">
+          {bluffBlock("demon")}
+          {bluffBlock("lunatic")}
+          {herringBlock()}
+          {drunkBlock()}
+          {firstNightBlock()}
           {marionettePanel()}
           {lunaticPanel()}
           {evilTwinPanel()}
           {bountyHunterPanel()}
+          {modifiersPanel()}
           {fabledPanel()}
-        </>
-      ) : (
-        <>
           {specialSummary()}
-          {mixed ? supportSection(state.setup.roles) : null}
-          <div className="pt-secrets-layout">
-            <nav className="pt-secrets-index" aria-label={t("secretsObligations")}>
-              {obligations.length ? (
-                <div className="pt-secrets-index-head">
-                  <span className="pt-setup-label">{t("secretsObligations")}</span>
-                  <b>{t("secretsProgress", { done: doneCount, total: totalCount })}</b>
-                </div>
-              ) : null}
-              {obligations.map(indexItem)}
-              <div className="pt-secrets-index-head pt-secrets-index-sep">
-                <span className="pt-setup-label">{t("secretsChecks")}</span>
-              </div>
-              {checks.map(indexItem)}
-            </nav>
-            <section className="pt-panel pt-secrets-pane" aria-live="polite">
-              {pane}
-            </section>
-          </div>
-        </>
-      )}
-
-      <footer className="pt-secrets-footer">
-        <div className="pt-secrets-footer-copy" role="status">
-          <span className="pt-setup-label">
-            {displayErrors.length ? t("setupErrors") : t("ready")}
-          </span>
-          <b>{footerSummary}</b>
+          {mixed || manual || bmr || snv ? supportSection(state.setup.roles) : null}
+          {remindersBlock()}
+          {rosterBlock()}
         </div>
-        <div className="pt-setup-actions">
-          {dealt ? (
-            <Button variant="ghost" data-partitura-back-setup="" onClick={resetDeal}>
-              {t("partitura.backToSetup")}
-            </Button>
-          ) : null}
-          {dealt ? (
-            <Button variant="ghost" data-partitura-new-game="" onClick={startNewGame}>
-              {t("newGame")}
-            </Button>
-          ) : null}
-          <a className={buttonClassName("secondary")} href={ports.router.path("bag")}>
-            {t("setup")}
-          </a>
-          {primaryAction()}
-        </div>
-      </footer>
+        <p className="pt-secret-script-note" data-secrets-scenario-note="">
+          {t("partitura.secretsScenarioNote", {
+            name: scriptLabel,
+            edition: editionLabel,
+            count: state.script.roles.length,
+          })}
+        </p>
+      </section>
     </div>
   );
 }

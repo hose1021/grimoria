@@ -7,26 +7,29 @@ import type { ReactNode } from "react";
 import { tableProjection } from "../../../../application/read-models/table.ts";
 import type { GameState } from "../../../../core/model/types.ts";
 import type { PrivateReveal } from "../../../../core/model/reveal.ts";
-import { phaseLabel } from "../../../navigation.ts";
 import type { ShellPorts } from "../../../ports.ts";
 import { useGame } from "../../../store/use-game.ts";
 import { useTableDrafts } from "../../../screens/table/drafts.ts";
 import { privateContext } from "../../../screens/table/handoff.ts";
-import {
-  displayName,
-  rejectionText,
-  roleNameOf,
-  type Rejection,
-} from "../../../screens/table/helpers.ts";
+import { rejectionText, type Rejection } from "../../../screens/table/helpers.ts";
 import { stepContext, applySeatTarget } from "../../../screens/table/step-context.ts";
 import { stepDraftKeyFor } from "../../../screens/table/step-draft.ts";
 import { buttonClassName } from "../../components/classes.ts";
-import { createTableController } from "./controller.ts";
-import type { TableControllerPorts, TableRunResult } from "./controller.ts";
+import { createTableController, tableControllerPorts } from "./controller.ts";
+import type { TableRunResult } from "./controller.ts";
+import { TableRevealPicker } from "./TableDayPodium.tsx";
 import { TableNightCircle } from "./TableNightCircle.tsx";
 import { TableNightPodium } from "./TableNightPodium.tsx";
 import { TableCoveredCard, TablePrivateCard } from "./TablePrivateCards.tsx";
 import type { PrivateCardKind } from "./TablePrivateCards.tsx";
+import {
+  TableLogPreview,
+  TableNightCue,
+  TableRoomHeader,
+  type TablePodiumTool,
+} from "./TableRoom.tsx";
+import { TableUtilitiesBar, TableUtilityDialogs } from "./TableUtilities.tsx";
+import type { TableMenuSection, TableUtilityOverlay } from "./table-utilities.ts";
 import {
   completeNightStepIntent,
   focusTableHandoff,
@@ -34,16 +37,6 @@ import {
   watchTableHandoff,
   type NightRunState,
 } from "./table-night.ts";
-
-function controllerPorts(ports: ShellPorts): TableControllerPorts {
-  return {
-    commands: ports.commands,
-    history: ports.history,
-    game: ports.game,
-    notes: ports.notes,
-    prefs: ports.prefs,
-  };
-}
 
 interface OpenHandoff {
   kind: PrivateCardKind;
@@ -56,7 +49,7 @@ export function PartituraTableNightScreen({ ports }: { ports: ShellPorts }) {
   const snapshot = useGame(ports.game);
   const state = snapshot.state;
   const t = ports.strings.t;
-  const controller = useMemo(() => createTableController(controllerPorts(ports)), [ports]);
+  const controller = useMemo(() => createTableController(tableControllerPorts(ports)), [ports]);
   const [guided] = useState(() => ports.prefs.read("pg.guided") === "true");
   const [restoredDraft] = useState(() => controller.restoreStepDraft());
   const [initiallyCovered] = useState(() => ports.router.tableHandoffActive());
@@ -64,6 +57,7 @@ export function PartituraTableNightScreen({ ports }: { ports: ShellPorts }) {
   const [handoff, setHandoff] = useState<OpenHandoff | null>(null);
   const [rejection, setRejection] = useState<Rejection | null>(null);
   const [runState, setRunState] = useState<NightRunState | null>(null);
+  const [menuSection, setMenuSection] = useState<TableMenuSection | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const hadOverlay = useRef(false);
   const gameIdentity = useRef(state.createdAt);
@@ -136,9 +130,10 @@ export function PartituraTableNightScreen({ ports }: { ports: ShellPorts }) {
       return;
     }
 
+    setMenuSection(null);
     setHandoff(null);
-    drafts.setOverlay(null);
-  }, [overlay, isPrivate, ports.router, coverHandoff, drafts.setOverlay]);
+    drafts.closeOverlay();
+  }, [overlay, isPrivate, ports.router, coverHandoff, drafts]);
 
   useEffect(
     () => watchTableHandoff({ document, window, router: ports.router }, coverHandoff),
@@ -189,6 +184,33 @@ export function PartituraTableNightScreen({ ports }: { ports: ShellPorts }) {
     if (isPrivate && !handoffLive) coverHandoff();
   }, [isPrivate, handoffLive, coverHandoff]);
 
+  const openOverlay = (next: TableUtilityOverlay | "revealPick") => {
+    if (!drafts.overlay) {
+      returnFocus.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
+
+    drafts.setOverlay(next);
+  };
+
+  const openUtility = (next: TableUtilityOverlay | "revealPick") => {
+    if (next === "menu") setMenuSection(null);
+    openOverlay(next);
+  };
+
+  const openTool = (tool: TablePodiumTool) => {
+    if (tool === "grimoire") {
+      openOverlay("roster");
+
+      return;
+    }
+
+    setMenuSection(
+      tool === "queue" ? "queue" : tool === "log" ? "log" : tool === "timer" ? "timer" : null,
+    );
+    openOverlay("menu");
+  };
+
   const openHandoff = (kind: PrivateCardKind, key: string | null) => {
     const nextContext = privateContext(state, kind, key);
 
@@ -229,7 +251,7 @@ export function PartituraTableNightScreen({ ports }: { ports: ShellPorts }) {
     drafts.setOverlay(null);
   };
 
-  const record = (result: TableRunResult, entryStepKey: string | null) => {
+  const record = (result: TableRunResult, entryStepKey: string | null = null) => {
     setRunState(
       result.status === "requires-storyteller-choice" ||
         (result.status === "allowed" && result.followUp)
@@ -308,29 +330,16 @@ export function PartituraTableNightScreen({ ports }: { ports: ShellPorts }) {
   return (
     <div className="pt-table-room" data-partitura-table="" data-phase={state.phase}>
       <div hidden={privacy} className="pt-table-console" data-table-console="">
-        <header className="pt-table-head">
-          <p className="pt-kicker">{t("partitura.tableKicker")}</p>
-          <h1 id="table-title" className="pt-dict-title">
-            {t("table")}
-          </h1>
-          <p className="pt-table-lead">{t("partitura.tableLead")}</p>
-          <dl className="pt-table-status">
-            <div>
-              <dt>{t("currentStep")}</dt>
-              <dd>{phaseLabel(t, state)}</dd>
-            </div>
-            <div>
-              <dt>{t("script")}</dt>
-              <dd>{scriptName}</dd>
-            </div>
-            <div>
-              <dt>{t("ui.aliveCount")}</dt>
-              <dd>
-                {projection.living} · {t("threshold")} {projection.threshold}
-              </dd>
-            </div>
-          </dl>
-        </header>
+        <TableRoomHeader state={state} ports={ports} phase="night" />
+
+        <TableUtilitiesBar
+          ports={ports}
+          controller={controller}
+          drafts={drafts}
+          duplicateSave={snapshot.duplicateSave}
+          onRejection={setRejection}
+          onOpenOverlay={openUtility}
+        />
 
         {rejection ? (
           <div className="pt-alert" role="alert" data-table-rejection="">
@@ -347,119 +356,83 @@ export function PartituraTableNightScreen({ ports }: { ports: ShellPorts }) {
           </div>
         ) : null}
 
-        <div className="pt-table-layout">
-          <section className="pt-table-circle-panel" aria-labelledby="table-circle-title">
-            <div className="pt-table-section-head">
-              <h2 id="table-circle-title" className="pt-dict-subtitle">
-                {t("partitura.tableCircle")}
-              </h2>
-              <span className="pt-help">
-                {t("table")} · {scriptName}
-              </span>
-            </div>
-            <TableNightCircle
+        {overlay === "revealPick" ? (
+          <TableRevealPicker
+            state={state}
+            ports={ports}
+            onShowReveal={showReveal}
+            onClose={closeOverlay}
+          />
+        ) : (
+          <>
+            <TableNightCue
               state={state}
               ports={ports}
-              drafts={drafts}
-              onSelectSeat={selectSeat}
+              projection={projection}
+              onOpenBluffs={() => openHandoff("bluffs", null)}
             />
-          </section>
-
-          <div className="pt-table-side">
-            <section
-              className="pt-table-cue"
-              aria-labelledby="table-cue-title"
-              data-partitura-table-cue=""
-            >
-              <div className="pt-table-section-head">
-                <h2 id="table-cue-title" className="pt-dict-subtitle">
-                  {t("partitura.tableCue")}
-                </h2>
-                <span className="pt-help" data-table-progress="">
-                  {projection.progress.done} / {projection.progress.total}
-                </span>
+            <div className="pt-table-grid" data-table-grid="">
+              <div className="pt-board-col" data-table-board-col="">
+                <section className="pt-table-circle-panel" aria-labelledby="table-circle-title">
+                  <div className="pt-table-section-head">
+                    <h2 id="table-circle-title" className="pt-dict-subtitle">
+                      {t("partitura.tableCircle")}
+                    </h2>
+                    <span className="pt-help">{scriptName}</span>
+                  </div>
+                  <TableNightCircle
+                    state={state}
+                    ports={ports}
+                    drafts={drafts}
+                    onSelectSeat={selectSeat}
+                  />
+                </section>
               </div>
-              <ol className="pt-cue-list" data-table-queue="">
-                {state.night.queue.map((entry, index) => {
-                  const status = entry.done
-                    ? "done"
-                    : entry.skipped
-                      ? "skipped"
-                      : entry.key === projection.step?.key
-                        ? "current"
-                        : entry.pending
-                          ? "pending"
-                          : "waiting";
-
-                  const label = entry.roleId
-                    ? roleNameOf(entry.roleId, ports.roles.byId)
-                    : entry.system
-                      ? t("system." + entry.system)
-                      : t("step");
-
-                  const actor = entry.actorId ? state.players[entry.actorId] : null;
-
-                  return (
-                    <li
-                      key={entry.key}
-                      className="pt-cue-item"
-                      data-table-queue-item={entry.key}
-                      data-state={status}
-                    >
-                      <span className="pt-cue-dot" aria-hidden="true" />
-                      <span className="pt-cue-copy">
-                        <b>{label}</b>
-                        <small>
-                          {actor ? displayName(actor, t) : ""}
-                          {entry.skipped ? t("ui.skipped") : entry.done ? t("ui.done") : ""}
-                        </small>
-                      </span>
-                      <span className="pt-cue-num">{String(index + 1).padStart(2, "0")}</span>
-                    </li>
-                  );
-                })}
-              </ol>
-              {state.phase === "night" ? (
-                <div className="pt-actions">
-                  <button
-                    className={buttonClassName("secondary")}
-                    type="button"
-                    data-act="open-bluffs"
-                    onClick={() => openHandoff("bluffs", null)}
-                  >
-                    {t("ui.bluffs")}
-                  </button>
-                </div>
-              ) : null}
-            </section>
-
-            <TableNightPodium
-              state={state}
-              ports={ports}
-              drafts={drafts}
-              controller={controller}
-              runState={runState}
-              context={context}
-              preview={completePreview}
-              endPreview={endPreview}
-              onResult={record}
-              onOpenInfo={(key) => openHandoff("info", key)}
-              onOpenGrimoire={(key) => openHandoff("grimoire", key)}
-              onShowReveal={showReveal}
-              onResetStep={(draftKey) => {
-                drafts.clearStep(draftKey);
-                setRunState(null);
-                setRejection(null);
-              }}
-              onChoiceApplied={() => {
-                setRunState(null);
-                setRejection(null);
-              }}
-            />
-          </div>
-        </div>
+              <div className="pt-podium-col" data-table-podium-col="">
+                <TableNightPodium
+                  state={state}
+                  ports={ports}
+                  drafts={drafts}
+                  controller={controller}
+                  runState={runState}
+                  context={context}
+                  preview={completePreview}
+                  endPreview={endPreview}
+                  onResult={record}
+                  onOpenInfo={(key) => openHandoff("info", key)}
+                  onOpenGrimoire={(key) => openHandoff("grimoire", key)}
+                  onShowReveal={showReveal}
+                  onResetStep={(draftKey) => {
+                    drafts.clearStep(draftKey);
+                    setRunState(null);
+                    setRejection(null);
+                  }}
+                  onChoiceApplied={() => {
+                    setRunState(null);
+                    setRejection(null);
+                  }}
+                  onOpenTool={openTool}
+                />
+                <TableLogPreview state={state} ports={ports} onOpenLog={() => openTool("log")} />
+              </div>
+            </div>
+          </>
+        )}
       </div>
       {privateCard}
+      <TableUtilityDialogs
+        state={state}
+        ports={ports}
+        controller={controller}
+        drafts={drafts}
+        onResult={record}
+        onRejection={setRejection}
+        onOpenOverlay={openUtility}
+        onCloseOverlay={closeOverlay}
+        onOpenReveal={() => openOverlay("revealPick")}
+        onOpenBluffs={() => openHandoff("bluffs", null)}
+        menuSection={menuSection}
+      />
     </div>
   );
 }
