@@ -3097,6 +3097,31 @@
       "name": "undo with a failed write rolls back and keeps the history"
     },
     {
+      "key": "src/application/store/debug-command.test.ts::debugState is idempotent by command id and content, and keeps normal lifecycle rules",
+      "file": "src/application/store/debug-command.test.ts",
+      "name": "debugState is idempotent by command id and content, and keeps normal lifecycle rules"
+    },
+    {
+      "key": "src/application/store/debug-command.test.ts::debugState persists through dispatch, replays from the journal and undoes or redoes",
+      "file": "src/application/store/debug-command.test.ts",
+      "name": "debugState persists through dispatch, replays from the journal and undoes or redoes"
+    },
+    {
+      "key": "src/application/store/debug-command.test.ts::debugState rejects an invalid snapshot without saving, journaling or changing state",
+      "file": "src/application/store/debug-command.test.ts",
+      "name": "debugState rejects an invalid snapshot without saving, journaling or changing state"
+    },
+    {
+      "key": "src/application/store/debug-command.test.ts::debugState rejects duplicate living roles and keeps the prior state",
+      "file": "src/application/store/debug-command.test.ts",
+      "name": "debugState rejects duplicate living roles and keeps the prior state"
+    },
+    {
+      "key": "src/application/store/debug-command.test.ts::debugState requires a snapshot object and rejects unknown payload fields",
+      "file": "src/application/store/debug-command.test.ts",
+      "name": "debugState requires a snapshot object and rejects unknown payload fields"
+    },
+    {
       "key": "src/core/commands/prepare.test.ts::adoptPrepared accepts a prepared envelope and keeps its identity",
       "file": "src/core/commands/prepare.test.ts",
       "name": "adoptPrepared accepts a prepared envelope and keeps its identity"
@@ -13257,6 +13282,31 @@
       "name": "Partitura tokens are scoped, prefixed and leave classic tokens untouched"
     },
     {
+      "key": "src/ui/partitura/debug/debug-model.test.ts::debug edits build valid candidate snapshots for every game stage",
+      "file": "src/ui/partitura/debug/debug-model.test.ts",
+      "name": "debug edits build valid candidate snapshots for every game stage"
+    },
+    {
+      "key": "src/ui/partitura/debug/debug-model.test.ts::debug gate hides by default, accepts ?debug=1 and persists explicitly",
+      "file": "src/ui/partitura/debug/debug-model.test.ts",
+      "name": "debug gate hides by default, accepts ?debug=1 and persists explicitly"
+    },
+    {
+      "key": "src/ui/partitura/debug/debug-model.test.ts::debugSnapshot is a validated domain copy without journal bookkeeping",
+      "file": "src/ui/partitura/debug/debug-model.test.ts",
+      "name": "debugSnapshot is a validated domain copy without journal bookkeeping"
+    },
+    {
+      "key": "src/ui/partitura/debug/debug-model.test.ts::player edits cover seat, role, alignment, masks, ghost vote, reminders and effects",
+      "file": "src/ui/partitura/debug/debug-model.test.ts",
+      "name": "player edits cover seat, role, alignment, masks, ghost vote, reminders and effects"
+    },
+    {
+      "key": "src/ui/partitura/debug/debug-model.test.ts::setup secrets, outcome and reset helpers keep state valid",
+      "file": "src/ui/partitura/debug/debug-model.test.ts",
+      "name": "setup secrets, outcome and reset helpers keep state valid"
+    },
+    {
       "key": "src/ui/partitura/screens/notes/notes-room.test.ts::a new game clears production notes and the room writes no partitura or intel storage",
       "file": "src/ui/partitura/screens/notes/notes-room.test.ts",
       "name": "a new game clears production notes and the room writes no partitura or intel storage"
@@ -13655,6 +13705,26 @@
       "key": "src/ui/partitura/shell/nav.test.ts::Partitura navigation has three sections and resolves production routes",
       "file": "src/ui/partitura/shell/nav.test.ts",
       "name": "Partitura navigation has three sections and resolves production routes"
+    },
+    {
+      "key": "src/ui/partitura/theme.test.ts::Partitura light and dark themes cover every colour token",
+      "file": "src/ui/partitura/theme.test.ts",
+      "name": "Partitura light and dark themes cover every colour token"
+    },
+    {
+      "key": "src/ui/partitura/theme.test.ts::Partitura primary tokens are accessible blue in both themes",
+      "file": "src/ui/partitura/theme.test.ts",
+      "name": "Partitura primary tokens are accessible blue in both themes"
+    },
+    {
+      "key": "src/ui/partitura/theme.test.ts::the head bootstrap reads the theme before paint",
+      "file": "src/ui/partitura/theme.test.ts",
+      "name": "the head bootstrap reads the theme before paint"
+    },
+    {
+      "key": "src/ui/partitura/theme.test.ts::theme preference parses, resolves and persists under its own key",
+      "file": "src/ui/partitura/theme.test.ts",
+      "name": "theme preference parses, resolves and persists under its own key"
     },
     {
       "key": "src/ui/public-route.test.ts::public handoff paths cover query, hash and trailing slash without matching hosts",
@@ -15044,6 +15114,11 @@
       "name": "pacifist-survival"
     },
     {
+      "key": "scripts/browser-check.ts::partitura-debug-menu",
+      "file": "scripts/browser-check.ts",
+      "name": "partitura-debug-menu"
+    },
+    {
       "key": "scripts/browser-check.ts::partitura-dictionary",
       "file": "scripts/browser-check.ts",
       "name": "partitura-dictionary"
@@ -15082,6 +15157,11 @@
       "key": "scripts/browser-check.ts::partitura-setup",
       "file": "scripts/browser-check.ts",
       "name": "partitura-setup"
+    },
+    {
+      "key": "scripts/browser-check.ts::partitura-theme",
+      "file": "scripts/browser-check.ts",
+      "name": "partitura-theme"
     },
     {
       "key": "scripts/browser-check.ts::phone acceptance",

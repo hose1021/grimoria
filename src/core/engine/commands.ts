@@ -77,6 +77,7 @@ import {
 import { autoSecrets, claimSeat, dealGame } from "./setup.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
 import { manualCorrection } from "./corrections.ts";
+import { debugState } from "./debug.ts";
 import {
   bmrFirstDeathReplacements,
   defersBmrGoonAttack,
@@ -733,6 +734,7 @@ const COMMANDS = {
   setReviewOpen: { apply: (state, payload) => setReviewOpen(state, payload), undoable: false },
   newGame: { apply: (state, payload, ports) => newGame(state, payload, ports), resetHistory: true },
   importGame: { apply: (state, payload) => importGame(state, payload), resetHistory: true },
+  debugState: { apply: (state, payload) => debugState(state, payload) },
 } satisfies { [K in keyof CommandPayloads]: CommandSpec<K> };
 
 type CommandName = keyof typeof COMMANDS;

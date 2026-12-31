@@ -182,6 +182,8 @@ export {
 
 export { replay } from "./replay.ts";
 
+export { debugState } from "./debug.ts";
+
 export type { ReplayResult } from "./replay.ts";
 
 export { bansheeAwake } from "./carousel.ts";

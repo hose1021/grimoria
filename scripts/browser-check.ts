@@ -24,6 +24,7 @@ import { setUiLang, t } from "../src/ui/i18n/strings.ts";
 import { createGame as createModelGame } from "../src/core/model/state.ts";
 import { isNumber, isString } from "../src/core/model/external.ts";
 import type { CommandInput } from "../src/core/commands/contracts.ts";
+import type { GameState } from "../src/core/model/types.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const BASE = "/pocket/";
@@ -5717,6 +5718,562 @@ async function partituraSeat() {
   assert.equal(await page.locator(".seat-ring").count(), 1, "classic seat ring renders");
 }
 
+async function partituraDebugMenu() {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.evaluate(() => {
+    localStorage.setItem("pg.ui.partitura", "1");
+    localStorage.removeItem("pg.debug.menu");
+    localStorage.removeItem("pg.partitura.theme");
+  });
+  await page.goto(url);
+  await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+  await page.waitForSelector('[data-act="home-start"]');
+
+  assert.equal(
+    await page.locator("[data-partitura-debug-open]").count(),
+    0,
+    "the debug menu is hidden by default",
+  );
+
+  await page.keyboard.press("Control+Shift+D");
+  await page.waitForSelector("[data-partitura-debug-open]");
+  assert.equal(await page.evaluate(() => localStorage.getItem("pg.debug.menu")), "1");
+  await page.keyboard.press("Control+Shift+D");
+  await page.waitForSelector("[data-partitura-debug-open]", { state: "detached" });
+  assert.equal(await page.evaluate(() => localStorage.getItem("pg.debug.menu")), null);
+
+  await page.goto(url + "?debug=1");
+  await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+  await page.waitForSelector("[data-partitura-debug-open]");
+  assert.equal(await page.evaluate(() => localStorage.getItem("pg.debug.menu")), "1");
+
+  await page.locator("[data-partitura-debug-open]").click();
+  await page.waitForSelector("[data-partitura-debug-dialog]");
+
+  for (const lang of ["en", "az", "ru"] as const) {
+    await page.locator(".pt-lang").selectOption(lang);
+    await page.waitForFunction((code) => document.documentElement.lang === code, lang);
+    setUiLang(lang);
+    const dialogText = await page.locator("[data-partitura-debug-dialog]").innerText();
+    const themeText = await page.locator("[data-partitura-theme-select]").innerText();
+
+    assert.ok(
+      dialogText.includes(t("partitura.debugTitle")),
+      `${lang}: the debug dialog title is localized`,
+    );
+    assert.ok(
+      themeText.includes(t("partitura.themeDark")),
+      `${lang}: the theme options are localized`,
+    );
+    assert.doesNotMatch(dialogText, /\b(partitura|debug)\.[A-Za-z]/, `${lang}: no raw debug keys`);
+    assert.doesNotMatch(themeText, /\b(partitura|theme)\.[A-Za-z]/, `${lang}: no raw theme keys`);
+  }
+
+  const read = () =>
+    page.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+      const s = store.state;
+
+      return {
+        phase: s.phase,
+        scriptId: s.scriptId,
+        nightNumber: s.night.number,
+        currentIndex: s.night.currentIndex,
+        queue: s.night.queue.map((step) => ({
+          key: step.key,
+          done: Boolean(step.done),
+          skipped: Boolean(step.skipped),
+        })),
+        dayNumber: s.day.number,
+        dayOpen: s.day.open,
+        dayEnded: s.day.ended,
+        nominations: s.day.nominations.map((nomination) => ({
+          id: nomination.id,
+          nominatorId: nomination.nominatorId,
+          nomineeId: nomination.nomineeId,
+          count: nomination.count,
+          threshold: nomination.threshold,
+        })),
+        voteCounts: s.day.voteCounts ?? {},
+        execution: s.day.execution?.playerId ?? null,
+        order: s.order.slice(),
+        players: Object.fromEntries(
+          Object.entries(s.players).map(([id, player]) => [
+            id,
+            {
+              name: player.name,
+              seat: player.seat,
+              roleId: player.roleId,
+              alive: player.alive,
+              claimed: player.claimed,
+              team: player.team,
+              shownRoleId: player.shownRoleId,
+              registeredDead: Boolean(player.registeredDead),
+              voteToken: player.voteToken,
+              reminders: player.reminders.slice(),
+            },
+          ]),
+        ),
+        bluffs: s.setup.bluffs.slice(),
+        herringId: s.setup.herringId,
+        drunkShownId: s.setup.drunkShownId,
+        fabled: (s.setup.fabled ?? []).slice(),
+        info: s.setup.info,
+        effects: s.effects.map((effect) => ({
+          kind: effect.kind,
+          targetId: effect.targetId,
+          active: effect.active,
+        })),
+        winner: s.winner ? { team: s.winner.team, reason: s.winner.reason } : null,
+        reviewOpen: s.reviewOpen,
+        notes: s.notes,
+        journal: s.journal.entries.length,
+      };
+    });
+
+  // Scenario and phase controls dispatch debugState through the store.
+  assert.equal((await read()).scriptId, "tb");
+  await page.locator("[data-debug-script]").selectOption("bmr");
+  await page.locator("[data-debug-script-apply]").click();
+  await settled();
+  assert.equal((await read()).scriptId, "bmr", "scenario control writes the production store");
+  await page.locator("[data-debug-script]").selectOption("tb");
+  await page.locator("[data-debug-script-apply]").click();
+  await settled();
+  assert.equal((await read()).scriptId, "tb");
+
+  await page.locator("[data-debug-phase]").selectOption("day");
+  await page.locator("[data-debug-phase-apply]").click();
+  await settled();
+  assert.equal((await read()).phase, "day", "phase control reaches the production store");
+
+  await page.locator("[data-debug-undo]").click();
+  await settled();
+  assert.equal((await read()).phase, "setup", "undo restores the pre-debug phase");
+  await page.locator("[data-debug-redo]").click();
+  await settled();
+  assert.equal((await read()).phase, "day", "redo reapplies the debug command");
+  await page.locator("[data-debug-undo]").click();
+  await settled();
+  assert.equal((await read()).phase, "setup");
+
+  await page.locator("[data-debug-close]").click();
+  await page.waitForSelector("[data-partitura-debug-dialog]", { state: "detached" });
+
+  await seed(7, "night");
+  await page.locator("[data-partitura-debug-open]").click();
+  await page.waitForSelector("[data-partitura-debug-dialog]");
+
+  const nightState = await read();
+
+  assert.ok(nightState.queue.length > 0, "the seeded night has a queue");
+  await page.locator('[data-debug-step-jump="1"]').click();
+  await settled();
+  assert.equal((await read()).currentIndex, 1, "jump sets the current night step");
+  await page.locator('[data-debug-step-resolve="1"]').click();
+  await settled();
+  {
+    const step = (await read()).queue[1];
+
+    assert.equal(step?.done, true);
+    assert.equal(step?.skipped, false);
+  }
+
+  await page.locator('[data-debug-step-skip="1"]').click();
+  await settled();
+  {
+    const step = (await read()).queue[1];
+
+    assert.equal(step?.done, true);
+    assert.equal(step?.skipped, true, "skip marks the step skipped");
+  }
+
+  await page.locator("[data-debug-night-number]").fill("2");
+  await page.locator("[data-debug-night-number-apply]").click();
+  await settled();
+  assert.equal((await read()).nightNumber, 2, "night number control writes state");
+
+  await page.locator("[data-debug-phase]").selectOption("day");
+  await page.locator("[data-debug-phase-apply]").click();
+  await settled();
+  assert.equal((await read()).phase, "day");
+
+  await page.locator("[data-debug-day-number]").fill("3");
+  await page.locator("[data-debug-day-number-apply]").click();
+  await settled();
+  assert.equal((await read()).dayNumber, 3);
+
+  await page.locator("[data-debug-day-open]").check();
+  await page.locator("[data-debug-day-stage-apply]").click();
+  await settled();
+  {
+    const day = await read();
+
+    assert.equal(day.dayOpen, true);
+    assert.equal(day.dayEnded, false);
+  }
+
+  await page.locator("[data-debug-nom-add]").click();
+  await settled();
+  {
+    const nominations = (await read()).nominations;
+
+    assert.equal(nominations.length, 1, "nomination control adds a record");
+    assert.ok(nominations[0]);
+    await page.locator("[data-debug-nom-count]").fill("2");
+    await page.locator("[data-debug-nom-threshold]").fill("3");
+    await page.locator("[data-debug-nom-edit-apply]").click();
+    await settled();
+    const edited = (await read()).nominations[0];
+
+    assert.equal(edited?.count, 2);
+    assert.equal(edited?.threshold, 3);
+  }
+
+  await page.locator("[data-debug-vote-player]").selectOption("2");
+  await page.locator("[data-debug-vote-count]").fill("3");
+  await page.locator("[data-debug-vote-apply]").click();
+  await settled();
+  assert.equal((await read()).voteCounts["2"], 3, "vote count control writes the day ledger");
+
+  await page.locator("[data-debug-execute-player]").selectOption("3");
+  await page.locator("[data-debug-execute]").click();
+  await settled();
+  {
+    const executed = await read();
+
+    assert.equal(executed.execution, "3", "execution control uses the production command");
+    assert.equal(executed.players["3"]?.alive, false);
+  }
+
+  // Player editor: name, seat, role, alignment, masks, ghost vote, reminders and effects.
+  await page.locator("[data-debug-player-select]").selectOption("2");
+  await page.locator("[data-debug-player-name]").fill("Debug Player");
+  await page.locator("[data-debug-player-seat]").fill("4");
+  await page.locator("[data-debug-player-role]").selectOption("monk");
+  await page.locator("[data-debug-player-shown]").selectOption("saint");
+  await page.locator("[data-debug-player-team]").selectOption("evil");
+  await page.locator("[data-debug-player-reminders]").fill("debug mark, watched");
+  await page.locator("[data-debug-player-alive]").click();
+  await page.locator("[data-debug-player-claimed]").check();
+  await page.locator("[data-debug-player-registered-dead]").check();
+  await page.locator("[data-debug-player-vote-token]").click();
+  await page.locator('[data-debug-player-effect="poison"]').check();
+  await page.locator('[data-debug-player-effect="drunk"]').check();
+  await page.locator('[data-debug-player-effect="protected"]').check();
+  await page.locator("[data-debug-player-apply]").click();
+  await settled();
+  {
+    const playerState = await read();
+    const player = playerState.players["2"];
+
+    assert.equal(player?.name, "Debug Player");
+    assert.equal(player?.seat, 4);
+    assert.equal(playerState.order[3], "2");
+    assert.equal(player?.roleId, "monk");
+    assert.equal(player?.shownRoleId, "saint");
+    assert.equal(player?.team, "evil");
+    assert.equal(player?.alive, false);
+    assert.equal(player?.claimed, true);
+    assert.equal(player?.registeredDead, true);
+    assert.equal(player?.voteToken, false);
+    assert.deepEqual(player?.reminders, ["debug mark", "watched"]);
+
+    for (const kind of ["poison", "drunk", "protected"]) {
+      assert.ok(
+        playerState.effects.some(
+          (effect) => effect.targetId === "2" && effect.kind === kind && effect.active !== false,
+        ),
+        `${kind} effect is present in state`,
+      );
+    }
+  }
+
+  // Setup secrets: bluffs, red herring, drunk mask, first-night info and Fabled.
+  await page.locator('[data-debug-bluff="washerwoman"]').click();
+  await page.locator('[data-debug-bluff="soldier"]').check();
+  await page.locator("[data-debug-bluffs-apply]").click();
+  await settled();
+  {
+    const bluffs = (await read()).bluffs;
+
+    assert.ok(bluffs.includes("soldier"));
+    assert.equal(bluffs.includes("washerwoman"), false);
+  }
+
+  await page.locator("[data-debug-herring]").selectOption("1");
+  await page.locator("[data-debug-herring-apply]").click();
+  await settled();
+  assert.equal((await read()).herringId, "1");
+
+  await page.locator("[data-debug-drunk-mask]").selectOption("chef");
+  await page.locator("[data-debug-drunk-mask-apply]").click();
+  await settled();
+  assert.equal((await read()).drunkShownId, "chef");
+
+  await page.locator('[data-debug-fabled="sentinel"]').check();
+  await page.locator("[data-debug-fabled-apply]").click();
+  await settled();
+  assert.ok((await read()).fabled.includes("sentinel"));
+
+  await page.locator('[data-debug-info-role="washerwoman"]').selectOption("chef");
+  await page.locator('[data-debug-info-pair0="washerwoman"]').selectOption("1");
+  await page.locator('[data-debug-info-pair1="washerwoman"]').selectOption("2");
+  await page.locator('[data-debug-info-apply="washerwoman"]').click();
+  await settled();
+  assert.deepEqual((await read()).info.washerwoman, { roleId: "chef", pair: ["1", "2"] });
+
+  // Winner and review controls.
+  await page.locator("[data-debug-winner-team]").selectOption("evil");
+  await page.locator("[data-debug-winner-reason]").fill("Debug win");
+  await page.locator("[data-debug-winner-apply]").click();
+  await settled();
+  {
+    const outcome = await read();
+
+    assert.equal(outcome.phase, "over");
+    assert.deepEqual(outcome.winner, { team: "evil", reason: "Debug win" });
+  }
+
+  await page.locator("[data-debug-review]").check();
+  await settled();
+  assert.equal((await read()).reviewOpen, true);
+  await page.locator("[data-debug-winner-team]").selectOption("");
+  await page.locator("[data-debug-winner-apply]").click();
+  await settled();
+  assert.equal((await read()).winner, null);
+
+  // Local timer is a control only; it never changes the game snapshot.
+  await page.locator("[data-debug-timer-seconds]").fill("5");
+  await page.locator("[data-debug-timer-start]").click();
+  await page.waitForFunction(
+    () => (document.querySelector("[data-debug-timer]")?.textContent ?? "").trim() !== "—",
+  );
+  await page.locator("[data-debug-timer-pause]").click();
+  await page.locator("[data-debug-timer-reset]").click();
+  assert.equal(
+    (await page.locator("[data-debug-timer]").innerText()).trim(),
+    "—",
+    "timer reset clears the display",
+  );
+
+  // Validated JSON snapshot edit and invalid snapshot rejection.
+  const snapshot = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    // SAFETY: JSON round-trip of the store's own GameState fixture; only existing fields are edited.
+    const next = JSON.parse(JSON.stringify(store.state)) as GameState;
+
+    Reflect.deleteProperty(next, "journal");
+    next.applied = {};
+    next.players["1"].name = "Snapshot Name";
+
+    return JSON.stringify(next, null, 2);
+  });
+
+  await page.locator("[data-debug-snapshot-text]").fill(snapshot);
+  await page.locator("[data-debug-snapshot-apply]").click();
+  await settled();
+  assert.equal((await read()).players["1"]?.name, "Snapshot Name");
+
+  await page.locator("[data-debug-snapshot-text]").fill("{");
+  await page.locator("[data-debug-snapshot-apply]").click();
+  await page.waitForSelector("[data-debug-error]");
+  assert.equal((await read()).players["1"]?.name, "Snapshot Name", "invalid JSON changes nothing");
+  await page.locator("[data-debug-snapshot-refresh]").click();
+
+  // Export, reset and import round-trip through the production commands.
+  await page.locator("[data-debug-reset-count]").fill("5");
+  await page.locator("[data-debug-reset]").click();
+  await settled();
+  assert.equal((await read()).order.length, 5, "reset starts a new game");
+  assert.equal((await read()).phase, "setup");
+
+  const importSnapshot = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    // SAFETY: JSON round-trip of the store's own GameState fixture; only existing fields are edited.
+    const next = JSON.parse(JSON.stringify(store.state)) as GameState;
+
+    Reflect.deleteProperty(next, "journal");
+    next.applied = {};
+    next.players["1"].name = "Imported Name";
+
+    return JSON.stringify(next, null, 2);
+  });
+
+  await page.locator("[data-debug-snapshot-text]").fill(importSnapshot);
+  await page.locator("[data-debug-snapshot-apply]").click();
+  await settled();
+  assert.equal((await read()).players["1"]?.name, "Imported Name");
+
+  await page.locator("[data-debug-export]").click();
+  await settled();
+  const exported = await page.locator("[data-debug-export-text]").inputValue();
+
+  assert.match(exported, /"format": "pocket-grimoire"/);
+  assert.ok(exported.includes("Imported Name"), "the export includes the edited snapshot");
+
+  await page.locator("[data-debug-reset]").click();
+  await settled();
+  assert.equal((await read()).players["1"]?.name, "", "reset clears the edited state");
+
+  await page.locator("[data-debug-import-text]").fill(exported);
+  await page.locator("[data-debug-import]").click();
+  await settled();
+  assert.equal((await read()).players["1"]?.name, "Imported Name", "import restores the export");
+  assert.equal((await read()).order.length, 5);
+
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await settled();
+    await overflow();
+    assert.equal(
+      await page
+        .locator("[data-partitura-debug-dialog]")
+        .evaluate((node) => node.scrollWidth > node.clientWidth + 1),
+      false,
+      `${width}px: the debug dialog has no horizontal overflow`,
+    );
+  }
+
+  await page.screenshot({ path: join(screenshots, "partitura-debug-390.png") });
+
+  await page.locator("[data-debug-close]").click();
+  await page.waitForSelector("[data-partitura-debug-dialog]", { state: "detached" });
+  await seed(7, "deal");
+  await route("/player");
+  await page.waitForSelector("[data-ui='partitura'][data-partitura-handoff]");
+  assert.equal(await page.locator("[data-partitura-debug]").count(), 0, "no debug DOM on /player");
+  assert.equal(await page.locator("[data-partitura-debug-open]").count(), 0);
+  assert.equal(await page.locator("[data-partitura-shell]").count(), 0);
+  assert.equal(
+    (await page.locator("body").innerText()).includes("Отладка ведущего"),
+    false,
+    "the debug copy never reaches the public handoff",
+  );
+  assert.equal(await page.evaluate(() => localStorage.getItem("pg.debug.menu")), "1");
+
+  await route("/notes");
+  await page.waitForSelector('[data-ui="partitura"][data-partitura-shell] [data-partitura-notes]');
+  await page.waitForSelector("[data-partitura-debug-open]");
+  assert.equal(
+    await page.locator("[data-partitura-debug-open]").count(),
+    1,
+    "the host debug trigger returns on host routes",
+  );
+
+  await page.locator("[data-partitura-debug-open]").click();
+  await page.locator("[data-debug-disable]").click();
+  await page.waitForSelector("[data-partitura-debug-dialog]", { state: "detached" });
+  await page.waitForSelector("[data-partitura-debug-open]", { state: "detached" });
+  assert.equal(await page.evaluate(() => localStorage.getItem("pg.debug.menu")), null);
+}
+
+async function partituraTheme() {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.evaluate(() => {
+    localStorage.setItem("pg.ui.partitura", "1");
+    localStorage.removeItem("pg.partitura.theme");
+    localStorage.removeItem("pg.debug.menu");
+  });
+  await page.goto(url);
+  await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+  await page.waitForSelector("[data-partitura-theme-select]");
+
+  const readTheme = () =>
+    page.evaluate(() => {
+      const root = document.querySelector('[data-ui="partitura"]');
+      const primary = document.querySelector('[data-act="home-start"]');
+      const style = root ? getComputedStyle(root) : null;
+      const primaryStyle = primary ? getComputedStyle(primary) : null;
+
+      return {
+        attribute: document.documentElement.dataset.ptTheme ?? "",
+        stored: localStorage.getItem("pg.partitura.theme"),
+        game: localStorage.getItem("pg.game.v4"),
+        select:
+          document.querySelector<HTMLSelectElement>("[data-partitura-theme-select]")?.value ?? "",
+        scheme: style?.colorScheme ?? "",
+        background: style?.backgroundColor ?? "",
+        accent: style?.getPropertyValue("--pt-accent").trim() ?? "",
+        primaryBackground: primaryStyle?.backgroundColor ?? "",
+        primaryColor: primaryStyle?.color ?? "",
+      };
+    });
+
+  const initial = await readTheme();
+
+  assert.equal(initial.attribute, "light", "system light is the default");
+  assert.equal(initial.select, "system");
+  assert.equal(initial.accent, "#1f5fc4", "the Partitura primary token is blue");
+  assert.equal(initial.primaryBackground, "rgb(31, 95, 196)", "primary buttons use the blue token");
+  assert.equal(initial.primaryColor, "rgb(255, 255, 255)");
+  assert.equal(initial.scheme, "light");
+
+  await page.locator("[data-partitura-theme-select]").selectOption("dark");
+  await page.waitForFunction(() => document.documentElement.dataset.ptTheme === "dark");
+  await page.waitForTimeout(250);
+  const dark = await readTheme();
+
+  assert.equal(dark.stored, "dark", "theme preference is stored separately from the game");
+  assert.equal(dark.game, initial.game, "changing the theme never writes the game save");
+  assert.equal(dark.scheme, "dark");
+  assert.equal(dark.background, "rgb(16, 22, 19)");
+  assert.equal(dark.accent, "#4d8df7");
+  assert.equal(dark.primaryBackground, "rgb(77, 141, 247)");
+  assert.equal(dark.primaryColor, "rgb(6, 20, 46)");
+
+  await page.reload();
+  await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+  await page.waitForSelector("[data-partitura-theme-select]");
+  await page.waitForSelector('[data-act="home-start"]');
+  await settled();
+  const persisted = await readTheme();
+
+  assert.equal(persisted.attribute, "dark", "the no-flash bootstrap restores dark before paint");
+  assert.equal(persisted.select, "dark");
+  assert.equal(persisted.background, "rgb(16, 22, 19)");
+  assert.equal(persisted.primaryBackground, "rgb(77, 141, 247)");
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.locator("[data-partitura-theme-select]").selectOption("system");
+  await page.waitForFunction(() => document.documentElement.dataset.ptTheme === "dark");
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.waitForFunction(() => document.documentElement.dataset.ptTheme === "light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.locator("[data-partitura-theme-select]").selectOption("light");
+  await page.waitForFunction(() => document.documentElement.dataset.ptTheme === "light");
+  assert.equal((await readTheme()).background, "rgb(234, 236, 229)");
+
+  await page.locator("[data-partitura-theme-select]").selectOption("dark");
+  await page.waitForFunction(() => document.documentElement.dataset.ptTheme === "dark");
+
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await settled();
+    await overflow();
+  }
+
+  await page.screenshot({ path: join(screenshots, "partitura-theme-dark-390.png") });
+
+  await page.evaluate(() => localStorage.setItem("pg.debug.menu", "1"));
+  await seed(7, "deal");
+  await route("/player");
+  await page.waitForSelector('[data-ui="partitura"][data-partitura-handoff]');
+
+  const handoff = await page.evaluate(() => ({
+    background: getComputedStyle(document.querySelector(".pt-public")!).backgroundColor,
+    debug: document.querySelectorAll("[data-partitura-debug]").length,
+    themeSelect: document.querySelectorAll("[data-partitura-theme-select]").length,
+    shell: document.querySelectorAll("[data-partitura-shell]").length,
+  }));
+
+  assert.equal(handoff.background, "rgb(16, 22, 19)", "the handoff uses the dark token set");
+  assert.equal(handoff.debug, 0, "the debug menu never renders on the public handoff");
+  assert.equal(handoff.themeSelect, 0, "the public handoff has no host theme control");
+  assert.equal(handoff.shell, 0);
+}
+
 export const browserCases: BrowserCase[] = [
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
@@ -5740,6 +6297,8 @@ export const browserCases: BrowserCase[] = [
   { name: "partitura-notes-room", run: partituraNotesRoom, focused: true },
   { name: "partitura-player-handoff", run: partituraPublicHandoff, focused: true },
   { name: "partitura-public-privacy", run: partituraPublicPrivacy, focused: true },
+  { name: "partitura-debug-menu", run: partituraDebugMenu, focused: true },
+  { name: "partitura-theme", run: partituraTheme, focused: true },
   { name: "sheet-tips-target", run: sheetTipsTarget, focused: true },
   { name: "reference-reading", run: referenceReading, focused: true },
   { name: "private-draft-hygiene", run: privateDraftAndRouteHygiene, focused: true },

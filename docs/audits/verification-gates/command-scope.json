@@ -40,7 +40,8 @@
     "fishermanAdvice",
     "alsaahirGuess",
     "addTraveller",
-    "exileTraveller"
+    "exileTraveller",
+    "debugState"
   ],
   "product": [
     "openNominations",
