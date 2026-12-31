@@ -18,7 +18,7 @@ export type NavTabId =
   | "reference"
   | "help";
 
-export type NavScreen = "home" | NavTabId | "changelog" | "demo" | "prototypes";
+export type NavScreen = "home" | NavTabId | "notes" | "changelog" | "demo" | "prototypes";
 
 export interface NavSection {
   id: NavSectionId;
@@ -102,6 +102,7 @@ export function screenFromPath(path: string): string {
   const exact = [
     "table",
     "intel",
+    "notes",
     "player",
     "bag",
     "seat",

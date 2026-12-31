@@ -296,7 +296,7 @@ storage/threat-model ADR precedes privacy-sensitive slices.
   token changes.
 - Tests: `src/ui/screens/reference/presentation.test.ts` (4),
   `src/ui/screens/help-content.test.ts` (3) and the updated
-  `src/ui/ui-variant.test.ts` allowlist PASS (11 targeted node tests).
+  `src/ui/ui-variant.test.ts` allowlist PASS (10 targeted node tests).
 - Focused browser case `partitura-dictionary` PASS: flag-on deep link
   `/reference`, search/filter/empty-reset/detail/back state, AL VS AL summary,
   `/sheet` scenario/composition/night-order/tips/Travellers, `/help` with 92
@@ -307,3 +307,40 @@ storage/threat-model ADR precedes privacy-sensitive slices.
 - Gates: `npm run completion` PASS (2840 node tests / 136 browser cases
   manifest); `npm run typecheck` PASS; targeted `oxlint` on changed files PASS;
   `node scripts/check-types-policy.ts` PASS; `npm run build` PASS.
+
+### PR-8 (#1063): Notes room (/notes) and Intel preservation
+
+- `src/ui/partitura/screens/notes/NotesScreen.tsx` maps the Суфлёр room to
+  production `state.notes` + `ports.notes` (`NotesDraft`): debounced
+  `setNotes`, flush on blur/unmount (page visibility and pagehide reuse the
+  production `watchNotesLifecycle` wiring), backup export through
+  `ports.game.exportGame(ports.notes.read())` with the production `copyBackup`
+  helper, and no `partitura.notes.v1` or other notes storage.
+- `/intel` stays the separate private player notebook (`pg.intel.tb.v1`); the
+  notes room neither imports nor writes it.
+- Routing: `src/ui/ui-variant.ts` allowlists `["/", "/notes"]`;
+  `src/ui/navigation.ts` maps `/notes` in `screenFromPath`; `src/ui/shell.tsx`
+  resolves `/notes` and keeps the classic table (which hosts the notes field)
+  as the flag-off fallback; `src/ui/partitura/App.tsx` renders the room and
+  `shell/nav.ts` maps `/notes` to the stage section;
+  `src/entry/page-restore.ts` preserves `/notes`, so reload and persisted
+  bfcache `pageshow` never hand off to `/player`.
+- RU/EN/AZ catalogs add `partitura.notesTitle` (`Суфлёр` / `Prompt book` /
+  `Suflör`), `notesKicker`, `notesLead`, `notesField`, `notesHint`.
+- Tests: `src/ui/partitura/screens/notes/notes-room.test.ts` covers pending
+  flush through `setNotes`, failed-save retry, pending text in the backup
+  export, `newGame` reset clearing `state.notes` and superseding a pending
+  draft, and storage isolation (`pg.game.v4` only, no `partitura.*`);
+  `ui-variant.test.ts`, `navigation.test.ts`, `nav.test.ts` and
+  `page-restore.test.ts` cover the new route/preserve lists.
+- Browser case `partitura-notes-room` PASS: deep link, one main/h1/live,
+  debounced journal commit, export with pending note, pagehide flush, reload
+  and persisted `pageshow` staying on `/notes`, `/intel` isolation, `newGame`
+  reset, RU/EN/AZ labels, 320/390/768/1280 overflow and flag-off classic
+  `/notes` fallback. `partitura-home` retest PASS; the registry now keeps
+  `load and identity` first as the browser-registry test requires.
+- Gates: `npm run typecheck` PASS; targeted tests PASS (43);
+  `node scripts/check-types-policy.ts` PASS; `npm run completion` PASS (2835
+  node tests / 136 browser cases manifest, 207 rules, 92 matrix roles, 88
+  cited test files, 752 cited tests); `npm run build` PASS; focused browser
+  cases `partitura-notes-room` and `partitura-home` PASS.

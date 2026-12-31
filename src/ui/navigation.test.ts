@@ -86,6 +86,8 @@ test("seat and secrets belong only to setup and service routes belong to no sect
 
 test("paths map to screens, tabs and active sections", () => {
   assert.equal(screenFromPath("/"), "home");
+  assert.equal(screenFromPath("/notes"), "notes");
+  assert.equal(screenFromPath("/notes?from=home"), "notes");
   assert.equal(screenFromPath("/sheet/ru/tb"), "sheet");
   assert.equal(screenFromPath("/reference/imp"), "reference");
   assert.equal(screenFromPath("/help"), "help");
