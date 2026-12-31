@@ -2109,10 +2109,56 @@ export default {
     "Storyteller notes live with the game save, travel with the backup, and clear on reset. They never appear on a player card.",
   "partitura.helpBullet8":
     "Undo and redo. ↶ and ↷ undo and redo game actions and playbill edits. Reloading keeps the game and the current screen.",
-  "partitura.secretsKicker": "Setup",
+  "partitura.secretsKicker": "Playbill · Storyteller secrets",
+  "partitura.secretsTitle": "Storyteller secrets",
+  "partitura.secretsPanelTitle": "Setup secrets",
+  "partitura.secretsLead":
+    "Do not show this screen to players. Bluffs, the red herring, the Drunk mask and first-night information are your decisions.",
+  "partitura.secretsHostOnly": "Storyteller only",
+  "partitura.secretsHostWarningTitle": "Storyteller only",
+  "partitura.secretsHostWarning":
+    "Do not show this panel to players. Bluffs, the red herring, the Drunk mask and first-night information are your choices; the app never fills them in.",
+  "partitura.secretsBackBag": "← Back to playbill",
+  "partitura.secretsNextSeat": "Seats and deal →",
+  "partitura.secretsNextTitle": "Setup steps",
+  "partitura.secretsScenarioNote": "Script: {name} ({edition}), roles: {count}.",
   "partitura.secretsPreDeal": "Before the deal",
   "partitura.secretsNotDealt":
-    "Deal the roles on the Seats screen; the setup secrets open after the deal.",
+    "Deal the roles on the Seats step; first-night information opens after the deal.",
+  "partitura.secretsAfterDeal": "Opens after the roles are dealt on the Seats step.",
+  "partitura.secretsNoFortuneTeller":
+    "This script has no Fortune Teller, so no red herring is needed.",
+  "partitura.secretsDrunkMask": "Drunk mask",
+  "partitura.secretsDrunkMaskHint":
+    "The Drunk believes they are this role. The mask must not be a role in the bag.",
+  "partitura.secretsDrunkNotInBag": "The Drunk is not in the bag, so no mask is needed.",
+  "partitura.secretsNotRequired": "— not required —",
+  "partitura.secretsBluffsHint": "Three roles the Demon may claim. They must not be in the bag.",
+  "partitura.secretsBluffsInBag":
+    "A bluff is in the bag. Choose another role or the deal stays blocked.",
+  "partitura.secretsBluffSlot": "Bluff {n}",
+  "partitura.secretsChooseBluff": "Choose a role…",
+  "partitura.secretsFirstNightTitle": "First-night information",
+  "partitura.secretsFirstNightNone": "No roles in the bag need first-night information.",
+  "partitura.seatKicker": "Playbill · seats and deal",
+  "partitura.seatStepsTitle": "Setup steps",
+  "partitura.seatBackBag": "← Back to playbill",
+  "partitura.seatNextSecrets": "Secrets →",
+  "partitura.seatPhaseSetup": "Setup",
+  "partitura.seatPhaseDeal": "Deal · names",
+  "partitura.seatPhaseSeat": "Deal · seats",
+  "partitura.seatRing": "Seat circle",
+  "partitura.seatRingHint":
+    "Choose a seat on the circle or in the list, then a second seat to swap them. Arrow keys on the circle move a seat to its neighbour.",
+  "partitura.seatMoveUp": "Up",
+  "partitura.seatMoveDown": "Down",
+  "partitura.seatMoveUpSeat": "Move seat {seat} up",
+  "partitura.seatMoveDownSeat": "Move seat {seat} down",
+  "partitura.seatSelected": "Seat {seat} selected. Choose a second seat to swap.",
+  "partitura.seatSwapped": "Seats {from} and {to} swapped.",
+  "partitura.seatMoved": "Seat {seat} moved.",
+  "partitura.seatDealHint":
+    "Check the seat order and deal the roles. Names are entered on the player screen next.",
   "partitura.seatTitle": "Seats and deal",
   "partitura.seatLead":
     "Set the circle, deal the roles, collect names on the player screen and start the first night.",

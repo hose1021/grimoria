@@ -13437,6 +13437,36 @@
       "name": "the recommended list reads production presets and custom suggestions"
     },
     {
+      "key": "src/ui/partitura/screens/setup/step-pages.test.ts::order swaps and neighbour moves change only valid positions",
+      "file": "src/ui/partitura/screens/setup/step-pages.test.ts",
+      "name": "order swaps and neighbour moves change only valid positions"
+    },
+    {
+      "key": "src/ui/partitura/screens/setup/step-pages.test.ts::ringPositions places every seat on a circle clockwise from the top",
+      "file": "src/ui/partitura/screens/setup/step-pages.test.ts",
+      "name": "ringPositions places every seat on a circle clockwise from the top"
+    },
+    {
+      "key": "src/ui/partitura/screens/setup/step-pages.test.ts::seatHighlights marks selected, moving, active and changed seats",
+      "file": "src/ui/partitura/screens/setup/step-pages.test.ts",
+      "name": "seatHighlights marks selected, moving, active and changed seats"
+    },
+    {
+      "key": "src/ui/partitura/screens/setup/step-pages.test.ts::the dealt secrets step shows empty first-night obligations and red herring controls",
+      "file": "src/ui/partitura/screens/setup/step-pages.test.ts",
+      "name": "the dealt secrets step shows empty first-night obligations and red herring controls"
+    },
+    {
+      "key": "src/ui/partitura/screens/setup/step-pages.test.ts::the seat step renders hero, circular ring, list alternatives and no pre-deal name editor",
+      "file": "src/ui/partitura/screens/setup/step-pages.test.ts",
+      "name": "the seat step renders hero, circular ring, list alternatives and no pre-deal name editor"
+    },
+    {
+      "key": "src/ui/partitura/screens/setup/step-pages.test.ts::the secrets step renders the candidate-3 Storyteller secrets panel",
+      "file": "src/ui/partitura/screens/setup/step-pages.test.ts",
+      "name": "the secrets step renders the candidate-3 Storyteller secrets panel"
+    },
+    {
       "key": "src/ui/partitura/screens/table/controller.test.ts::a follow-up surfaces the heir options and never selects one",
       "file": "src/ui/partitura/screens/table/controller.test.ts",
       "name": "a follow-up surfaces the heir options and never selects one"
