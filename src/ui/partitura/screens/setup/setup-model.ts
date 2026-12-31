@@ -184,6 +184,123 @@ export function setupProblemTextFor(
   return setupProblemText(problem, { roleLabel, vars });
 }
 
+export function reminderTokenKey(token: string): string | null {
+  switch (token) {
+    case "Горожанин":
+      return "partitura.reminderToken.townsfolk";
+    case "Не тот":
+      return "partitura.reminderToken.wrong";
+    case "Изгой":
+      return "partitura.reminderToken.outsider";
+    case "Приспешник":
+      return "partitura.reminderToken.minion";
+    case "Красная селёдка":
+      return "partitura.reminderToken.redHerring";
+    case "Казнён сегодня":
+      return "partitura.reminderToken.executedToday";
+    case "Защищён":
+      return "partitura.reminderToken.protected";
+    case "Без способности":
+      return "partitura.reminderToken.noAbility";
+    case "Отравлен":
+      return "partitura.reminderToken.poisoned";
+    case "Стала Демоном":
+      return "partitura.reminderToken.becameDemon";
+    case "Мёртв":
+      return "partitura.reminderToken.dead";
+    case "Хозяин":
+      return "partitura.reminderToken.master";
+    case "Проснулся":
+      return "partitura.reminderToken.woke";
+    case "Пьян":
+      return "partitura.reminderToken.drunk";
+    case "Не может":
+      return "partitura.reminderToken.cannot";
+    case "Слух":
+      return "partitura.reminderToken.rumor";
+    case "Внук":
+      return "partitura.reminderToken.grandchild";
+    case "Выжил":
+      return "partitura.reminderToken.survived";
+    case "Воскрешён":
+      return "partitura.reminderToken.resurrected";
+    case "Добрый":
+      return "partitura.reminderToken.good";
+    case "Безумец":
+      return "partitura.reminderToken.lunatic";
+    case "Выбрал":
+      return "partitura.reminderToken.chose";
+    case "Убит":
+      return "partitura.reminderToken.killed";
+    case "Кукловод":
+      return "partitura.reminderToken.puppeteer";
+    case "Цель":
+      return "partitura.reminderToken.target";
+    case "Съеден":
+      return "partitura.reminderToken.eaten";
+    case "Вопрос":
+      return "partitura.reminderToken.question";
+    case "Расстояние":
+      return "partitura.reminderToken.distance";
+    case "Сон":
+      return "partitura.reminderToken.sleep";
+    case "Голосовал":
+      return "partitura.reminderToken.voted";
+    case "Угадал":
+      return "partitura.reminderToken.guessed";
+    case "Число":
+      return "partitura.reminderToken.number";
+    case "Мёртвые":
+      return "partitura.reminderToken.deadOnes";
+    case "Способность":
+      return "partitura.reminderToken.ability";
+    case "Убийца":
+      return "partitura.reminderToken.killer";
+    case "Правда":
+      return "partitura.reminderToken.truth";
+    case "Ложь":
+      return "partitura.reminderToken.lie";
+    case "Номинировал":
+      return "partitura.reminderToken.nominated";
+    case "Смена":
+      return "partitura.reminderToken.change";
+    case "Безумие":
+      return "partitura.reminderToken.madness";
+    case "Близнец":
+      return "partitura.reminderToken.twin";
+    case "Изменён":
+      return "partitura.reminderToken.changed";
+    case "Проклят":
+      return "partitura.reminderToken.cursed";
+    case "Прыжок":
+      return "partitura.reminderToken.jump";
+    case "Злой игрок":
+      return "partitura.reminderToken.evilPlayer";
+    case "Побеждает":
+      return "partitura.reminderToken.wins";
+    case "Совет":
+      return "partitura.reminderToken.advice";
+    case "Догадка":
+      return "partitura.reminderToken.guess";
+    case "Сосед Демона":
+      return "partitura.reminderToken.demonNeighbor";
+    case "Поговорить":
+      return "partitura.reminderToken.talk";
+    case "Знает":
+      return "partitura.reminderToken.knows";
+    case "?":
+      return "partitura.reminderToken.unknown";
+    case "Заявил":
+      return "partitura.reminderToken.claimed";
+    case "Хранитель":
+      return "partitura.reminderToken.keeper";
+    case "Обед":
+      return "partitura.reminderToken.meal";
+    default:
+      return null;
+  }
+}
+
 export function previewNote(
   bag: AnyBag,
   presets: ShellPorts["presets"],

@@ -36,7 +36,7 @@ import {
 import { commandRejectionText } from "../../../screens/setup-messages.ts";
 import { useGame } from "../../../store/use-game.ts";
 import { Button, buttonClassName } from "../../components/index.ts";
-import { setupProblemTextFor, setupRoleOf } from "./setup-model.ts";
+import { reminderTokenKey, setupProblemTextFor, setupRoleOf } from "./setup-model.ts";
 
 const INFO_ROLES: ReadonlyArray<readonly [InfoRoleId, Team]> = [
   ["washerwoman", "townsfolk"],
@@ -331,7 +331,15 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
           <img src={ports.roles.image(ports.roles.byId(row.roleId))} alt="" />
           <span>
             <b>{row.name}</b>
-            <small>{row.tokens.join(" · ")}</small>
+            <small>
+              {row.tokens
+                .map((token) => {
+                  const key = reminderTokenKey(token);
+
+                  return key ? t(key) : token;
+                })
+                .join(" · ")}
+            </small>
           </span>
         </li>
       ))}
