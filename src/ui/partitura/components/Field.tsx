@@ -5,6 +5,7 @@ import { fieldA11y } from "./a11y.ts";
 export interface FieldControlProps {
   id?: string | undefined;
   className?: string | undefined;
+  required?: boolean | undefined;
   "aria-describedby"?: string | undefined;
   "aria-invalid"?: boolean | "true" | "false" | undefined;
 }
@@ -37,6 +38,7 @@ export function Field({
   const control = cloneElement(children, {
     id,
     className: cx("pt-field__control", children.props.className),
+    required: required || children.props.required,
     "aria-describedby": describedBy,
     "aria-invalid": error ? true : children.props["aria-invalid"],
   });

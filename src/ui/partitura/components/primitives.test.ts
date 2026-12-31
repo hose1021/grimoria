@@ -2,11 +2,23 @@
 // contrast and expose accessible field/live/dialog contracts.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createElement, type ComponentType, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import ts from "typescript";
 import { fieldA11y, liveRegionAttributes } from "./a11y.ts";
 import { buttonClassName } from "./classes.ts";
+
+type PrimitiveProps = Record<string, ReactNode>;
+
+type PrimitiveComponent = ComponentType<PrimitiveProps>;
+
+interface ComponentExports {
+  [name: string]: PrimitiveComponent | undefined;
+}
 
 const ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
 const COMPONENTS = join(ROOT, "src", "ui", "partitura", "components");
@@ -26,6 +38,65 @@ const ptTokens = Object.fromEntries(
     match[2]!.trim(),
   ]),
 );
+
+const requireFromTest = createRequire(import.meta.url);
+
+const componentModules = new Map<string, ComponentExports>();
+
+function loadComponentModule(file: string): ComponentExports {
+  const cached = componentModules.get(file);
+
+  if (cached) return cached;
+
+  const output = ts.transpileModule(readFileSync(file, "utf8"), {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+      jsx: ts.JsxEmit.ReactJSX,
+      esModuleInterop: true,
+      verbatimModuleSyntax: false,
+    },
+    fileName: file,
+  }).outputText;
+
+  const exportsObject: ComponentExports = {};
+  const module = { exports: exportsObject };
+
+  const localRequire = (specifier: string): ComponentExports => {
+    if (!specifier.startsWith(".")) {
+      // SAFETY: Node resolves React runtime modules that expose the callable component surface.
+      return requireFromTest(specifier) as ComponentExports;
+    }
+
+    const requested = resolve(dirname(file), specifier);
+    const target = existsSync(requested) ? requested : requested.replace(/\.js$/, ".ts");
+
+    return loadComponentModule(target);
+  };
+
+  const execute = new Function("require", "module", "exports", output);
+
+  execute(localRequire, module, module.exports);
+  componentModules.set(file, module.exports);
+
+  return module.exports;
+}
+
+function loadComponent(file: string, name: string): PrimitiveComponent {
+  const exported = loadComponentModule(join(COMPONENTS, file))[name];
+
+  assert.ok(exported, `${name} is exported from ${file}`);
+
+  return exported;
+}
+
+function render(
+  component: PrimitiveComponent,
+  props: PrimitiveProps,
+  ...children: ReactNode[]
+): string {
+  return renderToStaticMarkup(createElement(component, props, ...children));
+}
 
 function luminance(hex: string): number {
   const channels = [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16) / 255);
@@ -130,6 +201,13 @@ test("Partitura primitive color pairs meet text and focus contrast", () => {
     assert.ok(contrast(fg!, bg!) >= 4.5, `${foreground} on ${background} must reach 4.5:1`);
   }
 
+  for (const background of ["--pt-surface", "--pt-bg"]) {
+    assert.ok(
+      contrast(ptTokens["--pt-line"]!, ptTokens[background]!) >= 3,
+      `control borders must reach 3:1 against ${background}`,
+    );
+  }
+
   assert.ok(
     contrast(ptTokens["--pt-focus"]!, ptTokens["--pt-surface"]!) >= 3,
     "the focus ring must reach 3:1 against the surface",
@@ -142,7 +220,6 @@ test("Partitura primitives expose accessible fields, live regions and dialog sem
     buttonClassName("primary", true, "custom"),
     "pt-btn pt-btn--primary pt-btn--block custom",
   );
-
   assert.deepEqual(fieldA11y({ id: "player-name", hint: "A name", error: "Required" }), {
     hintId: "player-name-hint",
     errorId: "player-name-error",
@@ -155,7 +232,6 @@ test("Partitura primitives expose accessible fields, live regions and dialog sem
     describedBy: undefined,
     invalid: false,
   });
-
   assert.deepEqual(liveRegionAttributes(), {
     role: "status",
     "aria-live": "polite",
@@ -167,29 +243,83 @@ test("Partitura primitives expose accessible fields, live regions and dialog sem
     "aria-atomic": true,
   });
 
-  const fieldSource = readFileSync(join(COMPONENTS, "Field.tsx"), "utf8");
-  assert.match(fieldSource, /fieldA11y\(/);
-  assert.match(fieldSource, /aria-describedby/);
-  assert.match(fieldSource, /aria-invalid/);
-  assert.match(fieldSource, /htmlFor=\{id\}/);
+  const Button = loadComponent("Button.tsx", "Button");
+  const buttonHtml = render(Button, { variant: "primary", block: true }, "Save");
 
-  const panelSource = readFileSync(join(COMPONENTS, "Panel.tsx"), "utf8");
-  assert.match(panelSource, /aria-labelledby/);
-  assert.match(panelSource, /headingLevel/);
+  assert.equal(
+    buttonHtml,
+    '<button type="button" class="pt-btn pt-btn--primary pt-btn--block">Save</button>',
+  );
+
+  const Field = loadComponent("Field.tsx", "Field");
+
+  const fieldHtml = render(
+    Field,
+    {
+      id: "player-name",
+      label: "Name",
+      hint: "Use your name",
+      error: "Required",
+      required: true,
+    },
+    createElement("input"),
+  );
+
+  assert.match(fieldHtml, /<label class="pt-field__label" for="player-name">/);
+  assert.match(fieldHtml, /<input id="player-name" class="pt-field__control" required=""/);
+  assert.match(fieldHtml, /aria-describedby="player-name-hint player-name-error"/);
+  assert.match(fieldHtml, /aria-invalid="true"/);
+  assert.match(fieldHtml, /<p class="pt-field__hint" id="player-name-hint">Use your name<\/p>/);
+  assert.match(
+    fieldHtml,
+    /<p class="pt-field__error" id="player-name-error" role="alert">Required<\/p>/,
+  );
+
+  const optionalFieldHtml = render(
+    Field,
+    { id: "player-note", label: "Note", hint: "Optional" },
+    createElement("input", { "aria-describedby": "existing" }),
+  );
+
+  assert.match(optionalFieldHtml, /aria-describedby="existing player-note-hint"/);
+  assert.doesNotMatch(optionalFieldHtml, /required=/);
+
+  const Panel = loadComponent("Panel.tsx", "Panel");
+
+  const describedPanel = render(
+    Panel,
+    { description: "Standalone details" },
+    createElement("p", null, "Body"),
+  );
+
+  assert.match(describedPanel, /Standalone details/);
+  assert.doesNotMatch(describedPanel, /aria-labelledby/);
+
+  const titledPanel = render(
+    Panel,
+    { title: "Partitura", description: "Details" },
+    createElement("p", null, "Body"),
+  );
+
+  assert.match(titledPanel, /aria-labelledby="[^"]+"/);
+  assert.match(titledPanel, /<h2 class="pt-panel__title" id="[^"]+">Partitura<\/h2>/);
+  assert.match(titledPanel, /Details/);
+
+  const LiveRegion = loadComponent("LiveRegion.tsx", "LiveRegion");
+  const liveHtml = render(LiveRegion, { message: "Saved", politeness: "assertive" });
+
+  assert.match(liveHtml, /role="alert"/);
+  assert.match(liveHtml, /aria-live="assertive"/);
+  assert.match(liveHtml, /aria-atomic="true"/);
+  assert.match(liveHtml, />Saved</);
 
   const dialogSource = readFileSync(join(COMPONENTS, "Dialog.tsx"), "utf8");
+
   assert.match(dialogSource, /@radix-ui\/react-dialog/);
   assert.match(dialogSource, /DialogPrimitive\.Title/);
   assert.match(dialogSource, /DialogPrimitive\.Description/);
   assert.match(dialogSource, /aria-modal="true"/);
   assert.doesNotMatch(dialogSource, /<dialog[\s>]/);
-
-  const liveSource = readFileSync(join(COMPONENTS, "LiveRegion.tsx"), "utf8");
-  assert.match(liveSource, /liveRegionAttributes\(/);
-
-  const buttonSource = readFileSync(join(COMPONENTS, "Button.tsx"), "utf8");
-  assert.match(buttonSource, /buttonClassName\(/);
-  assert.match(buttonSource, /type = "button"/);
 });
 
 test("Partitura primitive CSS keeps 44px targets, focus and reduced motion", () => {

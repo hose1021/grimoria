@@ -219,13 +219,19 @@ storage/threat-model ADR precedes privacy-sensitive slices.
   (Radix primitive, portal wrapped in `[data-ui="partitura"]`), `LiveRegion`,
   pure class/a11y helpers and barrel exports. Targets are at least 44px,
   focus-visible uses a 3px `--pt-focus` ring, and reduced motion disables the
-  scoped transition.
+  scoped transition. `Field` clones the native `required` state and
+  `aria-describedby`/`aria-invalid`; `Panel` always renders its description,
+  even without a title or header actions. The `--pt-line` control border token
+  reaches at least 3:1 against the surface and page background.
 - `src/ui/partitura/components/primitives.test.ts`: 4 tests cover token
-  scoping/collision, contrast of text/focus pairs (>=4.5:1, focus >=3:1),
-  accessible field/live/dialog contracts and 44px/focus/reduced-motion CSS.
+  scoping/collision, text/control/focus contrast (text >=4.5:1, control and
+  focus >=3:1), actual React server-rendered Field/Panel/Button/LiveRegion
+  markup and 44px/focus/reduced-motion CSS.
 - Gates: `npm run completion` PASS (2832 node tests / 134 browser cases
   manifest, 207 rules, 92 matrix roles, 88 cited test files, 752 cited tests);
-  `npm run typecheck` PASS; direct `oxlint` and `oxfmt --check` full tree PASS;
-  `node scripts/check-types-policy.ts` PASS; `npm run build` PASS;
-  `npm run smoke:production` PASS. No route is mounted and classic rules are
-  untouched (CSS diff is only the appended scoped section).
+  `npm run typecheck` PASS; direct `oxlint` and configured `oxfmt --check`
+  scope PASS (raw `.` includes 149 pre-existing unformatted files; all
+  changed/new files pass); `node scripts/check-types-policy.ts` PASS;
+  `npm run build` PASS; `npm run smoke:production` PASS. No route is mounted
+  and classic rules are untouched (CSS diff is only the appended scoped
+  section).

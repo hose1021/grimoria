@@ -685,7 +685,7 @@ input[type="checkbox"] {
   --pt-ink: #17231e;
   --pt-ink-2: #33443c;
   --pt-muted: #58675f;
-  --pt-line: #c9d3ca;
+  --pt-line: #7c8981;
   --pt-line-2: #e0e6df;
   --pt-accent: #e4572e;
   --pt-accent-hover: #ef6a42;
@@ -871,7 +871,7 @@ input[type="checkbox"] {
   color: var(--pt-ink);
 }
 [data-ui="partitura"] .pt-panel__description {
-  margin-top: 4px;
+  margin: 4px 0 10px;
   font-size: 14px;
   color: var(--pt-muted);
 }

@@ -35,11 +35,11 @@ export function Panel({
                 {title}
               </Heading>
             ) : null}
-            {description ? <div className="pt-panel__description">{description}</div> : null}
           </div>
           {actions ? <div className="pt-panel__actions">{actions}</div> : null}
         </header>
       ) : null}
+      {description ? <div className="pt-panel__description">{description}</div> : null}
       <div className="pt-panel__body">{children}</div>
     </section>
   );
