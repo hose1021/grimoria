@@ -2190,7 +2190,7 @@ export default {
   "partitura.tableOverKicker": "Игра окончена",
   "partitura.tableOverLead":
     "Победителя определяет движок. Откройте разбор и исправьте только то, что было упущено за столом.",
-      "partitura.themeLabel": "Тема",
+  "partitura.themeLabel": "Тема",
   "partitura.themeSystem": "Системная",
   "partitura.themeLight": "Светлая",
   "partitura.themeDark": "Тёмная",
