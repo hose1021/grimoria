@@ -1334,6 +1334,107 @@ test("a reload with an active table handoff opens covered in the day room", () =
   assert.match(html, new RegExp(t("tableHandoffReturn")));
 });
 
+test("the day room follows the candidate-3 cue strip, grid and podium structure", () => {
+  const state = baseDay(5);
+
+  state.players["4"]!.alive = false;
+  state.players["4"]!.voteToken = true;
+  const { html } = renderRoom(state);
+
+  assert.match(html, /data-table-room-head=""/);
+  assert.match(html, /<h1[^>]*id="table-title"[^>]*>Day 1<\/h1>/);
+  assert.match(html, /data-table-mode-hint=""/);
+  assert.match(html, /data-partitura-table-cue=""/);
+  assert.match(html, /data-table-day-cue=""/);
+  assert.match(html, /data-table-grid=""/);
+  assert.match(html, /data-table-board-col=""/);
+  assert.match(html, /data-table-podium-col=""/);
+  assert.match(html, /data-table-podium-head=""/);
+  assert.match(html, /data-table-podium-tools=""/);
+  assert.match(html, /data-table-log-preview=""/);
+  assert.match(html, /data-act="open-grimoire-tool"/);
+  assert.match(html, /data-act="open-log"/);
+  assert.match(html, /data-act="open-timer"/);
+  assert.ok(
+    html.indexOf('data-partitura-table-cue=""') < html.indexOf('data-table-grid=""'),
+    "the day cue strip sits above the grid",
+  );
+  assert.ok(
+    html.indexOf('data-table-board-col=""') < html.indexOf('data-table-podium-col=""'),
+    "the board column precedes the podium column",
+  );
+});
+
+test("the day circle surfaces nominee, cast vote, dead and ghost-vote states", () => {
+  const state = baseDay(6);
+
+  state.players["4"]!.alive = false;
+  state.players["4"]!.voteToken = true;
+  state.players["5"]!.alive = false;
+  state.players["5"]!.voteToken = false;
+  state.players["6"]!.alive = false;
+  state.players["6"]!.voteToken = true;
+  state.day.nominations = [
+    {
+      id: "nom-1",
+      nominatorId: "1",
+      nomineeId: "2",
+      at: "2026-01-01T00:00:00.000Z",
+      votes: ["1"],
+      deadVoters: ["4"],
+      count: 2,
+      threshold: 3,
+      recorded: false,
+    },
+  ];
+  state.day.activeNominationId = "nom-1";
+  state.day.voteCounts = { "3": 2 };
+  const { html } = renderRoom(state);
+
+  assert.match(html, /class="pt-seat[^"]*is-selected[^"]*"[^>]*data-table-seat="2"/);
+  assert.match(html, /data-table-seat="2"[^>]*data-nominee="true"/);
+  assert.match(html, /data-table-seat-badge="nominated"/);
+  assert.match(html, /class="pt-seat[^"]*is-on[^"]*"[^>]*data-table-seat="1"/);
+  assert.match(html, /data-table-seat="1"[^>]*data-vote="cast"/);
+  assert.match(html, /class="pt-seat[^"]*is-on[^"]*is-dead[^"]*"[^>]*data-table-seat="4"/);
+  assert.match(html, /data-table-seat="4"[^>]*data-vote="ghost"/);
+  assert.match(html, /data-table-seat="4"[^>]*data-ghost-vote="counted"/);
+  assert.match(html, /class="pt-seat[^"]*is-off[^"]*is-dead[^"]*"[^>]*data-table-seat="5"/);
+  assert.match(html, /data-table-seat="5"[^>]*data-ghost-vote="spent"/);
+  assert.match(html, /class="pt-seat[^"]*is-ghost-ready[^"]*is-dead[^"]*"[^>]*data-table-seat="6"/);
+  assert.match(html, /data-table-seat="6"[^>]*data-ghost-vote="ready"/);
+  assert.match(html, /data-table-seat="3"[^>]*data-vote-count="2"/);
+});
+
+test("the over room follows the candidate-3 room and over podium with review and chronicle", () => {
+  const state = baseDay(5);
+
+  state.phase = "over";
+  state.winner = { team: "good", reason: "mayor" };
+  state.reviewOpen = true;
+  state.corrections = [
+    {
+      at: "2026-01-01T00:00:00.000Z",
+      playerId: "2",
+      reason: "Correct seat",
+      kind: "role",
+    },
+  ];
+  const { html } = renderRoom(state);
+
+  assert.match(html, /data-table-room-head=""/);
+  assert.match(html, /<h1[^>]*id="table-title"[^>]*>Game over<\/h1>/);
+  assert.match(html, /data-table-mode-hint=""/);
+  assert.match(html, /data-partitura-table-over=""/);
+  assert.match(html, /data-table-over-outcome=""/);
+  assert.match(html, /data-win-reason="mayor"/);
+  assert.match(html, /data-table-over-review=""/);
+  assert.match(html, /data-table-review=""/);
+  assert.match(html, /data-table-corrections=""/);
+  assert.match(html, /data-log=""/);
+  assert.match(html, /data-act="hide-review"/);
+});
+
 test("the day room renders the focus selectors its handoff controls use", () => {
   const state = baseDay(5);
   const { html } = renderRoom(state);

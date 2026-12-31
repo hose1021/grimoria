@@ -24121,6 +24121,21 @@ async function partituraTableNight() {
     assert.equal(await page.locator('[data-console="table"]').count(), 0, "no classic console");
     assert.equal(await page.locator("[data-table-seat]").count(), 7, "seven seats render");
     assert.equal(await page.locator("[data-table-tools]").count(), 1, "tools bar renders");
+    assert.equal(await page.locator("[data-table-room-head]").count(), 1, "room header renders");
+    assert.equal(await page.locator("[data-table-mode-hint]").count(), 1, "mode hint renders");
+    assert.equal(await page.locator("[data-partitura-table-cue]").count(), 1, "cue strip renders");
+    assert.equal(await page.locator("[data-table-grid]").count(), 1, "table grid renders");
+    assert.equal(await page.locator("[data-table-board-col]").count(), 1, "board column renders");
+    assert.equal(await page.locator("[data-table-podium-col]").count(), 1, "podium column renders");
+    assert.equal(await page.locator("[data-table-podium-head]").count(), 1, "podium head renders");
+    assert.equal(await page.locator("[data-table-podium-tools]").count(), 1, "podium tools render");
+    assert.equal(await page.locator("[data-table-log-preview]").count(), 1, "log preview renders");
+    assert.equal(await page.locator("[data-table-guidance]").count(), 1, "step guidance renders");
+    assert.match(
+      (await page.locator("#table-title").innerText()).trim(),
+      /^(Night|Ночь|Gecə) 1$/,
+      "the room title names the night",
+    );
     assert.equal(await page.locator('[data-act="menu"]').count(), 1);
     assert.equal(await page.locator('[data-act="roster"]').count(), 1);
     assert.equal(
@@ -24145,6 +24160,8 @@ async function partituraTableNight() {
     });
 
     assert.equal(first?.role, "poisoner", "the first wake is the Poisoner");
+    const actorClass = (await page.locator('[data-table-seat="6"]').getAttribute("class")) ?? "";
+    assert.match(actorClass, /\bis-actor\b/, "the actor seat is highlighted");
 
     const doneBefore = await page.evaluate(async () => {
       const { store } = await window.PG_MODULES();
@@ -24153,6 +24170,13 @@ async function partituraTableNight() {
     });
 
     await page.locator('[data-table-seat="2"]').click();
+    const selectedClass = (await page.locator('[data-table-seat="2"]').getAttribute("class")) ?? "";
+    assert.match(selectedClass, /\bis-selected\b/, "the chosen target is highlighted");
+    assert.equal(
+      await page.locator('[data-table-seat="2"] [data-table-seat-flag]').innerText(),
+      "✓",
+      "a selected target carries a visible marker",
+    );
     await page.locator('[data-act="complete"]').click();
     await page.waitForFunction(async (key) => {
       const { store } = await window.PG_MODULES();
@@ -24175,10 +24199,55 @@ async function partituraTableNight() {
       await page.setViewportSize({ width, height: 844 });
       await settled();
       await overflow();
+      assert.equal(
+        await page.locator("[data-table-log-preview]").isVisible(),
+        width >= 960,
+        `log preview visibility matches the ${width}px layout`,
+      );
     }
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+
+    const reducedMotion = await page.evaluate(() => {
+      const seat = document.querySelector("[data-table-seat]");
+
+      return seat ? getComputedStyle(seat).transitionDuration : "";
+    });
+
+    assert.ok(reducedMotion === "0s", "reduced motion removes seat transitions");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+
+    await page.locator('[data-table-seat="2"]').focus();
+
+    const focusOutline = await page.evaluate(() => {
+      const active = document.activeElement;
+
+      if (!(active instanceof HTMLElement)) return "";
+      const style = getComputedStyle(active);
+
+      return `${style.outlineStyle}|${style.outlineWidth}`;
+    });
+
+    assert.notEqual(focusOutline, "none|0px", "a focused seat shows a visible focus ring");
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.screenshot({ path: join(screenshots, "partitura-table-night-390.png") });
+
+    const titles: string[] = [];
+
+    for (const lang of ["en", "az", "ru"]) {
+      await page.evaluate((code) => localStorage.setItem("pg.lang", code), lang);
+      await page.reload();
+      await page.waitForFunction((code) => document.documentElement.lang === code, lang);
+      await page.waitForSelector("[data-partitura-table]");
+      const title = (await page.locator("#table-title").innerText()).trim();
+      titles.push(title);
+      const hint = await page.locator("[data-table-mode-hint]").innerText();
+      assert.equal(hint.includes("partitura."), false, `the ${lang} mode hint is translated`);
+      assert.equal(await page.locator("[data-table-room-head]").count(), 1);
+    }
+
+    assert.equal(new Set(titles).size, 3, "the room title is localized in all three languages");
 
     // Flag off keeps the classic table unchanged.
     await partituraFlag(false);
@@ -24201,6 +24270,39 @@ async function partituraTableDay() {
     await seedSnvDayTable();
     await page.waitForSelector("[data-partitura-table-day]");
     assert.equal(await page.locator("[data-table-seat]").count(), 10, "ten seats render");
+    assert.equal(
+      await page.locator("[data-table-room-head]").count(),
+      1,
+      "day room header renders",
+    );
+    assert.equal(await page.locator("[data-table-mode-hint]").count(), 1, "day mode hint renders");
+    assert.equal(await page.locator("[data-table-day-cue]").count(), 1, "day cue strip renders");
+    assert.equal(await page.locator("[data-table-grid]").count(), 1, "day grid renders");
+    assert.equal(
+      await page.locator("[data-table-board-col]").count(),
+      1,
+      "day board column renders",
+    );
+    assert.equal(
+      await page.locator("[data-table-podium-col]").count(),
+      1,
+      "day podium column renders",
+    );
+    assert.equal(
+      await page.locator("[data-table-podium-tools]").count(),
+      1,
+      "day podium tools render",
+    );
+    assert.equal(
+      await page.locator("[data-table-log-preview]").count(),
+      1,
+      "day log preview renders",
+    );
+    assert.match(
+      (await page.locator("#table-title").innerText()).trim(),
+      /^(Day|День|Gün) 1$/,
+      "the day room title names the day",
+    );
     assert.equal(await page.locator("[data-table-vote-row]").count(), 10, "vote notes cover seats");
     assert.equal(
       await page.locator("[data-partitura-day-help]").count(),
@@ -24273,11 +24375,37 @@ async function partituraTableDay() {
     await page.locator("[data-traveller-exile]").waitFor({ state: "detached" });
 
     await page.locator("[data-table-execute-target]").selectOption("3");
+
+    const targetClass = (await page.locator('[data-table-seat="3"]').getAttribute("class")) ?? "";
+
+    assert.match(targetClass, /\bis-selected\b/, "the selected execution target is highlighted");
+    assert.equal(
+      await page.locator('[data-table-seat="3"]').getAttribute("data-execution-target"),
+      "true",
+      "the execution target carries its state",
+    );
     await page.locator('[data-act="execute"]').click();
     await page.waitForFunction(
       async () => (await window.PG_MODULES()).store.state.day.execution?.playerId === "3",
     );
     await page.locator('[data-act="end-day"]').waitFor();
+
+    const deadClass = (await page.locator('[data-table-seat="3"]').getAttribute("class")) ?? "";
+
+    assert.match(deadClass, /\bis-dead\b/, "the executed seat is marked dead");
+    assert.equal(
+      await page.locator('[data-table-seat="3"]').getAttribute("data-ghost-vote"),
+      "ready",
+      "the executed victim still has a ghost vote",
+    );
+
+    for (const width of [320, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      await settled();
+      await overflow();
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.locator('[data-act="end-day"]').click();
     await page.waitForFunction(async () => (await window.PG_MODULES()).store.state.phase !== "day");
     await settled();
@@ -24310,6 +24438,18 @@ async function partituraTableOver() {
 
     assert.equal(declared.status, "allowed", JSON.stringify(declared));
     await page.waitForSelector("[data-partitura-table-over]");
+    assert.equal(await page.locator("[data-table-room-head]").count(), 1, "over room head renders");
+    assert.equal(await page.locator("[data-table-mode-hint]").count(), 1, "over mode hint renders");
+    assert.equal(
+      await page.locator("[data-table-over-outcome]").count(),
+      1,
+      "the over outcome renders",
+    );
+    assert.match(
+      (await page.locator("#table-title").innerText()).trim(),
+      /^(Game over|Игра завершена|Oyun bitdi)$/,
+      "the over room title names the result",
+    );
     assert.equal(
       await page.locator("[data-win-reason]").first().getAttribute("data-win-reason"),
       "manual",
@@ -24321,6 +24461,8 @@ async function partituraTableOver() {
 
     await page.locator('[data-act="review"]').click();
     await page.waitForSelector("[data-table-review]");
+    assert.equal(await page.locator("[data-table-over-review]").count(), 1);
+    assert.equal(await page.locator('[data-act="hide-review"]').count(), 1);
     assert.equal(await page.locator("[data-table-review-player]").count(), 10);
     assert.ok((await page.locator("[data-log]").count()) > 0, "the chronicle log renders");
     assert.ok((await page.locator("[data-log-group]").count()) > 0, "the chronicle is grouped");

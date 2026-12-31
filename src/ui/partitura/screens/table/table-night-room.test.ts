@@ -524,6 +524,124 @@ test("the night room keeps one main/h1/live region and renders the production qu
   assert.doesNotMatch(html, /data-act="skip"/, "a living mandatory wake has no skip control");
 });
 
+test("the night room follows the candidate-3 room, cue strip, grid and podium structure", () => {
+  const state = baseNight(1);
+  const { html } = renderRoom(state);
+
+  assert.match(html, /data-table-room-head=""/);
+  assert.match(html, /data-table-room-eyebrow=""[^>]*>Stage · Night</);
+  assert.match(html, /<h1[^>]*id="table-title"[^>]*>Night 1<\/h1>/);
+  assert.match(html, /data-table-mode-hint=""/);
+  assert.match(html, /data-table-grid=""/);
+  assert.match(html, /data-table-board-col=""/);
+  assert.match(html, /data-table-podium-col=""/);
+  assert.match(html, /data-table-podium-head=""/);
+  assert.match(html, /data-table-podium-tools=""/);
+  assert.match(html, /data-table-guidance=""/);
+  assert.match(html, /data-table-actor-line=""/);
+
+  for (const act of [
+    "open-queue",
+    "open-grimoire-tool",
+    "open-log",
+    "open-timer",
+    "open-tools-menu",
+  ])
+    assert.match(html, new RegExp(`data-act="${act}"`));
+
+  assert.match(html, /data-table-log-preview=""/);
+  assert.ok(
+    html.indexOf('data-partitura-table-cue=""') < html.indexOf('data-table-grid=""'),
+    "the cue strip sits above the grid",
+  );
+  assert.ok(
+    html.indexOf('data-table-board-col=""') < html.indexOf('data-table-podium-col=""'),
+    "the board column precedes the podium column",
+  );
+});
+
+test("the night cue strip exposes done, skipped and current steps", () => {
+  const state = baseNight(1);
+  const queue = state.night.queue;
+
+  assert.equal(queue.length >= 3, true);
+  queue[0] = { ...queue[0]!, done: true, skipped: false };
+  queue[1] = { ...queue[1]!, done: false, skipped: true };
+  const current = tableProjection(state).step;
+
+  assert.ok(current);
+  const { html } = renderRoom(state);
+
+  assert.match(html, /class="pt-cue-item is-done"/);
+  assert.match(html, /class="pt-cue-item is-skipped"/);
+  assert.match(html, /class="pt-cue-item is-current"/);
+  assert.match(html, new RegExp(`data-table-queue-item="${queue[0]!.key}" data-state="done"`));
+  assert.match(html, new RegExp(`data-table-queue-item="${queue[1]!.key}" data-state="skipped"`));
+  assert.match(html, /aria-current="step"/);
+});
+
+test("the seat circle highlights actor, numbered pair targets, disabled reasons and a keyboard list", () => {
+  const state = baseNight(2);
+  const step = currentStepFor(state, "imp");
+
+  step.targetMode = "two";
+  step.minTargets = 2;
+  step.maxTargets = 2;
+  step.previousTarget = "3";
+  const prefs = prefsWithDraft(state, ["2", "4"]);
+  const { html } = renderRoom(state, { prefs });
+
+  assert.match(html, /class="pt-seat[^"]*is-actor[^"]*"[^>]*data-table-seat="5"/);
+  assert.match(html, /class="pt-seat[^"]*is-selected[^"]*"[^>]*data-table-seat="2"/);
+  assert.match(html, /class="pt-seat[^"]*is-selected[^"]*"[^>]*data-table-seat="4"/);
+  assert.match(html, /data-table-seat-flag=""[^>]*>1</);
+  assert.match(html, /data-table-seat-flag=""[^>]*>2</);
+  assert.match(html, /data-table-seat="3"[^>]*data-disabled-reason="previous-target"/);
+  assert.match(
+    html,
+    new RegExp(`data-table-seat="3"[^>]*aria-label="[^"]*${displayName(state.players["3"]!, t)}`),
+  );
+  assert.match(html, /data-table-seat-fallback=""/);
+  assert.match(html, /data-table-seat-list-item="2"/);
+  assert.equal(html.split('data-table-seat-list-item="').length - 1, 5);
+});
+
+test("the seat circle exposes dead, ghost-vote, poison and protection states", () => {
+  const state = baseNight(2);
+
+  currentStepFor(state, "imp");
+  state.players["3"]!.alive = false;
+  state.players["3"]!.voteToken = true;
+  state.effects.push(
+    {
+      id: "circle-poison",
+      kind: "poison",
+      sourceId: "4",
+      targetId: "2",
+      start: { phase: "night", number: 1 },
+      expires: null,
+      active: true,
+    },
+    {
+      id: "circle-protection",
+      kind: "protected",
+      sourceId: "1",
+      targetId: "4",
+      start: { phase: "night", number: 1 },
+      expires: null,
+      active: true,
+    },
+  );
+  const { html } = renderRoom(state);
+
+  assert.match(html, /class="pt-seat[^"]*is-dead[^"]*"[^>]*data-table-seat="3"/);
+  assert.match(html, /data-table-seat="3"[^>]*data-ghost-vote="ready"/);
+  assert.match(html, /data-table-seat-badge="poison"/);
+  assert.match(html, /data-table-seat-badge="protection"/);
+  assert.match(html, /data-table-seat-badge="dead"/);
+  assert.match(html, /data-table-seat-badge="ghost-vote"/);
+});
+
 test("a dead actor makes the step skippable in the podium", () => {
   const state = baseNight(1);
 

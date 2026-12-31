@@ -41,7 +41,7 @@ import type { StepContext } from "../../../screens/table/step-context.ts";
 import type { StorytellerChoice } from "../../../../core/commands/result.ts";
 import { buttonClassName } from "../../components/classes.ts";
 import type { ChoiceField, TableController, TableRunResult } from "./controller.ts";
-import { TableRuleButton } from "./TableRuleSheet.tsx";
+import { TablePodiumHeader, type TablePodiumTool } from "./TableRoom.tsx";
 import {
   applyChoiceOption,
   choiceOptionRaw,
@@ -75,6 +75,7 @@ export interface NightPodiumProps {
   onShowReveal(reveal: PrivateReveal): void;
   onResetStep(draftKey: string): void;
   onChoiceApplied(): void;
+  onOpenTool?: ((tool: TablePodiumTool) => void) | undefined;
 }
 
 export function TableChoicePrompt({
@@ -522,9 +523,32 @@ export function TableNightPodium({
   onShowReveal,
   onResetStep,
   onChoiceApplied,
+  onOpenTool,
 }: NightPodiumProps) {
   const t = ports.strings.t;
   const projection = tableProjection(state);
+  const queueStep = projection.pendingDemonChange ? null : projection.step;
+
+  const queueIndex = queueStep
+    ? state.night.queue.findIndex((entry) => entry.key === queueStep.key)
+    : -1;
+
+  const nodeEyebrow = `${t("night")} ${state.night.number}${
+    queueStep ? ` · ${t("ui.step")} ${queueIndex + 1}/${state.night.queue.length}` : ""
+  }`;
+
+  const headerRole = queueStep?.roleId ? ports.roles.byId(queueStep.roleId) : null;
+
+  const header = (
+    <TablePodiumHeader
+      eyebrow={nodeEyebrow}
+      ports={ports}
+      role={headerRole}
+      step={queueStep ?? undefined}
+      showQueue
+      onOpenTool={onOpenTool}
+    />
+  );
 
   if (state.phase !== "night") {
     return (
@@ -533,6 +557,7 @@ export function TableNightPodium({
         data-partitura-table-podium=""
         aria-label={t("partitura.tablePodium")}
       >
+        {header}
         <h2 className="pt-dict-subtitle">{t("currentStep")}</h2>
         <p className="pt-help">{phaseLabel(t, state)}</p>
         <p className="pt-table-lead">{t("partitura.tableLead")}</p>
@@ -552,6 +577,7 @@ export function TableNightPodium({
         data-table-pending-heir=""
         aria-label={t("partitura.tablePodium")}
       >
+        {header}
         <p className="pt-kicker">{t("pendingHeir")}</p>
         <h2 className="pt-dict-subtitle">{t("pendingHeirText")}</h2>
         <div className="pt-target-grid" data-table-heir={heir.key}>
@@ -585,6 +611,7 @@ export function TableNightPodium({
         data-table-all-done=""
         aria-label={t("partitura.tablePodium")}
       >
+        {header}
         <p className="pt-kicker">
           {t("night")} {state.night.number}
         </p>
@@ -601,7 +628,7 @@ export function TableNightPodium({
             data-act="end-night"
             onClick={() => onResult(runEndNight(controller, endPreview), null)}
           >
-            {t("finishNight")}
+            {t("partitura.tableStartDay", { n: state.night.number })}
           </button>
         </div>
         {runState?.outcome.status === "allowed" && runState.outcome.followUp ? (
@@ -679,6 +706,12 @@ export function TableNightPodium({
         })()
       : null;
 
+  const hasNextPending = state.night.queue.some(
+    (entry) => !entry.done && !entry.skipped && entry.key !== step.key,
+  );
+
+  const actorProtected = Boolean(actor && seatProjection(state, actor.id).protected);
+
   return (
     <section
       className="pt-table-podium"
@@ -687,11 +720,11 @@ export function TableNightPodium({
       data-table-target-bounds={`${context.minTargets}-${context.maxTargets}`}
       aria-label={t("partitura.tablePodium")}
     >
-      <header className="pt-podium-head">
+      {header}
+      <div className="pt-podium-title-row">
         {role ? <img className="pt-podium-art" src={ports.roles.image(role)} alt="" /> : null}
         <div className="pt-podium-copy">
-          <p className="pt-kicker">{actor ? displayName(actor, t) : t("ui.activeRole")}</p>
-          <h2 className="pt-dict-subtitle pt-podium-title">
+          <h2 className="pt-podium-title" tabIndex={-1} data-table-step-title="">
             {stepTitle(step, ports.roles.byId, t)}
           </h2>
           <p className="pt-help">
@@ -699,19 +732,40 @@ export function TableNightPodium({
             {step.targetMode !== "none" ? ` · ${t("chooseTarget")}` : ""}
           </p>
         </div>
+      </div>
+      <div className="pt-podium-actor" data-table-actor-line="">
         {role ? (
-          <div className="pt-podium-inline">
-            <TableRuleButton ports={ports} role={role} step={step} />
-          </div>
+          <span className={`pt-team-pill pt-team-pill--${role.team}`}>
+            <span className="pt-team-dot" aria-hidden="true" />
+            {roleNameOf(step.roleId ?? "", ports.roles.byId)}
+          </span>
         ) : null}
-      </header>
+        <span>
+          {actor
+            ? `${displayName(actor, t)} · ${t("seatNumber", { seat: actor.seat })}`
+            : t("ui.activeRole")}
+        </span>
+        {roleSupport ? (
+          <span className="pt-podium-support" data-role-support={roleSupport.roleId}>
+            {t("roleSupport")}: {t("roleSupport." + roleSupport.status)}
+          </span>
+        ) : null}
+        {context.derived.actorImpaired ? (
+          <span className="pt-podium-warn">
+            {actor?.roleId === "drunk" ? t("ui.drunk") : t("ui.poisoned")}
+          </span>
+        ) : null}
+        {actorProtected ? <span className="pt-podium-good">{t("ui.protected")}</span> : null}
+      </div>
       {info.sameBalloonistType ? (
         <p className="pt-alert" data-step-note="">
           {t("note.carousel.balloonistFalse")}
         </p>
-      ) : role?.ability ? (
-        <p className="pt-help">{role.ability}</p>
-      ) : null}
+      ) : (
+        <p className="pt-podium-text" data-table-guidance="">
+          {role?.ability || guide.host || t("partitura.tableLead")}
+        </p>
+      )}
       {info.textKey === "note.bmr.lunaticReportSuppressed" ? (
         <p className="pt-alert" data-lunatic-report-suppressed="">
           {t("note.bmr.lunaticReportSuppressed")}
@@ -1290,7 +1344,11 @@ export function TableNightPodium({
             onResult(runCompleteNightStep(controller, drafts, context, preview), step.key)
           }
         >
-          {firstBlocker ? blockerActionText(firstBlocker, t) : t("ui.action")}
+          {firstBlocker
+            ? blockerActionText(firstBlocker, t)
+            : hasNextPending
+              ? t("partitura.tableNextStep")
+              : t("partitura.tableRecordStep")}
         </button>
         {projection.skippable ? (
           <button

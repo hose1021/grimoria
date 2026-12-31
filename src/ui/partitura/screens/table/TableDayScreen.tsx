@@ -8,7 +8,6 @@ import { orderedPlayers } from "../../../../core/model/state.ts";
 import type { PrivateReveal } from "../../../../core/model/reveal.ts";
 import type { GameState } from "../../../../core/model/types.ts";
 import { tableProjection } from "../../../../application/read-models/table.ts";
-import { phaseLabel } from "../../../navigation.ts";
 import type { ShellPorts } from "../../../ports.ts";
 import { useGame } from "../../../store/use-game.ts";
 import { useTableDrafts } from "../../../screens/table/drafts.ts";
@@ -28,10 +27,16 @@ import {
 } from "./TableDayPodium.tsx";
 import { TableNightCircle } from "./TableNightCircle.tsx";
 import { TableCoveredCard, TablePrivateCard } from "./TablePrivateCards.tsx";
+import {
+  TableDayCue,
+  TableLogPreview,
+  TableRoomHeader,
+  type TablePodiumTool,
+} from "./TableRoom.tsx";
 import { TableUtilitiesBar, TableUtilityDialogs } from "./TableUtilities.tsx";
 import { initialCorrectionDraft } from "./table-day.ts";
 import { focusTableHandoff, watchTableHandoff } from "./table-night.ts";
-import type { TableUtilityOverlay } from "./table-utilities.ts";
+import type { TableMenuSection, TableUtilityOverlay } from "./table-utilities.ts";
 
 interface OpenHandoff {
   kind: "player" | "reveal" | "bluffs";
@@ -52,6 +57,7 @@ export function PartituraTableDayScreen({ ports }: { ports: ShellPorts }) {
   const [handoff, setHandoff] = useState<OpenHandoff | null>(null);
   const [rejection, setRejection] = useState<Rejection | null>(null);
   const [newArmed, setNewArmed] = useState(false);
+  const [menuSection, setMenuSection] = useState<TableMenuSection | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const hadOverlay = useRef(false);
   const gameIdentity = useRef(state.createdAt);
@@ -123,6 +129,7 @@ export function PartituraTableDayScreen({ ports }: { ports: ShellPorts }) {
       return;
     }
 
+    setMenuSection(null);
     setHandoff(null);
     drafts.closeOverlay();
   }, [overlay, isPrivate, ports.router, coverHandoff, drafts]);
@@ -183,6 +190,24 @@ export function PartituraTableDayScreen({ ports }: { ports: ShellPorts }) {
     }
 
     drafts.setOverlay(next);
+  };
+
+  const openUtility = (next: TableUtilityOverlay | "revealPick") => {
+    if (next === "menu") setMenuSection(null);
+    openOverlay(next);
+  };
+
+  const openTool = (tool: TablePodiumTool) => {
+    if (tool === "grimoire") {
+      openOverlay("roster");
+
+      return;
+    }
+
+    setMenuSection(
+      tool === "queue" ? "queue" : tool === "log" ? "log" : tool === "timer" ? "timer" : null,
+    );
+    openOverlay("menu");
   };
 
   const openHandoff = (kind: "player" | "reveal" | "bluffs", key: string | null) => {
@@ -315,33 +340,7 @@ export function PartituraTableDayScreen({ ports }: { ports: ShellPorts }) {
   return (
     <div className="pt-table-room pt-day-room" data-partitura-table-day="" data-phase={state.phase}>
       <div hidden={privacy} className="pt-table-console" data-table-console="">
-        <header className="pt-table-head">
-          <p className="pt-kicker">
-            {t(isOver ? "partitura.tableOverKicker" : "partitura.tableDayKicker")}
-          </p>
-          <h1 id="table-title" className="pt-dict-title">
-            {t("table")}
-          </h1>
-          <p className="pt-table-lead">
-            {t(isOver ? "partitura.tableOverLead" : "partitura.tableDayLead")}
-          </p>
-          <dl className="pt-table-status">
-            <div>
-              <dt>{t("currentStep")}</dt>
-              <dd>{phaseLabel(t, state)}</dd>
-            </div>
-            <div>
-              <dt>{t("script")}</dt>
-              <dd>{scriptName}</dd>
-            </div>
-            <div>
-              <dt>{t("ui.aliveCount")}</dt>
-              <dd>
-                {projection.living} · {t("threshold")} {projection.threshold}
-              </dd>
-            </div>
-          </dl>
-        </header>
+        <TableRoomHeader state={state} ports={ports} phase={isOver ? "over" : "day"} />
 
         <TableUtilitiesBar
           ports={ports}
@@ -349,7 +348,7 @@ export function PartituraTableDayScreen({ ports }: { ports: ShellPorts }) {
           drafts={drafts}
           duplicateSave={snapshot.duplicateSave}
           onRejection={setRejection}
-          onOpenOverlay={openOverlay}
+          onOpenOverlay={openUtility}
         />
 
         {rejection ? (
@@ -394,87 +393,93 @@ export function PartituraTableDayScreen({ ports }: { ports: ShellPorts }) {
             onClose={closeOverlay}
           />
         ) : (
-          <div className="pt-table-layout">
-            <section className="pt-table-circle-panel" aria-labelledby="table-circle-title">
-              <div className="pt-table-section-head">
-                <h2 id="table-circle-title" className="pt-dict-subtitle">
-                  {t("partitura.tableCircle")}
-                </h2>
-                <span className="pt-help">
-                  {t("day")} {state.day.number} · {scriptName}
-                </span>
+          <>
+            <TableDayCue state={state} ports={ports} projection={projection} />
+            <div className="pt-table-grid" data-table-grid="">
+              <div className="pt-board-col" data-table-board-col="">
+                <section className="pt-table-circle-panel" aria-labelledby="table-circle-title">
+                  <div className="pt-table-section-head">
+                    <h2 id="table-circle-title" className="pt-dict-subtitle">
+                      {t("partitura.tableCircle")}
+                    </h2>
+                    <span className="pt-help">{scriptName}</span>
+                  </div>
+                  <TableNightCircle
+                    state={state}
+                    ports={ports}
+                    drafts={drafts}
+                    selectedId={drafts.executeTarget}
+                    onSelectSeat={(playerId) => setSelectedSeat(playerId)}
+                  />
+                  <div className="pt-actions">
+                    <button
+                      className={buttonClassName("secondary")}
+                      type="button"
+                      data-act="reveal-open"
+                      onClick={() => openOverlay("revealPick")}
+                    >
+                      {t("reveal.title")}
+                    </button>
+                    <button
+                      className={buttonClassName("secondary")}
+                      type="button"
+                      data-act="open-correction"
+                      data-player={firstSeat ?? ""}
+                      disabled={!firstSeat}
+                      onClick={() => openCorrection(firstSeat)}
+                    >
+                      {t("correction")}
+                    </button>
+                  </div>
+                </section>
               </div>
-              <TableNightCircle
-                state={state}
-                ports={ports}
-                drafts={drafts}
-                onSelectSeat={(playerId) => setSelectedSeat(playerId)}
-              />
-              <div className="pt-actions">
-                <button
-                  className={buttonClassName("secondary")}
-                  type="button"
-                  data-act="reveal-open"
-                  onClick={() => openOverlay("revealPick")}
-                >
-                  {t("reveal.title")}
-                </button>
-                <button
-                  className={buttonClassName("secondary")}
-                  type="button"
-                  data-act="open-correction"
-                  data-player={firstSeat ?? ""}
-                  disabled={!firstSeat}
-                  onClick={() => openCorrection(firstSeat)}
-                >
-                  {t("correction")}
-                </button>
-              </div>
-            </section>
 
-            <div className="pt-table-side">
-              {selectedPlayer ? (
-                <TableDaySeatPanel
+              <div className="pt-podium-col" data-table-podium-col="">
+                {selectedPlayer ? (
+                  <TableDaySeatPanel
+                    state={state}
+                    ports={ports}
+                    controller={controller}
+                    playerId={selectedPlayer.id}
+                    executeTarget={drafts.executeTarget}
+                    onExecuteTarget={drafts.setExecuteTarget}
+                    onExecuteSurvives={drafts.setExecuteSurvives}
+                    onResult={record}
+                    onOpenCorrection={openCorrection}
+                    onShowCard={(playerId) => openHandoff("player", playerId)}
+                    onClose={() => setSelectedSeat(null)}
+                  />
+                ) : null}
+                <TableDayExecution
                   state={state}
                   ports={ports}
                   controller={controller}
-                  playerId={selectedPlayer.id}
                   executeTarget={drafts.executeTarget}
                   onExecuteTarget={drafts.setExecuteTarget}
+                  executeSurvives={drafts.executeSurvives}
                   onExecuteSurvives={drafts.setExecuteSurvives}
+                  preview={executePreview}
+                  endPreview={endPreview}
                   onResult={record}
-                  onOpenCorrection={openCorrection}
-                  onShowCard={(playerId) => openHandoff("player", playerId)}
-                  onClose={() => setSelectedSeat(null)}
+                  onOpenTool={openTool}
                 />
-              ) : null}
-              <TableDayExecution
-                state={state}
-                ports={ports}
-                controller={controller}
-                executeTarget={drafts.executeTarget}
-                onExecuteTarget={drafts.setExecuteTarget}
-                executeSurvives={drafts.executeSurvives}
-                onExecuteSurvives={drafts.setExecuteSurvives}
-                preview={executePreview}
-                endPreview={endPreview}
-                onResult={record}
-              />
-              <TableDayVoteNotes
-                state={state}
-                ports={ports}
-                controller={controller}
-                onResult={record}
-              />
-              <TableDayHelp
-                state={state}
-                ports={ports}
-                controller={controller}
-                drafts={drafts}
-                onResult={record}
-              />
+                <TableDayVoteNotes
+                  state={state}
+                  ports={ports}
+                  controller={controller}
+                  onResult={record}
+                />
+                <TableDayHelp
+                  state={state}
+                  ports={ports}
+                  controller={controller}
+                  drafts={drafts}
+                  onResult={record}
+                />
+                <TableLogPreview state={state} ports={ports} onOpenLog={() => openTool("log")} />
+              </div>
             </div>
-          </div>
+          </>
         )}
       </div>
       {privateCard}
@@ -485,10 +490,11 @@ export function PartituraTableDayScreen({ ports }: { ports: ShellPorts }) {
         drafts={drafts}
         onResult={record}
         onRejection={setRejection}
-        onOpenOverlay={openOverlay}
+        onOpenOverlay={openUtility}
         onCloseOverlay={closeOverlay}
         onOpenReveal={() => openOverlay("revealPick")}
         onOpenBluffs={() => openHandoff("bluffs", null)}
+        menuSection={menuSection}
       />
     </div>
   );
