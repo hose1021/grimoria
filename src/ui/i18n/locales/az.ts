@@ -1957,4 +1957,12 @@ export default {
   "partitura.skipToMain": "Məzmuna keç",
   "partitura.liveReady": "Partitura hazırdır.",
   "partitura.homeKicker": "Hekayəçi pultu",
+  "partitura.setupSeatOrder": "Yer sırası",
+  "partitura.setupShuffle": "Qarışdır",
+  "partitura.setupUseOrder": "Bu sıradan istifadə et",
+  "partitura.setupOrderSaved": "Yer sırası saxlandı.",
+  "partitura.setupModifiers": "Quruluş dəyişdiriciləri",
+  "partitura.setupRosterNote":
+    "Yer sırası burada təyin olunur. Adlar paylamadan sonra daxil edilir.",
+  "partitura.setupSearchEmpty": "Uyğun rol yoxdur.",
 };

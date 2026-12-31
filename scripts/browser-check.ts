@@ -4043,8 +4043,221 @@ async function partituraHomeShell() {
   }
 }
 
+async function partituraSetup() {
+  const setFlag = async (on: boolean) => {
+    await page.evaluate((enabled) => {
+      if (enabled) localStorage.setItem("pg.ui.partitura", "1");
+      else localStorage.removeItem("pg.ui.partitura");
+    }, on);
+    await page.goto(url);
+  };
+
+  const setupState = () =>
+    page.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+
+      return {
+        script: store.state.script.id,
+        name: store.state.script.name,
+        roles: store.state.setup.roles.slice(),
+        count: store.state.setup.count,
+        order: store.state.order.slice(),
+        pool: store.state.script.roles.slice(),
+        position: store.state.players["1"]?.name ?? "",
+      };
+    });
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await setFlag(true);
+  await route("/bag");
+  await page.waitForSelector('[data-ui="partitura"][data-partitura-shell] [data-partitura-setup]');
+
+  assert.equal(await page.locator("main").count(), 1, "Partitura Setup has one main landmark");
+  assert.equal(await page.locator("h1").count(), 1, "Partitura Setup has one h1");
+  assert.equal(
+    await page
+      .locator('[data-ui="partitura"] [role="status"][aria-live="polite"][aria-atomic="true"]')
+      .count(),
+    1,
+    "the shell owns the single live region",
+  );
+
+  const initialCount = (await setupState()).count;
+
+  await page.locator('[data-setup-act="count-minus"]').click();
+  await settled();
+  assert.equal((await setupState()).count, initialCount - 1, "the count stepper writes bagUpdate");
+  await page.locator('[data-setup-act="count-plus"]').click();
+  await settled();
+  assert.equal((await setupState()).count, initialCount);
+
+  await page.locator('[data-setup-scenario="bmr"]').click();
+  await page.waitForFunction(
+    () => document.querySelector("h1")?.textContent?.includes("Bad Moon Rising") ?? false,
+  );
+  await settled();
+  assert.equal(
+    (await setupState()).script,
+    "bmr",
+    "scenario selection applies the production script",
+  );
+
+  await page.locator('[data-setup-scenario="tb"]').click();
+  await page.waitForFunction(
+    () => document.querySelector("h1")?.textContent?.includes("Trouble Brewing") ?? false,
+  );
+  await page.waitForSelector("[data-setup-apply]");
+  await page.locator('[data-setup-apply="preset-0"]').click();
+  await page.waitForSelector('[data-setup-status="legal"]');
+  const preset = await setupState();
+
+  assert.equal(preset.script, "tb");
+  assert.equal(preset.roles.length, initialCount, "the preset fills the chosen count");
+
+  await page.locator('[data-setup-tab="manual"]').click();
+  await page.locator("[data-setup-search]").fill("imp");
+  await settled();
+  assert.equal(
+    await page.locator('[data-setup-role="imp"]').count(),
+    1,
+    "search narrows the roles",
+  );
+  assert.equal(
+    await page.locator("[data-setup-role]").count(),
+    1,
+    "only the matching role remains",
+  );
+  await page.locator('[data-setup-role="imp"]').click();
+  await settled();
+  const withoutImp = await setupState();
+
+  assert.equal(withoutImp.roles.filter((id) => id === "imp").length, 0, "clicking removes a role");
+  await page.locator('[data-setup-role="imp"]').click();
+  await settled();
+  const withImp = await setupState();
+
+  assert.equal(withImp.roles.filter((id) => id === "imp").length, 1, "a role is never duplicated");
+  await page.locator("[data-setup-search]").fill("");
+  await page.locator('[data-setup-act="clear"]').click();
+  await settled();
+  assert.equal((await setupState()).roles.length, 0, "clear empties the bag");
+  await page.locator('[data-setup-act="undo"]').click();
+  await settled();
+  assert.equal(
+    (await setupState()).roles.length,
+    initialCount,
+    "undo restores the production bag patch",
+  );
+
+  await page.locator('[data-setup-tab="random"]').click();
+  await page.waitForSelector("[data-setup-rolled]");
+  await page.locator("[data-setup-rolled]").first().click();
+  await page.waitForSelector("[data-setup-swap-from]");
+  await page.locator("[data-setup-swap-to]").first().click();
+  await settled();
+  await page.waitForSelector('[data-setup-status="legal"]');
+  assert.equal(
+    (await setupState()).roles.length,
+    initialCount,
+    "swap keeps the production bag size",
+  );
+
+  await page.locator('[data-setup-act="script-open"]').click();
+  await page.waitForSelector("[data-setup-script-choice]");
+  await page.locator('details[data-setup-script-section="clipboard"] > summary').click();
+
+  const customText = JSON.stringify([
+    { id: "_meta", name: "Jinx Party" },
+    { id: "chef" },
+    { id: "empath" },
+    { id: "monk" },
+    { id: "soldier" },
+    { id: "washerwoman" },
+    { id: "librarian" },
+    { id: "virgin" },
+    { id: "slayer" },
+    { id: "butler" },
+    { id: "recluse" },
+    { id: "scarletwoman" },
+    { id: "fanggu" },
+  ]);
+
+  await page.locator("[data-setup-script-text]").fill(customText);
+  await page.locator('[data-setup-act="script-text"]').click();
+  await page.waitForSelector("[data-setup-script-preview]");
+  assert.ok(
+    (await page.locator("[data-setup-script-preview] [data-setup-jinx]").count()) > 0,
+    "the custom preview reports its official jinx status",
+  );
+  assert.ok(
+    (await page.locator("[data-setup-script-preview] [data-script-support]").count()) > 0,
+    "the custom preview reports its support level",
+  );
+  await page.locator('[data-setup-act="apply-script"]').click();
+  await page.waitForFunction(
+    () => document.querySelector("h1")?.textContent?.includes("Jinx Party") ?? false,
+  );
+  await page.waitForSelector('[data-setup-status="legal"]');
+  const imported = await setupState();
+
+  assert.equal(imported.name, "Jinx Party", "the imported custom script is applied");
+  assert.ok(imported.pool.includes("fanggu"), "the custom pool is stored on the script");
+
+  await page.locator('[data-setup-act="library-open"]').click();
+  await page.waitForSelector("[data-setup-library-name]");
+  await page.locator("[data-setup-library-name]").fill("Browser bag");
+  await page.locator('[data-setup-act="save-bag"]').click();
+  await page.waitForSelector("[data-setup-load-bag]");
+  const library = await page.evaluate(() => localStorage.getItem("pg.library.v1"));
+
+  assert.ok(library?.includes("Browser bag"), "the saved bag is written through ports.library");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("[data-setup-library-name]", { state: "detached" });
+
+  const beforeOrder = (await setupState()).order;
+
+  await page.locator('[data-setup-seat="0"]').click();
+  await page.locator('[data-setup-seat="1"]').click();
+  await page.locator('[data-setup-act="seat-use"]').click();
+  await settled();
+  const afterOrder = (await setupState()).order;
+
+  assert.equal(afterOrder[0], beforeOrder[1], "setOrder writes the swapped production order");
+  assert.equal(afterOrder[1], beforeOrder[0]);
+
+  for (const lang of ["en", "az", "ru"] as const) {
+    await page.locator(".pt-lang").selectOption(lang);
+    await page.waitForFunction((code) => document.documentElement.lang === code, lang);
+    setUiLang(lang);
+    const text = await page.locator("[data-partitura-setup]").innerText();
+
+    assert.ok(
+      text.includes(t("partitura.setupSeatOrder")),
+      `${lang}: the setup labels are localized`,
+    );
+    assert.doesNotMatch(text, /\b(partitura|bag|script|tab)\.[A-Za-z]/, `${lang}: no raw keys`);
+  }
+
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await overflow();
+  }
+
+  await setFlag(false);
+  await page.waitForSelector('[data-route="home"]');
+  await route("/bag");
+  await page.waitForSelector(".setup");
+  assert.equal(
+    await page.locator('[data-ui="partitura"]').count(),
+    0,
+    "flag off keeps the classic bag screen",
+  );
+  assert.equal(await page.locator("main").count(), 1, "classic bag keeps one main landmark");
+}
+
 export const browserCases: BrowserCase[] = [
   { name: "partitura-home", run: partituraHomeShell, focused: true },
+  { name: "partitura-setup", run: partituraSetup, focused: true },
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
   { name: "demo isolation", run: legacyDemoIsolation, focused: false },

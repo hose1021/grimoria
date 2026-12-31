@@ -38,17 +38,19 @@
   src: url("/assets/fonts/golos/golos-latin-ext.woff2") format("woff2");
   font-weight: 400 700;
   font-display: swap;
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
-    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
-    U+2C60-2C7F, U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 @font-face {
   font-family: "Golos Text";
   src: url("/assets/fonts/golos/golos-latin.woff2") format("woff2");
   font-weight: 400 700;
   font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
-    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* The system-tag voice. PT Mono carries Cyrillic, Latin and Azerbaijani. */
@@ -71,17 +73,19 @@
   src: url("/assets/fonts/pt-mono/pt-mono-latin-ext.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
-    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
-    U+2C60-2C7F, U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 @font-face {
   font-family: "PT Mono";
   src: url("/assets/fonts/pt-mono/pt-mono-latin.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
-    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
@@ -96,17 +100,19 @@
   src: url("/assets/fonts/oswald/oswald-latin-ext.woff2") format("woff2");
   font-weight: 400 700;
   font-display: swap;
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
-    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
-    U+2C60-2C7F, U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 @font-face {
   font-family: "Oswald";
   src: url("/assets/fonts/oswald/oswald-latin.woff2") format("woff2");
   font-weight: 400 700;
   font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
-    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* The pixel display voice of the welcome page. */
@@ -122,17 +128,19 @@
   src: url("/assets/fonts/handjet/handjet-latin-ext.woff2") format("woff2");
   font-weight: 400 900;
   font-display: swap;
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
-    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
-    U+2C60-2C7F, U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 @font-face {
   font-family: "Handjet";
   src: url("/assets/fonts/handjet/handjet-latin.woff2") format("woff2");
   font-weight: 400 900;
   font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
-    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* Native selects, checkboxes and scrollbars follow the one dark surface. */
@@ -550,11 +558,7 @@ input[type="checkbox"] {
 }
 
 .hazard {
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--color-tape-yellow) 0 10px,
-    #101010 10px 20px
-  );
+  background: repeating-linear-gradient(-45deg, var(--color-tape-yellow) 0 10px, #101010 10px 20px);
 }
 
 .barcode {
@@ -577,8 +581,7 @@ input[type="checkbox"] {
 
 .screen {
   background:
-    radial-gradient(120% 90% at 50% 0%, rgba(62, 111, 182, 0.1), transparent 60%),
-    #0f1012;
+    radial-gradient(120% 90% at 50% 0%, rgba(62, 111, 182, 0.1), transparent 60%), #0f1012;
   border: 1px solid var(--color-amber-dim);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.05),
@@ -1540,3 +1543,831 @@ input[type="checkbox"] {
   }
 }
 
+/* Partitura setup room. Every rule stays under the scoped root. */
+[data-ui="partitura"] .pt-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 16px 12px 48px;
+}
+[data-ui="partitura"] .pt-setup-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 16px;
+  border: 1px solid var(--pt-line);
+  border-radius: var(--pt-radius);
+  background: var(--pt-surface);
+  box-shadow: var(--pt-shadow);
+}
+[data-ui="partitura"] .pt-setup-title {
+  margin: 4px 0 0;
+  color: var(--pt-ink);
+  font-family: var(--pt-font-display);
+  font-size: clamp(28px, 5vw, 48px);
+  font-weight: 600;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+[data-ui="partitura"] .pt-setup-lead {
+  margin: 6px 0 0;
+  max-width: 52ch;
+  color: var(--pt-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+[data-ui="partitura"] .pt-setup-count-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+[data-ui="partitura"] .pt-setup-label {
+  color: var(--pt-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+[data-ui="partitura"] .pt-setup-stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid var(--pt-line);
+  border-radius: var(--pt-radius-xs);
+  background: var(--pt-surface-2);
+}
+[data-ui="partitura"] .pt-setup-stepper b {
+  min-width: 32px;
+  color: var(--pt-ink);
+  font-family: var(--pt-font-display);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+[data-ui="partitura"] .pt-setup-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--pt-line);
+  border-radius: var(--pt-radius-s);
+  background: var(--pt-surface);
+  color: var(--pt-ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+[data-ui="partitura"] .pt-setup-banner--warn {
+  border-color: var(--pt-gold);
+  background: var(--pt-gold-bg);
+  color: var(--pt-gold-ink);
+}
+[data-ui="partitura"] .pt-setup-banner--info {
+  border-color: var(--pt-out-line);
+  background: var(--pt-out-bg);
+}
+[data-ui="partitura"] .pt-setup-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: inherit;
+  font-size: 13px;
+}
+[data-ui="partitura"] .pt-setup-check input {
+  width: 20px;
+  height: 20px;
+}
+[data-ui="partitura"] .pt-setup-alert {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--pt-evil-line);
+  border-radius: var(--pt-radius-s);
+  background: var(--pt-evil-bg);
+  color: var(--pt-evil);
+  font-size: 13px;
+  line-height: 1.5;
+}
+[data-ui="partitura"] .pt-setup-legal {
+  margin: 0;
+  color: var(--pt-good);
+  font-size: 13px;
+  font-weight: 600;
+}
+[data-ui="partitura"] .pt-setup-illegal {
+  display: grid;
+  gap: 4px;
+  color: var(--pt-evil);
+  font-size: 13px;
+  line-height: 1.45;
+}
+[data-ui="partitura"] .pt-setup-illegal ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding-left: 18px;
+}
+[data-ui="partitura"] .pt-setup-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+[data-ui="partitura"] .pt-setup-side,
+[data-ui="partitura"] .pt-setup-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+[data-ui="partitura"] .pt-setup-count {
+  color: var(--pt-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+[data-ui="partitura"] .pt-setup-scenarios {
+  display: grid;
+  gap: 6px;
+}
+[data-ui="partitura"] .pt-setup-scenario {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--pt-line-2);
+  border-radius: var(--pt-radius-xs);
+  background: var(--pt-surface-2);
+  color: var(--pt-ink-2);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+[data-ui="partitura"] .pt-setup-scenario:hover {
+  border-color: var(--pt-line);
+  background: var(--pt-surface-3);
+}
+[data-ui="partitura"] .pt-setup-scenario[aria-pressed="true"] {
+  border-color: var(--pt-accent);
+  background: var(--pt-accent-soft);
+  color: var(--pt-ink);
+  font-weight: 600;
+}
+[data-ui="partitura"] .pt-setup-scenario span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+[data-ui="partitura"] .pt-setup-scenario small,
+[data-ui="partitura"] .pt-setup-scenario kbd {
+  flex: none;
+  color: var(--pt-muted);
+  font-size: 11px;
+}
+[data-ui="partitura"] .pt-setup-modifiers {
+  display: grid;
+  gap: 12px;
+}
+[data-ui="partitura"] .pt-setup-modifier {
+  display: grid;
+  gap: 6px;
+}
+[data-ui="partitura"] .pt-setup-composition {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+[data-ui="partitura"] .pt-setup-composition-cell {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--pt-line-2);
+  border-radius: var(--pt-radius-xs);
+  background: var(--pt-surface-2);
+  font-size: 12px;
+}
+[data-ui="partitura"] .pt-setup-composition-cell span {
+  min-width: 0;
+  color: var(--pt-muted);
+  overflow-wrap: anywhere;
+}
+[data-ui="partitura"] .pt-setup-composition-cell b {
+  color: var(--pt-ink);
+  font-family: var(--pt-font-display);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+[data-ui="partitura"] .pt-setup-bad {
+  color: var(--pt-evil) !important;
+}
+[data-ui="partitura"] .pt-setup-ok {
+  color: var(--pt-good) !important;
+}
+[data-ui="partitura"] .pt-setup-support {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 8px;
+  color: var(--pt-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+[data-ui="partitura"] .pt-setup-support b {
+  color: var(--pt-ink-2);
+}
+[data-ui="partitura"] .pt-setup-jinx,
+[data-ui="partitura"] .pt-setup-interaction {
+  color: var(--pt-accent-deep);
+}
+[data-ui="partitura"] .pt-setup-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+[data-ui="partitura"] .pt-setup-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--pt-line-2);
+  border-radius: var(--pt-radius-xs);
+  background: var(--pt-surface-2);
+  color: var(--pt-ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+[data-ui="partitura"] .pt-setup-links a:hover {
+  background: var(--pt-surface-3);
+}
+[data-ui="partitura"] .pt-setup-status {
+  margin-bottom: 10px;
+}
+[data-ui="partitura"] .pt-setup-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 12px;
+  padding: 4px;
+  border: 1px solid var(--pt-line-2);
+  border-radius: var(--pt-radius-xs);
+  background: var(--pt-surface-3);
+}
+[data-ui="partitura"] .pt-setup-tab {
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--pt-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+[data-ui="partitura"] .pt-setup-tab.is-active {
+  border-color: var(--pt-line);
+  background: var(--pt-surface-2);
+  color: var(--pt-ink);
+  box-shadow: inset 0 -2px 0 var(--pt-accent);
+}
+[data-ui="partitura"] .pt-setup-recommended,
+[data-ui="partitura"] .pt-setup-manual,
+[data-ui="partitura"] .pt-setup-random,
+[data-ui="partitura"] .pt-setup-empty {
+  display: grid;
+  gap: 12px;
+}
+[data-ui="partitura"] .pt-setup-preset-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+[data-ui="partitura"] .pt-setup-preset {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--pt-line-2);
+  border-radius: var(--pt-radius-s);
+  background: var(--pt-surface-2);
+}
+[data-ui="partitura"] .pt-setup-preset[data-applied="true"] {
+  border-color: var(--pt-accent);
+}
+[data-ui="partitura"] .pt-setup-preset > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+}
+[data-ui="partitura"] .pt-setup-preset > header h3 {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  color: var(--pt-ink);
+  font-family: var(--pt-font-display);
+  font-size: 18px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+[data-ui="partitura"] .pt-setup-badge {
+  padding: 2px 6px;
+  border: 1px solid var(--pt-accent);
+  border-radius: 999px;
+  color: var(--pt-accent-deep);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+[data-ui="partitura"] .pt-setup-meta {
+  margin: 0;
+  color: var(--pt-muted);
+  font-size: 12px;
+}
+[data-ui="partitura"] .pt-setup-preset-teams {
+  display: grid;
+  gap: 6px;
+}
+[data-ui="partitura"] .pt-setup-preset-team {
+  display: grid;
+  gap: 4px;
+}
+[data-ui="partitura"] .pt-setup-team-label {
+  color: var(--pt-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+[data-ui="partitura"] .pt-setup-token-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+[data-ui="partitura"] .pt-setup-token {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 68px;
+  min-width: 0;
+  padding: 6px 4px;
+  border: 1px solid var(--pt-line-2);
+  border-radius: 8px;
+  background: var(--pt-surface);
+  text-align: center;
+}
+[data-ui="partitura"] .pt-setup-token img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+[data-ui="partitura"] .pt-setup-token b {
+  max-width: 100%;
+  color: var(--pt-ink-2);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+[data-ui="partitura"] .pt-setup-preset-bluffs {
+  margin: 0;
+  color: var(--pt-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+[data-ui="partitura"] .pt-setup-preset-bluffs span {
+  color: var(--pt-ink-2);
+  font-weight: 600;
+}
+[data-ui="partitura"] .pt-setup-note {
+  margin: 0;
+  color: var(--pt-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+[data-ui="partitura"] .pt-setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+[data-ui="partitura"] .pt-setup-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+[data-ui="partitura"] .pt-setup-toolbar h3,
+[data-ui="partitura"] .pt-setup-toolbar h4 {
+  margin: 0;
+  color: var(--pt-ink);
+  font-family: var(--pt-font-display);
+  font-size: 17px;
+  line-height: 1.15;
+}
+[data-ui="partitura"] .pt-setup-selected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 32px;
+}
+[data-ui="partitura"] .pt-setup-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px solid var(--pt-line);
+  border-radius: 999px;
+  background: var(--pt-surface-2);
+  color: var(--pt-ink-2);
+  font-size: 12px;
+  cursor: pointer;
+}
+[data-ui="partitura"] .pt-setup-chip img {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  object-fit: contain;
+}
+[data-ui="partitura"] .pt-setup-chip span:first-of-type {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+[data-ui="partitura"] .pt-setup-pool-hint {
+  margin: 0;
+  color: var(--pt-accent-deep);
+  font-size: 12px;
+  font-weight: 600;
+}
+[data-ui="partitura"] .pt-setup-role-groups {
+  display: grid;
+  gap: 12px;
+}
+[data-ui="partitura"] .pt-setup-role-group {
+  display: grid;
+  gap: 6px;
+}
+[data-ui="partitura"] .pt-setup-role-group > header,
+[data-ui="partitura"] .pt-setup-role-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--pt-line-2);
+}
+[data-ui="partitura"] .pt-setup-role-group h3,
+[data-ui="partitura"] .pt-setup-role-group-head h4 {
+  margin: 0;
+  color: var(--pt-ink);
+  font-family: var(--pt-font-display);
+  font-size: 15px;
+  line-height: 1.2;
+}
+[data-ui="partitura"] .pt-setup-role-group > header span {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+[data-ui="partitura"] .pt-setup-role-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+[data-ui="partitura"] .pt-setup-role {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--pt-line-2);
+  border-radius: var(--pt-radius-xs);
+  background: var(--pt-surface-2);
+  color: var(--pt-ink-2);
+  text-align: left;
+  cursor: pointer;
+}
+[data-ui="partitura"] .pt-setup-role:hover:not(:disabled) {
+  border-color: var(--pt-line);
+  background: var(--pt-surface-3);
+}
+[data-ui="partitura"] .pt-setup-role.is-on {
+  border-color: var(--pt-accent);
+  background: var(--pt-accent-soft);
+}
+[data-ui="partitura"] .pt-setup-role.is-pool {
+  border-color: var(--pt-gold);
+  background: var(--pt-gold-bg);
+}
+[data-ui="partitura"] .pt-setup-role.is-open {
+  border-color: var(--pt-accent);
+  background: var(--pt-accent-soft);
+}
+[data-ui="partitura"] .pt-setup-role.is-locked,
+[data-ui="partitura"] .pt-setup-role:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+[data-ui="partitura"] .pt-setup-role img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+[data-ui="partitura"] .pt-setup-role span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+[data-ui="partitura"] .pt-setup-role b {
+  color: var(--pt-ink);
+  font-size: 13px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+[data-ui="partitura"] .pt-setup-role small {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--pt-muted);
+  font-size: 11px;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+[data-ui="partitura"] .pt-setup-role em {
+  color: var(--pt-accent-deep);
+  font-size: 9px;
+  font-style: normal;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+[data-ui="partitura"] .pt-setup-swap {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--pt-accent);
+  border-radius: var(--pt-radius-s);
+  background: var(--pt-surface);
+}
+[data-ui="partitura"] .pt-setup-seat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0;
+}
+[data-ui="partitura"] .pt-setup-seat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px 8px;
+  border: 1px solid var(--pt-line-2);
+  border-radius: var(--pt-radius-xs);
+  background: var(--pt-surface-2);
+  color: var(--pt-ink-2);
+  text-align: left;
+  cursor: pointer;
+}
+[data-ui="partitura"] .pt-setup-seat:hover:not(:disabled) {
+  border-color: var(--pt-line);
+  background: var(--pt-surface-3);
+}
+[data-ui="partitura"] .pt-setup-seat[aria-pressed="true"] {
+  border-color: var(--pt-accent);
+  background: var(--pt-accent-soft);
+}
+[data-ui="partitura"] .pt-setup-seat:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+[data-ui="partitura"] .pt-setup-seat-num {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--pt-surface-3);
+  color: var(--pt-ink);
+  font-family: var(--pt-font-display);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+[data-ui="partitura"] .pt-setup-seat-copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+[data-ui="partitura"] .pt-setup-seat-copy b {
+  color: var(--pt-ink);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+[data-ui="partitura"] .pt-setup-seat-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--pt-muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+[data-ui="partitura"] .pt-setup-seat-role img {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  object-fit: contain;
+}
+[data-ui="partitura"] .pt-setup-revolutionary {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--pt-line);
+  border-radius: var(--pt-radius-s);
+  background: var(--pt-surface);
+  font-size: 13px;
+  line-height: 1.5;
+}
+[data-ui="partitura"] .pt-setup-revolutionary h2 {
+  margin: 0;
+  color: var(--pt-ink);
+  font-family: var(--pt-font-display);
+  font-size: 18px;
+}
+[data-ui="partitura"] .pt-setup-revolutionary p {
+  margin: 0;
+  color: var(--pt-muted);
+}
+[data-ui="partitura"] .pt-setup-script-section {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--pt-line-2);
+}
+[data-ui="partitura"] .pt-setup-script-section h3 {
+  margin: 0 0 8px;
+  color: var(--pt-ink);
+  font-family: var(--pt-font-display);
+  font-size: 16px;
+}
+[data-ui="partitura"] .pt-setup-script-section summary {
+  cursor: pointer;
+  min-height: 32px;
+  color: var(--pt-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+[data-ui="partitura"] .pt-setup-script-choices {
+  display: grid;
+  gap: 6px;
+}
+[data-ui="partitura"] .pt-setup-script-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--pt-line-2);
+  border-radius: var(--pt-radius-xs);
+  background: var(--pt-surface-2);
+  font-size: 13px;
+  cursor: pointer;
+}
+[data-ui="partitura"] .pt-setup-script-choice span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+[data-ui="partitura"] .pt-setup-script-choice small {
+  color: var(--pt-muted);
+  font-size: 11px;
+}
+[data-ui="partitura"] .pt-setup-script-preview {
+  display: grid;
+  gap: 2px;
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid var(--pt-gold);
+  border-radius: var(--pt-radius-s);
+  background: var(--pt-gold-bg);
+  color: var(--pt-gold-ink);
+  font-size: 12px;
+  line-height: 1.45;
+}
+[data-ui="partitura"] .pt-setup-script-preview b {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+[data-ui="partitura"] .pt-setup-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--pt-accent-deep);
+  font-size: 12px;
+}
+[data-ui="partitura"] .pt-setup-library {
+  display: grid;
+  gap: 12px;
+}
+[data-ui="partitura"] .pt-setup-library-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+[data-ui="partitura"] .pt-setup-library-save .pt-field {
+  flex: 1 1 180px;
+}
+[data-ui="partitura"] .pt-setup-library h3 {
+  margin: 0 0 4px;
+  color: var(--pt-muted);
+  font-family: var(--pt-font-display);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+[data-ui="partitura"] .pt-setup-library-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  border-top: 1px solid var(--pt-line-2);
+}
+[data-ui="partitura"] .pt-setup-library-row > span {
+  display: grid;
+  flex: 1 1 140px;
+  min-width: 0;
+}
+[data-ui="partitura"] .pt-setup-library-row b {
+  color: var(--pt-ink);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+[data-ui="partitura"] .pt-setup-library-row small {
+  color: var(--pt-muted);
+  font-size: 11px;
+}
+[data-ui="partitura"] .pt-setup-preview {
+  display: grid;
+  gap: 10px;
+}
+[data-ui="partitura"] .pt-setup-preview h3 {
+  margin: 0 0 4px;
+  color: var(--pt-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+@media (min-width: 640px) {
+  [data-ui="partitura"] .pt-setup {
+    padding: 24px 32px 64px;
+  }
+  [data-ui="partitura"] .pt-setup-head {
+    padding: 24px 28px;
+  }
+  [data-ui="partitura"] .pt-setup-preset-grid,
+  [data-ui="partitura"] .pt-setup-role-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-ui="partitura"] .pt-setup-seat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 920px) {
+  [data-ui="partitura"] .pt-setup-layout {
+    grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
+  }
+  [data-ui="partitura"] .pt-setup-preset-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  [data-ui="partitura"] .pt-setup-role-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  [data-ui="partitura"] .pt-setup-side {
+    position: sticky;
+    top: 72px;
+  }
+}

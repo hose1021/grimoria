@@ -13252,6 +13252,56 @@
       "name": "Partitura tokens are scoped, prefixed and leave classic tokens untouched"
     },
     {
+      "key": "src/ui/partitura/screens/setup/setup.test.ts::a recommended preset applies through the production bag command as a legal bag",
+      "file": "src/ui/partitura/screens/setup/setup.test.ts",
+      "name": "a recommended preset applies through the production bag command as a legal bag"
+    },
+    {
+      "key": "src/ui/partitura/screens/setup/setup.test.ts::clear and repair use production preset repair and engine errors",
+      "file": "src/ui/partitura/screens/setup/setup.test.ts",
+      "name": "clear and repair use production preset repair and engine errors"
+    },
+    {
+      "key": "src/ui/partitura/screens/setup/setup.test.ts::custom script import reports official jinx status and applies through bagUpdate",
+      "file": "src/ui/partitura/screens/setup/setup.test.ts",
+      "name": "custom script import reports official jinx status and applies through bagUpdate"
+    },
+    {
+      "key": "src/ui/partitura/screens/setup/setup.test.ts::engine setup errors render translated and keep their placeholder values",
+      "file": "src/ui/partitura/screens/setup/setup.test.ts",
+      "name": "engine setup errors render translated and keep their placeholder values"
+    },
+    {
+      "key": "src/ui/partitura/screens/setup/setup.test.ts::Partitura setup copy exists in all three catalogs",
+      "file": "src/ui/partitura/screens/setup/setup.test.ts",
+      "name": "Partitura setup copy exists in all three catalogs"
+    },
+    {
+      "key": "src/ui/partitura/screens/setup/setup.test.ts::production setOrder accepts the roster order and rejects an incomplete order",
+      "file": "src/ui/partitura/screens/setup/setup.test.ts",
+      "name": "production setOrder accepts the roster order and rejects an incomplete order"
+    },
+    {
+      "key": "src/ui/partitura/screens/setup/setup.test.ts::saved bags and pools round-trip through production bagUpdate",
+      "file": "src/ui/partitura/screens/setup/setup.test.ts",
+      "name": "saved bags and pools round-trip through production bagUpdate"
+    },
+    {
+      "key": "src/ui/partitura/screens/setup/setup.test.ts::search filters roles by name, ability or id and refuses duplicate picks",
+      "file": "src/ui/partitura/screens/setup/setup.test.ts",
+      "name": "search filters roles by name, ability or id and refuses duplicate picks"
+    },
+    {
+      "key": "src/ui/partitura/screens/setup/setup.test.ts::swap and reroll keep the production composition legal",
+      "file": "src/ui/partitura/screens/setup/setup.test.ts",
+      "name": "swap and reroll keep the production composition legal"
+    },
+    {
+      "key": "src/ui/partitura/screens/setup/setup.test.ts::the recommended list reads production presets and custom suggestions",
+      "file": "src/ui/partitura/screens/setup/setup.test.ts",
+      "name": "the recommended list reads production presets and custom suggestions"
+    },
+    {
       "key": "src/ui/partitura/shell/nav.test.ts::Partitura navigation has three sections and resolves production routes",
       "file": "src/ui/partitura/shell/nav.test.ts",
       "name": "Partitura navigation has three sections and resolves production routes"
@@ -14112,9 +14162,9 @@
       "name": "Partitura requires the explicit preference and an allowlisted route"
     },
     {
-      "key": "src/ui/ui-variant.test.ts::the production allowlist exposes only the verified Home route",
+      "key": "src/ui/ui-variant.test.ts::the production allowlist exposes the verified Home and Setup routes",
       "file": "src/ui/ui-variant.test.ts",
-      "name": "the production allowlist exposes only the verified Home route"
+      "name": "the production allowlist exposes the verified Home and Setup routes"
     },
     {
       "key": "src/verification/action-reachability.test.ts::a missing action is explicit, linked to an issue and never silent",
@@ -14597,6 +14647,11 @@
       "key": "scripts/browser-check.ts::partitura-home",
       "file": "scripts/browser-check.ts",
       "name": "partitura-home"
+    },
+    {
+      "key": "scripts/browser-check.ts::partitura-setup",
+      "file": "scripts/browser-check.ts",
+      "name": "partitura-setup"
     },
     {
       "key": "scripts/browser-check.ts::phone acceptance",

@@ -1966,4 +1966,11 @@ export default {
   "partitura.skipToMain": "Перейти к содержанию",
   "partitura.liveReady": "Партитура готова.",
   "partitura.homeKicker": "Пульт ведущего",
+  "partitura.setupSeatOrder": "Порядок мест",
+  "partitura.setupShuffle": "Перемешать",
+  "partitura.setupUseOrder": "Использовать порядок",
+  "partitura.setupOrderSaved": "Порядок мест сохранён.",
+  "partitura.setupModifiers": "Модификаторы состава",
+  "partitura.setupRosterNote": "Порядок мест задаётся здесь. Имена вводятся после раздачи.",
+  "partitura.setupSearchEmpty": "Роли не найдены.",
 };

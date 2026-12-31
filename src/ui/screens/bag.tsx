@@ -14,90 +14,64 @@ import {
   isMixedEdition,
   isSnvScript,
   isSupportedRole,
-  randomBag,
   requiredBluffs,
   roleEdition,
   roleLabel,
   roleTeam,
-  swapBagRole,
-  swapCandidates,
 } from "../../core/model/rules.ts";
 import {
   OFFICIAL_SCRIPTS,
-  alVsAlScript,
-  badMoonRisingScript,
-  catfishingScript,
-  chatastropheScript,
-  comradeDemonScript,
   parseScript,
   scriptCharacterRole,
   scriptHasCharacters,
   scriptRoleTeam,
-  sectsAndVioletsScript,
-  troubleBrewingScript,
 } from "../../core/model/scripts.ts";
 import { scriptSupport } from "../../core/model/support.ts";
-import {
-  scriptCompatibility,
-  scriptRunsAutomatically,
-} from "../../core/model/script-definition.ts";
-import type { GameState, Role, RoleId, Script } from "../../core/model/types.ts";
+import { scriptCompatibility } from "../../core/model/script-definition.ts";
+import type { Role, RoleId, Script } from "../../core/model/types.ts";
 import { isString } from "../../core/model/external.ts";
 import { SetupShell } from "../components/setup-shell.tsx";
-import type {
-  BagEntryInput,
-  BagLibrary,
-  LibraryBag,
-  LibraryPool,
-  LibraryEdit,
-  PoolEntryInput,
-} from "../ports.ts";
+import type { BagLibrary, LibraryBag, LibraryPool, LibraryEdit } from "../ports.ts";
 import { useShellPorts } from "../ports.ts";
 import { useGame } from "../store/use-game.ts";
 import { chooseBluff } from "./bluff-selection.ts";
 import { commandRejectionText, setupProblemText } from "./setup-messages.ts";
-
-const MIN = 5;
-const MAX = 15;
-
-const SCRIPT_FACTORIES = {
-  tb: troubleBrewingScript,
-  bmr: badMoonRisingScript,
-  snv: sectsAndVioletsScript,
-  alvsal: alVsAlScript,
-  chatastrophe: chatastropheScript,
-  comradedemon: comradeDemonScript,
-  catfishing: catfishingScript,
-} satisfies Record<string, () => Script>;
-
-type ScriptKey = keyof typeof SCRIPT_FACTORIES;
-
-const isScriptKey = (key: string): key is ScriptKey => key in SCRIPT_FACTORIES;
-
-const SCRIPT_IDS = Object.keys(SCRIPT_FACTORIES);
-const SCENARIO_TABS = [...SCRIPT_IDS, "custom"];
-
-const LIBRARY_ERRORS = new Map([
-  ["backup-failed", "bag.libraryBackupFailed"],
-  ["damaged", "bag.libraryDamaged"],
-  ["capacity", "bag.libraryCapacity"],
-  ["busy", "bag.libraryBusy"],
-  ["conflict", "bag.libraryConflict"],
-]);
+import {
+  MIN,
+  MAX,
+  SCRIPT_FACTORIES,
+  SCRIPT_IDS,
+  SCENARIO_TABS,
+  applyBagPatch,
+  bagCommandPatch,
+  bagEntryFromState,
+  balloonistShiftOf,
+  buildScriptPatch,
+  buildSwapPatch,
+  customDraftPatch,
+  isScriptKey,
+  libraryErrorKey,
+  loadBagPatch,
+  loadPoolPatch,
+  poolEntryFromState,
+  repairPatch,
+  resizedRoles,
+  restoreBag,
+  rollBagForScript,
+  rollBagForState,
+  setManualOnlyPatch,
+  shiftOf,
+  swapOptionsFor,
+  toggleBagRole as toggleBagRolePatch,
+  togglePoolRole as togglePoolRolePatch,
+  type AnyBag,
+} from "../bag-model.ts";
 
 const SUPPORT_LEVEL_KEY = {
   verified: "scriptLevelVerified",
   "requires-storyteller-choice": "scriptLevelStoryteller",
   unsupported: "scriptLevelUnsupported",
 };
-
-/** The explicit fallback is due when the pool has sandbox data or cannot be certified. */
-function mixedManualOnly(script: Script): boolean {
-  return (
-    scriptHasCharacters(script) ||
-    (isMixedEdition(script.roles) && !scriptRunsAutomatically({ ...script, manualOnly: false }))
-  );
-}
 
 const TEAM_DOT = {
   townsfolk: "bg-townsfolk",
@@ -213,19 +187,6 @@ const TEAM_NAME = "m-0 font-role text-[14px] leading-tight text-parchment";
 const TEAM_COUNT =
   "ml-auto rounded-sm border border-edge px-1.5 text-[11px] tabular-nums text-muted";
 
-interface AnyBag {
-  roles: string[];
-  bluffs?: string[];
-  drunkShownId?: string | null;
-  lunaticShownId?: string | null;
-  lunaticShownExplicit?: boolean;
-  lunaticBluffs?: string[];
-  godfatherOutsider?: 1 | -1;
-  balloonistOutsider?: 0 | 1;
-  evilTwinGoodId?: string | null;
-  valid?: boolean;
-}
-
 interface BagEntry extends AnyBag {
   key: string;
   labelKey: string;
@@ -242,50 +203,6 @@ interface RecommendedEntries {
 interface ScriptPreview {
   script: Script;
   travellers?: string[];
-}
-
-function shiftOf(state: { setup: { godfatherOutsider?: 1 | -1 | null } }): 1 | -1 {
-  return state.setup.godfatherOutsider === -1 ? -1 : 1;
-}
-
-function balloonistShiftOf(state: { setup: { balloonistOutsider?: 0 | 1 | null } }): 0 | 1 {
-  return state.setup.balloonistOutsider === 1 ? 1 : 0;
-}
-
-// Resetting a roster clears its setup as well. Carry the host's selection
-// into that same command so a single edit never writes an empty bag first.
-function restoreBag(state: GameState, changes: BagPatch = {}): BagPatch {
-  const { setup, script } = state;
-  const pool = changes.script?.roles ?? script?.roles ?? [];
-
-  const lunaticChoices = bluffCandidates({
-    pool,
-    roles: changes.roles ?? setup.roles,
-    recipient: "lunatic",
-  });
-
-  const patch: BagPatch = {
-    resetRoster: true,
-    phase: "setup",
-    count: setup.count,
-    roles: setup.roles.slice(),
-    bluffs: setup.bluffs.filter((id) => pool.includes(id)),
-    drunkShownId: setup.drunkShownId,
-    lunaticShownId: setup.lunaticShownId,
-    lunaticShownExplicit: setup.lunaticShownExplicit ?? Boolean(setup.lunaticShownId),
-    lunaticBluffs: (setup.lunaticBluffs ?? []).filter((id) => lunaticChoices.includes(id)),
-    godfatherOutsider: shiftOf(state),
-    balloonistOutsider: balloonistShiftOf(state),
-    evilTwinGoodId: setup.evilTwinGoodId,
-  };
-
-  if (setup.marionetteShownId) patch.marionetteShownId = setup.marionetteShownId;
-
-  if (setup.bountyHunterEvilId) patch.bountyHunterEvilId = setup.bountyHunterEvilId;
-
-  if (script) patch.script = { ...script, roles: script.roles.slice() };
-
-  return { ...patch, ...changes };
 }
 
 export function BagScreen() {
@@ -420,21 +337,7 @@ export function BagScreen() {
     ports.game.getSnapshot().state.phase === "setup" &&
     undoHistory.head === savedHead();
 
-  const send = (patch: BagPatch) => {
-    // Adopt the mode only on a live host edit. A pre-existing legacy mask
-    // stays explicit; an empty legacy setup follows the selected Demon.
-    const payload: BagPatch = {};
-
-    if (state.setup.lunaticShownExplicit === undefined)
-      payload.lunaticShownExplicit = Boolean(state.setup.lunaticShownId);
-
-    const base =
-      state.phase !== "setup" && patch.resetRoster !== true && patch.count === undefined
-        ? restoreBag(state, patch)
-        : patch;
-
-    return ports.commands.bagUpdate({ ...payload, ...base });
-  };
+  const send = (patch: BagPatch) => ports.commands.bagUpdate(bagCommandPatch(state, patch));
 
   const sendUndoable = (patch: BagPatch) => {
     const previousHead = savedHead();
@@ -486,11 +389,7 @@ export function BagScreen() {
 
   const tryRandomBag = (count: number): AnyBag | null => {
     try {
-      const bag = randomBag(count, Math.random, scriptRoles, {
-        godfatherOutsider: shiftOf(state),
-        balloonistOutsider: balloonistShiftOf(state),
-        teamOf: scriptTeamOf,
-      });
+      const bag = rollBagForState(state, count);
 
       setBagError("");
 
@@ -511,20 +410,7 @@ export function BagScreen() {
 
     if (!confirmSetupEdit()) return;
 
-    const result = send({
-      count: bag.roles.length,
-      resetRoster: true,
-      phase: "setup",
-      roles: bag.roles.slice(),
-      bluffs: (bag.bluffs || []).slice(),
-      drunkShownId: bag.drunkShownId || null,
-      lunaticShownId: bag.lunaticShownId || null,
-      lunaticShownExplicit: false,
-      lunaticBluffs: bag.lunaticBluffs ?? [],
-      godfatherOutsider: bag.godfatherOutsider ?? 1,
-      balloonistOutsider: bag.balloonistOutsider ?? 0,
-      evilTwinGoodId: bag.evilTwinGoodId || null,
-    });
+    const result = send(applyBagPatch(bag));
 
     if (result.status !== "allowed") {
       if (initialSeed && result.errorCode === "persist-failed") {
@@ -578,17 +464,7 @@ export function BagScreen() {
     if (hasGame && !window.confirm(t("ui.changeCount"))) return;
     countRef.current = next;
 
-    // Sandbox teams are not the engine's registry, so keep the host's picks and
-    // only trim the excess instead of asking the preset module to rebalance.
-    const kept = scriptHasCharacters(state.script)
-      ? state.setup.roles.slice(0, next)
-      : ports.presets.resize({
-          count: next,
-          roles: state.setup.roles,
-          pool: scriptRoles,
-          godfatherOutsider: shiftOf(state),
-          balloonistOutsider: balloonistShiftOf(state),
-        });
+    const kept = resizedRoles(state, next, ports.presets.resize);
 
     const result = sendUndoable({ count: next, roles: kept });
 
@@ -605,55 +481,22 @@ export function BagScreen() {
 
   const toggleRole = (id: RoleId) => {
     if (!confirmSetupEdit()) return;
-    let script: Script | null = null;
+    const next = toggleBagRolePatch(state, id, isCustom);
 
-    if (!inPool(id)) {
-      if (!isCustom) {
-        setBagError(t("bag.roleOutside"));
+    if (next.outside) {
+      setBagError(t("bag.roleOutside"));
 
-        return;
-      }
-
-      const pool = scriptRoles.slice();
-      pool.push(id);
-      const candidate = { ...state.script, roles: pool };
-      script = { ...candidate, manualOnly: mixedManualOnly(candidate) };
+      return;
     }
 
-    const roles = state.setup.roles.slice();
-    const at = roles.indexOf(id);
-
-    if (at === -1) roles.push(id);
-    else roles.splice(at, 1);
-
-    const patch: BagPatch = { roles };
-
-    if (script) patch.script = script;
-
-    sendUndoable(patch);
+    sendUndoable(next.patch);
     setArmed(false);
     refreshError();
   };
 
   const togglePoolRole = (id: RoleId) => {
     if (!isCustom || !confirmSetupEdit()) return;
-    const pool = scriptRoles.slice();
-    const roles = state.setup.roles.slice();
-    const at = pool.indexOf(id);
-
-    if (at === -1) pool.push(id);
-    else {
-      pool.splice(at, 1);
-      const bagAt = roles.indexOf(id);
-
-      if (bagAt !== -1) roles.splice(bagAt, 1);
-    }
-
-    const candidate = { ...state.script, roles: pool };
-    sendUndoable({
-      script: { ...candidate, manualOnly: mixedManualOnly(candidate) },
-      roles,
-    });
+    sendUndoable(togglePoolRolePatch(state, id));
     setArmed(false);
     refreshError();
   };
@@ -712,20 +555,7 @@ export function BagScreen() {
     // builds the bag by hand instead of trusting a generated composition.
     if (!scriptHasCharacters(script)) {
       try {
-        bag = randomBag(state.setup.count, Math.random, script.roles, {
-          godfatherOutsider: shiftOf(state),
-          balloonistOutsider: balloonistShiftOf(state),
-          teamOf: (id) => {
-            const team = scriptRoleTeam(script, id);
-
-            return team === "townsfolk" ||
-              team === "outsider" ||
-              team === "minion" ||
-              team === "demon"
-              ? team
-              : null;
-          },
-        });
+        bag = rollBagForScript(script, state, state.setup.count);
         setBagError("");
       } catch (error) {
         setBagError(error instanceof Error ? error.message : String(error));
@@ -734,21 +564,7 @@ export function BagScreen() {
       setBagError("");
     }
 
-    const result = send({
-      script,
-      count: state.setup.count,
-      resetRoster: true,
-      phase: "setup",
-      roles: bag ? bag.roles : [],
-      bluffs: bag ? (bag.bluffs ?? []) : [],
-      drunkShownId: bag ? bag.drunkShownId || null : null,
-      lunaticShownId: null,
-      lunaticShownExplicit: false,
-      lunaticBluffs: [],
-      godfatherOutsider: bag ? (bag.godfatherOutsider ?? 1) : 1,
-      balloonistOutsider: bag?.balloonistOutsider ?? 0,
-      evilTwinGoodId: null,
-    });
+    const result = send(buildScriptPatch(state, script, bag));
 
     if (result.status !== "allowed") setBagError(commandRejectionText(result) || t("illegal"));
   };
@@ -772,27 +588,7 @@ export function BagScreen() {
       }
 
       if (hasGame && !window.confirm(t("ui.changeScript"))) return;
-      send({
-        script: {
-          id: "custom-draft",
-          name: t("scriptCustom"),
-          edition: "custom",
-          source: "manual",
-          author: "",
-          roles: [],
-          manualOnly: false,
-        },
-        count: state.setup.count,
-        resetRoster: true,
-        phase: "setup",
-        roles: [],
-        bluffs: [],
-        drunkShownId: null,
-        lunaticShownId: null,
-        lunaticShownExplicit: false,
-        lunaticBluffs: [],
-        evilTwinGoodId: null,
-      });
+      send(customDraftPatch(state, t("scriptCustom")));
       setActivePool(null);
       setActiveBag(null);
       setLibraryName("");
@@ -863,16 +659,7 @@ export function BagScreen() {
       return;
     }
 
-    sendUndoable({
-      roles: bag.roles.slice(),
-      bluffs: bag.bluffs.slice(),
-      drunkShownId: bag.drunkShownId,
-      lunaticShownId: bag.lunaticShownId,
-      lunaticShownExplicit: false,
-      lunaticBluffs: bag.lunaticBluffs ?? [],
-      balloonistOutsider: bag.balloonistOutsider ?? 0,
-      evilTwinGoodId: bag.evilTwinGoodId,
-    });
+    sendUndoable(repairPatch(bag));
     setArmed(false);
     setBagError("");
   };
@@ -891,7 +678,7 @@ export function BagScreen() {
       setLibrary(result.library);
 
     if (!result.ok) {
-      setLibraryError(t(LIBRARY_ERRORS.get(result.error) ?? "bag.saveFailed"));
+      setLibraryError(t(libraryErrorKey(result.error) ?? "bag.saveFailed"));
     } else {
       setLibraryError("");
     }
@@ -909,25 +696,7 @@ export function BagScreen() {
     }
 
     const existing = activeBag ?? library.bags.find((entry) => entry.name === name);
-
-    const entry: BagEntryInput = {
-      name,
-      scriptId: state.script?.id ?? "",
-      pool: isCustom ? scriptRoles : [],
-      roles: state.setup.roles,
-      bluffs: state.setup.bluffs,
-      drunkShownId: state.setup.drunkShownId,
-      lunaticShownId: state.setup.lunaticShownId,
-      lunaticShownExplicit: state.setup.lunaticShownExplicit ?? Boolean(state.setup.lunaticShownId),
-      godfatherOutsider: shiftOf(state),
-      balloonistOutsider: balloonistShiftOf(state),
-      evilTwinGoodId: state.setup.evilTwinGoodId,
-    };
-
-    if (existing) entry.id = existing.id;
-
-    if (state.setup.lunaticBluffs) entry.lunaticBluffs = state.setup.lunaticBluffs;
-
+    const entry = bagEntryFromState(state, { name, existing, isCustom });
     const edit: Extract<LibraryEdit, { type: "saveBag" }> = { type: "saveBag", entry };
 
     if (existing) edit.expected = existing;
@@ -958,10 +727,7 @@ export function BagScreen() {
     }
 
     const existing = activePool ?? library.pools.find((entry) => entry.name === name);
-    const entry: PoolEntryInput = { name, roles: scriptRoles };
-
-    if (existing) entry.id = existing.id;
-
+    const entry = poolEntryFromState(name, scriptRoles, existing);
     const edit: Extract<LibraryEdit, { type: "savePool" }> = { type: "savePool", entry };
 
     if (existing) edit.expected = existing;
@@ -988,57 +754,7 @@ export function BagScreen() {
     if (!bag) return;
 
     if (hasGame && !window.confirm(t("ui.newBag"))) return;
-    let script: Script | null = null;
-
-    if (
-      bag.scriptId === state.script?.id &&
-      !SCRIPT_IDS.includes(bag.scriptId) &&
-      bag.pool.length
-    ) {
-      // Editing a custom pool keeps its script ID. The saved bag still owns
-      // its original pool, even when it belongs to that same script.
-      const candidate = { ...state.script, roles: bag.pool.slice() };
-      script = { ...candidate, manualOnly: mixedManualOnly(candidate) };
-    } else if (bag.scriptId !== state.script?.id) {
-      const factory = {
-        tb: troubleBrewingScript,
-        bmr: badMoonRisingScript,
-        snv: sectsAndVioletsScript,
-      }[bag.scriptId];
-
-      if (factory) script = factory();
-      else if (Array.isArray(bag.pool) && bag.pool.length) {
-        const candidate: Script = {
-          id: bag.scriptId,
-          name: t("scriptCustom"),
-          edition: "custom",
-          source: "manual",
-          author: "",
-          roles: bag.pool.slice(),
-        };
-
-        script = { ...candidate, manualOnly: mixedManualOnly(candidate) };
-      }
-    }
-
-    const patch: BagPatch = {
-      count: bag.roles.length,
-      resetRoster: true,
-      phase: "setup",
-      roles: bag.roles.slice(),
-      bluffs: bag.bluffs.slice(),
-      drunkShownId: bag.drunkShownId,
-      lunaticShownId: bag.lunaticShownId,
-      lunaticShownExplicit: bag.lunaticShownExplicit ?? Boolean(bag.lunaticShownId),
-      lunaticBluffs: bag.lunaticBluffs ?? [],
-      godfatherOutsider: bag.godfatherOutsider,
-      balloonistOutsider: bag.balloonistOutsider ?? 0,
-      evilTwinGoodId: bag.evilTwinGoodId,
-    };
-
-    if (script) patch.script = script;
-
-    const result = send(patch);
+    const result = send(loadBagPatch(state, bag, t("scriptCustom")));
 
     if (result.status !== "allowed") {
       // The library stays open and the game stays unchanged; the reason says
@@ -1063,28 +779,7 @@ export function BagScreen() {
 
     if (hasGame && !window.confirm(t("ui.changeScript"))) return;
 
-    const candidate: Script = {
-      id: "custom-" + pool.id,
-      name: pool.name,
-      edition: "custom",
-      source: "manual",
-      author: "",
-      roles: pool.roles.slice(),
-    };
-
-    const result = send({
-      script: { ...candidate, manualOnly: mixedManualOnly(candidate) },
-      count: state.setup.count,
-      resetRoster: true,
-      phase: "setup",
-      roles: [],
-      bluffs: [],
-      drunkShownId: null,
-      lunaticShownId: null,
-      lunaticShownExplicit: false,
-      lunaticBluffs: [],
-      evilTwinGoodId: null,
-    });
+    const result = send(loadPoolPatch(state, pool));
 
     if (result.status !== "allowed") {
       setLibraryError(commandRejectionText(result) || t("illegal"));
@@ -2464,39 +2159,10 @@ export function BagScreen() {
     );
   };
 
-  const swapOptions = (id: RoleId) =>
-    swapCandidates({
-      count,
-      roles: state.setup.roles,
-      pool: scriptRoles,
-      from: id,
-      godfatherOutsider: shiftOf(state),
-      balloonistOutsider: balloonistShiftOf(state),
-      sentinel,
-      teamOf: scriptTeamOf,
-    });
+  const swapOptions = (id: RoleId) => swapOptionsFor(state, id);
 
   const swapRole = (from: RoleId, to: RoleId) => {
-    const next = swapBagRole(
-      {
-        count,
-        roles: state.setup.roles,
-        bluffs: state.setup.bluffs,
-        drunkShownId: state.setup.drunkShownId,
-        lunaticShownId: state.setup.lunaticShownId,
-        lunaticShownExplicit: state.setup.lunaticShownExplicit,
-        lunaticBluffs: state.setup.lunaticBluffs ?? [],
-        evilTwinGoodId: state.setup.evilTwinGoodId ?? null,
-        godfatherOutsider: shiftOf(state),
-        balloonistOutsider: balloonistShiftOf(state),
-        sentinel,
-      },
-      from,
-      to,
-      scriptRoles,
-      Math.random,
-      scriptTeamOf,
-    );
+    const next = buildSwapPatch(state, from, to);
 
     if (!next) {
       setBagError(t("random.noSwap"));
@@ -3319,9 +2985,7 @@ export function BagScreen() {
                   disabled={scriptHasCharacters(state.script)}
                   onChange={(event) => {
                     if (!confirmSetupEdit()) return;
-                    send({
-                      script: { ...state.script, manualOnly: event.target.checked },
-                    });
+                    send(setManualOnlyPatch(state, event.target.checked));
                   }}
                 />
                 <span>{t("manualOnlyToggle")}</span>
