@@ -8,6 +8,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Changed
 
+- Prepare the opt-in Partitura Storyteller interface for rollout review: add the localized classic/Partitura switch with read-back validation and rollback in classic Help, Partitura Help and the Partitura menu; render `/changelog` in the Partitura frame; keep `/demo` and `/intel` as preserved classic surfaces; keep unknown paths on the active shell's `/table` fallback; and extend the production-build smoke to the full parity routes, EN/AZ catalogs and rollback path. The default remains classic and the classic UI is unchanged and retained (#1070).
 - Enable the anti-slop Oxlint rules and clean existing findings across source, tests and scripts; add shared external value guards and pin `@oxlint/plugins` to Oxlint 1.93.0 (#1054)
 
 ## [1.5.1] - 2026-12-30

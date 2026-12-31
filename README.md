@@ -61,6 +61,29 @@ The application version lives in the footers instead of the header. The public
 handoff `/player` and the private notebook `/intel` keep minimal headers without
 the host navigation.
 
+## Partitura opt-in preview
+
+Partitura is the light Storyteller console layered over the same production
+store, commands, journal and `pg.game.v4` save. It remains **off by default**
+for this rollout: the classic interface is the default and is not removed.
+The UI-only preference `pg.ui.partitura` (`"1"` on, `"0"` or absent off) is
+separate from the game, journal and export.
+
+A localized interface switch is available in classic `/help`, in the Partitura
+Help room and in the Partitura Game menu. It writes the preference through the
+preference store, reads it back, and reports a failure instead of claiming
+success when storage refuses the write. A successful switch reloads the page;
+rollback is the same switch back to Classic. Switching interfaces never writes
+`pg.game.v4` or any `partitura.*` key.
+
+Classic `/demo` (the isolated teaching flow) and `/intel` (the minimal private
+notebook without the host shell or game subscription) stay preserved classic
+routes while the flag is on. `/changelog` renders in the Partitura frame.
+Unknown or malformed paths keep the existing `/table` fallback inside whichever
+interface is active. The production-build smoke (`npm run smoke:production`)
+covers the flag-off classic routes, flag-on Partitura parity routes, preserved
+routes, EN/AZ catalogs and the switch/rollback path.
+
 ## Routes
 
 - `/` — the welcome page: the store shelf with the first night as rental tapes,

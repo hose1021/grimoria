@@ -8,6 +8,7 @@ import { copyBackup } from "../../screens/table/copy-backup.ts";
 import { useGame } from "../../store/use-game.ts";
 import { Button, Dialog, LiveRegion } from "../components/index.ts";
 import { partituraNavFor, partituraSectionForPath } from "./nav.ts";
+import { UiVariantSwitch } from "./UiVariantSwitch.tsx";
 
 function LanguageSelect({ ports }: { ports: ShellPorts }) {
   const current = ports.locale.current();
@@ -405,6 +406,9 @@ export function PartituraShell({ ports, path, children }: PartituraShellProps) {
                       {t("apply")}
                     </Button>
                   </div>
+                </section>
+                <section className="pt-party__section" aria-label={t("partitura.switchUiLabel")}>
+                  <UiVariantSwitch ports={ports} />
                 </section>
                 <section className="pt-party__section" aria-labelledby="pt-party-new">
                   <h3 id="pt-party-new" className="pt-party__title">

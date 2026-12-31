@@ -1971,6 +1971,13 @@ export default {
   "partitura.navStage": "Səhnə",
   "partitura.navDictionary": "Lüğət",
   "partitura.dictionaryNav": "Lüğət bölmələri",
+  "partitura.switchUiLabel": "İnterfeys",
+  "partitura.switchUiHint":
+    "İnterfeysi seçin. Tətbiq üçün səhifə yenilənəcək; oyun, qeydlər və ixrac dəyişməz.",
+  "partitura.switchClassic": "Klassik",
+  "partitura.switchPartitura": "Partitura",
+  "partitura.switchFailed":
+    "İnterfeys seçimini saxlamaq mümkün olmadı. Brauzer yaddaşını yoxlayın və yenidən cəhd edin.",
   "partitura.skipToMain": "Məzmuna keç",
   "partitura.liveReady": "Partitura hazırdır.",
   "partitura.homeKicker": "Hekayəçi pultu",

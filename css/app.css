@@ -6878,3 +6878,82 @@ body.is-public #update-banner {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+[data-ui="partitura"] .pt-ui-switch {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+[data-ui="partitura"] .pt-ui-switch__title {
+  margin: 0;
+  color: var(--pt-ink);
+  font-family: var(--pt-font-display);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+[data-ui="partitura"] .pt-changelog-release {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+[data-ui="partitura"] .pt-changelog-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+}
+[data-ui="partitura"] .pt-changelog-head .pt-dict-subtitle {
+  margin: 0;
+}
+[data-ui="partitura"] .pt-changelog-date {
+  color: var(--pt-muted);
+  font-family: "PT Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+[data-ui="partitura"] .pt-changelog-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+[data-ui="partitura"] .pt-changelog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--pt-ink-2);
+  font-size: 14px;
+  line-height: 1.55;
+}
+[data-ui="partitura"] .pt-changelog-list li {
+  overflow-wrap: anywhere;
+}
+[data-ui="partitura"] .pt-changelog-list a {
+  color: var(--pt-accent-deep);
+  text-underline-offset: 3px;
+}
+[data-ui="partitura"] .pt-changelog-code {
+  padding: 1px 4px;
+  border: 1px solid var(--pt-line-2);
+  border-radius: 4px;
+  background: var(--pt-surface-2);
+  font-family: "PT Mono", ui-monospace, monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+[data-ui="partitura"] .pt-changelog-strong {
+  color: var(--pt-ink);
+  font-weight: 700;
+}
+[data-ui="partitura"] .pt-changelog-issues {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: 6px;
+}
+[data-ui="partitura"] .pt-changelog-issues .pt-panel-tag {
+  text-decoration: none;
+}

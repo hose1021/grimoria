@@ -6584,6 +6584,7 @@ export const browserCases: BrowserCase[] = [
   { name: "partitura-table-export-import", run: partituraTableExportImport, focused: true },
   { name: "partitura-table-timer-guided", run: partituraTableTimerGuided, focused: true },
   { name: "partitura-table-bmr", run: partituraTableBmr, focused: true },
+  { name: "partitura-rollout-readiness", run: partituraRolloutReadiness, focused: true },
 ];
 
 const browserCaseByName = new Map<string, BrowserCase>();
@@ -25555,5 +25556,441 @@ async function partituraTableBmr() {
     assert.deepEqual(result, { grandmother: true, child: "7", former: false, replay: true });
   } finally {
     await restorePartituraFlag(saved);
+  }
+}
+
+// PR-14 release-readiness gate: preserved routes never blank or switch to the
+// wrong shell, the localized interface switch validates its write by read-back
+// and rolls back without touching pg.game.v4, and Partitura surfaces keep
+// contrast, focus, reduced motion and the six supported widths.
+async function partituraRolloutReadiness() {
+  const savedFlag = await page.evaluate(() => localStorage.getItem("pg.ui.partitura"));
+  const savedLang = await page.evaluate(() => localStorage.getItem("pg.lang"));
+  setUiLang("ru");
+
+  const spaRoute = async (path: string, routeName: string) => {
+    await page.evaluate((href) => {
+      history.pushState(null, "", href);
+      dispatchEvent(new PopStateEvent("popstate"));
+    }, "/pocket" + path);
+    await page.waitForFunction((expected) => document.body.dataset.route === expected, routeName);
+    await settled();
+  };
+
+  try {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await seed(7);
+    await page.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+      store.dispatch({ type: "setNotes", payload: { notes: "Rollback rehearsal" } });
+    });
+    await partituraFlag(false);
+    await page.evaluate(() => localStorage.setItem("pg.lang", "ru"));
+    await page.goto(url);
+    await page.waitForSelector('body[data-route="home"] [data-act="home-start"]');
+
+    const before = await page.evaluate(() => ({
+      game: localStorage.getItem("pg.game.v4"),
+      partituraKeys: Object.keys(localStorage).filter((key) => key.startsWith("partitura.")),
+    }));
+
+    assert.ok(before.game, "the seeded game is persisted");
+    assert.deepEqual(before.partituraKeys, [], "no partitura.* storage exists");
+
+    // Flag-off classic routes, including preserved routes and unknown fallback.
+    const classicSurfaces: Array<[string, string]> = [
+      ["/help", "#screen .help"],
+      ["/demo", "#screen .demo"],
+      ["/changelog", "#screen h1"],
+      ["/intel", "#screen main"],
+      ["/reference", "#screen > *"],
+      ["/sheet", "#screen > *"],
+      ["/bag", "#screen > *"],
+      ["/seat", "#screen > *"],
+      ["/secrets", "#screen > *"],
+      ["/notes", "#screen > *"],
+      ["/table", "#screen > *"],
+      ["/player", "#screen > *"],
+    ];
+
+    for (const [path, selector] of classicSurfaces) {
+      await route(path);
+      await page.waitForSelector(selector);
+      assert.equal(await page.locator('[data-ui="partitura"]').count(), 0, `${path}: classic`);
+      assert.ok(
+        ((await page.locator("#screen").innerText()) ?? "").trim().length > 0,
+        `${path}: classic route renders content`,
+      );
+      await overflow();
+    }
+
+    await spaRoute("/no-such-route", "table");
+    await page.waitForSelector('[data-console="table"]');
+    assert.equal(
+      await page.locator('[data-ui="partitura"]').count(),
+      0,
+      "unknown fallback classic",
+    );
+
+    // Classic /help exposes the localized switch and writes the validated flag.
+    await route("/help");
+    await page.waitForSelector("#screen .help");
+    await page.locator("[data-ui-variant-section]").waitFor();
+    const classicSwitchText = (await page.locator("[data-ui-variant-section]").textContent()) ?? "";
+
+    for (const key of [
+      "partitura.switchUiLabel",
+      "partitura.switchUiHint",
+      "partitura.switchClassic",
+      "partitura.switchPartitura",
+    ]) {
+      assert.ok(
+        classicSwitchText.includes(t(key)),
+        `classic help switch shows ${key}: ${JSON.stringify(classicSwitchText.slice(0, 300))}`,
+      );
+    }
+
+    await page.locator('[data-ui-variant="partitura"]').click();
+    await page.waitForSelector('[data-ui="partitura"][data-partitura-shell] [data-partitura-help]');
+    assert.equal(
+      await page.evaluate(() => localStorage.getItem("pg.ui.partitura")),
+      "1",
+      "switch to Partitura writes the flag",
+    );
+    assert.equal(
+      await page.evaluate(() => localStorage.getItem("pg.game.v4")),
+      before.game,
+      "switching interfaces leaves pg.game.v4 byte-identical",
+    );
+    assert.deepEqual(
+      await page.evaluate(() =>
+        Object.keys(localStorage).filter((key) => key.startsWith("partitura.")),
+      ),
+      [],
+      "switching writes no partitura.* keys",
+    );
+    assert.equal(await page.locator("main").count(), 1, "Partitura help has one main");
+    assert.equal(await page.locator("h1").count(), 1, "Partitura help has one h1");
+
+    const helpSwitch = page.locator("[data-partitura-help] [data-partitura-ui-switch]");
+
+    await helpSwitch.waitFor();
+    assert.ok(
+      (await helpSwitch.innerText()).includes(t("partitura.switchUiLabel")),
+      "Partitura help carries the localized switch",
+    );
+
+    // The privileged interface switch is also in the Partitura menu.
+    await page.locator('[data-partitura-act="party"]').click();
+    await page.waitForSelector("[data-partitura-party]");
+    assert.equal(
+      await page.locator("[data-partitura-party] [data-partitura-ui-switch]").count(),
+      1,
+      "the Partitura party menu carries the interface switch",
+    );
+    assert.ok(
+      (await page.locator("[data-partitura-party]").innerText()).includes(
+        t("partitura.switchClassic"),
+      ),
+      "the menu switch is localized",
+    );
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("[data-partitura-party]", { state: "detached" });
+
+    // Partitura routes while flag-on.
+    await route("/changelog");
+    await page.waitForSelector(
+      '[data-ui="partitura"][data-partitura-shell] [data-partitura-changelog]',
+    );
+    assert.equal(await page.locator("main").count(), 1, "Partitura changelog has one main");
+    assert.equal(await page.locator("h1").count(), 1, "Partitura changelog has one h1");
+    assert.ok(
+      ((await page.locator("[data-partitura-changelog]").innerText()) ?? "").trim().length > 0,
+      "Partitura changelog renders the repository history",
+    );
+
+    for (const [path, selector] of [
+      ["/reference", "[data-partitura-dictionary]"],
+      ["/sheet", "[data-partitura-dictionary]"],
+      ["/bag", "[data-partitura-setup]"],
+      ["/seat", "[data-partitura-seat]"],
+      ["/secrets", "[data-partitura-secrets]"],
+      ["/notes", "[data-partitura-notes]"],
+      ["/table", "[data-partitura-table]"],
+    ] as const) {
+      await route(path);
+      await page.waitForSelector(`[data-ui="partitura"][data-partitura-shell] ${selector}`);
+      assert.equal(await page.locator("main").count(), 1, `${path}: one main landmark`);
+    }
+
+    // Preserved classic routes stay reachable but never mount the host shell.
+    await route("/demo");
+    await page.waitForSelector("#screen .demo");
+    assert.equal(await page.locator('[data-ui="partitura"]').count(), 0, "demo preserved classic");
+    assert.ok(
+      ((await page.locator("#screen .demo").innerText()) ?? "").trim().length > 0,
+      "demo renders",
+    );
+
+    await route("/intel");
+    await page.waitForSelector("#screen main");
+    assert.equal(
+      await page.locator("[data-partitura-shell]").count(),
+      0,
+      "Intel keeps its minimal private surface without the host shell",
+    );
+    assert.ok(
+      ((await page.locator("#screen").innerText()) ?? "").trim().length > 0,
+      "intel renders",
+    );
+
+    // Public /player mounts only the public handoff boundary.
+    await route("/player");
+    await page.waitForSelector("[data-partitura-handoff]");
+    assert.equal(
+      await page.locator("[data-partitura-shell]").count(),
+      0,
+      "no host shell on player",
+    );
+    assert.equal(await page.locator("[data-console]").count(), 0, "no host console on player");
+
+    // Unknown path keeps the /table fallback inside Partitura.
+    await spaRoute("/no-such-route", "table");
+    await page.waitForSelector(
+      '[data-ui="partitura"][data-partitura-shell] [data-partitura-table]',
+    );
+    assert.equal(
+      await page.locator('[data-console="table"]').count(),
+      0,
+      "flag-on unknown fallback stays Partitura, never classic",
+    );
+
+    // Contrast, keyboard focus and reduced motion in the built artifact.
+    await spaRoute("/", "home");
+    await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+
+    const contrast = await page.evaluate(() => {
+      const root = document.querySelector<HTMLElement>('[data-ui="partitura"]');
+
+      if (!root) return null;
+      const style = getComputedStyle(root);
+
+      const luminance = (value: string) => {
+        const hex = value.trim();
+
+        if (!/^#[0-9a-f]{6}$/i.test(hex)) return null;
+
+        const channels = [1, 3, 5].map((index) => {
+          const channel = Number.parseInt(hex.slice(index, index + 2), 16) / 255;
+
+          return channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+        });
+
+        return 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!;
+      };
+
+      const ratio = (foreground: string, background: string) => {
+        const a = luminance(style.getPropertyValue(foreground));
+        const b = luminance(style.getPropertyValue(background));
+
+        if (a === null || b === null) return null;
+        const high = Math.max(a, b);
+        const low = Math.min(a, b);
+
+        return (high + 0.05) / (low + 0.05);
+      };
+
+      const pairs: Array<[string, string, number]> = [
+        ["--pt-ink", "--pt-surface", 4.5],
+        ["--pt-ink", "--pt-bg", 4.5],
+        ["--pt-muted", "--pt-surface", 4.5],
+        ["--pt-ink-2", "--pt-surface", 4.5],
+        ["--pt-accent-ink", "--pt-accent", 4.5],
+        ["--pt-good", "--pt-good-bg", 4.5],
+        ["--pt-evil", "--pt-evil-bg", 4.5],
+        ["--pt-out", "--pt-out-bg", 4.5],
+        ["--pt-gold-ink", "--pt-gold-bg", 4.5],
+        ["--pt-focus", "--pt-surface", 3],
+        ["--pt-line", "--pt-surface", 3],
+      ];
+
+      return pairs.map(([foreground, background, minimum]) => ({
+        foreground,
+        background,
+        minimum,
+        value: ratio(foreground, background),
+      }));
+    });
+
+    assert.ok(contrast && contrast.length > 0, "the scoped Partitura tokens resolve");
+
+    for (const pair of contrast!) {
+      assert.ok(
+        pair.value !== null && pair.value >= pair.minimum,
+        `${pair.foreground} on ${pair.background}: ${pair.value} must reach ${pair.minimum}:1`,
+      );
+    }
+
+    await page.evaluate(() => {
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    });
+    await page.keyboard.press("Tab");
+
+    const focus = await page.evaluate(() => {
+      const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+      if (!active) return null;
+      const style = getComputedStyle(active);
+
+      return {
+        focusVisible: active.matches(":focus-visible"),
+        outlineStyle: style.outlineStyle,
+        outlineWidth: Number.parseFloat(style.outlineWidth),
+      };
+    });
+
+    assert.ok(focus, "a first tab stop exists");
+    assert.equal(focus!.focusVisible, true, "the first tab stop matches :focus-visible");
+    assert.notEqual(focus!.outlineStyle, "none", "the focus ring uses an outline");
+    assert.ok(focus!.outlineWidth >= 2, `focus outline width ${focus!.outlineWidth}`);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+
+    const reduced = await page.evaluate(() => {
+      const button = document.querySelector<HTMLElement>('[data-ui="partitura"] .pt-btn');
+
+      if (!button) return null;
+      const style = getComputedStyle(button);
+
+      return {
+        transitionDuration: style.transitionDuration,
+        animationName: style.animationName,
+      };
+    });
+
+    assert.ok(reduced, "a Partitura button exists for the motion check");
+    assert.equal(
+      reduced!.transitionDuration.split(",").every((part) => Number.parseFloat(part) === 0),
+      true,
+      `reduced motion removes transitions: ${reduced!.transitionDuration}`,
+    );
+    assert.equal(reduced!.animationName, "none", "reduced motion removes animations");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+
+    // Six supported widths on the primary Partitura reading surfaces.
+    for (const width of [320, 390, 768, 960, 1120, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+
+      for (const path of ["/", "/help", "/changelog", "/reference", "/table"]) {
+        if (path === "/") await spaRoute("/", "home");
+        else await route(path);
+        await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+        await overflow();
+      }
+    }
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    // Roll back to classic through the Partitura menu switch.
+    await route("/help");
+    await page.waitForSelector("[data-partitura-help]");
+    await page.locator('[data-partitura-act="party"]').click();
+    await page.waitForSelector("[data-partitura-party]");
+    await page.locator('[data-partitura-party] [data-ui-variant="classic"]').click();
+    await page.waitForSelector("#screen .help");
+    assert.equal(
+      await page.evaluate(() => localStorage.getItem("pg.ui.partitura")),
+      "0",
+      "rollback writes the explicit classic flag",
+    );
+    assert.equal(await page.locator('[data-ui="partitura"]').count(), 0, "rollback is classic");
+    assert.equal(
+      await page.evaluate(() => localStorage.getItem("pg.game.v4")),
+      before.game,
+      "rollback leaves pg.game.v4 byte-identical",
+    );
+
+    // Failed writes report failure instead of claiming success in both shells.
+    const failureContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+
+    const partituraFailureContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+    });
+
+    try {
+      await failureContext.addInitScript(() => {
+        const original = Storage.prototype.setItem;
+
+        Storage.prototype.setItem = function (key, value) {
+          if (key === "pg.ui.partitura") throw new Error("blocked");
+
+          return original.call(this, key, value);
+        };
+      });
+      const classicTab = await failureContext.newPage();
+
+      await classicTab.goto(new URL("help", url).href);
+      await classicTab.waitForSelector("[data-ui-variant-section]");
+      await classicTab.locator('[data-ui-variant="partitura"]').click();
+      const classicError = classicTab.locator("[data-ui-variant-error]");
+
+      await classicError.waitFor({ state: "visible" });
+      assert.ok(
+        (await classicError.innerText()).includes(t("partitura.switchFailed")),
+        "classic help reports the read-back failure",
+      );
+      assert.equal(
+        await classicTab.locator('[data-ui="partitura"]').count(),
+        0,
+        "a failed classic switch does not reload into Partitura",
+      );
+      assert.equal(
+        await classicTab.evaluate(() => localStorage.getItem("pg.ui.partitura")),
+        null,
+        "a failed classic write leaves no flag",
+      );
+
+      await partituraFailureContext.addInitScript(() => {
+        const original = Storage.prototype.setItem;
+
+        original.call(localStorage, "pg.ui.partitura", "1");
+        Storage.prototype.setItem = function (key, value) {
+          if (key === "pg.ui.partitura") throw new Error("blocked");
+
+          return original.call(this, key, value);
+        };
+      });
+      const partituraTab = await partituraFailureContext.newPage();
+
+      await partituraTab.goto(new URL("help", url).href);
+      await partituraTab.waitForSelector("[data-partitura-help]");
+      await partituraTab.locator('[data-partitura-help] [data-ui-variant="classic"]').click();
+      const partituraError = partituraTab.locator("[data-partitura-help] [data-ui-variant-error]");
+
+      await partituraError.waitFor({ state: "visible" });
+      assert.ok(
+        (await partituraError.innerText()).includes(t("partitura.switchFailed")),
+        "Partitura help reports the read-back failure",
+      );
+      assert.equal(
+        await partituraTab.locator("[data-partitura-shell]").count(),
+        1,
+        "a failed Partitura switch stays on Partitura",
+      );
+      assert.equal(
+        await partituraTab.evaluate(() => localStorage.getItem("pg.ui.partitura")),
+        "1",
+        "a failed Partitura write leaves the previous flag",
+      );
+    } finally {
+      await failureContext.close();
+      await partituraFailureContext.close();
+    }
+  } finally {
+    await restorePartituraFlag(savedFlag);
+    await page.evaluate((value) => {
+      if (value === null) localStorage.removeItem("pg.lang");
+      else localStorage.setItem("pg.lang", value);
+    }, savedLang);
   }
 }

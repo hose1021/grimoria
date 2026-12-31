@@ -1981,6 +1981,13 @@ export default {
   "partitura.navStage": "Сцена",
   "partitura.navDictionary": "Словарь",
   "partitura.dictionaryNav": "Разделы словаря",
+  "partitura.switchUiLabel": "Интерфейс",
+  "partitura.switchUiHint":
+    "Выберите интерфейс. Страница перезагрузится, чтобы применить выбор; партия, заметки и экспорт не изменятся.",
+  "partitura.switchClassic": "Классический",
+  "partitura.switchPartitura": "Партитура",
+  "partitura.switchFailed":
+    "Не удалось сохранить выбор интерфейса. Проверьте хранилище браузера и повторите попытку.",
   "partitura.skipToMain": "Перейти к содержанию",
   "partitura.liveReady": "Партитура готова.",
   "partitura.homeKicker": "Пульт ведущего",

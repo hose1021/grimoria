@@ -1992,6 +1992,13 @@ export default {
   "partitura.navStage": "Stage",
   "partitura.navDictionary": "Dictionary",
   "partitura.dictionaryNav": "Dictionary sections",
+  "partitura.switchUiLabel": "Interface",
+  "partitura.switchUiHint":
+    "Choose the interface. The page reloads to apply it; the game, notes and export stay unchanged.",
+  "partitura.switchClassic": "Classic",
+  "partitura.switchPartitura": "Partitura",
+  "partitura.switchFailed":
+    "Could not save the interface preference. Check browser storage and try again.",
   "partitura.skipToMain": "Skip to content",
   "partitura.liveReady": "Partitura is ready.",
   "partitura.homeKicker": "Storyteller console",
