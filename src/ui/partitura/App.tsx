@@ -22,6 +22,10 @@ export function PartituraApp({ ports, route }: PartituraAppProps) {
   const clean = snapshot.path.split(/[?#]/, 1)[0] || "/";
   const path = clean.length > 1 ? clean.replace(/\/+$/, "") : "/";
 
+  const shellPath = path.startsWith("/role/")
+    ? "/reference/" + path.slice("/role/".length)
+    : snapshot.path;
+
   if (path === "/") {
     return (
       <PartituraShell ports={ports} path={snapshot.path}>
@@ -72,7 +76,7 @@ export function PartituraApp({ ports, route }: PartituraAppProps) {
 
   if (parseReferenceRoute(path) || parseSheetRoute(path) || path === "/help") {
     return (
-      <PartituraShell ports={ports} path={snapshot.path}>
+      <PartituraShell ports={ports} path={shellPath}>
         <PartituraDictionaryScreen ports={ports} path={path} />
       </PartituraShell>
     );

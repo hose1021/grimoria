@@ -36,7 +36,7 @@ export function isPartituraRoute(
   if (routes.has(path)) return true;
 
   // A detail route rides on its section's gate; malformed paths stay classic.
-  if (path.startsWith("/reference/") && routes.has("/reference"))
+  if ((path.startsWith("/reference/") || path.startsWith("/role/")) && routes.has("/reference"))
     return parseReferenceRoute(path) !== null;
 
   if (path.startsWith("/sheet/") && routes.has("/sheet")) return parseSheetRoute(path) !== null;

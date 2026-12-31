@@ -1992,12 +1992,77 @@ export default {
   "partitura.setupRosterNote": "Порядок мест задаётся здесь. Имена вводятся после раздачи.",
   "partitura.setupSearchEmpty": "Роли не найдены.",
   "partitura.notesTitle": "Суфлёр",
-  "partitura.notesKicker": "Комната ведущего",
+  "partitura.notesKicker": "02 · Суфлёр · личные заметки",
   "partitura.notesLead":
     "Заметки ведущего сохраняются вместе с этой игрой. Они входят в резервную копию и очищаются при сбросе игры.",
   "partitura.notesField": "Текст заметок",
   "partitura.notesHint":
     "Изменения сохраняются автоматически. Несохранённый текст сохраняется при потере фокуса, при экспорте и при выходе из комнаты.",
+  "partitura.notesAdd": "Добавить заметку",
+  "partitura.notesAddFirst": "Добавить первую заметку",
+  "partitura.notesAddTitle": "Новая заметка",
+  "partitura.notesEditTitle": "Изменить заметку",
+  "partitura.notesSave": "Сохранить заметку",
+  "partitura.notesSaveChanges": "Сохранить изменения",
+  "partitura.notesEmptyTitle": "Заметок пока нет.",
+  "partitura.notesEmptyHint":
+    "Записывайте, кто что сказал, кому вы верите и кого подозреваете. Это не изменит партию и не покажется игрокам.",
+  "partitura.notesEmptyError": "Введите текст заметки — пустую заметку сохранить нельзя.",
+  "partitura.notesTooLong": "Заметки не могут быть длиннее {limit} символов.",
+  "partitura.notesDeleteTitle": "Удалить заметку?",
+  "partitura.notesDeleteHint":
+    "Текст «{snippet}» будет удалён из суфлёра. Партия и роли не изменятся.",
+  "partitura.notesDelete": "Удалить заметку",
+  "partitura.notesEditAction": "Изменить",
+  "partitura.notesDeleteAction": "Удалить",
+  "partitura.noteTag": "Заметка {index}",
+  "partitura.dictionaryRoles": "Роли",
+  "partitura.dictionaryOrder": "Порядок ночи",
+  "partitura.dictionaryEyebrow": "03 · {section} · {script}",
+  "partitura.dictionaryLead":
+    "{count} {roles} каталога Grimoria, порядок ночи выбранного сценария и памятка ведущего. Поиск идёт по названию, английскому имени, id и тексту способности.",
+  "partitura.referenceFull": "Полная справка",
+  "partitura.referenceSearch": "Поиск роли",
+  "partitura.referenceSearchPlaceholder": "Например, Шеф, zombuul или яд",
+  "partitura.teamFilterLabel": "Фильтр по команде",
+  "partitura.teamFilterAll": "Все",
+  "partitura.teamFilterTownsfolk": "Мирные",
+  "partitura.teamFilterOutsider": "Чужеземцы",
+  "partitura.teamFilterMinion": "Прислужники",
+  "partitura.teamFilterDemon": "Демон",
+  "partitura.teamFilterTraveller": "Странники",
+  "partitura.teamFilterFabled": "Фейблы",
+  "partitura.supportFilter": "Фильтр по поддержке движком",
+  "partitura.supportAll": "Любая поддержка",
+  "partitura.supportVerified": "Проверено движком",
+  "partitura.supportStoryteller": "Выбор ведущего",
+  "partitura.supportUnsupported": "Не поддерживается",
+  "partitura.supportManual": "Ведётся вручную",
+  "partitura.referenceFound": "Найдено: {found} из {total} ролей каталога Grimoria",
+  "partitura.referenceNoMatchHint": "Попробуйте другое слово или сбросьте фильтры.",
+  "partitura.referenceOrderLead":
+    "Официальный порядок сценария «{script}» из каталога Grimoria. Условные пробуждения (Смотритель Воронов, Алая Женщина) срабатывают по событию; движок Grimoria строит точную очередь.",
+  "partitura.orderSteps": "{count} шагов",
+  "partitura.legendTitle": "Обозначения на круге",
+  "partitura.legendDead": "† мёртв",
+  "partitura.legendGhost": "◆ призрачный голос",
+  "partitura.legendYes": "✓ голос «за»",
+  "partitura.helpBullet1":
+    "Круг — это пульт. Места игроков идут по часовой стрелке в порядке афиши. Нажмите место, чтобы открыть карту игрока или выбрать цель, когда этого ждёт текущий шаг.",
+  "partitura.helpBullet2":
+    "Один шаг — один явный выбор. Приложение не подставляет ответы за ведущего: отравленная информация, регистрация Шпиона и Затворника, наследник Беса — ваши решения с объяснением причины.",
+  "partitura.helpBullet3":
+    "Порог казни: ceil(живых / 2). При 11 живых нужно 6 голосов, при 10 — 5, при 9 — 5.",
+  "partitura.helpBullet4":
+    "Выдвижение. Живой игрок выдвигает один раз в день; игрока можно выдвинуть один раз в день. После открытия голосования оба считаются использовавшими выдвижение, даже если голосование отменено.",
+  "partitura.helpBullet5":
+    "Призрачный голос. Мёртвый игрок один раз за игру может потратить призрачный голос «за». Потраченный голос не возвращается.",
+  "partitura.helpBullet6":
+    "Передача устройства. Игрок видит только своё место, имя, закрытую карту и — после явного нажатия — свою роль или личную информацию. Экран ведущего на это время не находится в документе.",
+  "partitura.helpBullet7":
+    "Заметки ведущего хранятся в сохранении партии, входят в резервную копию и очищаются при сбросе. В карту игрока они не попадают.",
+  "partitura.helpBullet8":
+    "Отмена и повтор. Кнопки ↶ и ↷ отменяют и повторяют действия партии и правки афиши. Загрузка страницы сохраняет партию и текущий экран.",
   "partitura.secretsKicker": "Подготовка",
   "partitura.secretsPreDeal": "До раздачи",
   "partitura.secretsNotDealt":

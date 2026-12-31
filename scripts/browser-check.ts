@@ -4972,9 +4972,52 @@ async function partituraDictionary() {
     "the reference tab marks itself",
   );
   assert.equal(
+    await page.locator("h1").innerText(),
+    t("partitura.navDictionary"),
+    "the dictionary room shows its title",
+  );
+  assert.ok(
+    await page.locator(".pt-room-head .pt-eyebrow").innerText(),
+    "the dictionary room shows an eyebrow",
+  );
+  assert.equal(
+    await page.locator(".pt-dict-tabs [role='tab']").count(),
+    3,
+    "the reference room has role, order and help tabs",
+  );
+  assert.equal(
+    await page.locator('[data-dict-tab="sheet"]').count(),
+    1,
+    "the production role sheet link stays available",
+  );
+  assert.equal(
     await page.locator("[data-reference-role]").count(),
-    82,
-    "the reference lists the printed editions and the carousel roster",
+    124,
+    "the reference lists the full production catalog",
+  );
+  assert.equal(
+    await page.locator("[data-reference-role] [class*='pt-support-']").count(),
+    124,
+    "every role card carries a support badge",
+  );
+  assert.equal(
+    await page.locator("[data-reference-role] .pt-team-pill").count(),
+    124,
+    "every role card carries a team badge",
+  );
+  assert.ok(
+    await page.locator('[data-reference-role="chef"] img').count(),
+    "role cards render role art",
+  );
+  assert.match(
+    await page.locator('[data-reference-role="chef"]').innerText(),
+    /Chef/,
+    "role cards show the localized name and English name",
+  );
+  assert.match(
+    await page.locator("[data-reference-count]").innerText(),
+    /124/,
+    "the result count names the catalog total",
   );
 
   const search = page.getByRole("searchbox");
@@ -4987,21 +5030,37 @@ async function partituraDictionary() {
   );
 
   await page.locator('[data-reference-role="chef"]').click();
-  await page.waitForSelector('[data-reference-detail="chef"]');
+  await page.waitForSelector('[data-reference-dialog="chef"]');
   await page.getByRole("heading", { name: "Chef", exact: true }).waitFor();
-  await page.getByRole("heading", { name: "Ability" }).waitFor();
-  await assertPartituraDictionaryChrome("/reference/chef");
-  assert.match(
-    await page.locator("[data-reference-detail]").innerText(),
-    /You start knowing how many pairs of evil players/,
-    "the character page shows the production reference data",
+  const chefDialog = page.locator('[data-reference-dialog="chef"]');
+  assert.ok(await chefDialog.locator("img").count(), "the role dialog shows role art");
+  assert.equal(
+    (await chefDialog.locator(".pt-role-detail-en").innerText()).trim(),
+    "Chef",
+    "the role dialog shows the English name",
   );
-  await page.locator(".pt-ref-top a.pt-back").click();
-  await page.waitForSelector("[data-reference-index]");
+  assert.equal(await chefDialog.locator(".pt-team-pill").count(), 1);
+  assert.equal(
+    await chefDialog.locator("[data-reference-support]").getAttribute("data-reference-support"),
+    "requires-storyteller-choice",
+    "the role dialog shows the support badge",
+  );
+  assert.match(
+    (await chefDialog.locator(".pt-panel-tag").last().innerText()).trim(),
+    /Trouble Brewing/,
+    "the role dialog shows the edition",
+  );
+  assert.match(
+    (await chefDialog.locator(".pt-ref-ability").innerText()).trim(),
+    /You start knowing how many pairs of evil players/,
+    "the role dialog shows the production ability text",
+  );
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.waitForSelector('[data-reference-dialog="chef"]', { state: "detached" });
   assert.equal(
     await page.getByRole("searchbox").inputValue(),
     "Chef",
-    "returning from a character keeps the reference search",
+    "closing the role dialog keeps the reference search",
   );
   await settled();
 
@@ -5020,18 +5079,84 @@ async function partituraDictionary() {
     "resetting the filters restores the full list",
   );
 
+  await page.locator('[data-ref-team="traveller"]').click();
+  await page.waitForFunction(
+    () => document.querySelectorAll("[data-reference-role]").length === 18,
+  );
+  assert.match(
+    await page.locator("[data-reference-count]").innerText(),
+    /18/,
+    "the team filter narrows the result count",
+  );
+  await page.locator('[data-ref-team="all"]').click();
+  await page.locator("[data-ref-support]").selectOption("manual");
+  await page.waitForFunction(
+    () =>
+      document.querySelectorAll("[data-reference-role]").length > 0 &&
+      [...document.querySelectorAll("[data-reference-role]")].every(
+        (card) => card.getAttribute("data-reference-support") === "manual",
+      ),
+  );
+  assert.match(
+    await page.locator("[data-reference-count]").innerText(),
+    /30/,
+    "manual support covers travellers and non-engine Fabled roles",
+  );
+  await page.locator("[data-ref-support]").selectOption("all");
+
   await page.locator('[data-ref-edition="alvsal"]').click();
   await page.locator("[data-reference-summary]").waitFor();
   assert.match(
     await page.locator("[data-reference-summary]").innerText(),
     /AL VS AL 2\.3 · Ekin · 24 roles/,
-    "the script tab names its script, author and roster",
+    "the script filter names its script, author and roster",
   );
   await page.locator('[data-ref-edition="all"]').click();
 
+  await page.locator('[data-dict-tab="order"]').click();
+  await page.waitForSelector("[data-reference-order]");
+  assert.match(new URL(page.url()).search, /tab=order/);
+  assert.equal(
+    await page.locator('[data-dict-tab="order"]').getAttribute("aria-current"),
+    "page",
+    "the night-order tab marks itself",
+  );
+  assert.equal(
+    await page.locator("[data-reference-order] .pt-order-grid section").count(),
+    2,
+    "the order tab shows first-night and other-night panels",
+  );
+  assert.ok(
+    (await page.locator("[data-reference-order] [data-order-role]").count()) > 10,
+    "the night-order panels list the production order",
+  );
+
+  await page.locator('[data-dict-tab="help"]').click();
+  await page.waitForSelector("[data-partitura-help]");
+  await page.waitForSelector("[data-partitura-legend]");
+  assert.equal(new URL(page.url()).pathname, "/pocket/help");
+  assert.equal(
+    await page.locator('[data-dict-tab="help"]').getAttribute("aria-current"),
+    "page",
+    "the help tab marks itself",
+  );
+  assert.equal(
+    await page.locator("[data-partitura-legend] .pt-team-pill").count(),
+    4,
+    "the help legend names the four seat teams",
+  );
+  assert.equal(
+    await page.locator("[data-partitura-legend] .pt-panel-tag").count(),
+    3,
+    "the help legend names dead, ghost vote and yes vote markers",
+  );
+
+  await page.locator('[data-dict-tab="reference"]').click();
+  await page.waitForSelector("[data-reference-index]");
+
   for (const lang of ["en", "ru", "az"] as const) {
     await selectLang(lang);
-    const title = t("referenceTitle");
+    const title = t("partitura.navDictionary");
 
     await page.waitForFunction(
       (expected) => document.querySelector("h1")?.textContent?.trim() === expected,
@@ -5047,17 +5172,36 @@ async function partituraDictionary() {
       title,
       `${lang}: the title is localized`,
     );
+    assert.equal(
+      (await page.locator('[data-dict-tab="order"]').innerText()).trim(),
+      t("partitura.dictionaryOrder"),
+      `${lang}: the night-order tab is localized`,
+    );
   }
 
   await selectLang("en");
+  await page.goto(new URL("reference/chef", url).href);
+  await page.waitForSelector('[data-reference-detail="chef"]');
+  await page.getByRole("heading", { name: "Chef", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Ability" }).waitFor();
+  await assertPartituraDictionaryChrome("/reference/chef");
+  assert.match(
+    await page.locator("[data-reference-detail]").innerText(),
+    /You start knowing how many pairs of evil players/,
+    "the character page shows the production reference data",
+  );
+  await page.locator(".pt-ref-top a.pt-back").click();
+  await page.waitForSelector("[data-reference-index]");
+  await selectLang("en");
+
   await page.locator('[data-dict-tab="sheet"]').click();
   await page.waitForSelector("[data-partitura-sheet]");
   await page.waitForSelector('body[data-route="sheet"]');
   await assertPartituraDictionaryChrome("/sheet");
   assert.equal(
-    await page.locator('[data-dict-tab="sheet"]').getAttribute("aria-current"),
-    "page",
-    "the role sheet tab marks itself",
+    (await page.locator("h1").textContent())?.trim(),
+    t("roleSheet"),
+    "the production role sheet keeps its title",
   );
 
   await page.locator('[data-scenario="tb"]').click();
@@ -5154,9 +5298,8 @@ async function partituraDictionary() {
     await overflow();
   }
 
-  await page.locator('[data-dict-tab="help"]').click();
+  await route("/help");
   await page.waitForSelector("[data-partitura-help]");
-  await page.waitForSelector('body[data-route="help"]');
   await assertPartituraDictionaryChrome("/help");
   assert.equal(
     await page.locator('[data-dict-tab="help"]').getAttribute("aria-current"),
@@ -5166,11 +5309,11 @@ async function partituraDictionary() {
 
   for (const lang of ["en", "ru", "az"] as const) {
     await selectLang(lang);
-    const heading = t("rulesFull");
+    const title = t("partitura.navDictionary");
 
     await page.waitForFunction(
-      (expected) => document.querySelector("h1")?.textContent?.includes(expected) ?? false,
-      heading,
+      (expected) => document.querySelector("h1")?.textContent?.trim() === expected,
+      title,
     );
     assert.equal(
       await page.locator(".pt-help-role").count(),
@@ -5226,6 +5369,7 @@ async function partituraNotesRoom() {
   await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
   await page.waitForSelector("[data-partitura-notes]");
   await page.waitForSelector('body[data-route="notes"]');
+  setUiLang("ru");
 
   assert.equal(await page.locator("main").count(), 1, "notes room has one main landmark");
   assert.equal(await page.locator("h1").count(), 1, "notes room has one h1");
@@ -5242,18 +5386,32 @@ async function partituraNotesRoom() {
     "the notes room highlights the stage section",
   );
 
-  const field = page.locator("[data-partitura-notes-input]");
-  await field.waitFor();
-  assert.equal(await field.inputValue(), "", "a fresh game starts with empty notes");
+  const notesTitle = await page.locator("h1").innerText();
+  assert.equal(notesTitle, t("partitura.notesTitle"), "the notes room title is localized");
+  assert.ok(
+    await page.locator(".pt-room-head .pt-eyebrow").innerText(),
+    "the notes room shows its eyebrow",
+  );
+  await page.waitForSelector("[data-notes-empty]");
+  assert.equal(await page.locator("[data-note-card]").count(), 0, "a fresh game has no notes");
 
-  // setNotes: typing commits after the pause as at most one journaled command.
+  // Empty state opens the add dialog; save commits through production setNotes.
   const before = await page.evaluate(
     async () => (await window.PG_MODULES()).store.state.journal.entries.length,
   );
 
+  await page.locator("[data-notes-empty] button").click();
+  const field = page.locator("[data-partitura-notes-input]");
+  await field.waitFor();
   const first = "The Imp sits at seat 5.";
   await field.fill(first);
-  await page.waitForTimeout(1100);
+  await page.locator("[data-note-save]").click();
+  await page.waitForSelector('[data-note-card="0"]');
+  assert.match(
+    await page.locator('[data-note-card="0"]').innerText(),
+    /The Imp sits at seat 5\./,
+    "the saved note renders as a card",
+  );
 
   const after = await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
@@ -5265,17 +5423,62 @@ async function partituraNotesRoom() {
     };
   });
 
-  assert.equal(after.notes, first, "the paused draft lands in production state.notes");
+  assert.equal(after.notes, first, "the saved note lands in production state.notes");
   assert.equal(after.saved, first, "the production game save carries the note");
-  assert.ok(after.entries - before <= 1, "one edit journals at most one setNotes command");
+  assert.ok(after.entries - before <= 1, "one note save journals at most one setNotes command");
 
-  // Export: the production backup carries the note, and no prototype store appears.
-  const pending = "Draft for the backup";
-  await field.fill(pending);
+  // Add a second card and edit it in place.
+  await page.locator("[data-partitura-notes-add]").click();
+  await page.locator("[data-partitura-notes-input]").fill("Second observation");
+  await page.locator("[data-note-save]").click();
+  await page.waitForSelector('[data-note-card="1"]');
+  assert.equal(await page.locator("[data-note-card]").count(), 2, "each paragraph is a card");
+
+  await page.locator('[data-note-edit="1"]').click();
+  await page.locator("[data-partitura-notes-input]").fill("Second observation, revised");
+  await page.locator("[data-note-save]").click();
+  await page.waitForFunction(
+    () => document.querySelector('[data-note-card="1"]')?.textContent?.includes("revised") ?? false,
+  );
+  assert.equal(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.notes),
+    "The Imp sits at seat 5.\n\nSecond observation, revised",
+    "editing one card rewrites only that paragraph of state.notes",
+  );
+
+  // Failed save keeps the draft; the backup export carries it and pagehide flushes it.
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    // SAFETY: this test window owns the temporary restore hook and checks its shape via the optional call below.
+    (window as typeof window & { __restoreSetItem?: () => void }).__restoreSetItem = () => {
+      Storage.prototype.setItem = original;
+    };
+
+    Storage.prototype.setItem = function (key: string, value: string) {
+      if (key === "pg.game.v4") throw new Error("quota exceeded");
+
+      return original.call(this, key, value);
+    };
+  });
+  const pending = "The Imp sits at seat 5.\n\nDraft for the backup";
+  await page.locator('[data-note-edit="1"]').click();
+  await page.locator("[data-partitura-notes-input]").fill("Draft for the backup");
+  await page.locator("[data-note-save]").click();
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelector('[data-note-card="1"]')
+        ?.textContent?.includes("Draft for the backup") ?? false,
+  );
   await page.locator('[data-act="notes-export"]').click();
   await page.waitForSelector("[data-partitura-notes-backup]");
   const backup = JSON.parse(await page.locator("[data-partitura-notes-backup]").inputValue());
   assert.equal(backup.game.notes, pending, "the backup export carries the pending note");
+  assert.equal(
+    await page.evaluate(() => JSON.parse(localStorage.getItem("pg.game.v4")!).notes),
+    "The Imp sits at seat 5.\n\nSecond observation, revised",
+    "a failed save leaves the production save untouched",
+  );
   assert.equal(
     await page.evaluate(() =>
       Object.keys(localStorage).some((key) => key.startsWith("partitura.")),
@@ -5289,16 +5492,15 @@ async function partituraNotesRoom() {
     "storyteller notes never touch the separate player notebook",
   );
 
-  // Pagehide flush: the pending edit commits before the page leaves.
   await page.evaluate(() => {
-    window.addEventListener("input", () => window.dispatchEvent(new Event("pagehide")), {
-      once: true,
-    });
+    // SAFETY: the same test window set this optional restore hook above before triggering pagehide.
+    (window as typeof window & { __restoreSetItem?: () => void }).__restoreSetItem?.();
+    window.dispatchEvent(new Event("pagehide"));
   });
-  await field.fill("Saved on pagehide");
   assert.equal(
     await page.evaluate(() => JSON.parse(localStorage.getItem("pg.game.v4")!).notes),
-    "Saved on pagehide",
+    pending,
+    "pagehide flushes the pending draft",
   );
 
   // Reload and bfcache restore both stay on /notes, never redirecting to /player.
@@ -5306,9 +5508,11 @@ async function partituraNotesRoom() {
   await page.waitForSelector("[data-partitura-notes]");
   await page.waitForSelector('body[data-route="notes"]');
   assert.equal(new URL(page.url()).pathname, "/pocket/notes");
-  assert.equal(
-    await page.locator("[data-partitura-notes-input]").inputValue(),
-    "Saved on pagehide",
+  assert.equal(await page.locator("[data-note-card]").count(), 2, "reload restores both cards");
+  assert.match(
+    await page.locator('[data-note-card="1"]').innerText(),
+    /Draft for the backup/,
+    "the second note renders from the saved string",
   );
 
   await page.evaluate(() =>
@@ -5326,20 +5530,29 @@ async function partituraNotesRoom() {
   await route("/intel");
   await page.waitForSelector("[data-intel-roster]");
   assert.equal(await page.locator("[data-partitura-notes]").count(), 0);
-  assert.equal((await page.locator("body").innerText()).includes("Saved on pagehide"), false);
+  assert.equal((await page.locator("body").innerText()).includes("Draft for the backup"), false);
   assert.equal(await page.evaluate(() => localStorage.getItem("pg.intel.tb.v1")), null);
 
   await route("/notes");
   await page.waitForSelector("[data-partitura-notes]");
+
+  // Delete confirmation removes one paragraph and keeps the other.
+  await page.locator('[data-note-delete="1"]').click();
+  await page.locator('[data-note-delete-confirm="1"]').click();
+  await page.waitForFunction(() => document.querySelectorAll("[data-note-card]").length === 1);
+  assert.equal(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.notes),
+    "The Imp sits at seat 5.",
+    "deleting a card removes only its paragraph",
+  );
 
   // Reset: a new game clears production notes and the open room reflects it.
   await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
     store.dispatch({ type: "newGame", payload: { count: 7 } });
   });
-  await page.waitForFunction(
-    () => document.querySelector<HTMLTextAreaElement>("[data-partitura-notes-input]")?.value === "",
-  );
+  await page.waitForSelector("[data-notes-empty]");
+  assert.equal(await page.locator("[data-note-card]").count(), 0, "reset clears note cards");
   assert.equal(
     await page.evaluate(() => JSON.parse(localStorage.getItem("pg.game.v4")!).notes),
     "",

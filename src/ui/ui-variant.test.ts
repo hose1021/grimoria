@@ -47,6 +47,7 @@ test("the production allowlist exposes Home, notes, the Dictionary room, Setup, 
     "/table?from=home#night",
     "/reference",
     "/reference/chef?from=sheet#ability",
+    "/role/chef?from=sheet",
     "/sheet",
     "/sheet/en/tb",
     "/help",
@@ -56,5 +57,6 @@ test("the production allowlist exposes Home, notes, the Dictionary room, Setup, 
   }
 
   assert.equal(resolveUiVariant("1", "/reference/chef/extra"), "classic");
+  assert.equal(resolveUiVariant("1", "/role/chef/extra"), "classic");
   assert.equal(resolveUiVariant("1", "/sheet/en/unknown"), "classic");
 });

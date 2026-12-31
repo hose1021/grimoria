@@ -1983,12 +1983,76 @@ export default {
     "Yer sırası burada təyin olunur. Adlar paylamadan sonra daxil edilir.",
   "partitura.setupSearchEmpty": "Uyğun rol yoxdur.",
   "partitura.notesTitle": "Suflör",
-  "partitura.notesKicker": "Hekayəçi otağı",
+  "partitura.notesKicker": "02 · Suflör · şəxsi qeydlər",
   "partitura.notesLead":
     "Hekayəçi qeydləri bu oyunla birlikdə saxlanılır. Ehtiyat nüsxəyə daxil olur və oyun sıfırlananda təmizlənir.",
   "partitura.notesField": "Qeyd mətni",
   "partitura.notesHint":
     "Dəyişikliklər avtomatik saxlanılır. Gözləyən mətn fokus itəndə, ixracda və otaqdan çıxanda saxlanılır.",
+  "partitura.notesAdd": "Qeyd əlavə et",
+  "partitura.notesAddFirst": "İlk qeydi əlavə et",
+  "partitura.notesAddTitle": "Yeni qeyd",
+  "partitura.notesEditTitle": "Qeydi dəyişdir",
+  "partitura.notesSave": "Qeydi saxla",
+  "partitura.notesSaveChanges": "Dəyişiklikləri saxla",
+  "partitura.notesEmptyTitle": "Hələ qeyd yoxdur.",
+  "partitura.notesEmptyHint":
+    "Kimin nə dediyini, kimə güvəndiyinizi və kimdən şübhələndiyinizi yazın. Bu, oyunu dəyişmir və oyunçu kartlarında görünmür.",
+  "partitura.notesEmptyError": "Qeyd mətnini daxil edin; boş qeyd saxlanıla bilməz.",
+  "partitura.notesTooLong": "Qeydlər {limit} simvoldan uzun ola bilməz.",
+  "partitura.notesDeleteTitle": "Qeyd silinsin?",
+  "partitura.notesDeleteHint": "«{snippet}» mətni suflördən silinəcək. Oyun və rollar dəyişməz.",
+  "partitura.notesDelete": "Qeydi sil",
+  "partitura.notesEditAction": "Dəyişdir",
+  "partitura.notesDeleteAction": "Sil",
+  "partitura.noteTag": "Qeyd {index}",
+  "partitura.dictionaryRoles": "Rollar",
+  "partitura.dictionaryOrder": "Gecə sırası",
+  "partitura.dictionaryEyebrow": "03 · {section} · {script}",
+  "partitura.dictionaryLead":
+    "Grimoria kataloqunun {count} {roles}, seçilmiş ssenarinin gecə sırası və Hekayəçi qeydləri. Axtarış ad, ingilis adı, id və qabiliyyət mətni üzrə işləyir.",
+  "partitura.referenceFull": "Tam məlumat",
+  "partitura.referenceSearch": "Rol axtarışı",
+  "partitura.referenceSearchPlaceholder": "Məsələn, Aşpaz, zombuul və ya zəhər",
+  "partitura.teamFilterLabel": "Komanda üzrə filtr",
+  "partitura.teamFilterAll": "Hamısı",
+  "partitura.teamFilterTownsfolk": "Sakinlər",
+  "partitura.teamFilterOutsider": "Yadellilər",
+  "partitura.teamFilterMinion": "Nökərlər",
+  "partitura.teamFilterDemon": "Demon",
+  "partitura.teamFilterTraveller": "Səyahətçilər",
+  "partitura.teamFilterFabled": "Fabledlər",
+  "partitura.supportFilter": "Mühərrik dəstəyi filtri",
+  "partitura.supportAll": "İstənilən dəstək",
+  "partitura.supportVerified": "Mühərriklə yoxlanılıb",
+  "partitura.supportStoryteller": "Hekayəçi seçimi",
+  "partitura.supportUnsupported": "Dəstəklənmir",
+  "partitura.supportManual": "Əl ilə aparılır",
+  "partitura.referenceFound": "Tapıldı: {found} / {total} Grimoria kataloqu rolu",
+  "partitura.referenceNoMatchHint": "Başqa söz yoxlayın və ya filtrləri sıfırlayın.",
+  "partitura.referenceOrderLead":
+    "Grimoria kataloqundan {script} ssenarisinin rəsmi gecə sırası. Şərti oyanışlar (Qarğa baxıcısı, Al Qadın) hadisəyə görə işləyir; dəqiq növbəni Grimoria mühərriki qurur.",
+  "partitura.orderSteps": "{count} addım",
+  "partitura.legendTitle": "Dairə işarələri",
+  "partitura.legendDead": "† ölü",
+  "partitura.legendGhost": "◆ kabus səsi",
+  "partitura.legendYes": "✓ hə səsi",
+  "partitura.helpBullet1":
+    "Dairə pultdur. Yerlər afişa sırası ilə saat istiqamətində gedir. Oyunçu kartını açmaq və ya cari addım tələb edirsə hədəf seçmək üçün yerə toxunun.",
+  "partitura.helpBullet2":
+    "Bir addım — bir açıq seçim. Tətbiq Hekayəçi əvəzinə cavab qoymur: saxta məlumat, Casus və Mürtədin qeydiyyatı, Demon varisi sizin göstərilən səbəblə qərarlarınızdır.",
+  "partitura.helpBullet3":
+    "Edam həddi: ceil(diri / 2). 11 diri üçün 6 səs, 10 üçün 5, 9 üçün 5 lazımdır.",
+  "partitura.helpBullet4":
+    "İrəli sürmə. Diri oyunçu gündə bir dəfə irəli sürür; oyunçunu gündə bir dəfə irəli sürmək olar. Səsvermə açılandan sonra hər ikisi irəli sürməni istifadə etmiş sayılır, səsvermə ləğv edilsə belə.",
+  "partitura.helpBullet5":
+    "Kabus səsi. Ölü oyunçu oyunda bir dəfə kabus səsini «hə» üçün xərcləyə bilər. Xərclənmiş səs geri qayıtmır.",
+  "partitura.helpBullet6":
+    "Cihazın ötürülməsi. Oyunçu yalnız öz yerini, adını, bağlı kartını və açıq toxunuşdan sonra rolunu və ya şəxsi məlumatını görür. Ötürmə zamanı Hekayəçi ekranı sənəddə olmur.",
+  "partitura.helpBullet7":
+    "Hekayəçi qeydləri oyun yaddaşı ilə saxlanılır, ehtiyat nüsxəyə daxil olur və sıfırlamada təmizlənir. Oyunçu kartında heç vaxt görünmür.",
+  "partitura.helpBullet8":
+    "Geri və irəli. ↶ və ↷ oyun hərəkətlərini və afişa düzəlişlərini geri qaytarır və təkrarlayır. Səhifəni yeniləmək oyunu və cari ekranı saxlayır.",
   "partitura.secretsKicker": "Quruluş",
   "partitura.secretsPreDeal": "Paylamadan əvvəl",
   "partitura.secretsNotDealt":

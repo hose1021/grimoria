@@ -24,6 +24,8 @@ import {
 } from "../../../screens/sheet-presentation.ts";
 import { buttonClassName, Button } from "../../components/index.ts";
 import { DictionaryFooter, RoleToken, teamDotClass } from "./parts.tsx";
+import { OrderPanels } from "./OrderPanels.tsx";
+import { referenceSupport } from "./reference-catalog.ts";
 import { TipsDialog } from "./TipsDialog.tsx";
 
 function isError(value: unknown): value is Error {
@@ -224,20 +226,23 @@ export function SheetView({ ports, lang, edition }: SheetViewProps) {
       </section>
 
       {catalog ? (
-        <div className="pt-night-grid" data-sheet-night-order="">
-          {nightOrder.map(([titleKey, ids]) => (
-            <section key={titleKey} className="pt-dict-card">
-              <h2 className="pt-dict-subtitle">{t(titleKey)}</h2>
-              <ol className="pt-night-order">
-                {ids.map((id, index) => (
-                  <li key={id}>
-                    <span className="pt-night-num">{index + 1}</span>
-                    <span>{nightLabel(id)}</span>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          ))}
+        <div data-sheet-night-order="">
+          <OrderPanels
+            ports={ports}
+            groups={nightOrder.map(([titleKey, ids]) => ({
+              key: titleKey,
+              title: t(titleKey),
+              steps: ids.map((id) => {
+                const role = byId.get(id);
+
+                return {
+                  id,
+                  label: nightLabel(id),
+                  support: role ? referenceSupport(role) : null,
+                };
+              }),
+            }))}
+          />
         </div>
       ) : null}
 
