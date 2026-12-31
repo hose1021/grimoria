@@ -12,6 +12,8 @@ type RouteHandler = (route: string) => void;
 let onRoute: RouteHandler | null = null;
 let heldRoute: string | null = null;
 let lastRoute: string | null = null;
+let lastHostRoute: string = "/";
+let handoffGuard = false;
 const HANDOFF_GUARD_KEY = "pg.handoff.active";
 
 // A table card is an in-place phone handoff rather than the /player route.
@@ -87,13 +89,32 @@ function hasHandoffGuard(): boolean {
   }
 }
 
-function writeHandoffGuard(active: boolean): void {
+function writeHandoffGuard(active: boolean): boolean {
   try {
-    if (active) window.sessionStorage.setItem(HANDOFF_GUARD_KEY, "1");
-    else window.sessionStorage.removeItem(HANDOFF_GUARD_KEY);
+    if (active) {
+      window.sessionStorage.setItem(HANDOFF_GUARD_KEY, "1");
+
+      return window.sessionStorage.getItem(HANDOFF_GUARD_KEY) === "1";
+    }
+
+    window.sessionStorage.removeItem(HANDOFF_GUARD_KEY);
+
+    return window.sessionStorage.getItem(HANDOFF_GUARD_KEY) === null;
   } catch {
-    // Same-document history is still guarded if session storage is unavailable.
+    return false;
   }
+}
+
+function ensureHandoffGuard(): boolean {
+  if (handoffGuard || hasHandoffGuard()) {
+    handoffGuard = true;
+
+    return true;
+  }
+
+  handoffGuard = writeHandoffGuard(true);
+
+  return handoffGuard;
 }
 
 function dispatch(): void {
@@ -106,9 +127,33 @@ function dispatch(): void {
     window.history.pushState(null, "", path(next));
   }
 
+  if (heldRoute && next === heldRoute && !ensureHandoffGuard()) {
+    // Fail closed: a private handoff does not open without its tab-scoped
+    // reload guard, so restore the last host route instead.
+    const fallback = lastHostRoute !== heldRoute ? lastHostRoute : DEFAULT;
+
+    try {
+      window.history.replaceState(null, "", path(fallback));
+    } catch {
+      // The URL stays on the unguarded path, but the host screen is the one rendered.
+    }
+
+    lastRoute = fallback;
+    lastHostRoute = fallback;
+
+    if (onRoute) onRoute(fallback);
+
+    return;
+  }
+
   lastRoute = next;
 
-  if (heldRoute) writeHandoffGuard(next === heldRoute);
+  if (heldRoute && next !== heldRoute && handoffGuard) {
+    writeHandoffGuard(false);
+    handoffGuard = false;
+  }
+
+  if (next !== heldRoute) lastHostRoute = next;
 
   if (onRoute) onRoute(next);
 }
@@ -160,6 +205,9 @@ export function go(name?: string): void {
   const route = "/" + String(name || "").replace(/^\/+/, "");
   const next = route === "/" ? DEFAULT : route;
 
+  // A guarded route opens only after its reload guard is durably written.
+  if (heldRoute === next && !ensureHandoffGuard()) return;
+
   if (current() === next) {
     dispatch();
 
@@ -177,18 +225,18 @@ export function hold(name: string): void {
 
   if (heldRoute === next) return;
   heldRoute = next;
+  handoffGuard = hasHandoffGuard();
 
   // A browser history jump can reload an earlier document and discard all
   // in-memory router state. Carry only the active handoff flag in this tab
   // until an explicit app navigation leaves it. Restore before host rendering.
-  if (hasHandoffGuard() && current() !== next) {
+  if (handoffGuard && current() !== next) {
     window.history.replaceState(null, "", path(next));
   }
 
   if (current() === next) {
     window.history.pushState(null, "", path(next));
     lastRoute = next;
-    writeHandoffGuard(true);
   }
 }
 
@@ -230,6 +278,8 @@ export function start({
   onRoute = handler;
   lastRoute = null;
   heldRoute = null;
+  lastHostRoute = DEFAULT;
+  handoffGuard = false;
   tableHeld = false;
   let legacyRedirect: string | null = null;
 

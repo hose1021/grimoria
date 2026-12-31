@@ -51,8 +51,9 @@ export async function prepareOffline(flushNotes: () => boolean): Promise<void> {
 
     if (!(banner && message && updateButton && laterButton)) return;
     const busy = next === "applying" || next === "downloading";
+    const publicMode = document.body?.classList.contains("is-public") ?? false;
     banner.dataset.state = next;
-    banner.hidden = next === "idle";
+    banner.hidden = next === "idle" || publicMode;
     updateButton.hidden = busy;
     laterButton.hidden = busy;
     updateButton.disabled = busy;

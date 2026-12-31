@@ -344,3 +344,38 @@ storage/threat-model ADR precedes privacy-sensitive slices.
   node tests / 136 browser cases manifest, 207 rules, 92 matrix roles, 88
   cited test files, 752 cited tests); `npm run build` PASS; focused browser
   cases `partitura-notes-room` and `partitura-home` PASS.
+### PR-9 (#1065): Partitura public handoff and setup Names `/player`
+
+- Extracted the classic player screen into shared
+  `src/ui/partitura/handoff/HandoffSurface.tsx` over `PlayerHandoffPort` /
+  `projectSeats` / `revealedSeat` / `handoffSession`: seat picker, Names/claim
+  during `deal`/`seat`, side choice and role card, with the selected card held
+  only in React state and no card/reveal persistence. `PartituraHandoff.tsx`
+  renders the same surface inside `[data-ui="partitura"]` without the host
+  shell; `src/ui/main.tsx` mounts `/player` outside `ShellProvider` for both
+  variants, and `src/ui/screens/player.tsx` keeps only the port wrapper.
+- `src/ui/ui-variant.ts` allows `/player`; `src/ui/public-route.ts` identifies
+  the public route. `src/entry/main.ts` toggles `body.is-public` and suppresses
+  `#storage-status`, `#language-status` and `#update-banner` on `/player`
+  (including quota, corrupt-save and update-banner states), clearing/restoring
+  host status on route changes; `css/app.css` adds the route rule and scoped
+  Partitura public-handoff styling, leaving classic tokens untouched.
+- `src/infrastructure/routing/history-router.ts` keeps `pg.handoff.active` +
+  `hold("/player")` buffering while making the guard fail closed: the handoff
+  does not open without a verified tab marker and restores the last host route.
+- Tests: `history-router.test.ts` adds fail-closed `/player` guard coverage;
+  `public-route.test.ts` covers route matching; `architecture.test.ts` checks
+  the shared surface/wrapper receive only the handoff port (no host ports, raw
+  state or engine); existing projection, port, primitive, nav and route tests
+  stay green. New focused browser cases `partitura-player-handoff` and
+  `partitura-public-privacy` cover RU/EN/AZ Names/claim, side choice, Drunk
+  mask behavior, Escape/visibility/pagehide/reload, no host DOM, normal/quota/
+  corrupt/update banner suppression, `/player` guard Back/reload/host-URL
+  restore and storage-only boolean persistence. Focused privacy cases
+  `partitura-home`, `player-card`, `bfcache-private-handoff`,
+  `player-back-guard`, `cerenovus-privacy`, `table-private-back-guard` and
+  `navigation-architecture` PASS; classic privacy/mask behavior is preserved.
+- Gates: `npm run completion` PASS (2835 node tests / 137 browser cases
+  manifest, 207 rules, 92 matrix roles, 88 test files, 752 cited tests);
+  `npm run typecheck` PASS; `node scripts/check-types-policy.ts` PASS; direct
+  `oxlint` and configured `oxfmt --check` PASS; `npm run build` PASS.
