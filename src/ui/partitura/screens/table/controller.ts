@@ -122,6 +122,16 @@ export interface TableControllerPorts {
   prefs: Pick<ShellPorts["prefs"], "read" | "write">;
 }
 
+export function tableControllerPorts(ports: ShellPorts): TableControllerPorts {
+  return {
+    commands: ports.commands,
+    history: ports.history,
+    game: ports.game,
+    notes: ports.notes,
+    prefs: ports.prefs,
+  };
+}
+
 export interface TableController {
   preview(intent: TableCommandIntent): PreviewOutcome;
   run(intent: TableIntent, options?: TableRunOptions): TableRunResult;

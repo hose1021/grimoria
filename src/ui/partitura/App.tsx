@@ -10,6 +10,7 @@ import { PartituraSecretsScreen } from "./screens/setup/PartituraSecretsScreen.t
 import { PartituraSeatScreen } from "./screens/setup/PartituraSeatScreen.tsx";
 import { PartituraDictionaryScreen } from "./screens/dictionary/DictionaryScreen.tsx";
 import { PartituraNotesScreen } from "./screens/notes/NotesScreen.tsx";
+import { PartituraTableScreen } from "./screens/table/PartituraTableScreen.tsx";
 
 export interface PartituraAppProps {
   ports: ShellPorts;
@@ -57,6 +58,14 @@ export function PartituraApp({ ports, route }: PartituraAppProps) {
     return (
       <PartituraShell ports={ports} path={snapshot.path}>
         <PartituraNotesScreen ports={ports} />
+      </PartituraShell>
+    );
+  }
+
+  if (path === "/table") {
+    return (
+      <PartituraShell ports={ports} path={snapshot.path}>
+        <PartituraTableScreen ports={ports} />
       </PartituraShell>
     );
   }

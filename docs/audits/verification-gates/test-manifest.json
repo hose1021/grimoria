@@ -13447,6 +13447,11 @@
       "name": "the day room renders the focus selectors its handoff controls use"
     },
     {
+      "key": "src/ui/partitura/screens/table/table-day-room.test.ts::the day tools, over panel and chronicle expose backup and new-game controls",
+      "file": "src/ui/partitura/screens/table/table-day-room.test.ts",
+      "name": "the day tools, over panel and chronicle expose backup and new-game controls"
+    },
+    {
       "key": "src/ui/partitura/screens/table/table-day-room.test.ts::the day-help forms come from the production form list and Amnesiac is a hint only",
       "file": "src/ui/partitura/screens/table/table-day-room.test.ts",
       "name": "the day-help forms come from the production form list and Amnesiac is a hint only"
@@ -13475,6 +13480,11 @@
       "key": "src/ui/partitura/screens/table/table-day-room.test.ts::the Pacifist survival control and execute preview come from the engine",
       "file": "src/ui/partitura/screens/table/table-day-room.test.ts",
       "name": "the Pacifist survival control and execute preview come from the engine"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-day-room.test.ts::the seat panel offers traveller exile only in day for a living traveller",
+      "file": "src/ui/partitura/screens/table/table-day-room.test.ts",
+      "name": "the seat panel offers traveller exile only in day for a living traveller"
     },
     {
       "key": "src/ui/partitura/screens/table/table-day-room.test.ts::the seat panel wires private card, correction and execution selection",
@@ -13537,6 +13547,11 @@
       "name": "the /table handoff guard opens only at /table and fails closed without durable storage"
     },
     {
+      "key": "src/ui/partitura/screens/table/table-night-room.test.ts::a BMR role choice renders the role decision block and the grandmother-return action",
+      "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
+      "name": "a BMR role choice renders the role decision block and the grandmother-return action"
+    },
+    {
       "key": "src/ui/partitura/screens/table/table-night-room.test.ts::a dead actor makes the step skippable in the podium",
       "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
       "name": "a dead actor makes the step skippable in the podium"
@@ -13582,6 +13597,16 @@
       "name": "the Mayor redirect select includes the explicit none choice and no prefill"
     },
     {
+      "key": "src/ui/partitura/screens/table/table-night-room.test.ts::the night podium renders the BMR/SnV outcome controls without local rule math",
+      "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
+      "name": "the night podium renders the BMR/SnV outcome controls without local rule math"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night-room.test.ts::the night room exposes the table tools, rule sheet and duplicate recovery",
+      "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
+      "name": "the night room exposes the table tools, rule sheet and duplicate recovery"
+    },
+    {
       "key": "src/ui/partitura/screens/table/table-night-room.test.ts::the night room keeps one main/h1/live region and renders the production queue and circle",
       "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
       "name": "the night room keeps one main/h1/live region and renders the production queue and circle"
@@ -13602,6 +13627,11 @@
       "name": "the private information card masks the shown role and suppresses host-only information"
     },
     {
+      "key": "src/ui/partitura/screens/table/table-night-room.test.ts::the queue, timer and game log utilities render their production controls",
+      "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
+      "name": "the queue, timer and game log utilities render their production controls"
+    },
+    {
       "key": "src/ui/partitura/screens/table/table-night-room.test.ts::the redirect choice prompt offers the engine options plus the documented none answer",
       "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
       "name": "the redirect choice prompt offers the engine options plus the documented none answer"
@@ -13615,6 +13645,11 @@
       "key": "src/ui/partitura/screens/table/table-night-room.test.ts::the Storyteller choice prompt lists engine options and never prefills a selection",
       "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
       "name": "the Storyteller choice prompt lists engine options and never prefills a selection"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night-room.test.ts::the Tinker outcome offers die or live and never the generic death marking",
+      "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
+      "name": "the Tinker outcome offers die or live and never the generic death marking"
     },
     {
       "key": "src/ui/partitura/screens/table/table-night.test.ts::a rejected step keeps the draft and returns the engine reason",
@@ -13650,6 +13685,21 @@
       "key": "src/ui/partitura/screens/table/table-night.test.ts::the stored step draft snapshots the context and heir options parse engine records",
       "file": "src/ui/partitura/screens/table/table-night.test.ts",
       "name": "the stored step draft snapshots the context and heir options parse engine records"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-utilities.test.ts::backup downloads use the production backup file names",
+      "file": "src/ui/partitura/screens/table/table-utilities.test.ts",
+      "name": "backup downloads use the production backup file names"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-utilities.test.ts::the add traveller adapter waits for role and alignment and trims an optional name",
+      "file": "src/ui/partitura/screens/table/table-utilities.test.ts",
+      "name": "the add traveller adapter waits for role and alignment and trims an optional name"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-utilities.test.ts::the exile adapter maps death, survival and failure outcomes to the command payload",
+      "file": "src/ui/partitura/screens/table/table-utilities.test.ts",
+      "name": "the exile adapter maps death, survival and failure outcomes to the command payload"
     },
     {
       "key": "src/ui/partitura/shell/nav.test.ts::Partitura navigation has three sections and resolves production routes",
@@ -15082,6 +15132,51 @@
       "key": "scripts/browser-check.ts::partitura-setup",
       "file": "scripts/browser-check.ts",
       "name": "partitura-setup"
+    },
+    {
+      "key": "scripts/browser-check.ts::partitura-table-bmr",
+      "file": "scripts/browser-check.ts",
+      "name": "partitura-table-bmr"
+    },
+    {
+      "key": "scripts/browser-check.ts::partitura-table-day",
+      "file": "scripts/browser-check.ts",
+      "name": "partitura-table-day"
+    },
+    {
+      "key": "scripts/browser-check.ts::partitura-table-export-import",
+      "file": "scripts/browser-check.ts",
+      "name": "partitura-table-export-import"
+    },
+    {
+      "key": "scripts/browser-check.ts::partitura-table-handoff",
+      "file": "scripts/browser-check.ts",
+      "name": "partitura-table-handoff"
+    },
+    {
+      "key": "scripts/browser-check.ts::partitura-table-night",
+      "file": "scripts/browser-check.ts",
+      "name": "partitura-table-night"
+    },
+    {
+      "key": "scripts/browser-check.ts::partitura-table-over",
+      "file": "scripts/browser-check.ts",
+      "name": "partitura-table-over"
+    },
+    {
+      "key": "scripts/browser-check.ts::partitura-table-privacy",
+      "file": "scripts/browser-check.ts",
+      "name": "partitura-table-privacy"
+    },
+    {
+      "key": "scripts/browser-check.ts::partitura-table-timer-guided",
+      "file": "scripts/browser-check.ts",
+      "name": "partitura-table-timer-guided"
+    },
+    {
+      "key": "scripts/browser-check.ts::partitura-table-utilities",
+      "file": "scripts/browser-check.ts",
+      "name": "partitura-table-utilities"
     },
     {
       "key": "scripts/browser-check.ts::phone acceptance",

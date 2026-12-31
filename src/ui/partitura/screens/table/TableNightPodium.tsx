@@ -21,12 +21,14 @@ import {
   applyGiven,
   blockerActionText,
   blockerText,
+  canMarkStepDeaths,
   consequencesOf,
   displayName,
   givenLabelKey,
   hostOnlyAcquiredSetup,
   hostOnlyInformation,
   infoText,
+  pitHagDemonAlignment,
   redirectChoiceValue,
   rejectionOf,
   rejectionText,
@@ -39,6 +41,7 @@ import type { StepContext } from "../../../screens/table/step-context.ts";
 import type { StorytellerChoice } from "../../../../core/commands/result.ts";
 import { buttonClassName } from "../../components/classes.ts";
 import type { ChoiceField, TableController, TableRunResult } from "./controller.ts";
+import { TableRuleButton } from "./TableRuleSheet.tsx";
 import {
   applyChoiceOption,
   choiceOptionRaw,
@@ -641,6 +644,40 @@ export function TableNightPodium({
   const resurrectId = context.payload.resurrectId ?? "";
   const needsGrandmotherReturn = requiresShabalothGrandmotherReturn(state, step, resurrectId);
   const chosenDeath = drafts.bmrResurrect.get(draftKey) || "";
+  const deaths = context.payload.deathIds ?? [];
+  const deathChoices = context.derived.deathChoices;
+  const minDeaths = context.derived.minDeaths;
+  const maxDeaths = context.derived.maxDeaths;
+
+  const deathSeats = alive.filter(
+    (player) => deathChoices === null || deathChoices.includes(player.id),
+  );
+
+  const canMarkDeaths = canMarkStepDeaths(
+    state,
+    step.roleId,
+    drafts.bmrRoles.get(draftKey) || null,
+    Boolean(step.canKill),
+  );
+
+  const pitHagTarget = context.selectedPlayer;
+  const pitHagRole = context.payload.roleId;
+
+  const pitHagPreview =
+    step.roleId === "pithag" && pitHagTarget && pitHagRole
+      ? (() => {
+          const alignment = pitHagDemonAlignment(step.roleId, pitHagTarget, pitHagRole, () =>
+            controller.preview({ type: "completeNightStep", payload: context.payload }),
+          );
+
+          return alignment
+            ? t(alignment === "good" ? "ui.pitHagDemonGood" : "ui.pitHagDemonEvil", {
+                name: displayName(pitHagTarget, t),
+                role: roleNameOf(pitHagRole, ports.roles.byId),
+              })
+            : null;
+        })()
+      : null;
 
   return (
     <section
@@ -662,6 +699,11 @@ export function TableNightPodium({
             {step.targetMode !== "none" ? ` · ${t("chooseTarget")}` : ""}
           </p>
         </div>
+        {role ? (
+          <div className="pt-podium-inline">
+            <TableRuleButton ports={ports} role={role} step={step} />
+          </div>
+        ) : null}
       </header>
       {info.sameBalloonistType ? (
         <p className="pt-alert" data-step-note="">
@@ -914,23 +956,122 @@ export function TableNightPodium({
         </div>
       ) : null}
 
+      {step.bmr || step.sv ? (
+        <div className="pt-podium-stack" data-bmr-outcome="">
+          <span className="pt-field__label">{t("bmrOutcome")}</span>
+          <p className="pt-help">{t(step.roleId === "pukka" ? "bmrPukkaAuto" : "bmrHostRuns")}</p>
+          {context.derived.firstDeathReplacements.map(({ playerId, kind }) => (
+            <p key={playerId} className="pt-alert" data-first-death-replacement={kind}>
+              {targetNames([playerId], state, t)}:{" "}
+              {t(kind === "fool" ? "ui.foolFirstDeath" : "ui.zombuulFirstDeath")}
+            </p>
+          ))}
+        </div>
+      ) : null}
+
       {Array.isArray(step.roleChoices) && step.roleChoices.length ? (
-        <label className="pt-field">
-          <span className="pt-field__label">{t("bmrRoleChoice")}</span>
-          <select
-            className="pt-field__control"
-            data-table-bmr-role={step.key}
-            value={drafts.bmrRoles.get(draftKey) || ""}
-            onChange={(event) => drafts.putBmrRole(draftKey, event.target.value || null)}
-          >
-            <option value="">{t("ui.chooseRole")}</option>
-            {step.roleChoices.map((id: RoleId) => (
-              <option key={String(id)} value={String(id)}>
-                {roleNameOf(String(id), ports.roles.byId)}
-              </option>
+        <div className="pt-podium-stack" data-bmr-decision="role">
+          <label className="pt-field">
+            <span className="pt-field__label">{t("bmrRoleChoice")}</span>
+            <select
+              className="pt-field__control"
+              data-table-bmr-role={step.key}
+              data-bmr-role={step.key}
+              value={drafts.bmrRoles.get(draftKey) || ""}
+              onChange={(event) => drafts.putBmrRole(draftKey, event.target.value || null)}
+            >
+              <option value="">{t("ui.chooseRole")}</option>
+              {step.roleChoices.map((id: RoleId) => (
+                <option key={String(id)} value={String(id)}>
+                  {roleNameOf(String(id), ports.roles.byId)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {pitHagPreview ? (
+            <p className="pt-help" data-pithag-alignment-preview="" role="note">
+              {pitHagPreview}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {step.roleId === "tinker" ? (
+        <div className="pt-podium-stack" data-bmr-decision="tinker">
+          <span className="pt-field__label">{t("ui.tinkerDecision")}</span>
+          <p className="pt-help">{t("ui.tinkerHint")}</p>
+          <div className="pt-actions">
+            <button
+              className="pt-target"
+              type="button"
+              data-tinker-decision="die"
+              aria-pressed={deaths.includes(String(step.actorId))}
+              onClick={() =>
+                drafts.putBmrDeaths(draftKey, step.actorId ? [String(step.actorId)] : [])
+              }
+            >
+              {t("ui.tinkerDies")}
+            </button>
+            <button
+              className="pt-target"
+              type="button"
+              data-tinker-decision="live"
+              aria-pressed={deaths.length === 0}
+              onClick={() => drafts.putBmrDeaths(draftKey, [])}
+            >
+              {t("ui.tinkerLives")}
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {canMarkDeaths &&
+      step.roleId !== "tinker" &&
+      (deathChoices === null || deathChoices.length > 0) ? (
+        <div className="pt-podium-stack" data-bmr-decision="marking">
+          <div className="pt-target-grid">
+            {deathSeats.map((player) => (
+              <button
+                key={player.id}
+                className="pt-target"
+                type="button"
+                aria-pressed={deaths.includes(player.id)}
+                data-bmr-death={step.key}
+                data-id={player.id}
+                onClick={() => {
+                  const list = deaths.slice();
+                  const at = list.indexOf(player.id);
+
+                  if (at === -1) {
+                    if (list.length >= maxDeaths) return;
+                    list.push(player.id);
+                  } else {
+                    if (list.length <= minDeaths) return;
+                    list.splice(at, 1);
+                  }
+
+                  if (context.sourceTarget === player.id) {
+                    drafts.dropTargetDeath(draftKey);
+                    drafts.putBmrPoison(draftKey, null);
+                  }
+
+                  drafts.putBmrDeaths(draftKey, list);
+                }}
+              >
+                <span>
+                  {player.seat} · {displayName(player, t)}
+                </span>
+                <small>{roleNameOf(player.roleId, ports.roles.byId)}</small>
+              </button>
             ))}
-          </select>
-        </label>
+          </div>
+          <p className="pt-help" data-bmr-deaths="">
+            {t("bmrDeaths")}: {targetNames(deaths, state, t) || "—"}
+            {context.deathsAreDefault ? (
+              <span data-bmr-deaths-default=""> {t("ui.defaultDeaths")}</span>
+            ) : null}
+          </p>
+        </div>
       ) : null}
 
       {step.canResurrect && dead.length ? (
@@ -939,6 +1080,7 @@ export function TableNightPodium({
           <select
             className="pt-field__control"
             data-table-resurrect={step.key}
+            data-bmr-resurrect={step.key}
             value={chosenDeath}
             onChange={(event) => {
               drafts.putBmrResurrect(draftKey, event.target.value || null);
@@ -1002,6 +1144,7 @@ export function TableNightPodium({
           <select
             className="pt-field__control"
             data-table-bmr-poison={step.key}
+            data-bmr-poison={step.key}
             value={context.payload.poisonId ?? ""}
             onChange={(event) => drafts.putBmrPoison(draftKey, event.target.value || null)}
           >
@@ -1027,6 +1170,7 @@ export function TableNightPodium({
           <select
             className="pt-field__control"
             data-table-bmr-drunk={step.key}
+            data-bmr-drunk={step.key}
             value={drafts.bmrDrunk.get(draftKey) || ""}
             onChange={(event) => drafts.putBmrDrunk(draftKey, event.target.value || null)}
           >

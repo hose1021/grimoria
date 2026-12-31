@@ -601,3 +601,65 @@ storage/threat-model ADR precedes privacy-sensitive slices.
   92 matrix roles, 88 cited test files, 752 cited tests); `npm run build`
   PASS; direct `oxlint` and configured `npm run format:check` PASS. No browser
   cases changed; `/table` remains classic until PR-13.
+
+### PR-13 (#1069): Table utilities and `/table` allowlist
+
+- Goal: complete the Partitura table utility surface over the shipped
+  production commands, store methods and read models, then mount `/table` and
+  allowlist it after focused browser cases pass.
+- `src/ui/partitura/screens/table/PartituraTableScreen.tsx` dispatches the
+  existing night/day-over rooms and a setup board for `/table`;
+  `TableSetupBoard.tsx` keeps setup steps, roster, engine secrets errors and
+  `startNight` reachable while setup is unfinished. `src/ui/partitura/App.tsx`
+  mounts the route and `src/ui/ui-variant.ts` allowlists `/table`.
+- Utilities (`TableUtilities.tsx`, `TableMenu.tsx`, `TableDialogs.tsx`,
+  `TableRoleDialog.tsx`, `TableRuleSheet.tsx`, `TableGameLog.tsx`,
+  `table-utilities.ts`): tools bar with menu, roster, undo/redo over
+  `ports.history` and duplicate-save recovery banner; release-note/timer/
+  guided menu; scoped game log from the shared `gameLogEntries` projection
+  (also used by the classic `GameLog` after extraction); queue progression;
+  host notes via `NotesDraft`/`setNotes`; add Traveller in night/day only
+  (`addTraveller`, never setup), day-only living-traveller exile with
+  death/survive/fail outcomes (`exileTraveller`), export (`store.exportGame` +
+  download/copy warning), import (`importGame` with validation and duplicate
+  recovery preview/download/repair), roster with role cards, in-table rule
+  sheet using shared `ruleSheetFacts`, timer (5-minute countdown, reset) and
+  the persisted `pg.guided` toggle. The menu reuses production copy and adds
+  no local rule validation.
+- BMR/SnV outcomes in `TableNightPodium.tsx`: first-death replacement notes,
+  Tinker die/live decision, engine-bounded death marking (`data-bmr-death`,
+  `minDeaths`/`maxDeaths`/`deathChoices`), existing role choice, resurrect,
+  poison, drunk, redirect/registration and Shabaloth grandmother-return
+  (`recordBmrOutcome` helper) controls; normal completion stays on
+  `completeNightStep`. `TableDayPodium.tsx` keeps end-day available after an
+  execution, adds role/rule cards and day-only exile to the seat panel, and
+  adds new-game/export and grouped chronicle log to the over panel. The shared
+  `gameLogEntries` and `ruleSheetFacts` extractions leave classic behavior
+  unchanged.
+- RU/EN/AZ keys: all visible copy reuses existing tri-locale catalog keys
+  (verified by `strings.test.ts`); the new scoped CSS under
+  `[data-ui="partitura"]` covers the tools bar, menu, dialogs, log, roster,
+  rule sheet and setup board without touching classic tokens.
+- Tests: `table-utilities.test.ts` (3) covers traveller/exile payload adapters
+  and backup filenames; night room tests cover tools, duplicate recovery, rule
+  sheet, BMR marking/Tinker/role choices, queue, timer and log; day room tests
+  cover seat-panel rule/role controls, day-only traveller exile, over panel
+  new-game/export/chronicle and tools bar. Targeted run PASS (106 tests in the
+  table/controller/variant/primitive/locale/reachability slice).
+- Focused browser cases with `PLAYWRIGHT_MODULE` PASS: new
+  `partitura-table-night`, `partitura-table-day`, `partitura-table-over`,
+  `partitura-table-utilities`, `partitura-table-handoff`,
+  `partitura-table-privacy`, `partitura-table-export-import`,
+  `partitura-table-timer-guided`, `partitura-table-bmr` (9/9; evidence
+  `grimoria-verify/2026-12-31T03-13-34-917Z-6ic`), and classic table cases
+  `traveller-exile-once SYS-EXILE-01`, `queue-panel`, `player-voting`,
+  `bmr-first-death-playthrough`, `shabaloth-grandmother-prewake`,
+  `spy-grimoire`, `duplicate-save-recovery`, `sweetheart-day`, `bluffs-card`
+  (9/9; evidence `grimoria-verify/2026-12-31T03-10-36-187Z-m6c`). The Partitura
+  suite covers night/day/over, utilities, handoff masks and covered reload,
+  privacy, cross-UI export/import, duplicate recovery, timer/guided, Shabaloth
+  grandmother return, BMR/SnV completion and flag-off classic fallback.
+- Gates: `npm run typecheck` PASS; `node scripts/check-types-policy.ts` PASS;
+  `npm run completion` PASS (2933 node tests / 151 browser cases manifest, 207
+  rules, 92 matrix roles, 88 cited test files, 752 cited tests); `npm run
+  build` PASS; direct `oxlint` and configured `npm run format:check` PASS.

@@ -9,22 +9,150 @@ import type { EventEntry } from "../../components/arcane/event-log.tsx";
 import { displayName, localizeVars, roleNameOf } from "./helpers.ts";
 import type { TableView } from "./view.ts";
 
+export type LogSource = Pick<TableView, "state" | "ports">;
+
+export function gameLogEntries({ state, ports }: LogSource, grouped: boolean): EventEntry[] {
+  const t = ports.strings.t;
+  const raw = grouped ? state.log || [] : (state.log || []).slice().reverse();
+
+  return raw.map((entry) => {
+    const scope =
+      entry.kind === "night"
+        ? ("night" as const)
+        : entry.kind === "day"
+          ? ("day" as const)
+          : /death|execut|kill/i.test(entry.kind)
+            ? ("death" as const)
+            : ("other" as const);
+
+    const time = entry.at
+      ? new Date(entry.at).toLocaleTimeString(ports.locale.current(), {
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      : "";
+
+    // A step line carries the catalog key of its note, its role and its
+    // night; the Russian strings stay for lines written before them.
+    const noteVars = isExternalRecord(entry.noteVars) ? entry.noteVars : undefined;
+
+    const detail = isString(entry.noteKey)
+      ? t(entry.noteKey, localizeVars(noteVars, ports.roles.byId))
+      : entry.detail;
+
+    const phaseNumber = isNumber(entry.phaseNumber) ? entry.phaseNumber : 0;
+
+    const phase =
+      entry.phaseCode === "night" || entry.phaseCode === "day"
+        ? phaseNumber
+          ? t(entry.phaseCode) + " " + phaseNumber
+          : t(entry.phaseCode)
+        : entry.phase;
+
+    const voteLogKey =
+      entry.case === "vote-count"
+        ? "ui.logVoteCount"
+        : entry.case === "dead-vote-used"
+          ? "ui.logDeadVoteUsed"
+          : entry.case === "dead-vote-restored"
+            ? "ui.logDeadVoteRestored"
+            : null;
+
+    const votePlayer = entry.playerId ? playerById(state, entry.playerId) : null;
+    const choiceKey = entry.case ? "hostChoice." + String(entry.case) : null;
+
+    const choiceTitle =
+      entry.case === "klutz-history" ? t("klutzHistoryLogTitle") : choiceKey ? t(choiceKey) : null;
+
+    // A role pair is stored as ids; the journal names the roles in the
+    // console language. A player pair already holds seat names. A
+    // one-of-two answer starts with the character id and then its two
+    // players, so the journal shows the answer the host gave.
+    const detailText = String(detail);
+    const colon = detailText.indexOf(": ");
+    const rolePrefix = colon > 0 ? detailText.slice(0, colon) : "";
+
+    const shownDetail =
+      entry.case === "information-pair"
+        ? detailText
+            .split(" / ")
+            .map((part) => (ports.roles.byId(part) ? roleNameOf(part, ports.roles.byId) : part))
+            .join(" / ")
+        : entry.case === "false-information" && rolePrefix && ports.roles.byId(rolePrefix)
+          ? roleNameOf(rolePrefix, ports.roles.byId) + detailText.slice(colon)
+          : detail;
+
+    // The step record names the actor and the chosen players even when the
+    // note is only the prompt, so every role's choice is visible.
+    const actorId = isString(entry.actorId) ? entry.actorId : null;
+
+    const targetIds = Array.isArray(entry.targetIds)
+      ? entry.targetIds.filter((id): id is string => typeof id === "string")
+      : [];
+
+    const actor = actorId ? playerById(state, actorId) : null;
+
+    const targets = targetIds
+      .map((id) => playerById(state, id))
+      .filter((player): player is NonNullable<typeof player> => Boolean(player))
+      .map((player) => displayName(player, t))
+      .join(", ");
+
+    const choice = actor
+      ? targets
+        ? displayName(actor, t) + " → " + targets
+        : displayName(actor, t)
+      : targets
+        ? t("ui.logChoice") + ": " + targets
+        : "";
+
+    const shownWithChoice = [shownDetail, choice].filter(Boolean).join(" · ");
+
+    const row: EventEntry = {
+      title: voteLogKey
+        ? t(voteLogKey, {
+            name: votePlayer ? displayName(votePlayer, t) : t("ui.unknown"),
+            n: entry.detail ?? "",
+          })
+        : isString(entry.roleId)
+          ? roleNameOf(entry.roleId, ports.roles.byId)
+          : choiceTitle && choiceKey && choiceTitle !== choiceKey
+            ? choiceTitle
+            : entry.title,
+      detail: grouped
+        ? shownWithChoice && !voteLogKey
+          ? shownWithChoice
+          : ""
+        : `${phase}${shownWithChoice && !voteLogKey ? " · " + shownWithChoice : ""}`,
+      scope,
+    };
+
+    if (grouped) row.group = phase;
+
+    if (time) row.time = time;
+
+    if (entry.case) row.case = entry.case;
+
+    if (scope === "death") row.tone = "danger";
+
+    return row;
+  });
+}
+
 export function GameLog({
   view,
   previewCount,
   grouped = false,
   className,
 }: {
-  view: TableView;
+  view: Pick<TableView, "state" | "ports">;
   /** Lines shown before the full history; omit to show every line. */
   previewCount?: number;
   /** Keep the append order and put each line under its phase heading. */
   grouped?: boolean;
   className?: string;
 }) {
-  const { state, ports } = view;
-  const t = ports.strings.t;
-  const entries = grouped ? state.log || [] : (state.log || []).slice().reverse();
+  const t = view.ports.strings.t;
 
   return (
     <EventLog
@@ -40,132 +168,7 @@ export function GameLog({
         { id: "day", label: t("day") },
         { id: "death", label: t("deaths") },
       ]}
-      entries={entries.map((entry) => {
-        const scope =
-          entry.kind === "night"
-            ? ("night" as const)
-            : entry.kind === "day"
-              ? ("day" as const)
-              : /death|execut|kill/i.test(entry.kind)
-                ? ("death" as const)
-                : ("other" as const);
-
-        const time = entry.at
-          ? new Date(entry.at).toLocaleTimeString(ports.locale.current(), {
-              hour: "2-digit",
-              minute: "2-digit",
-            })
-          : "";
-
-        // A step line carries the catalog key of its note, its role and its
-        // night; the Russian strings stay for lines written before them.
-        const noteVars = isExternalRecord(entry.noteVars) ? entry.noteVars : undefined;
-
-        const detail = isString(entry.noteKey)
-          ? t(entry.noteKey, localizeVars(noteVars, ports.roles.byId))
-          : entry.detail;
-
-        const phaseNumber = isNumber(entry.phaseNumber) ? entry.phaseNumber : 0;
-
-        const phase =
-          entry.phaseCode === "night" || entry.phaseCode === "day"
-            ? phaseNumber
-              ? t(entry.phaseCode) + " " + phaseNumber
-              : t(entry.phaseCode)
-            : entry.phase;
-
-        const voteLogKey =
-          entry.case === "vote-count"
-            ? "ui.logVoteCount"
-            : entry.case === "dead-vote-used"
-              ? "ui.logDeadVoteUsed"
-              : entry.case === "dead-vote-restored"
-                ? "ui.logDeadVoteRestored"
-                : null;
-
-        const votePlayer = entry.playerId ? playerById(state, entry.playerId) : null;
-        const choiceKey = entry.case ? "hostChoice." + String(entry.case) : null;
-
-        const choiceTitle =
-          entry.case === "klutz-history"
-            ? t("klutzHistoryLogTitle")
-            : choiceKey
-              ? t(choiceKey)
-              : null;
-
-        // A role pair is stored as ids; the journal names the roles in the
-        // console language. A player pair already holds seat names. A
-        // one-of-two answer starts with the character id and then its two
-        // players, so the journal shows the answer the host gave.
-        const detailText = String(detail);
-        const colon = detailText.indexOf(": ");
-        const rolePrefix = colon > 0 ? detailText.slice(0, colon) : "";
-
-        const shownDetail =
-          entry.case === "information-pair"
-            ? detailText
-                .split(" / ")
-                .map((part) => (ports.roles.byId(part) ? roleNameOf(part, ports.roles.byId) : part))
-                .join(" / ")
-            : entry.case === "false-information" && rolePrefix && ports.roles.byId(rolePrefix)
-              ? roleNameOf(rolePrefix, ports.roles.byId) + detailText.slice(colon)
-              : detail;
-
-        // The step record names the actor and the chosen players even when the
-        // note is only the prompt, so every role's choice is visible.
-        const actorId = isString(entry.actorId) ? entry.actorId : null;
-
-        const targetIds = Array.isArray(entry.targetIds)
-          ? entry.targetIds.filter((id): id is string => typeof id === "string")
-          : [];
-
-        const actor = actorId ? playerById(state, actorId) : null;
-
-        const targets = targetIds
-          .map((id) => playerById(state, id))
-          .filter((player): player is NonNullable<typeof player> => Boolean(player))
-          .map((player) => displayName(player, t))
-          .join(", ");
-
-        const choice = actor
-          ? targets
-            ? displayName(actor, t) + " → " + targets
-            : displayName(actor, t)
-          : targets
-            ? t("ui.logChoice") + ": " + targets
-            : "";
-
-        const shownWithChoice = [shownDetail, choice].filter(Boolean).join(" · ");
-
-        const row: EventEntry = {
-          title: voteLogKey
-            ? t(voteLogKey, {
-                name: votePlayer ? displayName(votePlayer, t) : t("ui.unknown"),
-                n: entry.detail ?? "",
-              })
-            : isString(entry.roleId)
-              ? roleNameOf(entry.roleId, ports.roles.byId)
-              : choiceTitle && choiceKey && choiceTitle !== choiceKey
-                ? choiceTitle
-                : entry.title,
-          detail: grouped
-            ? shownWithChoice && !voteLogKey
-              ? shownWithChoice
-              : ""
-            : `${phase}${shownWithChoice && !voteLogKey ? " · " + shownWithChoice : ""}`,
-          scope,
-        };
-
-        if (grouped) row.group = phase;
-
-        if (time) row.time = time;
-
-        if (entry.case) row.case = entry.case;
-
-        if (scope === "death") row.tone = "danger";
-
-        return row;
-      })}
+      entries={gameLogEntries(view, grouped)}
     />
   );
 }

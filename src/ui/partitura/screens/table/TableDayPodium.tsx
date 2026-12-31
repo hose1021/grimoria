@@ -25,6 +25,9 @@ import {
 import { correctionContext } from "../../../screens/table/handoff.ts";
 import { buttonClassName } from "../../components/classes.ts";
 import type { TableController, TableRunResult } from "./controller.ts";
+import { TableGameLog } from "./TableGameLog.tsx";
+import { TableRoleCardDialog } from "./TableRoleDialog.tsx";
+import { TableRuleButton } from "./TableRuleSheet.tsx";
 import {
   correctionChangeFromDraft,
   correctionKinds,
@@ -37,6 +40,7 @@ import {
   twinCandidates,
   voteCountToSave,
 } from "./table-day.ts";
+import { exileOutcomeOf, exileTravellerPayload, type ExileOutcome } from "./table-utilities.ts";
 
 export interface DayExecutionProps {
   state: GameState;
@@ -162,7 +166,11 @@ export function TableDayExecution({
               )}
             </div>
           ) : null}
-          <div className="pt-podium-actions">
+        </div>
+      ) : null}
+      {!state.winner ? (
+        <div className="pt-podium-actions" data-day-actions="">
+          {!day.execution && !day.ended ? (
             <button
               className={buttonClassName("primary")}
               type="button"
@@ -176,24 +184,24 @@ export function TableDayExecution({
             >
               {t("execute")}
             </button>
-            <button
-              className={buttonClassName("secondary")}
-              type="button"
-              data-act="end-day"
-              disabled={sweetheartPending}
-              title={sweetheartPending ? t("ui.sweetheartChoice") : undefined}
-              onClick={() => onResult(runEndDay(controller, endPreview))}
-            >
-              {sweetheartPending
-                ? t("ui.sweetheartChoice")
-                : executed || day.ended || day.execution
-                  ? t("endDay")
-                  : t("noExecution")}
-            </button>
-          </div>
-          <p className="pt-help">{t("ui.tableVotes")}</p>
+          ) : null}
+          <button
+            className={buttonClassName("secondary")}
+            type="button"
+            data-act="end-day"
+            disabled={sweetheartPending}
+            title={sweetheartPending ? t("ui.sweetheartChoice") : undefined}
+            onClick={() => onResult(runEndDay(controller, endPreview))}
+          >
+            {sweetheartPending
+              ? t("ui.sweetheartChoice")
+              : executed || day.ended || day.execution
+                ? t("endDay")
+                : t("noExecution")}
+          </button>
         </div>
       ) : null}
+      <p className="pt-help">{t("ui.tableVotes")}</p>
     </section>
   );
 }
@@ -333,22 +341,99 @@ export function TableDayVoteNotes({ state, ports, controller, onResult }: VoteNo
 export interface SeatPanelProps {
   state: GameState;
   ports: ShellPorts;
+  controller: TableController;
   playerId: string;
   executeTarget: string;
   onExecuteTarget(value: string): void;
   onExecuteSurvives(value: boolean): void;
+  onResult(result: TableRunResult): void;
   onOpenCorrection(playerId: string): void;
   onShowCard(playerId: string): void;
   onClose(): void;
 }
 
+function TravellerExileControls({
+  state,
+  ports,
+  controller,
+  playerId,
+  onResult,
+  onClose,
+}: {
+  state: GameState;
+  ports: ShellPorts;
+  controller: TableController;
+  playerId: string;
+  onResult(result: TableRunResult): void;
+  onClose(): void;
+}) {
+  const t = ports.strings.t;
+  const [outcome, setOutcome] = useState<ExileOutcome>("death");
+  const [failure, setFailure] = useState("");
+  const player = playerById(state, playerId);
+
+  if (!player) return null;
+
+  const submit = () => {
+    if (!window.confirm(t("ui.exileConfirm"))) return;
+
+    const result = controller.run({
+      type: "exileTraveller",
+      payload: exileTravellerPayload(playerId, outcome),
+    });
+
+    if (result.status === "allowed") {
+      setFailure("");
+      onResult(result);
+      onClose();
+
+      return;
+    }
+
+    setFailure(rejectionText(rejectionOf(result), t));
+  };
+
+  return (
+    <div className="pt-day-form" data-traveller-exile="">
+      <label className="pt-field">
+        <span className="pt-field__label">{t("ui.exileOutcome")}</span>
+        <select
+          className="pt-field__control"
+          data-exile-outcome=""
+          value={outcome}
+          onChange={(event) => setOutcome(exileOutcomeOf(event.target.value))}
+        >
+          <option value="death">{t("ui.exileDeath")}</option>
+          <option value="survives">{t("ui.exileSurvives")}</option>
+          <option value="failed">{t("ui.exileFailed")}</option>
+        </select>
+      </label>
+      <button
+        className={buttonClassName("danger")}
+        type="button"
+        data-act="exile-traveller"
+        onClick={submit}
+      >
+        {t("ui.exileTraveller")}
+      </button>
+      {failure ? (
+        <p className="pt-alert" role="alert">
+          {failure}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export function TableDaySeatPanel({
   state,
   ports,
+  controller,
   playerId,
   executeTarget,
   onExecuteTarget,
   onExecuteSurvives,
+  onResult,
   onOpenCorrection,
   onShowCard,
   onClose,
@@ -365,10 +450,14 @@ export function TableDaySeatPanel({
   const traveller = isTravellerRole(state.script, player.roleId);
   const selected = executeTarget === player.id;
 
+  const canExile =
+    state.phase === "day" && !state.day.ended && player.alive && !state.winner && traveller;
+
   return (
     <section
       className="pt-table-podium pt-day-seat"
       data-table-seat-panel={player.id}
+      data-player-sheet=""
       aria-label={displayName(player, t)}
     >
       <div className="pt-table-section-head">
@@ -421,7 +510,19 @@ export function TableDaySeatPanel({
             {selected ? t("ui.clearExecution") : t("ui.selectForExecution")}
           </button>
         ) : null}
+        {role ? <TableRuleButton ports={ports} role={role} /> : null}
+        <TableRoleCardDialog ports={ports} role={role} act="player-role" />
       </div>
+      {canExile ? (
+        <TravellerExileControls
+          state={state}
+          ports={ports}
+          controller={controller}
+          playerId={player.id}
+          onResult={onResult}
+          onClose={onClose}
+        />
+      ) : null}
     </section>
   );
 }
@@ -947,6 +1048,8 @@ export interface DayOverProps {
   controller: TableController;
   onResult(result: TableRunResult): void;
   onOpenCorrection(): void;
+  onExport(): void;
+  onNewGame(): void;
 }
 
 export function TableDayOver({
@@ -955,6 +1058,8 @@ export function TableDayOver({
   controller,
   onResult,
   onOpenCorrection,
+  onExport,
+  onNewGame,
 }: DayOverProps) {
   const t = ports.strings.t;
   const winner = state.winner;
@@ -989,11 +1094,30 @@ export function TableDayOver({
         >
           {t("correction")}
         </button>
+        <button
+          className={buttonClassName("secondary")}
+          type="button"
+          data-act="new-game"
+          onClick={onNewGame}
+        >
+          {t("newGame")}
+        </button>
+        <button
+          className={buttonClassName("secondary")}
+          type="button"
+          data-act="export"
+          onClick={onExport}
+        >
+          {t("export")}
+        </button>
       </div>
       {!state.reviewOpen ? (
         <p className="pt-help">{t("reviewHidden")}</p>
       ) : (
-        <TableReviewTable state={state} ports={ports} />
+        <>
+          <TableReviewTable state={state} ports={ports} />
+          <TableGameLog state={state} ports={ports} grouped />
+        </>
       )}
     </section>
   );
