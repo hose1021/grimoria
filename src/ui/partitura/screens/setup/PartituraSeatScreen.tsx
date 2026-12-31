@@ -82,10 +82,40 @@ export function PartituraSeatScreen({ ports }: { ports: ShellPorts }) {
     ports.router.go("/bag");
   };
 
-  const head = (
-    <header className="pt-setup-head">
-      <div>
-        <p className="pt-kicker">{t("setup")}</p>
+  const scriptLabel = state.script ? state.script.name : t("scriptCustom");
+
+  const phaseLabel = lockedPhase(phase)
+    ? t("partitura.seatLockedTitle")
+    : phase === "setup"
+      ? t("partitura.seatPhaseSetup")
+      : phase === "deal"
+        ? t("partitura.seatPhaseDeal")
+        : t("partitura.seatPhaseSeat");
+
+  const stepNav = (showTable: boolean) => (
+    <nav className="pt-step-next" aria-label={t("partitura.seatStepsTitle")} data-seat-next-nav="">
+      <a href={ports.router.path("bag")} data-seat-back="bag">
+        {t("partitura.seatBackBag")}
+      </a>
+      <a href={ports.router.path("secrets")} data-seat-next="secrets">
+        {t("partitura.seatNextSecrets")}
+      </a>
+      {showTable ? (
+        <a href={ports.router.path("table")} data-partitura-back-table="" data-seat-next="table">
+          {t("partitura.seatBackTable")}
+        </a>
+      ) : null}
+    </nav>
+  );
+
+  const heroMarkup = (cta: ReactNode, showTable = false) => (
+    <section
+      className="pt-panel pt-step-hero"
+      data-seat-panel="hero"
+      aria-labelledby="pt-seat-title"
+    >
+      <div className="pt-step-hero-copy">
+        <p className="pt-kicker">{t("partitura.seatKicker")}</p>
         <h1 id="pt-seat-title" className="pt-setup-title">
           {t("partitura.seatTitle")}
         </h1>

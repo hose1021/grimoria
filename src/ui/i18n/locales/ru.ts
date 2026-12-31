@@ -1996,7 +1996,41 @@ export default {
   "partitura.secretsScenarioNote": "Сценарий: {name} ({edition}), ролей: {count}.",
   "partitura.secretsPreDeal": "До раздачи",
   "partitura.secretsNotDealt":
-    "Сначала раздайте роли на экране мест: настройки секретов откроются после раздачи.",
+    "Сначала раздайте роли на шаге мест: информация первой ночи откроется после раздачи.",
+  "partitura.secretsAfterDeal": "Откроется после раздачи ролей на шаге мест.",
+  "partitura.secretsNoFortuneTeller": "В этом сценарии нет Гадалки — красная селёдка не требуется.",
+  "partitura.secretsDrunkMask": "Маска Пьяницы",
+  "partitura.secretsDrunkMaskHint":
+    "Пьяница считает себя этой ролью. Маска не должна быть ролью из мешка.",
+  "partitura.secretsDrunkNotInBag": "Пьяницы нет в мешке — маска не нужна.",
+  "partitura.secretsNotRequired": "— не требуется —",
+  "partitura.secretsBluffsHint":
+    "Три роли, которые Демон может называть. Они не должны быть в мешке.",
+  "partitura.secretsBluffsInBag":
+    "Один из блефов сейчас в мешке. Выберите другую роль, иначе раздача будет заблокирована.",
+  "partitura.secretsBluffSlot": "Блеф {n}",
+  "partitura.secretsChooseBluff": "Выберите роль…",
+  "partitura.secretsFirstNightTitle": "Информация первой ночи",
+  "partitura.secretsFirstNightNone": "В мешке нет ролей, которым нужна информация первой ночи.",
+  "partitura.seatKicker": "Афиша · места и раздача",
+  "partitura.seatStepsTitle": "Шаги подготовки",
+  "partitura.seatBackBag": "← К афише",
+  "partitura.seatNextSecrets": "Секреты →",
+  "partitura.seatPhaseSetup": "Подготовка",
+  "partitura.seatPhaseDeal": "Раздача · имена",
+  "partitura.seatPhaseSeat": "Раздача · места",
+  "partitura.seatRing": "Круг мест",
+  "partitura.seatRingHint":
+    "Выберите место на круге или в списке, затем второе место, чтобы поменять их. Стрелки на круге двигают место к соседу.",
+  "partitura.seatMoveUp": "Выше",
+  "partitura.seatMoveDown": "Ниже",
+  "partitura.seatMoveUpSeat": "Переместить место {seat} выше",
+  "partitura.seatMoveDownSeat": "Переместить место {seat} ниже",
+  "partitura.seatSelected": "Выбрано место {seat}. Выберите второе место для обмена.",
+  "partitura.seatSwapped": "Места {from} и {to} поменялись.",
+  "partitura.seatMoved": "Место {seat} перемещено.",
+  "partitura.seatDealHint":
+    "Проверьте порядок мест и раздайте роли. Имена затем вводятся на экране игрока.",
   "partitura.seatTitle": "Места и раздача",
   "partitura.seatLead":
     "Задайте круг, раздайте роли, соберите имена на экране игрока и начните первую ночь.",

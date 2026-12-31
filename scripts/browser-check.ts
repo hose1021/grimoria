@@ -5224,7 +5224,10 @@ async function partituraSecrets() {
   );
   assert.equal(await page.locator("[data-bluff-role]").count(), 0, "no bluff candidates at 6");
   assert.equal(
-    (await page.locator('[data-bluffs-count="demon"]').innerText()).trim(),
+    await page
+      .locator('[data-bluffs-count="demon"]')
+      .innerText()
+      .then((text) => text.trim()),
     "0/0",
     "the bluff counter reports zero at 6",
   );
@@ -5305,8 +5308,26 @@ async function partituraSecrets() {
   });
 
   assert.equal(drunkSeed.status, "allowed", JSON.stringify(drunkSeed));
-  await page.waitForSelector('[data-drunk-role="washerwoman"]');
-  await page.locator('[data-drunk-role="washerwoman"]').click();
+  assert.equal(
+    await page.locator("[data-bluff-select]").count(),
+    3,
+    "seven-plus games render three selects",
+  );
+  assert.equal(await page.locator("[data-bluff-select]").nth(0).isDisabled(), false);
+  assert.equal(
+    await page.locator("[data-bluff-select]").nth(1).isDisabled(),
+    true,
+    "a later bluff slot waits for the previous one",
+  );
+  assert.equal(
+    await page
+      .locator('[data-bluffs-count="demon"]')
+      .innerText()
+      .then((text) => text.trim()),
+    "0/3",
+    "empty demon bluffs start at zero",
+  );
+  await page.locator('[data-bluff-select="0"]').selectOption("librarian");
   await settled();
   assert.deepEqual(
     await page.evaluate(async () => (await window.PG_MODULES()).store.state.setup.bluffs),
@@ -5518,6 +5539,33 @@ async function partituraSecrets() {
     );
   }
 
+  // Public screens never receive the host secrets step DOM or its hidden data,
+  // and stay overflow-free at every supported width.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route("/player");
+  await page.waitForSelector("[data-partitura-handoff]");
+
+  assert.equal(await page.locator("[data-partitura-secrets]").count(), 0, "no host secrets step");
+  assert.equal(
+    await page.locator("[data-secret-block]").count(),
+    0,
+    "no secret blocks in public DOM",
+  );
+  assert.equal(await page.locator("[data-obligation]").count(), 0, "no obligations in public DOM");
+  assert.equal(await page.locator("[data-herring]").count(), 0, "no red herring control publicly");
+  assert.equal(await page.locator("[data-secrets-host-warning]").count(), 0);
+  assert.equal(await page.locator("[data-partitura-start]").count(), 0, "no host start control");
+
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await overflow();
+  }
+
+  await route("/secrets");
+  await page.waitForSelector("[data-partitura-secrets]");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  setUiLang("ru");
+
   // Reset through the production bagUpdate roster reset keeps the bag and script.
   page.once("dialog", (dialog) => dialog.accept());
   await page.locator("[data-partitura-back-setup]").click();
@@ -5600,6 +5648,16 @@ async function partituraSeat() {
   assert.equal(await page.locator('[data-seat-panel="flow"]').count(), 1, "deal/start panel");
   assert.equal(await page.locator("[data-seat-ring]").count(), 1, "circular seat ring exists");
   assert.equal(
+    await page.locator("[data-seat-ring-seat]").count(),
+    6,
+    "ring has one seat per player",
+  );
+  assert.equal(
+    await page.locator("[data-seat-row]").count(),
+    6,
+    "list alternative has one row per player",
+  );
+  assert.equal(
     await page.locator("[data-seat-list] input").count(),
     0,
     "the seat step never edits pre-deal names",
@@ -5622,6 +5680,93 @@ async function partituraSeat() {
   assert.ok(
     (await page.locator('[data-seat-next="secrets"]').getAttribute("href"))?.endsWith("/secrets"),
     "seat step links to the secrets step",
+  );
+
+  const ringBox = await page.locator("[data-seat-ring]").boundingBox();
+  const ringSeats = page.locator("[data-seat-ring-seat]");
+  const firstSeatBox = await ringSeats.nth(0).boundingBox();
+  const fourthSeatBox = await ringSeats.nth(3).boundingBox();
+
+  assert.ok(ringBox && firstSeatBox && fourthSeatBox, "ring and seats have boxes");
+  assert.ok(
+    firstSeatBox.x > ringBox.x && firstSeatBox.x < ringBox.x + ringBox.width,
+    "the first seat sits inside the ring horizontally",
+  );
+  assert.ok(
+    firstSeatBox.y >= ringBox.y && firstSeatBox.y < ringBox.y + ringBox.height / 2,
+    "seat 1 sits at the top of the circle",
+  );
+  assert.ok(
+    fourthSeatBox.y > ringBox.y + ringBox.height / 2,
+    "the opposite seat sits at the bottom of the circle",
+  );
+
+  const publishedOrder = await page.evaluate(async () =>
+    (await window.PG_MODULES()).store.state.order.slice(),
+  );
+
+  await ringSeats.nth(0).focus();
+  assert.equal(
+    await ringSeats.nth(0).getAttribute("data-seat-active"),
+    "true",
+    "the focused seat is highlighted as active on the ring",
+  );
+  await ringSeats.nth(0).click();
+  assert.equal(await ringSeats.nth(0).getAttribute("data-seat-selected"), "true");
+  assert.equal(await ringSeats.nth(0).getAttribute("data-seat-moving"), "true");
+  assert.equal(await ringSeats.nth(0).getAttribute("aria-pressed"), "true");
+  await ringSeats.nth(1).click();
+  await settled();
+  assert.ok(
+    (await page.locator('[data-seat-ring-seat][data-seat-changed="true"]').count()) >= 2,
+    "swapped seats are highlighted around the ring",
+  );
+  assert.ok(
+    (await page.locator('[data-seat-ring-seat][data-seat-moving="true"]').count()) >= 1,
+    "the moved seat stays highlighted around the ring",
+  );
+  assert.equal(
+    await page.locator('[data-seat-row][data-seat-changed="true"]').count(),
+    2,
+    "the list rows mirror the order change",
+  );
+  assert.deepEqual(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.order.slice()),
+    publishedOrder,
+    "a draft ring swap does not publish before Use this order",
+  );
+
+  await page.locator('[data-seat-ring-seat="2"]').focus();
+  await page.keyboard.press("ArrowRight");
+  await settled();
+  assert.ok(
+    (await page.locator('[data-seat-ring-seat][data-seat-changed="true"]').count()) >= 2,
+    "arrow keys move a ring seat to its neighbour",
+  );
+  await page.locator('[data-seat-move="1"][data-seat-move-index="0"]').click();
+  await settled();
+  assert.ok(
+    (await page.locator('[data-seat-row][data-seat-changed="true"]').count()) >= 2,
+    "the list move button changes the seat order",
+  );
+
+  for (let undo = 0; undo < 3; undo += 1) {
+    const button = page.locator('[data-setup-act="seat-undo"]');
+
+    if (await button.isDisabled()) break;
+    await button.click();
+    await settled();
+  }
+
+  assert.equal(
+    await page.locator('[data-seat-ring-seat][data-seat-changed="true"]').count(),
+    0,
+    "undo clears the order-change highlight",
+  );
+  assert.deepEqual(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.order.slice()),
+    publishedOrder,
+    "undo leaves the published order unchanged",
   );
 
   for (const lang of ["en", "az", "ru"] as const) {
@@ -5660,6 +5805,26 @@ async function partituraSeat() {
     "dealGame moves the game to the deal phase",
   );
   assert.equal(await page.locator("[data-partitura-shell]").count(), 0, "Names has no host shell");
+
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await overflow();
+    assert.equal(
+      await page.locator("[data-partitura-seat]").count(),
+      0,
+      "public Names has no seat step DOM",
+    );
+    assert.equal(await page.locator("[data-seat-ring]").count(), 0, "no host seat ring publicly");
+    assert.equal(
+      await page.locator("[data-seat-next-nav]").count(),
+      0,
+      "no host step navigation publicly",
+    );
+    assert.equal(await page.locator("[data-partitura-secrets]").count(), 0);
+    assert.equal(await page.locator("[data-secret-block]").count(), 0);
+  }
+
+  await page.setViewportSize({ width: 1280, height: 800 });
 
   for (let seat = 0; seat < 6; seat += 1) {
     await page.locator(`[data-seat="${seat}"]`).click();
@@ -5734,6 +5899,12 @@ async function partituraSeat() {
   await page.waitForSelector("[data-seat-locked]");
   assert.equal(await page.locator('[data-setup-act="seat-use"]').count(), 0);
   assert.equal(await page.locator("[data-partitura-start]").count(), 0);
+  assert.equal(
+    await page.locator("[data-seat-ring]").count(),
+    0,
+    "locked seat step hides the ring",
+  );
+  assert.equal(await page.locator("[data-seat-row]").count(), 0, "locked seat step hides the rows");
 
   // Reset flows: bagUpdate keeps the bag; newGame starts a fresh game.
   const dealt = await page.evaluate(async () => {

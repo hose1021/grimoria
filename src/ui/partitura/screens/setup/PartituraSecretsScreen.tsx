@@ -533,9 +533,69 @@ export function PartituraSecretsScreen({ ports }: { ports: ShellPorts }) {
     );
   };
 
-  const remindersPane = (): ReactNode => (
-    <div className="pt-secrets-info">
-      <h2>{t("reminders")}</h2>
+  const infoBlock = (roleId: InfoRoleId, team: Team, forDrunk: boolean): ReactNode => {
+    const entry = obligations.find((item) => item.id === roleId);
+
+    if (!entry) return null;
+
+    return (
+      <div
+        key={entry.id}
+        className="pt-secret-subblock"
+        data-secret-subblock="first-night"
+        data-obligation={roleId}
+        data-secret-status={entry.done ? "done" : "todo"}
+      >
+        <div className="pt-secret-block-head">
+          <h3>{entry.title}</h3>
+          <span className="pt-secrets-tag">{forDrunk ? t("ui.drunk") : t("pair")}</span>
+          <span className={`pt-secret-state${entry.done ? " is-done" : ""}`}>
+            {entry.done ? "✓" : "○"} {entry.done ? t("secretsDone") : t("secretsToDo")}
+          </span>
+        </div>
+        {infoEditor(roleId, team, forDrunk)}
+      </div>
+    );
+  };
+
+  const firstNightBlock = (): ReactNode => (
+    <div className="pt-secret-block pt-secret-block--wide" data-secret-block="first-night">
+      <div className="pt-secret-block-head">
+        <h3>{t("partitura.secretsFirstNightTitle")}</h3>
+        {dealt && totalCount ? (
+          <span className="pt-secrets-tag" data-secrets-progress="">
+            {t("secretsProgress", { done: doneCount, total: totalCount })}
+          </span>
+        ) : null}
+      </div>
+      {!dealt ? (
+        <p className="pt-setup-note" data-secrets-first-night="after-deal">
+          {t("partitura.secretsNotDealt")}
+        </p>
+      ) : null}
+      {dealt && !obligations.some((entry) => entry.id !== "herring") ? (
+        <p className="pt-setup-note" data-secrets-first-night="none">
+          {t("partitura.secretsFirstNightNone")}
+        </p>
+      ) : null}
+      {dealt
+        ? INFO_ROLES.map(([roleId, team]) => {
+            const shownDrunk = drunkMask === roleId && !realHas(roleId);
+
+            return realHas(roleId) || shownDrunk ? infoBlock(roleId, team, shownDrunk) : null;
+          })
+        : null}
+    </div>
+  );
+
+  const remindersBlock = (): ReactNode => (
+    <div className="pt-secret-block" data-secret-block="reminders">
+      <div className="pt-secret-block-head">
+        <h3>{t("reminders")}</h3>
+        <span className="pt-secrets-tag">
+          {reminders.length} {ports.strings.roleCount(reminders.length)}
+        </span>
+      </div>
       {reminders.length ? remindersList : <p className="pt-setup-note">{t("noReminders")}</p>}
     </div>
   );
