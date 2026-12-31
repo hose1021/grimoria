@@ -68,12 +68,12 @@ changed. `Production` is the current Grimoria UI and engine; `Prototype` is
 
 | Capability / control | Production evidence | Prototype | Integration requirement / slice |
 |---|---|---|---|
-| `/player` public seat picker, name claim, side choice, role card | `src/ui/screens/player.tsx`, `src/ui/partitura/handoff/HandoffSurface.tsx`, `src/ui/partitura/handoff/PartituraHandoff.tsx`, `src/ui/player-handoff-port.ts`, `src/application/read-models/player-handoff.ts` | M; host-driven handoff only | Shared public `HandoffSurface` over canonical projection/claim; PR-2 migrated `/player` to the port; PR-9 adds Partitura public route, Names/claim, side choice/role card, RU/EN/AZ and allowlists `/player` |
-| Host-triggered table handoff: cover→reveal→conceal→return, frozen context, auto-hide | `table/index.tsx:112-175,265-283,330-370`, `parts.tsx:35-70`, `infrastructure/routing/history-router.ts:15-160` | ~ prototype persists `{playerId,reveal,stage}`; no visibility/back guards (`app.js:209-232,1550-1697`) | Rebuild on production guards/projections; no card/reveal in storage; PR-11 (separate `pg.table-handoff.active` guard) |
-| Shown-role masks: Drunk, Lunatic, Marionette, Goon, Bounty Hunter, borrowed roles | `cardRoleId`/`stepCardRoleId` (`helpers.ts:400-465`), `src/application/read-models/player-handoff.ts:39-115`, `reveal.ts`, shared `HandoffSurface` | ~ Drunk mask only (`app.js:3593-3598`) | Use `cardRoleId`/`shownAlignment`/`PrivateReveal`; never raw role; PR-2/9 shared surface and privacy cases; PR-11 table |
-| Public projections and isolation | `publicGameView` (`core/model/state.ts:457-493`), `publicGameSummary`/`projectHandoff` (`src/application/read-models/player-handoff.ts`), `publicSeats` (`seat-projection.ts:15-30`), `HandoffSurface({ port })`, `PartituraHandoff`; global banners `index.html:13-24` | ~ replaces `#app` only; `body.is-public` CSS; raw game reads (`app.js:1645-1685`) | Use `PlayerHandoffPort`/`projectSeats` mounted outside host provider; whitelisted public summary without `winner.reason`; unmount host and suppress body-level global banners; PR-2 promoted projection/port; PR-9 mounts the public surface outside `ShellProvider` and suppresses `#storage-status`/`#language-status`/`#update-banner` on `/player` |
+| `/player` public seat picker, name claim, side choice, role card | `src/ui/screens/player.tsx:1-361`, `src/ui/player-handoff-port.ts`, `src/application/read-models/player-handoff.ts:1-190` | M; host-driven handoff only | Partitura public screen over canonical projection/claim; PR-2 migrated `/player` to port; PR-9 |
+| Host-triggered table handoff: cover→reveal→conceal→return, frozen context, auto-hide | `table/index.tsx:112-175,265-283,330-370`, `parts.tsx:35-70`, `infrastructure/routing/history-router.ts:15-160` | ~ prototype persists `{playerId,reveal,stage}`; no visibility/back guards (`app.js:209-232,1550-1697`) | Rebuild on production guards/projections; no card/reveal in storage; PR-9/11 |
+| Shown-role masks: Drunk, Lunatic, Marionette, Goon, Bounty Hunter, borrowed roles | `cardRoleId`/`stepCardRoleId` (`helpers.ts:400-465`), `src/application/read-models/player-handoff.ts:39-115`, `reveal.ts` | ~ Drunk mask only (`app.js:3593-3598`) | Use `cardRoleId`/`shownAlignment`/`PrivateReveal`; never raw role; PR-9/11 |
+| Public projections and isolation | `publicGameView` (`core/model/state.ts:457-493`), `publicGameSummary`/`projectHandoff` (`src/application/read-models/player-handoff.ts`), `publicSeats` (`seat-projection.ts:15-30`), `PlayerScreen({ port })`; global banners `index.html:13-24` | ~ replaces `#app` only; `body.is-public` CSS; raw game reads (`app.js:1645-1685`) | Use `PlayerHandoffPort`/`projectSeats` mounted outside host provider; whitelisted public summary without `winner.reason`; unmount host and suppress body-level global banners; PR-2 promoted projection/port and removed `winner.reason`; PR-9/11 |
 | Setup handoff from player card | not supported; `beginTableHandoff` accepts only `/table` (`history-router.ts:34`) | P prototype-only | Defer; requires explicit guard/privacy decision; not in initial parity |
-| Reload/back/bfcache/visibility guards and failed storage | `history-router.ts:15-160`, `entry/page-restore.ts`, `entry/main.ts`, `ui/public-route.ts`, `HandoffSurface.tsx`, browser privacy cases | ~ missing guards; failed stage write only warns (`app.js:209-227,3476-3482`) | Test two guards separately: `/player` `pg.handoff.active`/`hold` buffering fail-closed (PR-9) and in-place `pg.table-handoff.active`/`beginTableHandoff` fail-closed only `/table` (PR-11); no card/reveal in storage |
+| Reload/back/bfcache/visibility guards and failed storage | `history-router.ts:15-160`, `entry/page-restore.ts`, `player.tsx:60-129`, browser privacy cases | ~ missing guards; failed stage write only warns (`app.js:209-227,3476-3482`) | Test two guards separately: `/player` `pg.handoff.active`/`hold` buffering and in-place `pg.table-handoff.active`/`beginTableHandoff` fail-closed only `/table`; PR-9/11 |
 | Private player notebook `/intel` | `src/ui/screens/intel/index.tsx:1-491`, `intel/setup.tsx:1-145`, `editor.tsx:1-180`, `dossier.tsx:1-188`; `pg.intel.tb.v1`; roster setup, self seat/token, rounds/entries/claims/guesses, dossier, poison candidates, recovery | M; prototype notes are not intel | Preserve `/intel` as separate minimal privacy surface with all notebook capabilities; Partitura frame later without host subscription; PR-8/14 |
 
 ## Notes, reference, help
@@ -266,6 +266,84 @@ storage/threat-model ADR precedes privacy-sensitive slices.
   manifest); `npm run typecheck` PASS; direct `oxlint` and configured `oxfmt`
   PASS; type policy PASS; `npm run build` PASS; production smoke PASS.
 
+### PR-5 (#1061): Dictionary room (reference, role sheet, help)
+
+- Shared production presentation modules keep classic and Partitura on one
+  source: `src/ui/screens/reference/presentation.ts` (roster, filters,
+  grouping, edition labels, rule helpers), `src/ui/screens/sheet-presentation.ts`
+  (scenario order/labels, composition rows, sheet IDs, preference keys) and
+  `src/ui/screens/help-content.ts` (stage list, night-order filtering, role
+  list and system labels). Classic `reference/index.tsx`, `sheet.tsx` and
+  `entry/screens/help.ts` import the same modules.
+- `src/ui/partitura/screens/dictionary/`: `DictionaryScreen` tabs between
+  `/reference`, `/sheet` and `/help`; `ReferenceView` reuses
+  `filterReferenceRoles`, `loadReference`, `roleFacts` and `inline` for search,
+  edition filters, character detail and error/retry/empty states;
+  `SheetView` reuses `SCENARIO_ROLES`/`SCENARIO_TRAVELLERS`/`scenarioNightOrder`,
+  `COMPOSITION` and `loadTips` for scenario tabs, Travellers toggle, composition
+  table, both night orders and the Partitura tips dialog; `HelpView` renders the
+  production stage walkthrough, script night orders, voting notes and the
+  92-role list from the loaded catalog. No store dispatch, engine import,
+  prototype data or `partitura.*` storage key exists in the room.
+- `src/ui/ui-variant.ts` adds `/reference`, `/sheet` and `/help` to
+  `PARTITURA_ROUTES`; detail paths ride the section gate only when
+  `parseReferenceRoute`/`parseSheetRoute` accept them, so malformed paths stay
+  on the classic fallback. RU/EN/AZ catalogs add `partitura.dictionaryNav`;
+  all other copy reuses existing catalog keys.
+- `css/app.css` appends scoped `[data-ui="partitura"]` dictionary styles:
+  single-column mobile layout, horizontally contained composition table,
+  wrapping role/help cards, 44px controls, scoped focus ring and no classic
+  token changes.
+- Tests: `src/ui/screens/reference/presentation.test.ts` (4),
+  `src/ui/screens/help-content.test.ts` (3) and the updated
+  `src/ui/ui-variant.test.ts` allowlist PASS (10 targeted node tests).
+- Focused browser case `partitura-dictionary` PASS: flag-on deep link
+  `/reference`, search/filter/empty-reset/detail/back state, AL VS AL summary,
+  `/sheet` scenario/composition/night-order/tips/Travellers, `/help` with 92
+  roles, RU/EN/AZ labels, 320/390/768/1280 without overflow, one main/h1/live,
+  skip link first, and byte-identical `pg.game.v4`; flag and sheet preferences
+  restored after the case. Focused classic cases `partitura-home`,
+  `reference-reading` and `sheet-tips-target` PASS.
+- Gates: `npm run completion` PASS (2840 node tests / 136 browser cases
+  manifest); `npm run typecheck` PASS; targeted `oxlint` on changed files PASS;
+  `node scripts/check-types-policy.ts` PASS; `npm run build` PASS.
+
+### PR-8 (#1063): Notes room (/notes) and Intel preservation
+
+- `src/ui/partitura/screens/notes/NotesScreen.tsx` maps the Суфлёр room to
+  production `state.notes` + `ports.notes` (`NotesDraft`): debounced
+  `setNotes`, flush on blur/unmount (page visibility and pagehide reuse the
+  production `watchNotesLifecycle` wiring), backup export through
+  `ports.game.exportGame(ports.notes.read())` with the production `copyBackup`
+  helper, and no `partitura.notes.v1` or other notes storage.
+- `/intel` stays the separate private player notebook (`pg.intel.tb.v1`); the
+  notes room neither imports nor writes it.
+- Routing: `src/ui/ui-variant.ts` allowlists `["/", "/notes"]`;
+  `src/ui/navigation.ts` maps `/notes` in `screenFromPath`; `src/ui/shell.tsx`
+  resolves `/notes` and keeps the classic table (which hosts the notes field)
+  as the flag-off fallback; `src/ui/partitura/App.tsx` renders the room and
+  `shell/nav.ts` maps `/notes` to the stage section;
+  `src/entry/page-restore.ts` preserves `/notes`, so reload and persisted
+  bfcache `pageshow` never hand off to `/player`.
+- RU/EN/AZ catalogs add `partitura.notesTitle` (`Суфлёр` / `Prompt book` /
+  `Suflör`), `notesKicker`, `notesLead`, `notesField`, `notesHint`.
+- Tests: `src/ui/partitura/screens/notes/notes-room.test.ts` covers pending
+  flush through `setNotes`, failed-save retry, pending text in the backup
+  export, `newGame` reset clearing `state.notes` and superseding a pending
+  draft, and storage isolation (`pg.game.v4` only, no `partitura.*`);
+  `ui-variant.test.ts`, `navigation.test.ts`, `nav.test.ts` and
+  `page-restore.test.ts` cover the new route/preserve lists.
+- Browser case `partitura-notes-room` PASS: deep link, one main/h1/live,
+  debounced journal commit, export with pending note, pagehide flush, reload
+  and persisted `pageshow` staying on `/notes`, `/intel` isolation, `newGame`
+  reset, RU/EN/AZ labels, 320/390/768/1280 overflow and flag-off classic
+  `/notes` fallback. `partitura-home` retest PASS; the registry now keeps
+  `load and identity` first as the browser-registry test requires.
+- Gates: `npm run typecheck` PASS; targeted tests PASS (43);
+  `node scripts/check-types-policy.ts` PASS; `npm run completion` PASS (2835
+  node tests / 136 browser cases manifest, 207 rules, 92 matrix roles, 88
+  cited test files, 752 cited tests); `npm run build` PASS; focused browser
+  cases `partitura-notes-room` and `partitura-home` PASS.
 ### PR-9 (#1065): Partitura public handoff and setup Names `/player`
 
 - Extracted the classic player screen into shared

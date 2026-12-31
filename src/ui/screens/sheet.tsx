@@ -4,16 +4,6 @@
 // remain as inert hooks for the browser checks.
 import { useEffect, useState } from "react";
 import { COMPOSITION, isSupportedRole } from "../../core/model/rules.ts";
-import {
-  AL_VS_AL_ROLES,
-  CATFISHING_ROLES,
-  CHATASTROPHE_ROLES,
-  COMRADE_DEMON_ROLES,
-  alVsAlScript,
-  catfishingScript,
-  chatastropheScript,
-  comradeDemonScript,
-} from "../../core/model/scripts.ts";
 import type { Role } from "../../core/model/types.ts";
 import { RoleCard } from "../components/arcane/role-card.tsx";
 import { ArcaneAppBar } from "../components/arcane/app-bar.tsx";
@@ -22,53 +12,25 @@ import { TipsDialog } from "./sheet-tips/tips-dialog.tsx";
 import { sheetPath, type SheetEdition } from "../sheet-route.ts";
 import { useGame } from "../store/use-game.ts";
 import {
-  ALL_TRAVELLER_IDS,
   SCENARIO_ROLES,
   SCENARIO_TRAVELLERS,
   scenarioNightOrder,
   type SheetScenario,
 } from "./sheet-scenarios.ts";
+import {
+  SHEET_COMPOSITION_ROWS,
+  SHEET_IDS,
+  SHEET_PLAYER_COUNTS,
+  SHEET_SCENARIO_KEY,
+  SHEET_SCENARIO_LABELS,
+  SHEET_SCENARIO_ORDER,
+  SHEET_TEAMS,
+  SHEET_TRAVELLERS_KEY,
+  defaultSheetScenario,
+  isSheetScenarioKey,
+} from "./sheet-presentation.ts";
 
 type ScenarioKey = SheetScenario;
-
-const SHEET_IDS = SCENARIO_ROLES.all.concat(
-  AL_VS_AL_ROLES,
-  CHATASTROPHE_ROLES,
-  COMRADE_DEMON_ROLES,
-  CATFISHING_ROLES,
-  ALL_TRAVELLER_IDS,
-);
-
-// The sheet filter is a reading preference: it never touches game setup.
-const SCENARIO_ORDER: readonly ScenarioKey[] = [
-  "tb",
-  "bmr",
-  "snv",
-  "alvsal",
-  "chatastrophe",
-  "comradedemon",
-  "catfishing",
-  "all",
-];
-
-const SCENARIO_LABELS: Record<ScenarioKey, string> = {
-  tb: "sheetScenarioTb",
-  bmr: "sheetScenarioBmr",
-  snv: "sheetScenarioSnv",
-  // The script titles read the same in every language, so they are not locale keys.
-  alvsal: alVsAlScript().name,
-  chatastrophe: chatastropheScript().name,
-  comradedemon: comradeDemonScript().name,
-  catfishing: catfishingScript().name,
-  all: "sheetScenarioAll",
-};
-
-const SCENARIO_KEY = "pg.sheetScenario";
-const TRAVELLERS_KEY = "pg.sheetTravellers";
-
-const isScenarioKey = (value: string): value is ScenarioKey => value in SCENARIO_ROLES;
-
-const TEAMS = ["townsfolk", "outsider", "minion", "demon", "fabled"] as const;
 
 type TeamStyleKey = "townsfolk" | "outsider" | "minion" | "demon" | "traveller" | "fabled";
 
@@ -95,19 +57,11 @@ const TEAM_TEXT = {
   outsider: "text-outsider",
   minion: "text-minion",
   demon: "text-demon",
-} satisfies Record<(typeof COMPOSITION_ROWS)[number]["team"], string>;
+} satisfies Record<(typeof SHEET_COMPOSITION_ROWS)[number]["team"], string>;
 
 // All three scenarios use the same setup sheet counts, so one table serves
 // every scenario tab. 15+ keeps the 15-player row: extra players become
 // Travellers (Setup r1361).
-const PLAYER_COUNTS = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] as const;
-
-const COMPOSITION_ROWS = [
-  { team: "townsfolk", column: 0 },
-  { team: "outsider", column: 1 },
-  { team: "minion", column: 2 },
-  { team: "demon", column: 3 },
-] as const;
 
 function isError(value: unknown): value is Error {
   return value instanceof Error;
@@ -130,25 +84,17 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
   const [error, setError] = useState<string | null>(null);
 
   const [preferredScenario, setPreferredScenario] = useState<ScenarioKey>(() => {
-    const saved = ports.prefs.read(SCENARIO_KEY);
+    const saved = ports.prefs.read(SHEET_SCENARIO_KEY);
 
-    if (saved && isScenarioKey(saved)) return saved;
-    const scriptId = game.state.script?.id;
+    if (saved && isSheetScenarioKey(saved)) return saved;
 
-    return scriptId === "bmr" ||
-      scriptId === "snv" ||
-      scriptId === "alvsal" ||
-      scriptId === "chatastrophe" ||
-      scriptId === "comradedemon" ||
-      scriptId === "catfishing"
-      ? scriptId
-      : "tb";
+    return defaultSheetScenario(game.state.script?.id);
   });
 
   const scenario = edition ?? preferredScenario;
 
   const [showTravellers, setShowTravellers] = useState(
-    () => ports.prefs.read(TRAVELLERS_KEY) === "true",
+    () => ports.prefs.read(SHEET_TRAVELLERS_KEY) === "true",
   );
 
   const [tipsFor, setTipsFor] = useState<Role | null>(null);
@@ -175,7 +121,7 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
   const chooseScenario = (next: ScenarioKey) => {
     if (next === scenario) return;
     setPreferredScenario(next);
-    ports.prefs.write(SCENARIO_KEY, next);
+    ports.prefs.write(SHEET_SCENARIO_KEY, next);
 
     if (edition) ports.router.go(sheetPath(lang));
   };
@@ -183,7 +129,7 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
   const toggleTravellers = () => {
     const next = !showTravellers;
     setShowTravellers(next);
-    ports.prefs.write(TRAVELLERS_KEY, String(next));
+    ports.prefs.write(SHEET_TRAVELLERS_KEY, String(next));
   };
 
   const byId = new Map((catalog ?? []).map((role) => [role.id, role]));
@@ -200,7 +146,7 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
     .filter((role): role is Role => role !== undefined);
 
   const summaryCount = SCENARIO_ROLES[scenario].length;
-  const summary = `${ports.strings.t(SCENARIO_LABELS[scenario])} · ${summaryCount} ${ports.strings.roleCount(summaryCount)}`;
+  const summary = `${ports.strings.t(SHEET_SCENARIO_LABELS[scenario])} · ${summaryCount} ${ports.strings.roleCount(summaryCount)}`;
 
   const nightLabel = (id: string) => {
     const role = byId.get(id);
@@ -257,7 +203,7 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
               role="group"
               aria-labelledby="sheet-scenario-label"
             >
-              {SCENARIO_ORDER.map((id) => {
+              {SHEET_SCENARIO_ORDER.map((id) => {
                 const on = id === scenario;
 
                 return (
@@ -273,7 +219,7 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
                     aria-pressed={on}
                     onClick={() => chooseScenario(id)}
                   >
-                    {ports.strings.t(SCENARIO_LABELS[id])}
+                    {ports.strings.t(SHEET_SCENARIO_LABELS[id])}
                     <span
                       className={
                         on
@@ -358,7 +304,7 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
                   >
                     {ports.strings.t("sheetPlayers")}
                   </th>
-                  {PLAYER_COUNTS.map((count) => (
+                  {SHEET_PLAYER_COUNTS.map((count) => (
                     <th
                       key={count}
                       scope="col"
@@ -370,7 +316,7 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
                 </tr>
               </thead>
               <tbody>
-                {COMPOSITION_ROWS.map((row) => (
+                {SHEET_COMPOSITION_ROWS.map((row) => (
                   <tr key={row.team} data-team={row.team}>
                     <th
                       scope="row"
@@ -378,7 +324,7 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
                     >
                       {ports.strings.teamText(row.team)}
                     </th>
-                    {PLAYER_COUNTS.map((count) => (
+                    {SHEET_PLAYER_COUNTS.map((count) => (
                       <td key={count} className="border border-edge px-0.5 py-1 text-text">
                         {COMPOSITION[count]?.[row.column]}
                       </td>
@@ -419,7 +365,7 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
         ) : null}
 
         <main className="sheet-sections mt-3.5 grid gap-2.5" data-sheet-sections="">
-          {TEAMS.map((team) => {
+          {SHEET_TEAMS.map((team) => {
             const roles = standard.filter((role) => role.team === team);
 
             if (!roles.length) return null;
