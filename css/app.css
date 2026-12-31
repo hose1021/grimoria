@@ -1918,7 +1918,7 @@ html[data-pt-theme="dark"] [data-ui="partitura"] {
 [data-ui="partitura"].pt-public {
   min-height: 100dvh;
   overflow-x: hidden;
-  background: #0f1814;
+  background: #101613;
   color: #f4f1e7;
   font-family: var(--pt-font-body);
 }
@@ -1929,7 +1929,7 @@ html[data-pt-theme="dark"] [data-ui="partitura"] {
   gap: 14px;
   padding: max(16px, env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
   background:
-    radial-gradient(620px 420px at 50% -8%, #2b3f35 0%, transparent 65%), #0f1814;
+    radial-gradient(620px 420px at 50% -8%, #2b3f35 0%, transparent 65%), #101613;
   color: #f4f1e7;
 }
 [data-ui="partitura"].pt-public .handoff-shell {
@@ -8361,4 +8361,24 @@ html[data-pt-theme="dark"] [data-ui="partitura"] {
 }
 [data-ui="partitura"] .pt-changelog-issues .pt-panel-tag {
   text-decoration: none;
+}
+@media (max-width: 560px) {
+  [data-ui="partitura"] .pt-topbar {
+    flex-wrap: wrap;
+    gap: 4px 6px;
+  }
+  [data-ui="partitura"] .pt-status-chip {
+    flex: 1 1 120px;
+    min-width: 0;
+  }
+  [data-ui="partitura"] .pt-topbar-tools {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    min-width: 0;
+    max-width: 100%;
+  }
+  [data-ui="partitura"] .pt-theme-select {
+    max-width: 76px;
+  }
 }

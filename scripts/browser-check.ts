@@ -26773,11 +26773,14 @@ async function partituraRolloutReadiness() {
 
       const luminance = (value: string) => {
         const hex = value.trim();
+        const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex);
 
-        if (!/^#[0-9a-f]{6}$/i.test(hex)) return null;
+        if (!match) return null;
 
-        const channels = [1, 3, 5].map((index) => {
-          const channel = Number.parseInt(hex.slice(index, index + 2), 16) / 255;
+        const digits =
+          match[1]!.length === 3 ? [...match[1]!].map((char) => char + char).join("") : match[1]!;
+        const channels = [0, 2, 4].map((index) => {
+          const channel = Number.parseInt(digits.slice(index, index + 2), 16) / 255;
 
           return channel <= 0.03928 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
         });
