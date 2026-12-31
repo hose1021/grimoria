@@ -5867,6 +5867,15 @@ export const browserCases: BrowserCase[] = [
   { name: "player-back-guard", run: playerBackStaysOnHandoff, focused: true },
   { name: "table-private-back-guard", run: tablePrivateBackGuard, focused: true },
   { name: "traveller-exile-once SYS-EXILE-01", run: travellerExileOnce, focused: true },
+  { name: "partitura-table-night", run: partituraTableNight, focused: true },
+  { name: "partitura-table-day", run: partituraTableDay, focused: true },
+  { name: "partitura-table-over", run: partituraTableOver, focused: true },
+  { name: "partitura-table-utilities", run: partituraTableUtilities, focused: true },
+  { name: "partitura-table-handoff", run: partituraTableHandoff, focused: true },
+  { name: "partitura-table-privacy", run: partituraTablePrivacy, focused: true },
+  { name: "partitura-table-export-import", run: partituraTableExportImport, focused: true },
+  { name: "partitura-table-timer-guided", run: partituraTableTimerGuided, focused: true },
+  { name: "partitura-table-bmr", run: partituraTableBmr, focused: true },
 ];
 
 const browserCaseByName = new Map<string, BrowserCase>();
@@ -24028,4 +24037,815 @@ async function travellerExileOnce() {
   await route("/table");
   await page.waitForSelector('[data-seat-open="t1"]');
   await assertRepeatRejected();
+}
+
+async function partituraFlag(on: boolean) {
+  await page.evaluate((enabled) => {
+    if (enabled) localStorage.setItem("pg.ui.partitura", "1");
+    else localStorage.removeItem("pg.ui.partitura");
+  }, on);
+}
+
+async function restorePartituraFlag(saved: string | null) {
+  await page.evaluate((value) => {
+    if (value === null) localStorage.removeItem("pg.ui.partitura");
+    else localStorage.setItem("pg.ui.partitura", value);
+  }, saved);
+}
+
+async function partituraBoot(path = "/table") {
+  await partituraFlag(true);
+  await page.goto(new URL(path.replace(/^\//, ""), url).href);
+  await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+  await page.waitForFunction((route) => document.body.dataset.route === route, path.slice(1));
+  await settled();
+}
+
+async function partituraOpenMenu() {
+  if (await page.locator("[data-menu]").count()) return;
+  await page.locator('[data-act="menu"]:visible').click();
+  await page.waitForSelector("[data-menu]");
+}
+
+async function partituraAdvanceSystemSteps() {
+  for (let i = 0; i < 4; i += 1) {
+    const current = await page.evaluate(async () => {
+      const { store, engine } = await window.PG_MODULES();
+      const step = engine.currentStep(store.state);
+
+      return step ? { key: step.key, roleId: step.roleId ?? null } : null;
+    });
+
+    if (!current || current.roleId) return current;
+    await page.locator('[data-act="complete"]').click();
+    await page.waitForFunction(async (key) => {
+      const { store } = await window.PG_MODULES();
+
+      return store.state.night.queue.find((entry) => entry.key === key)?.done === true;
+    }, current.key);
+    await settled();
+  }
+
+  return null;
+}
+
+async function closePartituraDialog() {
+  const close = page.locator('[role="dialog"] [data-act="close"]').last();
+
+  if (await close.count()) await close.click();
+  else await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+  await settled();
+}
+
+async function partituraTableNight() {
+  const saved = await page.evaluate(() => localStorage.getItem("pg.ui.partitura"));
+
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await partituraBoot();
+    await seed(7);
+    await page.waitForSelector("[data-partitura-table]");
+    assert.equal(await page.locator("main").count(), 1, "one main landmark");
+    assert.equal(await page.locator("h1").count(), 1, "one h1 heading");
+    assert.equal(
+      await page.locator('[data-ui="partitura"] [role="status"]').count(),
+      1,
+      "one polite live region",
+    );
+    assert.equal(await page.locator('[data-console="table"]').count(), 0, "no classic console");
+    assert.equal(await page.locator("[data-table-seat]").count(), 7, "seven seats render");
+    assert.equal(await page.locator("[data-table-tools]").count(), 1, "tools bar renders");
+    assert.equal(await page.locator('[data-act="menu"]').count(), 1);
+    assert.equal(await page.locator('[data-act="roster"]').count(), 1);
+    assert.equal(
+      await page.locator('[data-act="table-rule"]').count(),
+      0,
+      "a system step has no role sheet",
+    );
+    await partituraAdvanceSystemSteps();
+    assert.equal(await page.locator('[data-act="table-rule"]').count(), 1);
+    assert.equal(await page.locator("[data-traveller-exile]").count(), 0, "night has no exile");
+    assert.equal(
+      await page.locator("[data-table-queue-item]").count(),
+      await page.evaluate(async () => (await window.PG_MODULES()).store.state.night.queue.length),
+      "every queued step is listed",
+    );
+
+    const first = await page.evaluate(async () => {
+      const { engine, store } = await window.PG_MODULES();
+      const step = engine.currentStep(store.state);
+
+      return step ? { key: step.key, role: step.roleId ?? step.system ?? null } : null;
+    });
+
+    assert.equal(first?.role, "poisoner", "the first wake is the Poisoner");
+
+    const doneBefore = await page.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+
+      return store.state.night.queue.filter((entry) => entry.done).length;
+    });
+
+    await page.locator('[data-table-seat="2"]').click();
+    await page.locator('[data-act="complete"]').click();
+    await page.waitForFunction(async (key) => {
+      const { store } = await window.PG_MODULES();
+      const step = store.state.night.queue.find((entry) => entry.key === key);
+
+      return step?.done === true;
+    }, first?.key);
+    await settled();
+    assert.equal(
+      await page.evaluate(async () => {
+        const { store } = await window.PG_MODULES();
+
+        return store.state.night.queue.filter((entry) => entry.done).length;
+      }),
+      doneBefore + 1,
+      "the first step completes through completeNightStep",
+    );
+
+    for (const width of [320, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      await settled();
+      await overflow();
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({ path: join(screenshots, "partitura-table-night-390.png") });
+
+    // Flag off keeps the classic table unchanged.
+    await partituraFlag(false);
+    await page.goto(new URL("table", url).href);
+    await page.waitForSelector('[data-console="table"]');
+    assert.equal(await page.locator('[data-ui="partitura"]').count(), 0, "flag off is classic");
+    assert.equal(await page.locator("[data-game-table]").count(), 1, "classic ring renders");
+    await page.waitForSelector("[data-seat-open]");
+  } finally {
+    await restorePartituraFlag(saved);
+  }
+}
+
+async function partituraTableDay() {
+  const saved = await page.evaluate(() => localStorage.getItem("pg.ui.partitura"));
+
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await partituraBoot();
+    await seedSnvDayTable();
+    await page.waitForSelector("[data-partitura-table-day]");
+    assert.equal(await page.locator("[data-table-seat]").count(), 10, "ten seats render");
+    assert.equal(await page.locator("[data-table-vote-row]").count(), 10, "vote notes cover seats");
+    assert.equal(
+      await page.locator("[data-partitura-day-help]").count(),
+      1,
+      "day-help forms render",
+    );
+    assert.equal(await page.locator("[data-traveller-exile]").count(), 0, "no traveller exile yet");
+
+    await page.locator('[data-table-vote-count="2"]').fill("3");
+    await page.locator('[data-table-vote-save="2"]').click();
+    await page.waitForFunction(
+      async () => (await window.PG_MODULES()).store.state.day.voteCounts?.["2"] === 3,
+    );
+    await page.locator('[data-table-vote-count="2"]').fill("99");
+    assert.equal(
+      await page.locator('[data-table-vote-save="2"]').isDisabled(),
+      true,
+      "an out-of-range vote note cannot be saved",
+    );
+    assert.equal(
+      await page.evaluate(
+        async () => (await window.PG_MODULES()).store.state.day.voteCounts?.["2"],
+      ),
+      3,
+      "the saved count stays unchanged",
+    );
+
+    await partituraOpenMenu();
+    await page.locator('[data-act="add-traveller"]').click();
+    await page.waitForSelector("[data-traveller-dialog]");
+    await page.locator("[data-traveller-role]").selectOption("beggar");
+    await page.locator("[data-traveller-alignment]").selectOption("evil");
+    await page.locator("[data-traveller-name]").fill("Day Guest");
+    await page.locator('[data-act="traveller-add"]').click();
+    await page.locator("[data-traveller-dialog]").waitFor({ state: "detached" });
+
+    const travellerId = await page.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+
+      const player = Object.values(store.state.players).find(
+        (candidate) => candidate.roleId === "beggar",
+      );
+
+      return player
+        ? {
+            id: player.id,
+            name: player.name,
+            alive: player.alive,
+            count: Object.keys(store.state.players).length,
+          }
+        : null;
+    });
+
+    assert.deepEqual(travellerId, { id: "t1", name: "Day Guest", alive: true, count: 11 });
+
+    await page.locator('[data-table-seat="t1"]').click();
+    await page.waitForSelector('[data-table-seat-panel="t1"]');
+    assert.equal(await page.locator("[data-traveller-exile]").count(), 1, "day offers exile");
+    await page.locator("[data-exile-outcome]").selectOption("failed");
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.locator('[data-act="exile-traveller"]').click();
+    await page.waitForFunction(async () => {
+      const { store } = await window.PG_MODULES();
+
+      return (
+        store.state.day.execution === null &&
+        store.state.log.some((entry) => entry.case === "traveller-exile" && entry.playerId === "t1")
+      );
+    });
+    await page.locator("[data-traveller-exile]").waitFor({ state: "detached" });
+
+    await page.locator("[data-table-execute-target]").selectOption("3");
+    await page.locator('[data-act="execute"]').click();
+    await page.waitForFunction(
+      async () => (await window.PG_MODULES()).store.state.day.execution?.playerId === "3",
+    );
+    await page.locator('[data-act="end-day"]').waitFor();
+    await page.locator('[data-act="end-day"]').click();
+    await page.waitForFunction(async () => (await window.PG_MODULES()).store.state.phase !== "day");
+    await settled();
+
+    for (const width of [320, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      await settled();
+      await overflow();
+    }
+  } finally {
+    await restorePartituraFlag(saved);
+  }
+}
+
+async function partituraTableOver() {
+  const saved = await page.evaluate(() => localStorage.getItem("pg.ui.partitura"));
+
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await partituraBoot();
+    await seedSnvDayTable();
+    await page.waitForSelector("[data-partitura-table-day]");
+
+    const declared = await page.evaluate(async () =>
+      (await window.PG_MODULES()).store.dispatch({
+        type: "setWinner",
+        payload: { team: "good", reason: "manual" },
+      }),
+    );
+
+    assert.equal(declared.status, "allowed", JSON.stringify(declared));
+    await page.waitForSelector("[data-partitura-table-over]");
+    assert.equal(
+      await page.locator("[data-win-reason]").first().getAttribute("data-win-reason"),
+      "manual",
+    );
+    assert.equal(await page.locator("[data-table-review]").count(), 0, "review starts closed");
+    assert.equal(await page.locator('[data-act="review"]').count(), 1);
+    assert.equal(await page.locator('[data-act="new-game"]').count(), 1);
+    assert.equal(await page.locator('[data-act="export"]').count(), 1);
+
+    await page.locator('[data-act="review"]').click();
+    await page.waitForSelector("[data-table-review]");
+    assert.equal(await page.locator("[data-table-review-player]").count(), 10);
+    assert.ok((await page.locator("[data-log]").count()) > 0, "the chronicle log renders");
+    assert.ok((await page.locator("[data-log-group]").count()) > 0, "the chronicle is grouped");
+
+    await page.locator('[data-act="export"]').click();
+    await page.waitForSelector("[data-partitura-export]");
+    const exported = await page.locator("[data-export-text]").inputValue();
+
+    assert.match(exported, /"format": "pocket-grimoire"|"format":"pocket-grimoire"/);
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector("[data-partitura-export]"));
+
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.locator('[data-act="new-game"]').click();
+    await page.locator('[data-act="new-game"]').click();
+    await page.waitForFunction(() => document.body.dataset.route === "bag");
+    await page.waitForSelector("[data-partitura-setup]");
+    assert.equal(
+      await page.evaluate(async () => (await window.PG_MODULES()).store.state.phase),
+      "setup",
+    );
+    assert.equal(
+      await page.evaluate(async () => (await window.PG_MODULES()).store.state.setup.count),
+      8,
+    );
+  } finally {
+    await restorePartituraFlag(saved);
+  }
+}
+
+async function partituraTableUtilities() {
+  const saved = await page.evaluate(() => localStorage.getItem("pg.ui.partitura"));
+
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await partituraBoot();
+    await seed(7);
+    await page.waitForSelector("[data-partitura-table]");
+    await partituraAdvanceSystemSteps();
+
+    await partituraOpenMenu();
+    assert.equal(await page.locator("[data-partitura-menu]").count(), 1);
+    assert.equal(await page.locator("[data-log]").count(), 1);
+    assert.equal(await page.locator('[data-panel="queue"]').count(), 1);
+    assert.equal(await page.locator('[data-panel="timer"]').count(), 1);
+    assert.equal(await page.locator("[data-guided-toggle]").count(), 1);
+    assert.equal(await page.locator("[data-notes]").count(), 1);
+    assert.equal(await page.locator('[data-act="export"]').count(), 1);
+    assert.equal(await page.locator('[data-act="import"]').count(), 1);
+    assert.equal(await page.locator('[data-act="add-traveller"]').count(), 1);
+
+    await page.locator('[data-act="show-order"]').click();
+    assert.equal(
+      await page.locator('[data-act="show-order"]').getAttribute("aria-expanded"),
+      "true",
+    );
+    assert.ok((await page.locator("[data-queue-item]").count()) > 0, "queue order lists steps");
+    await page.locator('[data-log-filter="night"]').click();
+    assert.equal(
+      await page.locator('[data-log-filter="night"]').getAttribute("aria-pressed"),
+      "true",
+    );
+    await page.locator("[data-notes]").fill("Partitura utility note");
+    await page.waitForFunction(
+      async () => (await window.PG_MODULES()).store.state.notes === "Partitura utility note",
+      undefined,
+      { timeout: 4000 },
+    );
+
+    await page.locator('[data-act="add-traveller"]').click();
+    await page.waitForSelector("[data-traveller-dialog]");
+    await page.locator("[data-traveller-role]").selectOption("beggar");
+    await page.locator("[data-traveller-alignment]").selectOption("good");
+    await page.locator("[data-traveller-name]").fill("Night Guest");
+    await page.locator('[data-act="traveller-add"]').click();
+    await page.locator("[data-traveller-dialog]").waitFor({ state: "detached" });
+    assert.deepEqual(
+      await page.evaluate(async () => {
+        const { store } = await window.PG_MODULES();
+
+        const player = Object.values(store.state.players).find(
+          (candidate) => candidate.roleId === "beggar",
+        );
+
+        return {
+          phase: store.state.phase,
+          count: Object.keys(store.state.players).length,
+          name: player?.name ?? null,
+        };
+      }),
+      { phase: "night", count: 8, name: "Night Guest" },
+    );
+
+    await page.locator('[data-act="roster"]').click();
+    await page.waitForSelector("[data-roster]");
+    assert.equal(await page.locator("[data-roster-player]").count(), 8);
+    assert.ok((await page.locator('[data-roster] [data-act="role-card"]').count()) > 0);
+    await closePartituraDialog();
+
+    await page.locator('[data-act="table-rule"]').click();
+    await page.waitForSelector("[data-table-rule-sheet]");
+    assert.ok(
+      ((await page.locator("[data-table-rule-sheet]").innerText()) ?? "").trim().length > 10,
+      "the quick rule sheet names the role",
+    );
+    assert.ok(
+      (await page.locator('[data-table-rule-sheet] a[href*="reference/"]').count()) > 0,
+      "the rule sheet links to the reference",
+    );
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+  } finally {
+    await restorePartituraFlag(saved);
+  }
+}
+
+async function partituraTableTimerGuided() {
+  const saved = await page.evaluate(() => localStorage.getItem("pg.ui.partitura"));
+
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await partituraBoot();
+    await seed(7);
+    await page.waitForSelector("[data-partitura-table]");
+
+    await partituraOpenMenu();
+    await page.locator("[data-guided-toggle]").check();
+    assert.equal(await page.evaluate(() => localStorage.getItem("pg.guided")), "true");
+    await page.locator('[data-act="timer-start"]').click();
+    assert.match(await page.locator("[data-countdown]").innerText(), /\d{2}:\d{2}/);
+    await closePartituraDialog();
+    await page.waitForSelector("[data-timer]");
+    await page.waitForFunction(
+      () => document.querySelector("details[data-guide]")?.hasAttribute("open") === true,
+      undefined,
+      { timeout: 2000 },
+    );
+
+    await page.reload();
+    await page.waitForSelector("[data-partitura-table]");
+    await page.waitForFunction(
+      () => document.querySelector("details[data-guide]")?.hasAttribute("open") === true,
+      undefined,
+      { timeout: 2000 },
+    );
+    assert.equal(await page.evaluate(() => localStorage.getItem("pg.guided")), "true");
+    assert.equal(await page.locator("[data-timer]").count(), 0, "timer resets on reload");
+
+    await partituraOpenMenu();
+    await page.locator('[data-act="timer-start"]').click();
+    await closePartituraDialog();
+    await page.waitForSelector("[data-timer]");
+    await partituraOpenMenu();
+    await page.locator('[data-act="timer-stop"]').click();
+    await closePartituraDialog();
+    await page.waitForFunction(() => !document.querySelector("[data-timer]"));
+  } finally {
+    await restorePartituraFlag(saved);
+  }
+}
+
+async function partituraTableHandoff() {
+  const saved = await page.evaluate(() => localStorage.getItem("pg.ui.partitura"));
+
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await partituraBoot();
+    await seed(7);
+    await page.waitForSelector("[data-partitura-table]");
+    await page.locator('[data-act="open-bluffs"]').click();
+    await page.waitForSelector('[data-table-private="bluffs"]');
+    assert.equal(await page.locator('[data-table-private-bluffs="dealt"]').count(), 1);
+    assert.equal(await page.locator("[data-table-private-bluffs] .pt-private__token").count(), 3);
+    await page.locator('[data-act="hide-card"]').click();
+    await page.waitForSelector("[data-table-covered]");
+    assert.equal(await page.locator("[data-table-console]").isVisible(), false);
+    await page.locator('[data-act="return-host"]').click();
+    await page.waitForSelector("[data-table-private]", { state: "detached" });
+    assert.equal(await page.locator("[data-table-console]").isVisible(), true);
+
+    // Drunk mask: the private card shows the Washerwoman token, never the Drunk.
+    await seed(12);
+    await page.waitForSelector("[data-partitura-table]");
+
+    const ended = await page.evaluate(async () => {
+      const { store, engine } = await window.PG_MODULES();
+      const game = structuredClone(store.state);
+
+      for (let i = 0; i < 40 && engine.currentStep(game); i++)
+        window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+      const result = engine.endNight(game);
+
+      if (!result.ok) return result;
+
+      return store.replaceState(game);
+    });
+
+    assert.equal(ended.ok, true, JSON.stringify(ended));
+    await page.waitForSelector("[data-partitura-table-day]");
+    await page.locator('[data-table-seat="8"]').click();
+    await page.waitForSelector('[data-table-seat-panel="8"]');
+    await page.locator('[data-act="show-card"]').click();
+    await page.waitForSelector('[data-table-private="player"]');
+    assert.equal(await page.locator('[data-table-private-role="washerwoman"]').count(), 1);
+    assert.doesNotMatch(
+      await page.locator('[data-table-private-role="washerwoman"]').innerText(),
+      /Drunk/i,
+    );
+    await page.locator('[data-act="hide-card"]').click();
+    await page.waitForSelector("[data-table-covered]");
+    assert.equal(await page.locator("[data-table-seat]:visible").count(), 0);
+    await page.locator('[data-act="return-host"]').click();
+    await page.waitForSelector("[data-table-covered]", { state: "detached" });
+    assert.equal(await page.locator("[data-table-console]").isVisible(), true);
+  } finally {
+    await restorePartituraFlag(saved);
+  }
+}
+
+async function partituraTablePrivacy() {
+  const saved = await page.evaluate(() => localStorage.getItem("pg.ui.partitura"));
+
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await partituraBoot();
+    await seedSnvDayTable();
+    await page.waitForSelector("[data-partitura-table-day]");
+    await page.locator('[data-table-seat="1"]').click();
+    await page.waitForSelector('[data-table-seat-panel="1"]');
+    await page.locator('[data-act="show-card"]').click();
+    await page.waitForSelector('[data-table-private="player"]');
+    assert.equal(
+      await page.evaluate(() => sessionStorage.getItem("pg.table-handoff.active")),
+      "1",
+      "the handoff guard stores only a boolean marker",
+    );
+    assert.equal(await page.locator("[data-table-console]").isVisible(), false);
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("[data-table-covered]");
+    assert.equal(await page.locator("[data-table-private]").count(), 0);
+    assert.equal(await page.locator("[data-table-seat]:visible").count(), 0);
+    assert.doesNotMatch(
+      await page.locator("body").innerText(),
+      /Clockmaker|Savant|Fang Gu|Cerenovus/i,
+      "covered handoff hides the host console",
+    );
+
+    await page.reload();
+    await page.waitForSelector("[data-table-covered]");
+    assert.equal(await page.locator("[data-table-console]").isVisible(), false);
+    assert.equal(await page.locator("[data-table-seat]:visible").count(), 0);
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("pg.table-handoff.active")), "1");
+    await page.locator('[data-act="return-host"]').click();
+    await page.waitForSelector("[data-table-covered]", { state: "detached" });
+    assert.equal(await page.locator("[data-table-console]").isVisible(), true);
+    assert.equal(
+      await page.evaluate(() => sessionStorage.getItem("pg.table-handoff.active")),
+      null,
+    );
+  } finally {
+    await restorePartituraFlag(saved);
+  }
+}
+
+async function partituraTableExportImport() {
+  const saved = await page.evaluate(() => localStorage.getItem("pg.ui.partitura"));
+
+  const source = await readFile(
+    join(root, "fixtures/regression/v0.20.0-duplicate-chef.json"),
+    "utf8",
+  );
+
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await partituraBoot();
+    await seed(7);
+    await page.waitForSelector("[data-partitura-table]");
+    await partituraOpenMenu();
+    await page.locator("[data-notes]").fill("Partitura roundtrip");
+    await page.waitForFunction(
+      async () => (await window.PG_MODULES()).store.state.notes === "Partitura roundtrip",
+      undefined,
+      { timeout: 4000 },
+    );
+    await page.locator('[data-act="export"]').click();
+    await page.waitForSelector("[data-partitura-export]");
+    const exported = await page.locator("[data-export-text]").inputValue();
+
+    assert.match(exported, /"format": "pocket-grimoire"|"format":"pocket-grimoire"/);
+    const downloadPromise = page.waitForEvent("download");
+    await page.locator('[data-act="download"]').click();
+    assert.equal((await downloadPromise).suggestedFilename(), "grimoria-tb.json");
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector("[data-partitura-export]"));
+
+    // Partitura export imports into the classic table.
+    await partituraFlag(false);
+    await page.goto(new URL("table", url).href);
+    await page.waitForSelector('[data-console="table"]');
+    await openTableMenu();
+    await page.locator('[data-act="import"]:visible').click();
+    await page.locator("[data-import-text]").fill(exported);
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.locator('[data-act="apply-import"]').click();
+    await page.locator("[data-import-text]").waitFor({ state: "detached" });
+    assert.deepEqual(
+      await page.evaluate(async () => {
+        const { store } = await window.PG_MODULES();
+
+        return { notes: store.state.notes, first: store.state.players["1"]?.name ?? null };
+      }),
+      { notes: "Partitura roundtrip", first: "Alice" },
+    );
+
+    // Classic export imports back into the Partitura table.
+    await openTableMenu();
+    await page.locator("[data-notes]").fill("Classic roundtrip");
+    await page.waitForFunction(
+      async () => (await window.PG_MODULES()).store.state.notes === "Classic roundtrip",
+      undefined,
+      { timeout: 4000 },
+    );
+    await page.locator('[data-act="export"]:visible').click();
+    const classicExport = await page.locator('[role="dialog"] textarea').inputValue();
+
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+    await partituraFlag(true);
+    await page.goto(new URL("table", url).href);
+    await page.waitForSelector("[data-partitura-table]");
+    await partituraOpenMenu();
+    await page.locator('[data-act="import"]').click();
+    await page.waitForSelector("[data-partitura-import]");
+    await page.locator("[data-import-text]").fill(classicExport);
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.locator('[data-act="apply-import"]').click();
+    await page.locator("[data-import-text]").waitFor({ state: "detached" });
+    assert.deepEqual(
+      await page.evaluate(async () => {
+        const { store } = await window.PG_MODULES();
+
+        return { notes: store.state.notes, first: store.state.players["1"]?.name ?? null };
+      }),
+      { notes: "Classic roundtrip", first: "Alice" },
+    );
+
+    // Duplicate recovery previews the saved copy, downloads it and imports the repaired copy.
+    await context.addInitScript(() => {
+      if (!sessionStorage.getItem("pg-partitura-block-backup")) return;
+      const original = Storage.prototype.setItem;
+
+      Storage.prototype.setItem = function (key, value) {
+        if (key.startsWith("pg.game.broken.")) throw new Error("Quota exceeded");
+
+        return original.call(this, key, value);
+      };
+    });
+    await partituraOpenMenu();
+    await page.locator('[data-act="import"]').click();
+    await page.waitForSelector("[data-partitura-import]");
+    await page.locator("[data-import-text]").fill(source);
+    await page.locator('[data-act="apply-import"]').click();
+    await page.waitForSelector("[data-duplicate-preview]");
+    assert.match(
+      await page.locator("[data-duplicate-preview]").innerText(),
+      /(Chef|Повар).*(1.*2|2.*1).*(Empath|Эмпат)/,
+    );
+    const before = await page.evaluate(() => localStorage.getItem("pg.game.v4"));
+    const recoveryDownload = page.waitForEvent("download");
+    await page.locator('[data-act="download-duplicate-copy"]').click();
+    const recoveredPath = await (await recoveryDownload).path();
+    const recovered = await readFile(recoveredPath, "utf8");
+    assert.equal(await page.evaluate(() => localStorage.getItem("pg.game.v4")), before);
+    await page.locator('[data-act="back-to-import"]').click();
+    await page.locator("[data-import-text]").fill(recovered);
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.locator('[data-act="apply-import"]').click();
+    await page.locator("[data-import-text]").waitFor({ state: "detached" });
+    await settled();
+    assert.equal(
+      await page.evaluate(async () => {
+        const { store } = await window.PG_MODULES();
+
+        return store.state.players["2"]?.roleId ?? null;
+      }),
+      "empath",
+    );
+
+    // The table banner opens the same recovery preview.
+    await page.evaluate(
+      (raw) => {
+        localStorage.setItem("pg.game.v4", raw);
+        sessionStorage.setItem("pg-partitura-block-backup", "1");
+      },
+      JSON.stringify(JSON.parse(source).game),
+    );
+    await page.reload();
+    await page.waitForSelector('[data-act="recover-duplicate"]');
+    await page.locator('[data-act="recover-duplicate"]').click();
+    await page.waitForSelector("[data-duplicate-preview]");
+    assert.match(
+      await page.locator("[data-duplicate-preview]").innerText(),
+      /(Chef|Повар).*(1.*2|2.*1).*(Empath|Эмпат)/,
+    );
+    await page.keyboard.press("Escape");
+    await page.evaluate(() => sessionStorage.removeItem("pg-partitura-block-backup"));
+  } finally {
+    await restorePartituraFlag(saved);
+  }
+}
+
+async function partituraTableBmr() {
+  const saved = await page.evaluate(() => localStorage.getItem("pg.ui.partitura"));
+
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await partituraBoot("/table");
+
+    const seeded = await page.evaluate(async () => {
+      const { store, scripts, engine } = await window.PG_MODULES();
+
+      const assignment = {
+        1: "shabaloth",
+        2: "mastermind",
+        3: "grandmother",
+        4: "innkeeper",
+        5: "pacifist",
+        6: "gossip",
+        7: "professor",
+      };
+
+      const run = (type: string, payload: ExternalRecord = {}) => {
+        const r = store.dispatch({ type, payload });
+
+        if (r.status !== "allowed") throw new Error(JSON.stringify(r));
+      };
+
+      run("bagUpdate", {
+        patch: {
+          script: scripts.badMoonRisingScript(),
+          phase: "setup",
+          count: 7,
+          resetRoster: true,
+          roles: Object.values(assignment),
+          bluffs: ["sailor", "courtier", "chambermaid"],
+        },
+      });
+      run("startGame", { options: { assignment } });
+
+      const finish = () => {
+        for (let i = 0; i < 25 && engine.currentStep(store.state); i++) {
+          const step = engine.currentStep(store.state)!;
+
+          if (step.roleId === "grandmother" && step.infoKind === "character")
+            run("completeNightStep", { key: step.key, targetIds: ["5"] });
+          else run(step.optional ? "skipStep" : "completeNightStep", { key: step.key });
+        }
+
+        run("endNight");
+        run("endDay");
+      };
+
+      finish();
+      run("completeNightStep", {
+        key: engine.currentStep(store.state)!.key,
+        targetIds: ["5", "6"],
+        drunkId: "5",
+      });
+      run("completeNightStep", {
+        key: engine.currentStep(store.state)!.key,
+        targetIds: ["3", "4"],
+        deathIds: ["3", "4"],
+      });
+      finish();
+
+      return engine.currentStep(store.state)?.roleId;
+    });
+
+    assert.equal(seeded, "shabaloth");
+    await page.waitForSelector("[data-partitura-table]");
+    await page.locator("[data-bmr-outcome]").waitFor();
+    assert.ok((await page.locator('[data-bmr-decision="marking"]').count()) === 1);
+    await page.locator("[data-bmr-resurrect]").selectOption("3");
+    await page.locator('[data-act="shabaloth-return-grandmother"]').waitFor();
+    assert.equal(await page.locator('[data-act="complete"]').isDisabled(), true);
+    await page.locator('[data-act="shabaloth-return-grandmother"]').click();
+    await page.waitForFunction(async () => {
+      const { store, engine } = await window.PG_MODULES();
+
+      return (
+        engine.currentStep(store.state)?.roleId === "grandmother" &&
+        store.state.setup.grandmotherId === null
+      );
+    });
+    await page.reload();
+    await page.waitForSelector("[data-partitura-table]");
+    await page.locator('[data-table-seat="7"]').click();
+    await page.locator('[data-act="complete"]').click();
+    await page.waitForFunction(async () => {
+      const { store, engine } = await window.PG_MODULES();
+
+      return engine.currentStep(store.state)?.roleId === "shabaloth";
+    });
+    await page.locator('[data-table-seat="5"]').click();
+    await page.locator('[data-table-seat="6"]').click();
+    assert.equal(await page.locator("[data-bmr-resurrect]").count(), 0);
+    await page.locator('[data-act="complete"]').click();
+    await page.waitForFunction(async () => {
+      const { store } = await window.PG_MODULES();
+
+      return (
+        store.state.setup.grandmotherId === "7" &&
+        store.state.players["3"].alive === true &&
+        store.state.players["5"].alive === false
+      );
+    });
+
+    const result = await page.evaluate(async () => {
+      const { store, engine } = await window.PG_MODULES();
+
+      return {
+        grandmother: store.state.players["3"].alive,
+        child: store.state.setup.grandmotherId,
+        former: store.state.players["5"].alive,
+        replay: engine.replay(store.state.journal).ok,
+      };
+    });
+
+    assert.deepEqual(result, { grandmother: true, child: "7", former: false, replay: true });
+  } finally {
+    await restorePartituraFlag(saved);
+  }
 }

@@ -18,6 +18,32 @@ type TargetKey = keyof typeof TARGET_KEYS;
 
 const isTargetKey = (mode: string): mode is TargetKey => mode in TARGET_KEYS;
 
+export interface RuleSheetFacts {
+  whenKey: "referenceWakesFirst" | "referenceWakesOther" | "referenceEachNight" | null;
+  targetKey: (typeof TARGET_KEYS)[TargetKey] | "referenceThreePlayers" | null;
+}
+
+/** The quick-reference facts both console rule sheets show for a role and step. */
+export function ruleSheetFacts(role: Role, step?: NightStep): RuleSheetFacts {
+  const whenKey =
+    role.firstNight != null && role.otherNight == null
+      ? "referenceWakesFirst"
+      : role.firstNight == null && role.otherNight != null
+        ? "referenceWakesOther"
+        : role.firstNight != null && role.otherNight != null
+          ? "referenceEachNight"
+          : null;
+
+  const targetKey =
+    step?.targetMode === "po" && step.minTargets === 3 && step.maxTargets === 3
+      ? "referenceThreePlayers"
+      : step?.targetMode && isTargetKey(step.targetMode)
+        ? TARGET_KEYS[step.targetMode]
+        : null;
+
+  return { whenKey, targetKey };
+}
+
 export function TableRuleButton({ role, step }: { role: Role; step?: NightStep }) {
   const ports = useShellPorts();
   const t = ports.strings.t;
@@ -60,21 +86,7 @@ export function TableRuleButton({ role, step }: { role: Role; step?: NightStep }
     };
   }, [open, role.id, ports.assets]);
 
-  const when =
-    role.firstNight != null && role.otherNight == null
-      ? "referenceWakesFirst"
-      : role.firstNight == null && role.otherNight != null
-        ? "referenceWakesOther"
-        : role.firstNight != null && role.otherNight != null
-          ? "referenceEachNight"
-          : null;
-
-  const target =
-    step?.targetMode === "po" && step.minTargets === 3 && step.maxTargets === 3
-      ? "referenceThreePlayers"
-      : step?.targetMode && isTargetKey(step.targetMode)
-        ? TARGET_KEYS[step.targetMode]
-        : null;
+  const { whenKey: when, targetKey: target } = ruleSheetFacts(role, step);
 
   const sourceUrl = source?.roleId === role.id ? source.url : null;
 

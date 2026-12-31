@@ -12,6 +12,7 @@ export const PARTITURA_ROUTES: ReadonlySet<string> = new Set<string>([
   "/seat",
   "/secrets",
   "/notes",
+  "/table",
   "/reference",
   "/sheet",
   "/help",
