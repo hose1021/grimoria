@@ -10,7 +10,7 @@ import {
   projectSeats,
   revealedSeat,
   sideSeat,
-} from "./player-projection.ts";
+} from "../../application/read-models/player-handoff.ts";
 
 function seat(roleId: string | null, shownRoleId: string | null, team: string | null) {
   return { name: "P", claimed: false, roleId, shownRoleId, team };

@@ -1333,8 +1333,8 @@
       "ruleIds": [
         "SYS-PRIVACY-01"
       ],
-      "source": "src/ui/screens/player.tsx:60-300; src/ui/screens/player-projection.ts; src/core/engine/setup.ts claimSeat",
-      "tests": "src/ui/screens/player-projection.test.ts; scripts/browser-check.ts privacy and seat",
+      "source": "src/ui/screens/player.tsx; src/ui/player-handoff-port.ts; src/application/read-models/player-handoff.ts; src/core/engine/setup.ts claimSeat",
+      "tests": "src/ui/screens/player-projection.test.ts; src/entry/player-handoff-port.test.ts; src/verification/architecture.test.ts; scripts/browser-check.ts privacy and seat",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The projection carries only id/seat/name/claimed/shownRoleId. A free seat reveals the shown role and auto-hides; a non-empty name claims the seat.",
@@ -1352,8 +1352,8 @@
       "ruleIds": [
         "SYS-PRIVACY-01"
       ],
-      "source": "src/ui/screens/player.tsx:35-70,200-230",
-      "tests": "src/ui/screens/player-projection.test.ts; scripts/browser-check.ts player-card",
+      "source": "src/ui/screens/player.tsx; src/ui/player-handoff-port.ts",
+      "tests": "src/ui/screens/player-projection.test.ts; src/entry/player-handoff-port.test.ts; scripts/browser-check.ts player-card",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
       "note": "The deadline is absolute, hides on visibilitychange/pagehide, and the card shows the believed role for a Drunk.",

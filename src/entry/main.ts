@@ -37,6 +37,7 @@ import type { ShellPorts } from "../ui/ports.ts";
 import { createRouteStore } from "../ui/router.ts";
 import { recordNavVisit, screenFromPath } from "../ui/navigation.ts";
 import { roleFacts } from "../application/reference/role-facts.ts";
+import { createPlayerHandoffPort } from "./player-handoff-port.ts";
 
 const screens: ShellPorts["legacy"]["screens"] = {
   "/help": () => import("./screens/help.ts"),
@@ -240,10 +241,18 @@ async function boot(): Promise<void> {
     reference: { facts: roleFacts },
   };
 
+  const playerHandoff = createPlayerHandoffPort({
+    game: ports.game,
+    claimSeat: ports.commands.claimSeat,
+    roles: ports.roles,
+    strings: ports.strings,
+    router: ports.router,
+  });
+
   const screen = document.getElementById("screen");
 
   if (!screen) throw new Error("The application root is missing.");
-  mountShell(screen, ports, route);
+  mountShell(screen, ports, route, playerHandoff);
 
   window.addEventListener("pageshow", (event) => {
     if (event.persisted && tableHandoffActive()) go("/table");

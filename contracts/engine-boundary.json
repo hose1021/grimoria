@@ -8,7 +8,7 @@
     "rulesetVersion": "src/core/engine/command-versions.ts",
     "journal": "src/core/engine/commands.ts",
     "publicProjection": "src/application/read-models/table.ts",
-    "playerProjection": "src/ui/screens/player-projection.ts",
+    "playerProjection": "src/application/read-models/player-handoff.ts",
     "persistence": "src/entry/store.ts",
     "previewAndApply": "src/entry/store.ts",
     "engineRegistry": "src/core/roles/registry.ts"

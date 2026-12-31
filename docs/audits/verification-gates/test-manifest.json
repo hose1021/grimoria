@@ -12662,6 +12662,11 @@
       "name": "restoring a reading page keeps its history entry while a restored host screen returns to handoff"
     },
     {
+      "key": "src/entry/player-handoff-port.test.ts::the public handoff port exposes only whitelisted projections and no winner reason",
+      "file": "src/entry/player-handoff-port.test.ts",
+      "name": "the public handoff port exposes only whitelisted projections and no winner reason"
+    },
+    {
       "key": "src/entry/screens/demo.test.ts::the demo markup keeps its visible text in catalog lookups",
       "file": "src/entry/screens/demo.test.ts",
       "name": "the demo markup keeps its visible text in catalog lookups"
@@ -14105,6 +14110,11 @@
       "key": "src/verification/architecture.test.ts::the layered source graph has no forbidden import edge",
       "file": "src/verification/architecture.test.ts",
       "name": "the layered source graph has no forbidden import edge"
+    },
+    {
+      "key": "src/verification/architecture.test.ts::the player screen receives only the handoff port, never host ports or raw state",
+      "file": "src/verification/architecture.test.ts",
+      "name": "the player screen receives only the handoff port, never host ports or raw state"
     },
     {
       "key": "src/verification/architecture.test.ts::the UI reads engine facts through ports and read models, not engine code",

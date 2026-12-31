@@ -68,10 +68,10 @@ changed. `Production` is the current Grimoria UI and engine; `Prototype` is
 
 | Capability / control | Production evidence | Prototype | Integration requirement / slice |
 |---|---|---|---|
-| `/player` public seat picker, name claim, side choice, role card | `src/ui/screens/player.tsx:1-377`, `player-projection.ts:13-150` | M; host-driven handoff only | Partitura public screen over canonical projection/claim; PR-9 |
+| `/player` public seat picker, name claim, side choice, role card | `src/ui/screens/player.tsx:1-361`, `src/ui/player-handoff-port.ts`, `src/application/read-models/player-handoff.ts:1-190` | M; host-driven handoff only | Partitura public screen over canonical projection/claim; PR-2 migrated `/player` to port; PR-9 |
 | Host-triggered table handoff: cover→reveal→conceal→return, frozen context, auto-hide | `table/index.tsx:112-175,265-283,330-370`, `parts.tsx:35-70`, `infrastructure/routing/history-router.ts:15-160` | ~ prototype persists `{playerId,reveal,stage}`; no visibility/back guards (`app.js:209-232,1550-1697`) | Rebuild on production guards/projections; no card/reveal in storage; PR-9/11 |
-| Shown-role masks: Drunk, Lunatic, Marionette, Goon, Bounty Hunter, borrowed roles | `cardRoleId`/`stepCardRoleId` (`helpers.ts:400-465`), `player-projection.ts:39-66`, `reveal.ts` | ~ Drunk mask only (`app.js:3593-3598`) | Use `cardRoleId`/`shownAlignment`/`PrivateReveal`; never raw role; PR-9/11 |
-| Public projections and isolation | `publicGameView` (`core/model/state.ts:457-493`), `publicSeats` (`seat-projection.ts:15-30`), `PlayerScreen`; global banners `index.html:13-24` | ~ replaces `#app` only; `body.is-public` CSS; raw game reads (`app.js:1645-1685`) | Use `PlayerHandoffPort`/`projectSeats` mounted outside host provider; whitelisted public summary without `winner.reason`; unmount host and suppress body-level global banners; PR-2/9/11 |
+| Shown-role masks: Drunk, Lunatic, Marionette, Goon, Bounty Hunter, borrowed roles | `cardRoleId`/`stepCardRoleId` (`helpers.ts:400-465`), `src/application/read-models/player-handoff.ts:39-115`, `reveal.ts` | ~ Drunk mask only (`app.js:3593-3598`) | Use `cardRoleId`/`shownAlignment`/`PrivateReveal`; never raw role; PR-9/11 |
+| Public projections and isolation | `publicGameView` (`core/model/state.ts:457-493`), `publicGameSummary`/`projectHandoff` (`src/application/read-models/player-handoff.ts`), `publicSeats` (`seat-projection.ts:15-30`), `PlayerScreen({ port })`; global banners `index.html:13-24` | ~ replaces `#app` only; `body.is-public` CSS; raw game reads (`app.js:1645-1685`) | Use `PlayerHandoffPort`/`projectSeats` mounted outside host provider; whitelisted public summary without `winner.reason`; unmount host and suppress body-level global banners; PR-2 promoted projection/port and removed `winner.reason`; PR-9/11 |
 | Setup handoff from player card | not supported; `beginTableHandoff` accepts only `/table` (`history-router.ts:34`) | P prototype-only | Defer; requires explicit guard/privacy decision; not in initial parity |
 | Reload/back/bfcache/visibility guards and failed storage | `history-router.ts:15-160`, `entry/page-restore.ts`, `player.tsx:60-129`, browser privacy cases | ~ missing guards; failed stage write only warns (`app.js:209-227,3476-3482`) | Test two guards separately: `/player` `pg.handoff.active`/`hold` buffering and in-place `pg.table-handoff.active`/`beginTableHandoff` fail-closed only `/table`; PR-9/11 |
 | Private player notebook `/intel` | `src/ui/screens/intel/index.tsx:1-491`, `intel/setup.tsx:1-145`, `editor.tsx:1-180`, `dossier.tsx:1-188`; `pg.intel.tb.v1`; roster setup, self seat/token, rounds/entries/claims/guesses, dossier, poison candidates, recovery | M; prototype notes are not intel | Preserve `/intel` as separate minimal privacy surface with all notebook capabilities; Partitura frame later without host subscription; PR-8/14 |
@@ -181,3 +181,30 @@ storage/threat-model ADR precedes privacy-sensitive slices.
   `docs/plans/partitura-baseline.md` at `d5f9f04ad5f8e743af963627b276f9ef2ca652c0`.
 - No engine/state/rules/persistence changes; lazy shell seam remains PR-4 as
   planned.
+
+### PR-2 (#1058): canonical public handoff boundary
+
+- Promoted the canonical player projection to
+  `src/application/read-models/player-handoff.ts`: `projectSeats`,
+  `revealedSeat`, `handoffSession`, `hasSideSeat`, `sideSeat`, plus
+  whitelisted `publicGameSummary` (winner team only, never `winner.reason` or
+  `title`) and `projectHandoff` snapshot (`session`, safe seats, summary,
+  `hasRoles`, `canChooseSide`).
+- Added `PlayerHandoffPort` (`src/ui/player-handoff-port.ts`) wired in
+  `src/entry/player-handoff-port.ts` and `src/entry/main.ts`. `PlayerScreen`
+  receives only this port, uses `useSyncExternalStore`, and has no
+  `ShellPorts`, `useGame`, `GameState`, `GameSnapshot` or engine imports.
+  Migrated `seat.tsx` and `table/handoff.ts`; removed the old
+  `src/ui/screens/player-projection.ts`.
+- Tests: `src/entry/player-handoff-port.test.ts` verifies the snapshot/card
+  whitelist, absence of real roles, bluffs, notes, `winner.reason`/`title`,
+  stable snapshot caching across the store's in-place publication, and claim
+  forwarding; existing `src/ui/screens/player-projection.test.ts` masks,
+  session, side-choice and red-herring tests remain green;
+  `src/verification/architecture.test.ts` verifies the screen imports no host
+  ports, raw state or engine. Targeted run: 12 tests pass.
+- Full gates: `npm run completion` PASS (2828 node tests / 134 browser cases
+  manifest, 207 rules, 92 matrix roles, 88 cited test files, 752 cited tests);
+  `npm run typecheck` PASS; direct `oxlint` and `oxfmt --check` on the full
+  tree PASS. Focused browser privacy cases PASS: `player-card`,
+  `cerenovus-privacy`, `player-back-guard`, `bfcache-private-handoff`.
