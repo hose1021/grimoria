@@ -154,14 +154,13 @@ export function PartituraShell({ ports, path, children }: PartituraShellProps) {
   const [theme, setTheme] = useState<PartituraThemePreference>(() =>
     readPartituraTheme(ports.prefs),
   );
+
   const [systemDark, setSystemDark] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches,
+    () => globalThis.matchMedia?.("(prefers-color-scheme: dark)")?.matches ?? false,
   );
+
   const [debugEnabled, setDebugEnabled] = useState(() => {
-    const search = typeof window !== "undefined" ? (window.location?.search ?? "") : "";
+    const search = globalThis.location?.search ?? "";
 
     return readDebugPreference(ports.prefs) || debugQueryFlag(path + search) === true;
   });
@@ -179,8 +178,7 @@ export function PartituraShell({ ports, path, children }: PartituraShellProps) {
   const redoTitle = canRedo ? t("partitura.redoTitle") : t("partitura.redoEmpty");
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const flag = debugQueryFlag(path + (window.location?.search ?? ""));
+    const flag = debugQueryFlag(path + (globalThis.location?.search ?? ""));
 
     if (flag === null) return;
     writeDebugPreference(ports.prefs, flag);
@@ -188,8 +186,9 @@ export function PartituraShell({ ports, path, children }: PartituraShellProps) {
   }, [path, ports.prefs]);
 
   useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const media = globalThis.matchMedia?.("(prefers-color-scheme: dark)");
+
+    if (!media) return;
     const update = () => setSystemDark(media.matches);
 
     update();
@@ -199,12 +198,13 @@ export function PartituraShell({ ports, path, children }: PartituraShellProps) {
   }, []);
 
   useEffect(() => {
-    if (typeof document === "undefined" || !document.documentElement) return;
-    applyPartituraTheme(document.documentElement, resolvePartituraTheme(theme, systemDark));
+    const root = globalThis.document?.documentElement;
+
+    if (!root) return;
+    applyPartituraTheme(root, resolvePartituraTheme(theme, systemDark));
   }, [theme, systemDark]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (!event.ctrlKey || !event.shiftKey || event.altKey || event.metaKey) return;
 
@@ -219,9 +219,9 @@ export function PartituraShell({ ports, path, children }: PartituraShellProps) {
       });
     };
 
-    window.addEventListener("keydown", onKeyDown);
+    globalThis.window?.addEventListener("keydown", onKeyDown);
 
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => globalThis.window?.removeEventListener("keydown", onKeyDown);
   }, [ports.prefs]);
 
   const changeTheme = (value: string) => {
