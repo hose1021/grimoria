@@ -39,6 +39,7 @@ import {
   isImpaired,
   jugglerCanGuess,
   jugglerRecordFor,
+  klutzEntryContext,
   madnessEffects,
   madnessReviewsDue,
   pendingDaySweetheart,
@@ -135,7 +136,15 @@ export type RegistrationChoice = {
 
 export { createdDemonDeathTarget as deathSourceTarget } from "../../core/engine/sv.ts";
 
-export { klutzEntryContext as klutzEntryProjection } from "../../core/engine/index.ts";
+export interface KlutzEntryProjection {
+  player: Player;
+  death: GameState["deaths"][number] | undefined;
+  historical: boolean;
+}
+
+export function klutzEntryProjection(state: GameState): KlutzEntryProjection | null {
+  return klutzEntryContext(state);
+}
 
 /** Options the table supports and the engine will accept at this moment. */
 export function registrationChoicesProjection(
@@ -647,8 +656,14 @@ export function secretsProjection(state: GameState) {
   return { errors: secretsErrors(state) };
 }
 
+export interface DaySweetheartProjection {
+  key: string;
+  actor: Player;
+  choices: Player[];
+}
+
 /** Private Storyteller choice triggered by a working daytime death. */
-export function daySweetheartProjection(state: GameState) {
+export function daySweetheartProjection(state: GameState): DaySweetheartProjection | null {
   const pending = pendingDaySweetheart(state);
 
   return pending

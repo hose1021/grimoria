@@ -13322,6 +13322,101 @@
       "name": "the documented Shabaloth and Sweetheart intents reuse the production helpers"
     },
     {
+      "key": "src/ui/partitura/screens/table/table-day-room.test.ts::a Cerenovus madness review renders the engine verdict options",
+      "file": "src/ui/partitura/screens/table/table-day-room.test.ts",
+      "name": "a Cerenovus madness review renders the engine verdict options"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-day-room.test.ts::a reload with an active table handoff opens covered in the day room",
+      "file": "src/ui/partitura/screens/table/table-day-room.test.ts",
+      "name": "a reload with an active table handoff opens covered in the day room"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-day-room.test.ts::the correction form offers twin, every correction kind and claim recovery",
+      "file": "src/ui/partitura/screens/table/table-day-room.test.ts",
+      "name": "the correction form offers twin, every correction kind and claim recovery"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-day-room.test.ts::the day room keeps one main/h1/live region and exposes the shipped day path",
+      "file": "src/ui/partitura/screens/table/table-day-room.test.ts",
+      "name": "the day room keeps one main/h1/live region and exposes the shipped day path"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-day-room.test.ts::the day room never computes a winner locally",
+      "file": "src/ui/partitura/screens/table/table-day-room.test.ts",
+      "name": "the day room never computes a winner locally"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-day-room.test.ts::the day room renders the focus selectors its handoff controls use",
+      "file": "src/ui/partitura/screens/table/table-day-room.test.ts",
+      "name": "the day room renders the focus selectors its handoff controls use"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-day-room.test.ts::the day-help forms come from the production form list and Amnesiac is a hint only",
+      "file": "src/ui/partitura/screens/table/table-day-room.test.ts",
+      "name": "the day-help forms come from the production form list and Amnesiac is a hint only"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-day-room.test.ts::the generic reveal picker offers placard, alignment, roles, players and recipient",
+      "file": "src/ui/partitura/screens/table/table-day-room.test.ts",
+      "name": "the generic reveal picker offers placard, alignment, roles, players and recipient"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-day-room.test.ts::the host actions are gated by the production host-action list",
+      "file": "src/ui/partitura/screens/table/table-day-room.test.ts",
+      "name": "the host actions are gated by the production host-action list"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-day-room.test.ts::the over panel uses the engine winner and review state",
+      "file": "src/ui/partitura/screens/table/table-day-room.test.ts",
+      "name": "the over panel uses the engine winner and review state"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-day-room.test.ts::the Pacifist survival control and execute preview come from the engine",
+      "file": "src/ui/partitura/screens/table/table-day-room.test.ts",
+      "name": "the Pacifist survival control and execute preview come from the engine"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-day-room.test.ts::the seat panel wires private card, correction and execution selection",
+      "file": "src/ui/partitura/screens/table/table-day-room.test.ts",
+      "name": "the seat panel wires private card, correction and execution selection"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-day.test.ts::corrections translate the draft into a production CorrectionChange",
+      "file": "src/ui/partitura/screens/table/table-day.test.ts",
+      "name": "corrections translate the draft into a production CorrectionChange"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-day.test.ts::executeByDecision pins the preview identity, clears the target only on allowed",
+      "file": "src/ui/partitura/screens/table/table-day.test.ts",
+      "name": "executeByDecision pins the preview identity, clears the target only on allowed"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-day.test.ts::the day commands dispatch setVoteCount, setDeadVoteUsed, endDay and day help",
+      "file": "src/ui/partitura/screens/table/table-day.test.ts",
+      "name": "the day commands dispatch setVoteCount, setDeadVoteUsed, endDay and day help"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-day.test.ts::the day room surface names the shipped day path and no general nomination ledger",
+      "file": "src/ui/partitura/screens/table/table-day.test.ts",
+      "name": "the day room surface names the shipped day path and no general nomination ledger"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-day.test.ts::the Evil Twin partner is offered only for the Evil Twin and only from the other team",
+      "file": "src/ui/partitura/screens/table/table-day.test.ts",
+      "name": "the Evil Twin partner is offered only for the Evil Twin and only from the other team"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-day.test.ts::the generic reveal picker builds one ordered manual PrivateReveal",
+      "file": "src/ui/partitura/screens/table/table-day.test.ts",
+      "name": "the generic reveal picker builds one ordered manual PrivateReveal"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-day.test.ts::vote notes accept an integer seat count and skip invalid or unchanged values",
+      "file": "src/ui/partitura/screens/table/table-day.test.ts",
+      "name": "vote notes accept an integer seat count and skip invalid or unchanged values"
+    },
+    {
       "key": "src/ui/partitura/screens/table/table-handoff.test.ts::table handoff covers the card on visibility, pagehide and router interrupt",
       "file": "src/ui/partitura/screens/table/table-handoff.test.ts",
       "name": "table handoff covers the card on visibility, pagehide and router interrupt"

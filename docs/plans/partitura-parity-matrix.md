@@ -432,3 +432,53 @@ storage/threat-model ADR precedes privacy-sensitive slices.
   92 matrix roles, 88 cited test files, 752 cited tests); `npm run build`
   PASS; direct `oxlint` and configured `npm run format:check` PASS. No browser
   cases changed; `/table` remains classic until PR-13.
+
+### PR-12 (#1068): Table day, day-help and engine win/review
+
+- Goal: build the Partitura table day and over room over the shipped
+  production day path and the PR-10 controller, without allowlisting `/table`.
+- `src/ui/partitura/screens/table/`: `TableDayScreen.tsx` (day/over room over
+  the production seat circle, private player/reveal handoff and stored
+  rejection banner), `TableDayPodium.tsx` (execution decision over
+  `executeByDecision` with pinned preview and `survivalProjection`,
+  `setVoteCount`/`setDeadVoteUsed` vote notes, `endDay`, seat panel, engine
+  winner/review over `state.winner`/`winReasonKey`/`setReviewOpen`, correction
+  form over `manualCorrection`/`recoverClaim`, and generic reveal picker over
+  `PrivateReveal`), `TableDayHelp.tsx` (production `dayHelpForms` role forms,
+  `dayHostActions` madness/abnormal/Tinker/manual winner actions, the Sweetheart
+  choice through the shared `completeStep` helper, an Amnesiac hint panel with
+  no dispatch and the engine-owned Mastermind note), and `table-day.ts` (pure
+  vote/correction/reveal adapters and pinned command helpers).
+- Named read-model contracts without behavior change:
+  `DaySweetheartProjection` and `KlutzEntryProjection` in
+  `src/application/read-models/table.ts`; `klutzEntryProjection` now wraps the
+  engine context with that named return type for classic and Partitura rooms.
+- No general nomination/vote ledger and no local winner math:
+  `setVoteCount`/`setDeadVoteUsed` record host notes and `executeByDecision`
+  records the result; `TABLE_COMMAND_TYPES` still excludes every product
+  nomination/vote command. Mastermind, Vortox, Evil Twin and Mayor facts come
+  from the engine projections and `state.winner`; the room renders no local
+  win check.
+- No `/table` allowlist change: `PARTITURA_ROUTES` stays unchanged and
+  `PartituraApp` is untouched; the room is exercised through component and
+  controller tests and the test-only SSR loader seam. Public locale keys
+  `partitura.tableDayKicker`, `tableDayLead`, `tableDayVotes`,
+  `tableOverKicker`, and `tableOverLead` exist in RU/EN/AZ; all styling is
+  scoped under `[data-ui="partitura"]`.
+- Tests: `table-day.test.ts` (7) covers vote-note bounds, pinned
+  `executeByDecision` identity and rejection retention, the day command set
+  (`setVoteCount`, `setDeadVoteUsed`, `endDay`, day-help commands and the
+  Sweetheart `completeStep` helper), the absence of product ledger commands,
+  correction changes, Evil Twin candidates and the manual reveal builder;
+  `table-day-room.test.ts` (12) covers the single main/h1/live/skip-link room,
+  production day path controls, Pacifist survival preview, every day-help form
+  and host action, the Amnesiac no-dispatch hint, Cerenovus verdict options,
+  engine winner/review reasons, no local winner math, corrections, the generic
+  reveal picker, seat panel wiring and covered reload privacy.
+- Gates: `npm run typecheck` PASS; targeted Partitura table, helper, locale,
+  variant and architecture tests PASS (146); `node
+  scripts/check-types-policy.ts` PASS; `npm run completion` PASS (2902 node
+  tests / 139 browser cases manifest, 207 rules, 92 matrix roles, 88 cited
+  test files, 752 cited tests); `npm run build` PASS; direct `oxlint` and
+  configured `npm run format:check` PASS. No browser cases changed; `/table`
+  remains classic until PR-13.
