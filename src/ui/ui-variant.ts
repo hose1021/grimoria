@@ -9,6 +9,8 @@ export const PARTITURA_PREFERENCE = "pg.ui.partitura";
 export const PARTITURA_ROUTES: ReadonlySet<string> = new Set<string>([
   "/",
   "/bag",
+  "/seat",
+  "/secrets",
   "/notes",
   "/reference",
   "/sheet",

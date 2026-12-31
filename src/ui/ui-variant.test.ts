@@ -21,12 +21,15 @@ test("absent, off, and invalid preferences stay on the classic shell", () => {
 test("the production allowlist exposes Home, notes, the Dictionary room, Setup, and public /player", () => {
   assert.deepEqual(
     [...PARTITURA_ROUTES],
-    ["/", "/bag", "/notes", "/reference", "/sheet", "/help", "/player"],
+    ["/", "/bag", "/seat", "/secrets", "/notes", "/reference", "/sheet", "/help", "/player"],
   );
 
   for (const route of [
     "/",
     "/bag",
+    "/seat",
+    "/seat?from=player#order",
+    "/secrets",
     "/notes",
     "/notes?from=home#top",
     "/reference",

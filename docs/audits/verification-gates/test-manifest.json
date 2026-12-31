@@ -13267,6 +13267,51 @@
       "name": "a pending story note flushes through setNotes and rides the backup export"
     },
     {
+      "key": "src/ui/partitura/screens/setup/secrets.test.ts::a Drunk shown an information role records forDrunk and satisfies secretsErrors",
+      "file": "src/ui/partitura/screens/setup/secrets.test.ts",
+      "name": "a Drunk shown an information role records forDrunk and satisfies secretsErrors"
+    },
+    {
+      "key": "src/ui/partitura/screens/setup/secrets.test.ts::deal, claim, order and startNight follow the production setup flow",
+      "file": "src/ui/partitura/screens/setup/secrets.test.ts",
+      "name": "deal, claim, order and startNight follow the production setup flow"
+    },
+    {
+      "key": "src/ui/partitura/screens/setup/secrets.test.ts::Fabled exposes supported setup characters separately from manual markers",
+      "file": "src/ui/partitura/screens/setup/secrets.test.ts",
+      "name": "Fabled exposes supported setup characters separately from manual markers"
+    },
+    {
+      "key": "src/ui/partitura/screens/setup/secrets.test.ts::five- and six-player bags require zero bluffs and refuse a bluff shuffle",
+      "file": "src/ui/partitura/screens/setup/secrets.test.ts",
+      "name": "five- and six-player bags require zero bluffs and refuse a bluff shuffle"
+    },
+    {
+      "key": "src/ui/partitura/screens/setup/secrets.test.ts::normalizeSecrets gives the Librarian the zero only when no Outsider is in play",
+      "file": "src/ui/partitura/screens/setup/secrets.test.ts",
+      "name": "normalizeSecrets gives the Librarian the zero only when no Outsider is in play"
+    },
+    {
+      "key": "src/ui/partitura/screens/setup/secrets.test.ts::Partitura secrets and seat copy exists in all three catalogs",
+      "file": "src/ui/partitura/screens/setup/secrets.test.ts",
+      "name": "Partitura secrets and seat copy exists in all three catalogs"
+    },
+    {
+      "key": "src/ui/partitura/screens/setup/secrets.test.ts::reset uses newGame or a bagUpdate roster reset and keeps setup commands reachable",
+      "file": "src/ui/partitura/screens/setup/secrets.test.ts",
+      "name": "reset uses newGame or a bagUpdate roster reset and keeps setup commands reachable"
+    },
+    {
+      "key": "src/ui/partitura/screens/setup/secrets.test.ts::startNight refuses a missing secret before the first night",
+      "file": "src/ui/partitura/screens/setup/secrets.test.ts",
+      "name": "startNight refuses a missing secret before the first night"
+    },
+    {
+      "key": "src/ui/partitura/screens/setup/secrets.test.ts::the red herring accepts a good player and satisfies the engine obligation",
+      "file": "src/ui/partitura/screens/setup/secrets.test.ts",
+      "name": "the red herring accepts a good player and satisfies the engine obligation"
+    },
+    {
       "key": "src/ui/partitura/screens/setup/setup.test.ts::a recommended preset applies through the production bag command as a legal bag",
       "file": "src/ui/partitura/screens/setup/setup.test.ts",
       "name": "a recommended preset applies through the production bag command as a legal bag"
@@ -14787,6 +14832,16 @@
       "key": "scripts/browser-check.ts::partitura-public-privacy",
       "file": "scripts/browser-check.ts",
       "name": "partitura-public-privacy"
+    },
+    {
+      "key": "scripts/browser-check.ts::partitura-seat",
+      "file": "scripts/browser-check.ts",
+      "name": "partitura-seat"
+    },
+    {
+      "key": "scripts/browser-check.ts::partitura-secrets",
+      "file": "scripts/browser-check.ts",
+      "name": "partitura-secrets"
     },
     {
       "key": "scripts/browser-check.ts::partitura-setup",

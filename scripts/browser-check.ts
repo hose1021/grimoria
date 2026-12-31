@@ -4516,7 +4516,7 @@ async function partituraPublicPrivacy() {
 
   // The same failure is shown again on a host route, then clears on a good save.
   await route("/seat");
-  await page.waitForSelector("[data-seat-role]");
+  await page.waitForSelector("[data-partitura-seat]");
   await page.waitForFunction(() => {
     const node = document.getElementById("storage-status");
 
@@ -5117,6 +5117,601 @@ async function partituraNotesRoom() {
   assert.equal(await page.locator("main").count(), 1, "classic /notes fallback keeps one main");
 }
 
+async function partituraSecrets() {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  setUiLang("ru");
+
+  const setFlag = async (on: boolean) => {
+    await page.evaluate((enabled) => {
+      if (enabled) localStorage.setItem("pg.ui.partitura", "1");
+      else localStorage.removeItem("pg.ui.partitura");
+    }, on);
+  };
+
+  // 6-player setup bag: zero bluffs, engine setup status, Fabled support.
+  const seeded = await page.evaluate(async () => {
+    const { model, scripts, store } = await window.PG_MODULES();
+    const game = model.createGame(6);
+
+    game.script = scripts.troubleBrewingScript();
+    game.scriptId = "tb";
+    game.setup.count = 6;
+    game.setup.roles = ["chef", "empath", "soldier", "saint", "poisoner", "imp"];
+    game.setup.bluffs = [];
+
+    return store.replaceState(game);
+  });
+
+  assert.equal(seeded.ok, true, JSON.stringify(seeded));
+  await setFlag(true);
+  await page.goto(new URL("secrets", url).href);
+  await page.waitForSelector(
+    '[data-ui="partitura"][data-partitura-shell] [data-partitura-secrets]',
+  );
+  await page.waitForSelector('body[data-route="secrets"]');
+
+  assert.equal(await page.locator("main").count(), 1, "Partitura secrets has one main");
+  assert.equal(await page.locator("h1").count(), 1, "Partitura secrets has one h1");
+  assert.equal(
+    await page.locator(".secrets").count(),
+    0,
+    "no classic secrets shell inside Partitura",
+  );
+  assert.equal(await page.locator("[data-partitura-setup]").count(), 0, "no setup shell fallback");
+  assert.equal(
+    await page.locator('[data-secrets-status="setup-legal"]').count(),
+    1,
+    "the engine reports the legal setup",
+  );
+  assert.equal(
+    await page.locator("[data-bluff-slot]").count(),
+    0,
+    "5-6 player games render no bluff slots",
+  );
+  assert.equal(await page.locator("[data-bluff-role]").count(), 0, "no bluff candidates at 6");
+  assert.equal(
+    (await page.locator('[data-bluffs-count="demon"]').innerText()).trim(),
+    "0/0",
+    "the bluff counter reports zero at 6",
+  );
+  assert.ok(
+    (await page.locator('[data-bluffs-none="demon"]').innerText()).length > 0,
+    "the no-bluffs explanation is shown",
+  );
+
+  assert.equal(
+    await page.locator('[data-fabled="sentinel"]').getAttribute("data-fabled-support"),
+    "host-choice",
+    "sentinel exposes its real setup support",
+  );
+  assert.equal(
+    await page.locator('[data-fabled="revolutionary"]').getAttribute("data-fabled-support"),
+    "host-choice",
+    "revolutionary exposes its real setup support",
+  );
+  assert.ok(
+    (await page.locator('[data-fabled-support="unsupported"]').count()) > 0,
+    "catalog-only Fabled entries are marked as manual markers",
+  );
+  await page.locator('[data-fabled="sentinel"]').click();
+  await settled();
+  assert.deepEqual(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.setup.fabled),
+    ["sentinel"],
+    "Fabled selection writes bagUpdate.fabled",
+  );
+
+  // Modifiers use production bagUpdate patches.
+  const modifierSeed = await page.evaluate(async () => {
+    const { scripts, store } = await window.PG_MODULES();
+
+    return store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: {
+          script: scripts.badMoonRisingScript(),
+          count: 8,
+          resetRoster: true,
+          roles: ["godfather"],
+          bluffs: [],
+        },
+      },
+    });
+  });
+
+  assert.equal(modifierSeed.status, "allowed", JSON.stringify(modifierSeed));
+  await page.waitForSelector('[data-setup-modifier="godfather"]');
+  await page.locator('[data-godfather="-1"]').click();
+  await settled();
+  assert.equal(
+    await page.evaluate(
+      async () => (await window.PG_MODULES()).store.state.setup.godfatherOutsider,
+    ),
+    -1,
+    "the Godfather modifier writes bagUpdate",
+  );
+
+  // Drunk mask writes bagUpdate.drunkShownId.
+  const drunkSeed = await page.evaluate(async () => {
+    const { scripts, store } = await window.PG_MODULES();
+
+    return store.dispatch({
+      type: "bagUpdate",
+      payload: {
+        patch: {
+          script: scripts.troubleBrewingScript(),
+          count: 8,
+          resetRoster: true,
+          roles: ["chef", "empath", "monk", "soldier", "virgin", "drunk", "poisoner", "imp"],
+          bluffs: ["librarian", "investigator", "undertaker"],
+          drunkShownId: null,
+        },
+      },
+    });
+  });
+
+  assert.equal(drunkSeed.status, "allowed", JSON.stringify(drunkSeed));
+  await page.waitForSelector('[data-drunk-role="washerwoman"]');
+  await page.locator('[data-drunk-role="washerwoman"]').click();
+  await settled();
+  assert.equal(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.setup.drunkShownId),
+    "washerwoman",
+    "the Drunk mask writes bagUpdate.drunkShownId",
+  );
+
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await overflow();
+  }
+
+  // Dealt 8-player game: herring, real info roles and a Drunk-masked Investigator.
+  const dealtSeed = await page.evaluate(async () => {
+    const { model, scripts, engine, store } = await window.PG_MODULES();
+    const game = model.createGame(8);
+
+    game.script = scripts.troubleBrewingScript();
+    game.scriptId = "tb";
+    game.setup.count = 8;
+    game.setup.roles = [
+      "washerwoman",
+      "librarian",
+      "fortuneteller",
+      "chef",
+      "empath",
+      "drunk",
+      "poisoner",
+      "imp",
+    ];
+    game.setup.bluffs = ["monk", "soldier", "virgin"];
+    game.setup.drunkShownId = "investigator";
+
+    const dealt = engine.dealGame(game, {
+      assignment: {
+        1: "washerwoman",
+        2: "librarian",
+        3: "fortuneteller",
+        4: "chef",
+        5: "empath",
+        6: "drunk",
+        7: "poisoner",
+        8: "imp",
+      },
+    });
+
+    if (!dealt.ok) return dealt;
+    game.order.forEach((id) => {
+      game.players[id].name = "Player " + id;
+      game.players[id].claimed = true;
+    });
+    game.phase = "seat";
+
+    return store.replaceState(game);
+  });
+
+  assert.equal(dealtSeed.ok, true, JSON.stringify(dealtSeed));
+  await settled();
+  await page.waitForSelector('[data-obligation="herring"]');
+
+  const obligationIds = await page
+    .locator("[data-obligation]")
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-obligation") || ""));
+
+  assert.ok(obligationIds.includes("herring"), "the Fortune Teller creates the herring obligation");
+  assert.ok(obligationIds.includes("washerwoman"), "the Washerwoman obligation is listed");
+  assert.ok(obligationIds.includes("librarian"), "the Librarian obligation is listed");
+  assert.ok(
+    obligationIds.includes("investigator"),
+    "the Drunk-masked Investigator obligation is listed",
+  );
+  assert.ok(
+    (await page.locator('[data-obligation="investigator"]').innerText()).includes(t("ui.drunk")),
+    "the masked obligation names the Drunk",
+  );
+  assert.match(
+    await page.locator('[data-obligation="herring"]').innerText(),
+    /○/,
+    "an unanswered herring is not done",
+  );
+
+  const openObligation = async (id: string) => {
+    await page.locator(`[data-obligation="${id}"]`).click();
+    await settled();
+  };
+
+  await openObligation("herring");
+  await page.locator("[data-herring]").selectOption("4");
+  await settled();
+  assert.equal(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.setup.herringId),
+    "4",
+    "the red herring writes setHerring",
+  );
+  assert.match(await page.locator('[data-obligation="herring"]').innerText(), /✓/);
+
+  await openObligation("washerwoman");
+  await page.locator('[data-info-role="washerwoman"]').selectOption("chef");
+  await settled();
+  await page.locator('[data-player="pair-a-washerwoman"]').selectOption("4");
+  await page.locator('[data-player="pair-b-washerwoman"]').selectOption("5");
+  await settled();
+  assert.match(await page.locator('[data-obligation="washerwoman"]').innerText(), /✓/);
+
+  await openObligation("librarian");
+  assert.equal(
+    await page.locator('[data-info-zero="librarian"]').count(),
+    0,
+    "the Librarian zero is not offered while the Drunk is an Outsider in play",
+  );
+  await page.locator('[data-info-role="librarian"]').selectOption("drunk");
+  await settled();
+  await page.locator('[data-player="pair-a-librarian"]').selectOption("6");
+  await page.locator('[data-player="pair-b-librarian"]').selectOption("5");
+  await settled();
+  assert.match(await page.locator('[data-obligation="librarian"]').innerText(), /✓/);
+
+  await openObligation("investigator");
+  await page.locator('[data-info-role="investigator"]').selectOption("poisoner");
+  await settled();
+  await page.locator('[data-player="pair-a-investigator"]').selectOption("7");
+  await page.locator('[data-player="pair-b-investigator"]').selectOption("4");
+  await settled();
+  assert.equal(
+    await page.evaluate(
+      async () => (await window.PG_MODULES()).store.state.setup.info.investigator?.forDrunk,
+    ),
+    true,
+    "the Drunk-masked info record carries forDrunk",
+  );
+  assert.match(await page.locator('[data-obligation="investigator"]').innerText(), /✓/);
+
+  await page.waitForSelector('[data-secrets-status="ok"]');
+  assert.equal(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.phase),
+    "seat",
+    "editing setup secrets keeps the seat phase",
+  );
+  assert.equal(
+    await page.locator("[data-partitura-start]").isDisabled(),
+    false,
+    "the engine-ready setup enables the first-night start",
+  );
+
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await overflow();
+  }
+
+  for (const lang of ["en", "az", "ru"] as const) {
+    await page.locator(".pt-lang").selectOption(lang);
+    await page.waitForFunction((code) => document.documentElement.lang === code, lang);
+    setUiLang(lang);
+    const expected = t("secretsTitle");
+
+    await page.waitForFunction(
+      (title) =>
+        document.querySelector("[data-partitura-secrets] h1")?.textContent?.includes(title) ??
+        false,
+      expected,
+    );
+    const text = (await page.locator("[data-partitura-secrets]").textContent()) ?? "";
+
+    assert.ok(text.includes(expected), `${lang}: the secrets title is localized`);
+    assert.doesNotMatch(
+      text,
+      /\b(partitura|secrets|setup|error)\.[A-Za-z]/,
+      `${lang}: no raw keys`,
+    );
+  }
+
+  // Reset through the production bagUpdate roster reset keeps the bag and script.
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.locator("[data-partitura-back-setup]").click();
+  await page.waitForFunction(() => document.body.dataset.route === "bag");
+  await settled();
+  assert.equal(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.phase),
+    "setup",
+    "back to setup resets the deal",
+  );
+  assert.deepEqual(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.setup.roles.slice()),
+    ["washerwoman", "librarian", "fortuneteller", "chef", "empath", "drunk", "poisoner", "imp"],
+    "back to setup keeps the bag",
+  );
+
+  await setFlag(false);
+  await page.goto(new URL("secrets", url).href);
+  await page.waitForSelector(".secrets");
+  assert.equal(await page.locator('[data-ui="partitura"]').count(), 0, "flag off keeps classic");
+  assert.equal(await page.locator("main").count(), 1, "classic secrets keeps one main");
+}
+
+async function partituraSeat() {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  setUiLang("ru");
+
+  const setFlag = async (on: boolean) => {
+    await page.evaluate((enabled) => {
+      if (enabled) localStorage.setItem("pg.ui.partitura", "1");
+      else localStorage.removeItem("pg.ui.partitura");
+    }, on);
+  };
+
+  const seedSetup = (roles: string[]) =>
+    page.evaluate(async (roles) => {
+      const { model, scripts, store } = await window.PG_MODULES();
+      const game = model.createGame(6);
+
+      game.script = scripts.troubleBrewingScript();
+      game.scriptId = "tb";
+      game.setup.count = 6;
+      game.setup.roles = roles;
+      game.setup.bluffs = [];
+
+      return store.replaceState(game);
+    }, roles);
+
+  // An illegal bag disables the deal from the engine's setupErrors.
+  const illegal = await seedSetup(["chef", "empath"]);
+  assert.equal(illegal.ok, true, JSON.stringify(illegal));
+  await setFlag(true);
+  await page.goto(new URL("seat", url).href);
+  await page.waitForSelector('[data-ui="partitura"][data-partitura-shell] [data-partitura-seat]');
+  await page.waitForSelector('[data-seat-flow-status="setup-errors"]');
+  assert.equal(
+    await page.locator('[data-partitura-deal=""]').isDisabled(),
+    true,
+    "an illegal bag cannot be dealt",
+  );
+  assert.ok(
+    (await page.locator("[data-setup-error]").count()) > 0,
+    "the engine setup error is visible",
+  );
+
+  const legal = await seedSetup(["chef", "fortuneteller", "soldier", "saint", "poisoner", "imp"]);
+  assert.equal(legal.ok, true, JSON.stringify(legal));
+  await settled();
+  await page.waitForSelector('[data-seat-flow-status="setup-legal"]');
+  assert.equal(await page.locator("main").count(), 1, "Partitura seat has one main");
+  assert.equal(await page.locator("h1").count(), 1, "Partitura seat has one h1");
+  assert.equal(await page.locator('[data-console="seat"]').count(), 0, "no classic seat shell");
+
+  for (const lang of ["en", "az", "ru"] as const) {
+    await page.locator(".pt-lang").selectOption(lang);
+    await page.waitForFunction((code) => document.documentElement.lang === code, lang);
+    setUiLang(lang);
+    const expected = t("partitura.seatTitle");
+
+    await page.waitForFunction(
+      (title) =>
+        document.querySelector("[data-partitura-seat] h1")?.textContent?.includes(title) ?? false,
+      expected,
+    );
+    const text = (await page.locator("[data-partitura-seat]").textContent()) ?? "";
+
+    assert.ok(text.includes(expected), `${lang}: the seat title is localized`);
+    assert.doesNotMatch(text, /\b(partitura|seats|setup)\.?[A-Za-z]/, `${lang}: no raw keys`);
+  }
+
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await overflow();
+  }
+
+  // The engine gates the deal; dealGame opens the public Names route flag-on.
+  assert.equal(await page.locator('[data-partitura-deal=""]').isDisabled(), false);
+  await page.locator('[data-partitura-deal=""]').click();
+  await page.waitForFunction(() => document.body.dataset.route === "player");
+  await page.waitForSelector("[data-partitura-handoff]");
+  assert.equal(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.phase),
+    "deal",
+    "dealGame moves the game to the deal phase",
+  );
+  assert.equal(await page.locator("[data-partitura-shell]").count(), 0, "Names has no host shell");
+
+  for (let seat = 0; seat < 6; seat += 1) {
+    await page.locator(`[data-seat="${seat}"]`).click();
+    await page.locator("#player-name").fill("Seat " + (seat + 1));
+    await page.locator(".player-save").click();
+    await settled();
+  }
+
+  await page.waitForSelector('[data-act="to-seat"]');
+  await page.locator('[data-act="to-seat"]').click();
+  await page.waitForFunction(() => document.body.dataset.route === "seat");
+  await page.waitForSelector("[data-partitura-seat]");
+  assert.equal(
+    await page.evaluate(async () =>
+      Object.values((await window.PG_MODULES()).store.state.players).every(
+        (player) => player.claimed,
+      ),
+    ),
+    true,
+    "Names claims every seat through claimSeat",
+  );
+  assert.equal(await page.locator('[data-seat-flow-status="names-done"]').count(), 1);
+  assert.equal(
+    await page.locator('[data-partitura-start=""]').isDisabled(),
+    true,
+    "the deal phase needs the seat order saved before night",
+  );
+
+  await page.locator('[data-setup-act="seat-use"]').click();
+  await settled();
+  assert.equal(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.phase),
+    "seat",
+    "Use this order moves the deal to the seat phase",
+  );
+  await page.waitForSelector('[data-seat-phase="seat"]');
+
+  // The Fortune Teller's herring is still missing: engine secretsErrors gates start.
+  await page.waitForSelector('[data-seat-flow-status="problems"]');
+  assert.equal(
+    await page.locator('[data-partitura-start=""]').isDisabled(),
+    true,
+    "missing secrets disable the first-night start",
+  );
+  await page.waitForSelector("[data-partitura-secrets-link]");
+  await page.locator("[data-partitura-secrets-link]").click();
+  await page.waitForFunction(() => document.body.dataset.route === "secrets");
+  await page.waitForSelector('[data-obligation="herring"]');
+  await page.locator('[data-obligation="herring"]').click();
+  await page.locator("[data-herring]").selectOption("1");
+  await settled();
+  await route("/seat");
+  await page.waitForSelector('[data-seat-flow-status="names-done"]');
+  await page.waitForFunction(
+    () => {
+      const button = document.querySelector<HTMLButtonElement>('[data-partitura-start=""]');
+
+      return button !== null && !button.disabled;
+    },
+    undefined,
+    { timeout: 3000 },
+  );
+  await page.locator('[data-partitura-start=""]').click();
+  await page.waitForFunction(() => document.body.dataset.route === "table");
+  assert.equal(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.phase),
+    "night",
+    "startNight opens the first night from the seat flow",
+  );
+
+  // During play the seat circle is locked and offers no reorder or start control.
+  await route("/seat");
+  await page.waitForSelector("[data-seat-locked]");
+  assert.equal(await page.locator('[data-setup-act="seat-use"]').count(), 0);
+  assert.equal(await page.locator("[data-partitura-start]").count(), 0);
+
+  // Reset flows: bagUpdate keeps the bag; newGame starts a fresh game.
+  const dealt = await page.evaluate(async () => {
+    const { model, scripts, engine, store } = await window.PG_MODULES();
+    const game = model.createGame(6);
+
+    game.script = scripts.troubleBrewingScript();
+    game.scriptId = "tb";
+    game.setup.count = 6;
+    game.setup.roles = ["chef", "empath", "soldier", "saint", "poisoner", "imp"];
+    game.setup.bluffs = [];
+
+    const result = engine.dealGame(game, {
+      assignment: {
+        1: "chef",
+        2: "empath",
+        3: "soldier",
+        4: "saint",
+        5: "poisoner",
+        6: "imp",
+      },
+    });
+
+    if (!result.ok) return result;
+    game.phase = "seat";
+
+    return store.replaceState(game);
+  });
+
+  assert.equal(dealt.ok, true, JSON.stringify(dealt));
+  await route("/seat");
+  await page.waitForSelector('[data-seat-phase="seat"]');
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.locator("[data-partitura-back-setup]").click();
+  await page.waitForFunction(() => document.body.dataset.route === "bag");
+  await settled();
+  assert.equal(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.phase),
+    "setup",
+    "back to setup resets the deal through bagUpdate",
+  );
+  assert.equal(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.setup.roles.length),
+    6,
+    "back to setup keeps the bag",
+  );
+
+  const freshDeal = await page.evaluate(async () => {
+    const { model, scripts, engine, store } = await window.PG_MODULES();
+    const game = model.createGame(6);
+
+    game.script = scripts.troubleBrewingScript();
+    game.scriptId = "tb";
+    game.setup.count = 6;
+    game.setup.roles = ["chef", "empath", "soldier", "saint", "poisoner", "imp"];
+    game.setup.bluffs = [];
+
+    const result = engine.dealGame(game, {
+      assignment: {
+        1: "chef",
+        2: "empath",
+        3: "soldier",
+        4: "saint",
+        5: "poisoner",
+        6: "imp",
+      },
+    });
+
+    if (!result.ok) return result;
+    game.phase = "seat";
+
+    return store.replaceState(game);
+  });
+
+  assert.equal(freshDeal.ok, true, JSON.stringify(freshDeal));
+  await route("/seat");
+  await page.waitForSelector('[data-seat-phase="seat"]');
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.locator("[data-partitura-new-game]").click();
+  await page.waitForFunction(() => document.body.dataset.route === "bag");
+  await settled();
+  assert.equal(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.phase),
+    "setup",
+    "newGame returns to setup",
+  );
+  assert.equal(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.setup.count),
+    8,
+    "newGame starts the fresh 8-player game",
+  );
+  assert.equal(
+    await page.evaluate(
+      async () => Object.keys((await window.PG_MODULES()).store.state.players).length,
+    ),
+    8,
+    "newGame creates the fresh roster",
+  );
+
+  // Flag off keeps the classic seat screen.
+  await setFlag(false);
+  await page.goto(new URL("seat", url).href);
+  await page.waitForSelector('[data-console="seat"]');
+  assert.equal(await page.locator('[data-ui="partitura"]').count(), 0, "flag off stays classic");
+  assert.equal(await page.locator(".seat-ring").count(), 1, "classic seat ring renders");
+}
+
 export const browserCases: BrowserCase[] = [
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
@@ -5134,6 +5729,8 @@ export const browserCases: BrowserCase[] = [
   { name: "phone acceptance", run: legacyPhoneAcceptance, focused: false },
   { name: "partitura-home", run: partituraHomeShell, focused: true },
   { name: "partitura-setup", run: partituraSetup, focused: true },
+  { name: "partitura-secrets", run: partituraSecrets, focused: true },
+  { name: "partitura-seat", run: partituraSeat, focused: true },
   { name: "partitura-dictionary", run: partituraDictionary, focused: true },
   { name: "partitura-notes-room", run: partituraNotesRoom, focused: true },
   { name: "partitura-player-handoff", run: partituraPublicHandoff, focused: true },
