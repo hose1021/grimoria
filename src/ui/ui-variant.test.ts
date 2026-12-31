@@ -17,8 +17,9 @@ test("absent, off, and invalid preferences stay on the classic shell", () => {
   }
 });
 
-test("the production allowlist exposes only the verified Home route", () => {
-  assert.deepEqual([...PARTITURA_ROUTES], ["/"]);
+test("the production allowlist exposes the verified Home and public /player routes", () => {
+  assert.deepEqual([...PARTITURA_ROUTES], ["/", "/player"]);
   assert.equal(resolveUiVariant("1", "/"), "partitura");
+  assert.equal(resolveUiVariant("1", "/player"), "partitura");
   assert.equal(resolveUiVariant("1", "/table"), "classic");
 });

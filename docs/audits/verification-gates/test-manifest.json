@@ -12997,6 +12997,11 @@
       "name": "release shortcuts use native fragment navigation and Pages restores the fragment on direct visits"
     },
     {
+      "key": "src/infrastructure/routing/history-router.test.ts::the /player guard fails closed when its tab marker cannot be written",
+      "file": "src/infrastructure/routing/history-router.test.ts",
+      "name": "the /player guard fails closed when its tab marker cannot be written"
+    },
+    {
       "key": "src/infrastructure/storage/intel-notebook.test.ts::a first-night Ravenkeeper reading is rejected on write and a stored copy requires backed-up recovery",
       "file": "src/infrastructure/storage/intel-notebook.test.ts",
       "name": "a first-night Ravenkeeper reading is rejected on write and a stored copy requires backed-up recovery"
@@ -13255,6 +13260,11 @@
       "key": "src/ui/partitura/shell/nav.test.ts::Partitura navigation has three sections and resolves production routes",
       "file": "src/ui/partitura/shell/nav.test.ts",
       "name": "Partitura navigation has three sections and resolves production routes"
+    },
+    {
+      "key": "src/ui/public-route.test.ts::public handoff paths cover query, hash and trailing slash without matching hosts",
+      "file": "src/ui/public-route.test.ts",
+      "name": "public handoff paths cover query, hash and trailing slash without matching hosts"
     },
     {
       "key": "src/ui/reference-route.test.ts::malformed reference paths use the ordinary route fallback",
@@ -14112,9 +14122,9 @@
       "name": "Partitura requires the explicit preference and an allowlisted route"
     },
     {
-      "key": "src/ui/ui-variant.test.ts::the production allowlist exposes only the verified Home route",
+      "key": "src/ui/ui-variant.test.ts::the production allowlist exposes the verified Home and public /player routes",
       "file": "src/ui/ui-variant.test.ts",
-      "name": "the production allowlist exposes only the verified Home route"
+      "name": "the production allowlist exposes the verified Home and public /player routes"
     },
     {
       "key": "src/verification/action-reachability.test.ts::a missing action is explicit, linked to an issue and never silent",
@@ -14597,6 +14607,16 @@
       "key": "scripts/browser-check.ts::partitura-home",
       "file": "scripts/browser-check.ts",
       "name": "partitura-home"
+    },
+    {
+      "key": "scripts/browser-check.ts::partitura-player-handoff",
+      "file": "scripts/browser-check.ts",
+      "name": "partitura-player-handoff"
+    },
+    {
+      "key": "scripts/browser-check.ts::partitura-public-privacy",
+      "file": "scripts/browser-check.ts",
+      "name": "partitura-public-privacy"
     },
     {
       "key": "scripts/browser-check.ts::phone acceptance",

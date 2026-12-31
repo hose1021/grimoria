@@ -673,6 +673,13 @@ input[type="checkbox"] {
   }
 }
 
+/* Public handoff hides host chrome wherever the route is open. */
+body.is-public #storage-status,
+body.is-public #language-status,
+body.is-public #update-banner {
+  display: none !important;
+}
+
 /* Partitura primitives. All tokens and rules stay under [data-ui="partitura"];
    the classic Arcane Instrument tokens above are never overwritten. */
 [data-ui="partitura"] {
@@ -1538,5 +1545,130 @@ input[type="checkbox"] {
   [data-ui="partitura"] .pt-night-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+/* The public handoff is a standalone light surface: it shares the markup
+   with the classic player screen and re-styles it under the scoped tokens. */
+[data-ui="partitura"] .pt-public {
+  min-height: 100dvh;
+  background: var(--pt-bg);
+  color: var(--pt-ink);
+}
+[data-ui="partitura"] .pt-public .player-bar {
+  color: var(--pt-ink-2);
+}
+[data-ui="partitura"] .pt-public .player-tag {
+  color: var(--pt-accent-deep);
+  font-family: var(--pt-font-display);
+  letter-spacing: 0.14em;
+}
+[data-ui="partitura"] .pt-public .player-link {
+  color: var(--pt-ink-2);
+  text-decoration-color: var(--pt-line);
+}
+[data-ui="partitura"] .pt-public .player-link:hover {
+  color: var(--pt-accent-deep);
+}
+[data-ui="partitura"] .pt-public .player-panel {
+  border-color: var(--pt-line);
+  border-radius: var(--pt-radius-s);
+  background: var(--pt-surface);
+  box-shadow: var(--pt-shadow);
+}
+[data-ui="partitura"] .pt-public .player-cover {
+  border-color: var(--pt-line);
+  border-top-color: var(--pt-accent);
+  border-radius: var(--pt-radius);
+  background: var(--pt-surface);
+  box-shadow: var(--pt-shadow);
+}
+[data-ui="partitura"] .pt-public .player-kicker,
+[data-ui="partitura"] .pt-public .player-card-seat {
+  color: var(--pt-accent-deep);
+  font-family: var(--pt-font-display);
+  letter-spacing: 0.14em;
+}
+[data-ui="partitura"] .pt-public .player-title {
+  color: var(--pt-ink);
+  font-family: var(--pt-font-display);
+}
+[data-ui="partitura"] .pt-public .player-sub,
+[data-ui="partitura"] .pt-public .player-hint,
+[data-ui="partitura"] .pt-public .player-note {
+  color: var(--pt-muted);
+}
+[data-ui="partitura"] .pt-public .player-num {
+  border-color: var(--pt-line);
+  border-radius: var(--pt-radius-xs);
+  background: var(--pt-surface-2);
+  color: var(--pt-ink);
+  font-family: var(--pt-font-display);
+}
+[data-ui="partitura"] .pt-public .player-num:hover:not(:disabled) {
+  border-color: var(--pt-accent);
+  background: var(--pt-accent-soft);
+}
+[data-ui="partitura"] .pt-public .player-num:disabled {
+  border-color: var(--pt-line-2);
+  background: var(--pt-surface-3);
+  color: var(--pt-muted);
+}
+[data-ui="partitura"] .pt-public .player-num small {
+  color: var(--pt-muted);
+}
+[data-ui="partitura"] .pt-public [data-side-choice="good"] {
+  border-color: var(--pt-good-line);
+  background: var(--pt-good-bg);
+  color: var(--pt-good);
+}
+[data-ui="partitura"] .pt-public [data-side-choice="evil"] {
+  border-color: var(--pt-evil-line);
+  background: var(--pt-evil-bg);
+  color: var(--pt-evil);
+}
+[data-ui="partitura"] .pt-public [data-side-choice]:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+[data-ui="partitura"] .pt-public .player-setup-link,
+[data-ui="partitura"] .pt-public .player-save,
+[data-ui="partitura"] .pt-public [data-act="to-seat"] {
+  border-color: var(--pt-accent);
+  border-radius: var(--pt-radius-xs);
+  background: var(--pt-accent);
+  color: var(--pt-accent-ink);
+  font-weight: 700;
+}
+[data-ui="partitura"] .pt-public .player-nameform label {
+  color: var(--pt-accent-deep);
+}
+[data-ui="partitura"] .pt-public #player-name {
+  border-color: var(--pt-line);
+  border-radius: var(--pt-radius-xs);
+  background: var(--pt-surface-2);
+  color: var(--pt-ink);
+}
+[data-ui="partitura"] .pt-public #player-name::placeholder {
+  color: var(--pt-muted);
+}
+[data-ui="partitura"] .pt-public .player-card [data-role-card] {
+  border-color: var(--pt-line);
+  border-radius: var(--pt-radius-s);
+  background: var(--pt-surface);
+  color: var(--pt-ink);
+  box-shadow: var(--pt-shadow);
+}
+[data-ui="partitura"] .pt-public .player-card [data-role-card] > div:first-child {
+  border-color: var(--pt-line-2);
+  background: var(--pt-surface-3);
+}
+[data-ui="partitura"] .pt-public .player-card [data-role-card] span {
+  color: var(--pt-accent-deep);
+}
+[data-ui="partitura"] .pt-public .player-card [data-role-card] h3 {
+  color: var(--pt-ink);
+}
+[data-ui="partitura"] .pt-public .player-card [data-role-card] p {
+  color: var(--pt-ink-2);
 }
 

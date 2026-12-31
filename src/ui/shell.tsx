@@ -9,7 +9,6 @@ import {
 } from "react";
 import { LegacyBridge } from "./legacy-bridge.tsx";
 import { type ShellPorts, useShellPorts } from "./ports.ts";
-import type { PlayerHandoffPort } from "./player-handoff-port.ts";
 import { parseReferenceRoute } from "./reference-route.ts";
 import { parseSheetRoute } from "./sheet-route.ts";
 import { useRoute } from "./router.ts";
@@ -45,10 +44,6 @@ function lazyScreen<Props = object>(load: () => Promise<FunctionComponent<Props>
 
 const IntelScreen = lazyScreen(() =>
   import("./screens/intel/index.tsx").then((module) => module.IntelScreen),
-);
-
-const PlayerScreen = lazyScreen(() =>
-  import("./screens/player.tsx").then((module) => module.PlayerScreen),
 );
 
 const SeatScreen = lazyScreen(() =>
@@ -101,8 +96,6 @@ function resolveKey(path: string, ports: ShellPorts): string {
 
   if (path === "/intel") return "/intel";
 
-  if (path === "/player") return "/player";
-
   if (path === "/seat") return "/seat";
 
   if (path === "/secrets") return "/secrets";
@@ -118,11 +111,10 @@ function resolveKey(path: string, ports: ShellPorts): string {
 
 interface ClassicShellProps {
   ports: ShellPorts;
-  playerHandoff: PlayerHandoffPort;
   snapshot: RouteSnapshot;
 }
 
-function ClassicShell({ ports, playerHandoff, snapshot }: ClassicShellProps) {
+function ClassicShell({ ports, snapshot }: ClassicShellProps) {
   const sheet = parseSheetRoute(snapshot.path);
   const reference = parseReferenceRoute(snapshot.path);
   const key = sheet ? "/sheet" : reference ? "/reference" : resolveKey(snapshot.path, ports);
@@ -136,8 +128,6 @@ function ClassicShell({ ports, playerHandoff, snapshot }: ClassicShellProps) {
   if (key === "/") return <HomeScreen key={key} />;
 
   if (key === "/intel") return <IntelScreen key={key} />;
-
-  if (key === "/player") return <PlayerScreen key={key} port={playerHandoff} />;
 
   if (key === "/seat") return <SeatScreen key={key} />;
 
@@ -160,11 +150,10 @@ function ClassicShell({ ports, playerHandoff, snapshot }: ClassicShellProps) {
 export interface ShellProps {
   ports: ShellPorts;
   route: RouteStore;
-  playerHandoff: PlayerHandoffPort;
   uiPreference: string | null;
 }
 
-export function Shell({ ports, route, playerHandoff, uiPreference }: ShellProps) {
+export function Shell({ ports, route, uiPreference }: ShellProps) {
   const snapshot = useRoute(route);
   const sheet = parseSheetRoute(snapshot.path);
   const reference = parseReferenceRoute(snapshot.path);
@@ -177,9 +166,7 @@ export function Shell({ ports, route, playerHandoff, uiPreference }: ShellProps)
 
   if (resolveUiVariant(uiPreference, snapshot.path) === "partitura") {
     return (
-      <PartituraBoundary
-        fallback={<ClassicShell ports={ports} playerHandoff={playerHandoff} snapshot={snapshot} />}
-      >
+      <PartituraBoundary fallback={<ClassicShell ports={ports} snapshot={snapshot} />}>
         <Suspense
           fallback={
             <p role="status" className="p-4">
@@ -193,5 +180,5 @@ export function Shell({ ports, route, playerHandoff, uiPreference }: ShellProps)
     );
   }
 
-  return <ClassicShell ports={ports} playerHandoff={playerHandoff} snapshot={snapshot} />;
+  return <ClassicShell ports={ports} snapshot={snapshot} />;
 }

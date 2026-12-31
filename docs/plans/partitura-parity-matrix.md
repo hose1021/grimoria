@@ -68,12 +68,12 @@ changed. `Production` is the current Grimoria UI and engine; `Prototype` is
 
 | Capability / control | Production evidence | Prototype | Integration requirement / slice |
 |---|---|---|---|
-| `/player` public seat picker, name claim, side choice, role card | `src/ui/screens/player.tsx:1-361`, `src/ui/player-handoff-port.ts`, `src/application/read-models/player-handoff.ts:1-190` | M; host-driven handoff only | Partitura public screen over canonical projection/claim; PR-2 migrated `/player` to port; PR-9 |
-| Host-triggered table handoff: cover→reveal→conceal→return, frozen context, auto-hide | `table/index.tsx:112-175,265-283,330-370`, `parts.tsx:35-70`, `infrastructure/routing/history-router.ts:15-160` | ~ prototype persists `{playerId,reveal,stage}`; no visibility/back guards (`app.js:209-232,1550-1697`) | Rebuild on production guards/projections; no card/reveal in storage; PR-9/11 |
-| Shown-role masks: Drunk, Lunatic, Marionette, Goon, Bounty Hunter, borrowed roles | `cardRoleId`/`stepCardRoleId` (`helpers.ts:400-465`), `src/application/read-models/player-handoff.ts:39-115`, `reveal.ts` | ~ Drunk mask only (`app.js:3593-3598`) | Use `cardRoleId`/`shownAlignment`/`PrivateReveal`; never raw role; PR-9/11 |
-| Public projections and isolation | `publicGameView` (`core/model/state.ts:457-493`), `publicGameSummary`/`projectHandoff` (`src/application/read-models/player-handoff.ts`), `publicSeats` (`seat-projection.ts:15-30`), `PlayerScreen({ port })`; global banners `index.html:13-24` | ~ replaces `#app` only; `body.is-public` CSS; raw game reads (`app.js:1645-1685`) | Use `PlayerHandoffPort`/`projectSeats` mounted outside host provider; whitelisted public summary without `winner.reason`; unmount host and suppress body-level global banners; PR-2 promoted projection/port and removed `winner.reason`; PR-9/11 |
+| `/player` public seat picker, name claim, side choice, role card | `src/ui/screens/player.tsx`, `src/ui/partitura/handoff/HandoffSurface.tsx`, `src/ui/partitura/handoff/PartituraHandoff.tsx`, `src/ui/player-handoff-port.ts`, `src/application/read-models/player-handoff.ts` | M; host-driven handoff only | Shared public `HandoffSurface` over canonical projection/claim; PR-2 migrated `/player` to the port; PR-9 adds Partitura public route, Names/claim, side choice/role card, RU/EN/AZ and allowlists `/player` |
+| Host-triggered table handoff: cover→reveal→conceal→return, frozen context, auto-hide | `table/index.tsx:112-175,265-283,330-370`, `parts.tsx:35-70`, `infrastructure/routing/history-router.ts:15-160` | ~ prototype persists `{playerId,reveal,stage}`; no visibility/back guards (`app.js:209-232,1550-1697`) | Rebuild on production guards/projections; no card/reveal in storage; PR-11 (separate `pg.table-handoff.active` guard) |
+| Shown-role masks: Drunk, Lunatic, Marionette, Goon, Bounty Hunter, borrowed roles | `cardRoleId`/`stepCardRoleId` (`helpers.ts:400-465`), `src/application/read-models/player-handoff.ts:39-115`, `reveal.ts`, shared `HandoffSurface` | ~ Drunk mask only (`app.js:3593-3598`) | Use `cardRoleId`/`shownAlignment`/`PrivateReveal`; never raw role; PR-2/9 shared surface and privacy cases; PR-11 table |
+| Public projections and isolation | `publicGameView` (`core/model/state.ts:457-493`), `publicGameSummary`/`projectHandoff` (`src/application/read-models/player-handoff.ts`), `publicSeats` (`seat-projection.ts:15-30`), `HandoffSurface({ port })`, `PartituraHandoff`; global banners `index.html:13-24` | ~ replaces `#app` only; `body.is-public` CSS; raw game reads (`app.js:1645-1685`) | Use `PlayerHandoffPort`/`projectSeats` mounted outside host provider; whitelisted public summary without `winner.reason`; unmount host and suppress body-level global banners; PR-2 promoted projection/port; PR-9 mounts the public surface outside `ShellProvider` and suppresses `#storage-status`/`#language-status`/`#update-banner` on `/player` |
 | Setup handoff from player card | not supported; `beginTableHandoff` accepts only `/table` (`history-router.ts:34`) | P prototype-only | Defer; requires explicit guard/privacy decision; not in initial parity |
-| Reload/back/bfcache/visibility guards and failed storage | `history-router.ts:15-160`, `entry/page-restore.ts`, `player.tsx:60-129`, browser privacy cases | ~ missing guards; failed stage write only warns (`app.js:209-227,3476-3482`) | Test two guards separately: `/player` `pg.handoff.active`/`hold` buffering and in-place `pg.table-handoff.active`/`beginTableHandoff` fail-closed only `/table`; PR-9/11 |
+| Reload/back/bfcache/visibility guards and failed storage | `history-router.ts:15-160`, `entry/page-restore.ts`, `entry/main.ts`, `ui/public-route.ts`, `HandoffSurface.tsx`, browser privacy cases | ~ missing guards; failed stage write only warns (`app.js:209-227,3476-3482`) | Test two guards separately: `/player` `pg.handoff.active`/`hold` buffering fail-closed (PR-9) and in-place `pg.table-handoff.active`/`beginTableHandoff` fail-closed only `/table` (PR-11); no card/reveal in storage |
 | Private player notebook `/intel` | `src/ui/screens/intel/index.tsx:1-491`, `intel/setup.tsx:1-145`, `editor.tsx:1-180`, `dossier.tsx:1-188`; `pg.intel.tb.v1`; roster setup, self seat/token, rounds/entries/claims/guesses, dossier, poison candidates, recovery | M; prototype notes are not intel | Preserve `/intel` as separate minimal privacy surface with all notebook capabilities; Partitura frame later without host subscription; PR-8/14 |
 
 ## Notes, reference, help
@@ -265,3 +265,39 @@ storage/threat-model ADR precedes privacy-sensitive slices.
 - Gates: `npm run completion` PASS (2833 node tests / 135 browser cases
   manifest); `npm run typecheck` PASS; direct `oxlint` and configured `oxfmt`
   PASS; type policy PASS; `npm run build` PASS; production smoke PASS.
+
+### PR-9 (#1065): Partitura public handoff and setup Names `/player`
+
+- Extracted the classic player screen into shared
+  `src/ui/partitura/handoff/HandoffSurface.tsx` over `PlayerHandoffPort` /
+  `projectSeats` / `revealedSeat` / `handoffSession`: seat picker, Names/claim
+  during `deal`/`seat`, side choice and role card, with the selected card held
+  only in React state and no card/reveal persistence. `PartituraHandoff.tsx`
+  renders the same surface inside `[data-ui="partitura"]` without the host
+  shell; `src/ui/main.tsx` mounts `/player` outside `ShellProvider` for both
+  variants, and `src/ui/screens/player.tsx` keeps only the port wrapper.
+- `src/ui/ui-variant.ts` allows `/player`; `src/ui/public-route.ts` identifies
+  the public route. `src/entry/main.ts` toggles `body.is-public` and suppresses
+  `#storage-status`, `#language-status` and `#update-banner` on `/player`
+  (including quota, corrupt-save and update-banner states), clearing/restoring
+  host status on route changes; `css/app.css` adds the route rule and scoped
+  Partitura public-handoff styling, leaving classic tokens untouched.
+- `src/infrastructure/routing/history-router.ts` keeps `pg.handoff.active` +
+  `hold("/player")` buffering while making the guard fail closed: the handoff
+  does not open without a verified tab marker and restores the last host route.
+- Tests: `history-router.test.ts` adds fail-closed `/player` guard coverage;
+  `public-route.test.ts` covers route matching; `architecture.test.ts` checks
+  the shared surface/wrapper receive only the handoff port (no host ports, raw
+  state or engine); existing projection, port, primitive, nav and route tests
+  stay green. New focused browser cases `partitura-player-handoff` and
+  `partitura-public-privacy` cover RU/EN/AZ Names/claim, side choice, Drunk
+  mask behavior, Escape/visibility/pagehide/reload, no host DOM, normal/quota/
+  corrupt/update banner suppression, `/player` guard Back/reload/host-URL
+  restore and storage-only boolean persistence. Focused privacy cases
+  `partitura-home`, `player-card`, `bfcache-private-handoff`,
+  `player-back-guard`, `cerenovus-privacy`, `table-private-back-guard` and
+  `navigation-architecture` PASS; classic privacy/mask behavior is preserved.
+- Gates: `npm run completion` PASS (2835 node tests / 137 browser cases
+  manifest, 207 rules, 92 matrix roles, 88 test files, 752 cited tests);
+  `npm run typecheck` PASS; `node scripts/check-types-policy.ts` PASS; direct
+  `oxlint` and configured `oxfmt --check` PASS; `npm run build` PASS.

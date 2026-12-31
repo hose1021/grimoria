@@ -39,6 +39,7 @@ import { recordNavVisit, screenFromPath } from "../ui/navigation.ts";
 import { roleFacts } from "../application/reference/role-facts.ts";
 import { createPlayerHandoffPort } from "./player-handoff-port.ts";
 import { PARTITURA_PREFERENCE } from "../ui/ui-variant.ts";
+import { isPublicRoute } from "../ui/public-route.ts";
 
 const screens: ShellPorts["legacy"]["screens"] = {
   "/help": () => import("./screens/help.ts"),
@@ -71,7 +72,7 @@ async function changeLanguage(code: string): Promise<void> {
     const message = status?.querySelector("[role=alert]");
     const retry = status?.querySelector("button");
 
-    if (status && message && retry) {
+    if (status && message && retry && !isPublicRoute(current())) {
       message.textContent = t("languageLoadFailed", { language: code.toUpperCase() });
       retry.textContent = t("retry");
       retry.onclick = () => void changeLanguage(code);
@@ -106,6 +107,13 @@ function writePreference(key: string, value: string | null): void {
 }
 
 function paintStorageStatus(status: HTMLElement): void {
+  if (isPublicRoute(current())) {
+    status.hidden = true;
+    status.textContent = "";
+
+    return;
+  }
+
   const incompatible = store.getSnapshot().incompatibleJournalSave;
   status.hidden = !store.state.storageError && !incompatible;
   status.textContent = incompatible
@@ -115,9 +123,52 @@ function paintStorageStatus(status: HTMLElement): void {
       : "";
 }
 
+let publicModeActive = false;
+let languageStatusHidden = true;
+
+// Host chrome outside #screen must not show while the device is on the public
+// handoff route: suppress storage, language and update banners route-aware.
+function syncPublicMode(): void {
+  const active = isPublicRoute(current());
+  document.body.classList.toggle("is-public", active);
+
+  if (active !== publicModeActive) {
+    const language = document.getElementById("language-status");
+
+    if (language) {
+      if (active) {
+        languageStatusHidden = language.hidden;
+        language.hidden = true;
+      } else if (!languageStatusHidden) {
+        language.hidden = false;
+      }
+    }
+
+    publicModeActive = active;
+  }
+
+  const storage = document.getElementById("storage-status");
+
+  if (storage) paintStorageStatus(storage);
+
+  const banner = document.getElementById("update-banner");
+
+  if (banner) {
+    const idle = !banner.dataset.state || banner.dataset.state === "idle";
+    banner.hidden = active || idle;
+  }
+}
+
 async function boot(): Promise<void> {
   let notify: (() => void) | null = null;
-  start({ root: import.meta.env?.BASE_URL || "/", handler: () => notify?.(), guard: "/player" });
+  start({
+    root: import.meta.env?.BASE_URL || "/",
+    handler: () => {
+      syncPublicMode();
+      notify?.();
+    },
+    guard: "/player",
+  });
   const language = parseSheetRoute(current())?.lang ?? savedLang;
 
   try {
