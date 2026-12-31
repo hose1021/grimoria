@@ -13282,24 +13282,6 @@
       "name": "Partitura tokens are scoped, prefixed and leave classic tokens untouched"
     },
     {
-      "key": "src/ui/partitura/handoff/handoff-stage.test.ts::dismissing the public handoff clears the selected seat from every stage",
-      "file": "src/ui/partitura/handoff/handoff-stage.test.ts",
-      "name": "dismissing the public handoff clears the selected seat from every stage"
-    },
-    {
-      "key": "src/ui/partitura/handoff/handoff-stage.test.ts::selecting another seat resets an open card to the cover",
-      "file": "src/ui/partitura/handoff/handoff-stage.test.ts",
-      "name": "selecting another seat resets an open card to the cover"
-    },
-    {
-      "key": "src/ui/partitura/handoff/handoff-stage.test.ts::the public handoff only reveals the card after an explicit reveal action",
-      "file": "src/ui/partitura/handoff/handoff-stage.test.ts",
-      "name": "the public handoff only reveals the card after an explicit reveal action"
-    },
-    {
-      "key": "src/ui/partitura/screens/dictionary/reference-catalog.test.ts::the Partitura roster reads the production catalog and support model",
-      "file": "src/ui/partitura/screens/dictionary/reference-catalog.test.ts",
-      "name": "the Partitura roster reads the production catalog and support model"
       "key": "src/ui/partitura/debug/debug-model.test.ts::debug edits build valid candidate snapshots for every game stage",
       "file": "src/ui/partitura/debug/debug-model.test.ts",
       "name": "debug edits build valid candidate snapshots for every game stage"
@@ -13323,6 +13305,26 @@
       "key": "src/ui/partitura/debug/debug-model.test.ts::setup secrets, outcome and reset helpers keep state valid",
       "file": "src/ui/partitura/debug/debug-model.test.ts",
       "name": "setup secrets, outcome and reset helpers keep state valid"
+    },
+    {
+      "key": "src/ui/partitura/handoff/handoff-stage.test.ts::dismissing the public handoff clears the selected seat from every stage",
+      "file": "src/ui/partitura/handoff/handoff-stage.test.ts",
+      "name": "dismissing the public handoff clears the selected seat from every stage"
+    },
+    {
+      "key": "src/ui/partitura/handoff/handoff-stage.test.ts::selecting another seat resets an open card to the cover",
+      "file": "src/ui/partitura/handoff/handoff-stage.test.ts",
+      "name": "selecting another seat resets an open card to the cover"
+    },
+    {
+      "key": "src/ui/partitura/handoff/handoff-stage.test.ts::the public handoff only reveals the card after an explicit reveal action",
+      "file": "src/ui/partitura/handoff/handoff-stage.test.ts",
+      "name": "the public handoff only reveals the card after an explicit reveal action"
+    },
+    {
+      "key": "src/ui/partitura/screens/dictionary/reference-catalog.test.ts::the Partitura roster reads the production catalog and support model",
+      "file": "src/ui/partitura/screens/dictionary/reference-catalog.test.ts",
+      "name": "the Partitura roster reads the production catalog and support model"
     },
     {
       "key": "src/ui/partitura/screens/notes/notes-room.test.ts::a new game clears production notes and the room writes no partitura or intel storage",
@@ -15310,6 +15312,8 @@
       "key": "scripts/browser-check.ts::partitura-table-utilities",
       "file": "scripts/browser-check.ts",
       "name": "partitura-table-utilities"
+    },
+    {
       "key": "scripts/browser-check.ts::partitura-theme",
       "file": "scripts/browser-check.ts",
       "name": "partitura-theme"
