@@ -17,8 +17,24 @@ test("absent, off, and invalid preferences stay on the classic shell", () => {
   }
 });
 
-test("the production allowlist exposes only the verified Home route", () => {
-  assert.deepEqual([...PARTITURA_ROUTES], ["/"]);
-  assert.equal(resolveUiVariant("1", "/"), "partitura");
+test("the production allowlist exposes Home, notes, and the Dictionary room", () => {
+  assert.deepEqual([...PARTITURA_ROUTES], ["/", "/notes", "/reference", "/sheet", "/help"]);
+
+  for (const route of [
+    "/",
+    "/notes",
+    "/notes?from=home#top",
+    "/reference",
+    "/reference/chef?from=sheet#ability",
+    "/sheet",
+    "/sheet/en/tb",
+    "/help",
+  ]) {
+    assert.equal(resolveUiVariant("1", route), "partitura", route);
+  }
+
   assert.equal(resolveUiVariant("1", "/table"), "classic");
+  assert.equal(resolveUiVariant("1", "/bag"), "classic");
+  assert.equal(resolveUiVariant("1", "/reference/chef/extra"), "classic");
+  assert.equal(resolveUiVariant("1", "/sheet/en/unknown"), "classic");
 });

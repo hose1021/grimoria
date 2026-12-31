@@ -13252,6 +13252,16 @@
       "name": "Partitura tokens are scoped, prefixed and leave classic tokens untouched"
     },
     {
+      "key": "src/ui/partitura/screens/notes/notes-room.test.ts::a new game clears production notes and the room writes no partitura or intel storage",
+      "file": "src/ui/partitura/screens/notes/notes-room.test.ts",
+      "name": "a new game clears production notes and the room writes no partitura or intel storage"
+    },
+    {
+      "key": "src/ui/partitura/screens/notes/notes-room.test.ts::a pending story note flushes through setNotes and rides the backup export",
+      "file": "src/ui/partitura/screens/notes/notes-room.test.ts",
+      "name": "a pending story note flushes through setNotes and rides the backup export"
+    },
+    {
       "key": "src/ui/partitura/screens/table/controller.test.ts::a follow-up surfaces the heir options and never selects one",
       "file": "src/ui/partitura/screens/table/controller.test.ts",
       "name": "a follow-up surfaces the heir options and never selects one"
@@ -13357,6 +13367,21 @@
       "name": "splitIssueRefs lifts a trailing issue list out of the sentence"
     },
     {
+      "key": "src/ui/screens/help-content.test.ts::every help stage maps to a catalog label and description key",
+      "file": "src/ui/screens/help-content.test.ts",
+      "name": "every help stage maps to a catalog label and description key"
+    },
+    {
+      "key": "src/ui/screens/help-content.test.ts::the help night order leaves out the Scarlet Woman's inherited wake",
+      "file": "src/ui/screens/help-content.test.ts",
+      "name": "the help night order leaves out the Scarlet Woman's inherited wake"
+    },
+    {
+      "key": "src/ui/screens/help-content.test.ts::the help role list names catalog, custom script and system entries",
+      "file": "src/ui/screens/help-content.test.ts",
+      "name": "the help role list names catalog, custom script and system entries"
+    },
+    {
       "key": "src/ui/screens/player-projection.test.ts::a private card and its pending claim close when the game, deal, seat or shown assignment changes",
       "file": "src/ui/screens/player-projection.test.ts",
       "name": "a private card and its pending claim close when the game, deal, seat or shown assignment changes"
@@ -13400,6 +13425,26 @@
       "key": "src/ui/screens/reference/filter.test.ts::a host can find a translated character by name or spaced catalog ID within its edition",
       "file": "src/ui/screens/reference/filter.test.ts",
       "name": "a host can find a translated character by name or spaced catalog ID within its edition"
+    },
+    {
+      "key": "src/ui/screens/reference/presentation.test.ts::rule facts derive timing, target and reminder summaries",
+      "file": "src/ui/screens/reference/presentation.test.ts",
+      "name": "rule facts derive timing, target and reminder summaries"
+    },
+    {
+      "key": "src/ui/screens/reference/presentation.test.ts::scenario labels resolve from the bundled script and the catalogs",
+      "file": "src/ui/screens/reference/presentation.test.ts",
+      "name": "scenario labels resolve from the bundled script and the catalogs"
+    },
+    {
+      "key": "src/ui/screens/reference/presentation.test.ts::the reference index groups characters by script and sorts by the active locale",
+      "file": "src/ui/screens/reference/presentation.test.ts",
+      "name": "the reference index groups characters by script and sorts by the active locale"
+    },
+    {
+      "key": "src/ui/screens/reference/presentation.test.ts::the reference index includes printed editions and the carousel roster, never Travellers",
+      "file": "src/ui/screens/reference/presentation.test.ts",
+      "name": "the reference index includes printed editions and the carousel roster, never Travellers"
     },
     {
       "key": "src/ui/screens/reference/reference-data.test.ts::concurrent reference requests share each attempt and a failed load can be retried",
@@ -14167,9 +14212,9 @@
       "name": "Partitura requires the explicit preference and an allowlisted route"
     },
     {
-      "key": "src/ui/ui-variant.test.ts::the production allowlist exposes only the verified Home route",
+      "key": "src/ui/ui-variant.test.ts::the production allowlist exposes Home, notes, and the Dictionary room",
       "file": "src/ui/ui-variant.test.ts",
-      "name": "the production allowlist exposes only the verified Home route"
+      "name": "the production allowlist exposes Home, notes, and the Dictionary room"
     },
     {
       "key": "src/verification/action-reachability.test.ts::a missing action is explicit, linked to an issue and never silent",
@@ -14659,9 +14704,19 @@
       "name": "pacifist-survival"
     },
     {
+      "key": "scripts/browser-check.ts::partitura-dictionary",
+      "file": "scripts/browser-check.ts",
+      "name": "partitura-dictionary"
+    },
+    {
       "key": "scripts/browser-check.ts::partitura-home",
       "file": "scripts/browser-check.ts",
       "name": "partitura-home"
+    },
+    {
+      "key": "scripts/browser-check.ts::partitura-notes-room",
+      "file": "scripts/browser-check.ts",
+      "name": "partitura-notes-room"
     },
     {
       "key": "scripts/browser-check.ts::phone acceptance",
