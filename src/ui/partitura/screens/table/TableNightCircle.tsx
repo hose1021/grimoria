@@ -310,174 +310,176 @@ export function TableNightCircle({
   });
 
   return (
-    <div ref={ringRef} className="pt-ring" data-partitura-table-circle="" data-table-ring="">
-      <div className="pt-ring-hub" data-table-hub="" aria-hidden="true" style={{ zIndex: 10 }}>
-        <span className="pt-ring-kicker" data-hub-kicker="">
-          {state.phase === "night"
-            ? `${t("night")} ${state.night.number}`
-            : state.phase === "day"
-              ? `${t("day")} ${state.day.number}`
-              : t("table")}
-        </span>
-        <b className="pt-ring-step" data-hub-step="">
-          {projection.pendingDemonChange
-            ? t("pendingHeir")
-            : step
-              ? stepTitle(step, ports.roles.byId, t)
+    <>
+      <div ref={ringRef} className="pt-ring" data-partitura-table-circle="" data-table-ring="">
+        <div className="pt-ring-hub" data-table-hub="" aria-hidden="true" style={{ zIndex: 10 }}>
+          <span className="pt-ring-kicker" data-hub-kicker="">
+            {state.phase === "night"
+              ? `${t("night")} ${state.night.number}`
               : state.phase === "day"
-                ? `${projection.living}/${projection.threshold}`
-                : t("ui.allDone")}
-        </b>
-        <span className="pt-ring-meta">
-          {step
-            ? (() => {
-                const actor = step.actorId ? state.players[step.actorId] : null;
+                ? `${t("day")} ${state.day.number}`
+                : t("table")}
+          </span>
+          <b className="pt-ring-step" data-hub-step="">
+            {projection.pendingDemonChange
+              ? t("pendingHeir")
+              : step
+                ? stepTitle(step, ports.roles.byId, t)
+                : state.phase === "day"
+                  ? `${projection.living}/${projection.threshold}`
+                  : t("ui.allDone")}
+          </b>
+          <span className="pt-ring-meta">
+            {step
+              ? (() => {
+                  const actor = step.actorId ? state.players[step.actorId] : null;
 
-                return actor
-                  ? `${displayName(actor, t)} · ${t("seatNumber", { seat: actor.seat })}`
-                  : t("ui.activeSeat");
-              })()
-            : state.phase === "day"
-              ? `${t("ui.aliveCount")} ${projection.living} · ${t("threshold")} ${projection.threshold}`
-              : `${projection.progress.done} / ${projection.progress.total}`}
-        </span>
+                  return actor
+                    ? `${displayName(actor, t)} · ${t("seatNumber", { seat: actor.seat })}`
+                    : t("ui.activeSeat");
+                })()
+              : state.phase === "day"
+                ? `${t("ui.aliveCount")} ${projection.living} · ${t("threshold")} ${projection.threshold}`
+                : `${projection.progress.done} / ${projection.progress.total}`}
+          </span>
+        </div>
+        {seats.map((seatState) => {
+          const {
+            player,
+            placement,
+            role,
+            name,
+            roleName,
+            selected,
+            disabled,
+            reasonText,
+            isActor,
+            isDead,
+            ghostVoted,
+            flag,
+            badges,
+            badgeLabels,
+            goodDemon,
+            badgeText,
+            stateParts,
+            stateClasses,
+            voteCount,
+            blockReason,
+            dayNominee,
+            dayExecution,
+          } = seatState;
+
+          const side = placement.side;
+
+          const label = [
+            ...new Set(
+              [String(player.seat), name, roleName, badgeText, ...stateParts]
+                .join(", ")
+                .split(", ")
+                .filter(Boolean),
+            ),
+          ].join(", ");
+
+          return (
+            <button
+              key={player.id}
+              type="button"
+              className={stateClasses}
+              data-table-seat={player.id}
+              data-seat-state={stateClasses.replace("pt-seat ", "")}
+              data-selected={selected ? "true" : undefined}
+              data-actor={isActor ? "true" : undefined}
+              data-dead={isDead ? "true" : undefined}
+              data-nominee={dayNominee ? "true" : undefined}
+              data-execution-target={dayExecution ? "true" : undefined}
+              data-vote={seatState.isOn ? (ghostVoted ? "ghost" : "cast") : undefined}
+              data-ghost-vote={
+                isDead
+                  ? ghostVoted
+                    ? "counted"
+                    : seatState.voteToken
+                      ? "ready"
+                      : "spent"
+                  : undefined
+              }
+              data-vote-count={voteCount === undefined ? undefined : String(voteCount)}
+              data-disabled-reason={blockReason ?? undefined}
+              data-target-step={targetStep ? targetStep.key : undefined}
+              aria-pressed={selected ? true : targetStep ? false : undefined}
+              aria-label={label}
+              title={reasonText || undefined}
+              disabled={disabled}
+              onClick={() => onSelectSeat(player.id)}
+              style={{ left: `${placement.x}%`, top: `${placement.y}%` }}
+            >
+              <span
+                className="pt-seat-medallion"
+                data-table-seat-number={player.seat}
+                style={{ zIndex: 100 + placement.z }}
+              >
+                {role ? (
+                  <img
+                    className="pt-seat-art"
+                    data-table-seat-role={role.id}
+                    src={ports.roles.image(role)}
+                    alt=""
+                  />
+                ) : (
+                  <span className="pt-seat-fallback">{player.seat}</span>
+                )}
+                {!player.alive ? (
+                  <span className="pt-seat-skull" aria-hidden="true">
+                    †
+                  </span>
+                ) : null}
+                {flag ? (
+                  <span className="pt-seat-flag" data-table-seat-flag="" aria-hidden="true">
+                    {flag}
+                  </span>
+                ) : null}
+              </span>
+              <span
+                className={`pt-seat-label pt-seat-label--${side}`}
+                style={{
+                  zIndex: placement.z,
+                  maxWidth: `${circleLabelMaxWidth(placements, seatState.index, width)}px`,
+                }}
+              >
+                <b className="pt-seat-name" title={name}>
+                  {name}
+                </b>
+                {role ? (
+                  <span
+                    className={`pt-seat-role ${teamClass(role.team)}`}
+                    data-table-seat-role-name={role.id}
+                  >
+                    {roleName}
+                  </span>
+                ) : null}
+                {goodDemon ? (
+                  <span className="pt-seat-good" data-table-seat-good-demon="">
+                    {t("ui.goodDemonBadge")}
+                  </span>
+                ) : null}
+                {badges.length ? (
+                  <span className="pt-seat-badges">
+                    {badges.map((badge, badgeIndex) => (
+                      <span
+                        key={badge}
+                        className="pt-badge"
+                        data-table-seat-badge={badge}
+                        data-tone={badge}
+                      >
+                        {badgeLabels[badgeIndex]}
+                      </span>
+                    ))}
+                  </span>
+                ) : null}
+              </span>
+            </button>
+          );
+        })}
       </div>
-      {seats.map((seatState) => {
-        const {
-          player,
-          placement,
-          role,
-          name,
-          roleName,
-          selected,
-          disabled,
-          reasonText,
-          isActor,
-          isDead,
-          ghostVoted,
-          flag,
-          badges,
-          badgeLabels,
-          goodDemon,
-          badgeText,
-          stateParts,
-          stateClasses,
-          voteCount,
-          blockReason,
-          dayNominee,
-          dayExecution,
-        } = seatState;
-
-        const side = placement.side;
-
-        const label = [
-          ...new Set(
-            [String(player.seat), name, roleName, badgeText, ...stateParts]
-              .join(", ")
-              .split(", ")
-              .filter(Boolean),
-          ),
-        ].join(", ");
-
-        return (
-          <button
-            key={player.id}
-            type="button"
-            className={stateClasses}
-            data-table-seat={player.id}
-            data-seat-state={stateClasses.replace("pt-seat ", "")}
-            data-selected={selected ? "true" : undefined}
-            data-actor={isActor ? "true" : undefined}
-            data-dead={isDead ? "true" : undefined}
-            data-nominee={dayNominee ? "true" : undefined}
-            data-execution-target={dayExecution ? "true" : undefined}
-            data-vote={seatState.isOn ? (ghostVoted ? "ghost" : "cast") : undefined}
-            data-ghost-vote={
-              isDead
-                ? ghostVoted
-                  ? "counted"
-                  : seatState.voteToken
-                    ? "ready"
-                    : "spent"
-                : undefined
-            }
-            data-vote-count={voteCount === undefined ? undefined : String(voteCount)}
-            data-disabled-reason={blockReason ?? undefined}
-            data-target-step={targetStep ? targetStep.key : undefined}
-            aria-pressed={selected ? true : targetStep ? false : undefined}
-            aria-label={label}
-            title={reasonText || undefined}
-            disabled={disabled}
-            onClick={() => onSelectSeat(player.id)}
-            style={{ left: `${placement.x}%`, top: `${placement.y}%` }}
-          >
-            <span
-              className="pt-seat-medallion"
-              data-table-seat-number={player.seat}
-              style={{ zIndex: 100 + placement.z }}
-            >
-              {role ? (
-                <img
-                  className="pt-seat-art"
-                  data-table-seat-role={role.id}
-                  src={ports.roles.image(role)}
-                  alt=""
-                />
-              ) : (
-                <span className="pt-seat-fallback">{player.seat}</span>
-              )}
-              {!player.alive ? (
-                <span className="pt-seat-skull" aria-hidden="true">
-                  †
-                </span>
-              ) : null}
-              {flag ? (
-                <span className="pt-seat-flag" data-table-seat-flag="" aria-hidden="true">
-                  {flag}
-                </span>
-              ) : null}
-            </span>
-            <span
-              className={`pt-seat-label pt-seat-label--${side}`}
-              style={{
-                zIndex: placement.z,
-                maxWidth: `${circleLabelMaxWidth(placements, seatState.index, width)}px`,
-              }}
-            >
-              <b className="pt-seat-name" title={name}>
-                {name}
-              </b>
-              {role ? (
-                <span
-                  className={`pt-seat-role ${teamClass(role.team)}`}
-                  data-table-seat-role-name={role.id}
-                >
-                  {roleName}
-                </span>
-              ) : null}
-              {goodDemon ? (
-                <span className="pt-seat-good" data-table-seat-good-demon="">
-                  {t("ui.goodDemonBadge")}
-                </span>
-              ) : null}
-              {badges.length ? (
-                <span className="pt-seat-badges">
-                  {badges.map((badge, badgeIndex) => (
-                    <span
-                      key={badge}
-                      className="pt-badge"
-                      data-table-seat-badge={badge}
-                      data-tone={badge}
-                    >
-                      {badgeLabels[badgeIndex]}
-                    </span>
-                  ))}
-                </span>
-              ) : null}
-            </span>
-          </button>
-        );
-      })}
       <details className="pt-seat-alt-list" data-table-seat-fallback="">
         <summary>{t("partitura.tableSeatList")}</summary>
         <ol className="pt-seat-alt-list__list">
@@ -510,6 +512,6 @@ export function TableNightCircle({
           ))}
         </ol>
       </details>
-    </div>
+    </>
   );
 }

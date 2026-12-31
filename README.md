@@ -74,7 +74,14 @@ Help room and in the Partitura Game menu. It writes the preference through the
 preference store, reads it back, and reports a failure instead of claiming
 success when storage refuses the write. A successful switch reloads the page;
 rollback is the same switch back to Classic. Switching interfaces never writes
-`pg.game.v4` or any `partitura.*` key.
+`pg.game.v4` or creates `partitura.*` storage.
+
+The Partitura host includes an opt-in Storyteller debug menu for testing the
+game process: open it with `?debug=1` or `Ctrl+Shift+D`; it stays hidden by
+default and never renders on the public `/player` handoff. Every debug edit
+dispatches through the production store command path and journal. The host uses
+blue primary buttons and a System/Light/Dark theme stored separately in the
+preference store (`pg.partitura.theme`), not in game state.
 
 Classic `/demo` (the isolated teaching flow) and `/intel` (the minimal private
 notebook without the host shell or game subscription) stay preserved classic
