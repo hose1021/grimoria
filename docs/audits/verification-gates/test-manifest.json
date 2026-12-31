@@ -13232,6 +13232,26 @@
       "name": "the player route belongs to setup before the game and to play after it"
     },
     {
+      "key": "src/ui/partitura/components/primitives.test.ts::Partitura primitive color pairs meet text and focus contrast",
+      "file": "src/ui/partitura/components/primitives.test.ts",
+      "name": "Partitura primitive color pairs meet text and focus contrast"
+    },
+    {
+      "key": "src/ui/partitura/components/primitives.test.ts::Partitura primitive CSS keeps 44px targets, focus and reduced motion",
+      "file": "src/ui/partitura/components/primitives.test.ts",
+      "name": "Partitura primitive CSS keeps 44px targets, focus and reduced motion"
+    },
+    {
+      "key": "src/ui/partitura/components/primitives.test.ts::Partitura primitives expose accessible fields, live regions and dialog semantics",
+      "file": "src/ui/partitura/components/primitives.test.ts",
+      "name": "Partitura primitives expose accessible fields, live regions and dialog semantics"
+    },
+    {
+      "key": "src/ui/partitura/components/primitives.test.ts::Partitura tokens are scoped, prefixed and leave classic tokens untouched",
+      "file": "src/ui/partitura/components/primitives.test.ts",
+      "name": "Partitura tokens are scoped, prefixed and leave classic tokens untouched"
+    },
+    {
       "key": "src/ui/reference-route.test.ts::malformed reference paths use the ordinary route fallback",
       "file": "src/ui/reference-route.test.ts",
       "name": "malformed reference paths use the ordinary route fallback"

@@ -104,7 +104,7 @@ changed. `Production` is the current Grimoria UI and engine; `Prototype` is
 |---|---|---|---|
 | Feature flag/default-off rollback + opt-out | no flag; preferences separate | none | `pg.ui.partitura` + lazy shell + route allowlist; PR-1; localized switch read-back in PR-14; default-on flip with explicit classic opt-out in PR-15; opt-out retained through PR-16; removal only after PR-17 owner gate |
 | Production-build runtime smoke | no harness today; browser/scenario scripts build with `vite build --mode test` | none | PR-1 adds minimal non-test-entry production-build smoke harness; PR-14 extends it to full parity surfaces; PR-15/16 verify default and opt-out paths |
-| Accessibility: one main, skip link, headings, live regions, focus, reduced motion, contrast, 44px | `index.html:25`, `css/app.css:322-354`, `table/dock.tsx:212`, gaps noted in A11y research | ~ good candidate but clipped/secondary; hardcoded RU; `role=status` duplication; no roving ring | Fix shell semantic model in PR-4; per-screen a11y gates; global contrast/focus audit PR-14 |
+| Accessibility: one main, skip link, headings, live regions, focus, reduced motion, contrast, 44px | `index.html:25`, `css/app.css:322-354`, `src/ui/partitura/components` (`[data-ui="partitura"]` tokens/primitives), `table/dock.tsx:212`, gaps noted in A11y research | ~ good candidate but clipped/secondary; hardcoded RU; `role=status` duplication; no roving ring | Fix shell semantic model in PR-4; PR-3 adds scoped focus/contrast/44px/reduced-motion primitives; per-screen a11y gates; global contrast/focus audit PR-14 |
 | Responsive: 320/390/768/960/1120/1280, safe areas, single action surface | production ad-hoc breakpoints; `TableDock` always visible | ~ clean 560/960/1120/1280; fixed actions assume dock; two action surfaces if combined | Partitura shell owns layout; remove `TableDock` duplication; PR-4/11/14 |
 | Localization parity RU/EN/AZ for all strings/aria/titles/search/dates | `strings.test.ts`, `role-catalog.test.ts`, `reference-data.test.ts`, `tips-data.test.ts`, scenarios | M; 827 Cyrillic literals; inline data | Add `partitura.*` keys in all three; per-screen tests; PR-14 final gate |
 | Regression gates: unit/store/engine, browser, scenarios, acceptance, mutation | `package.json:11-32`, `scripts/verify...`, CI workflows | external arena audit only, not in repo pipeline | Add focused Partitura browser cases; classic suites with flag off + Partitura parity cases with flag on; PR-1 production smoke + PR-14 extended smoke; PR-15/16/17 separate owner gates |
@@ -208,3 +208,30 @@ storage/threat-model ADR precedes privacy-sensitive slices.
   `npm run typecheck` PASS; direct `oxlint` and `oxfmt --check` on the full
   tree PASS. Focused browser privacy cases PASS: `player-card`,
   `cerenovus-privacy`, `player-back-guard`, `bfcache-private-handoff`.
+
+### PR-3 (#1059): scoped Partitura tokens and primitives
+
+- `css/app.css`: appended a `[data-ui="partitura"]` block with `--pt-*` light
+  palette, radii, shadows and existing font references; `color-scheme: light`
+  stays scoped. No `:root`, no `@theme` changes and no classic token names are
+  overwritten; every Partitura rule is scoped to `[data-ui="partitura"]`.
+- `src/ui/partitura/components`: `Button`, `Field`, `Panel`, `Dialog`
+  (Radix primitive, portal wrapped in `[data-ui="partitura"]`), `LiveRegion`,
+  pure class/a11y helpers and barrel exports. Targets are at least 44px,
+  focus-visible uses a 3px `--pt-focus` ring, and reduced motion disables the
+  scoped transition. `Field` clones the native `required` state and
+  `aria-describedby`/`aria-invalid`; `Panel` always renders its description,
+  even without a title or header actions. The `--pt-line` control border token
+  reaches at least 3:1 against the surface and page background.
+- `src/ui/partitura/components/primitives.test.ts`: 4 tests cover token
+  scoping/collision, text/control/focus contrast (text >=4.5:1, control and
+  focus >=3:1), actual React server-rendered Field/Panel/Button/LiveRegion
+  markup and 44px/focus/reduced-motion CSS.
+- Gates: `npm run completion` PASS (2832 node tests / 134 browser cases
+  manifest, 207 rules, 92 matrix roles, 88 cited test files, 752 cited tests);
+  `npm run typecheck` PASS; direct `oxlint` and configured `oxfmt --check`
+  scope PASS (raw `.` includes 149 pre-existing unformatted files; all
+  changed/new files pass); `node scripts/check-types-policy.ts` PASS;
+  `npm run build` PASS; `npm run smoke:production` PASS. No route is mounted
+  and classic rules are untouched (CSS diff is only the appended scoped
+  section).

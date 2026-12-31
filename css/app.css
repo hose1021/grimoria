@@ -673,3 +673,284 @@ input[type="checkbox"] {
   }
 }
 
+/* Partitura primitives. All tokens and rules stay under [data-ui="partitura"];
+   the classic Arcane Instrument tokens above are never overwritten. */
+[data-ui="partitura"] {
+  color-scheme: light;
+  --pt-bg: #eaece5;
+  --pt-bg-deep: #dde3da;
+  --pt-surface: #fbfcf9;
+  --pt-surface-2: #ffffff;
+  --pt-surface-3: #f0f3ed;
+  --pt-ink: #17231e;
+  --pt-ink-2: #33443c;
+  --pt-muted: #58675f;
+  --pt-line: #7c8981;
+  --pt-line-2: #e0e6df;
+  --pt-accent: #e4572e;
+  --pt-accent-hover: #ef6a42;
+  --pt-accent-ink: #230d05;
+  --pt-accent-soft: #fbe5dc;
+  --pt-accent-deep: #a83716;
+  --pt-good: #1c6a53;
+  --pt-good-bg: #e2f0e9;
+  --pt-good-line: #86bdab;
+  --pt-evil: #ad3424;
+  --pt-evil-bg: #fae5df;
+  --pt-evil-line: #e2a196;
+  --pt-out: #2c4b97;
+  --pt-out-bg: #e7ecfa;
+  --pt-out-line: #a7b8e3;
+  --pt-gold: #e9b44c;
+  --pt-gold-bg: #fbf1d9;
+  --pt-gold-ink: #463107;
+  --pt-focus: #2c4b97;
+  --pt-radius: 20px;
+  --pt-radius-s: 14px;
+  --pt-radius-xs: 10px;
+  --pt-font-display: var(--font-role);
+  --pt-font-body: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --pt-shadow: 0 1px 0 rgba(23, 35, 30, 0.05), 0 18px 34px -26px rgba(23, 35, 30, 0.45);
+  --pt-shadow-pop: 0 24px 60px -20px rgba(12, 20, 16, 0.55);
+}
+
+[data-ui="partitura"] .pt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--pt-line);
+  border-radius: var(--pt-radius-xs);
+  background: var(--pt-surface-2);
+  color: var(--pt-ink);
+  font-family: var(--pt-font-body);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+[data-ui="partitura"] .pt-btn:hover:not(:disabled) {
+  background: var(--pt-surface-3);
+}
+[data-ui="partitura"] .pt-btn:disabled,
+[data-ui="partitura"] .pt-btn[aria-disabled="true"] {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+[data-ui="partitura"] .pt-btn--primary {
+  border-color: var(--pt-accent);
+  background: var(--pt-accent);
+  color: var(--pt-accent-ink);
+  box-shadow: 0 2px 0 rgba(35, 13, 5, 0.22);
+}
+[data-ui="partitura"] .pt-btn--primary:hover:not(:disabled) {
+  border-color: var(--pt-accent-hover);
+  background: var(--pt-accent-hover);
+}
+[data-ui="partitura"] .pt-btn--danger {
+  border-color: var(--pt-evil);
+  background: var(--pt-surface-2);
+  color: var(--pt-evil);
+}
+[data-ui="partitura"] .pt-btn--danger:hover:not(:disabled) {
+  background: var(--pt-evil-bg);
+}
+[data-ui="partitura"] .pt-btn--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--pt-ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+[data-ui="partitura"] .pt-btn--ghost:hover:not(:disabled) {
+  background: var(--pt-surface-3);
+}
+[data-ui="partitura"] .pt-btn--block {
+  width: 100%;
+}
+
+[data-ui="partitura"] .pt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+[data-ui="partitura"] .pt-field__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pt-ink-2);
+}
+[data-ui="partitura"] .pt-field__required {
+  color: var(--pt-evil);
+}
+[data-ui="partitura"] .pt-field__control {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--pt-line);
+  border-radius: var(--pt-radius-xs);
+  background: var(--pt-surface-2);
+  color: var(--pt-ink);
+  font-family: var(--pt-font-body);
+  font-size: 15px;
+  line-height: 1.45;
+}
+[data-ui="partitura"] .pt-field__control::placeholder {
+  color: var(--pt-muted);
+}
+[data-ui="partitura"] .pt-field__control[aria-invalid="true"] {
+  border-color: var(--pt-evil);
+}
+[data-ui="partitura"] .pt-field__control:disabled {
+  background: var(--pt-surface-3);
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+[data-ui="partitura"] textarea.pt-field__control {
+  min-height: 108px;
+  resize: vertical;
+}
+[data-ui="partitura"] .pt-field__hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--pt-muted);
+}
+[data-ui="partitura"] .pt-field__error {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pt-evil);
+}
+
+[data-ui="partitura"] .pt-panel {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--pt-line);
+  border-radius: var(--pt-radius);
+  background: var(--pt-surface);
+  color: var(--pt-ink);
+  box-shadow: var(--pt-shadow);
+}
+[data-ui="partitura"] .pt-panel__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+[data-ui="partitura"] .pt-panel__heading {
+  min-width: 0;
+}
+[data-ui="partitura"] .pt-panel__eyebrow {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--pt-font-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pt-muted);
+}
+[data-ui="partitura"] .pt-panel__title {
+  margin: 0;
+  font-family: var(--pt-font-display);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--pt-ink);
+}
+[data-ui="partitura"] .pt-panel__description {
+  margin: 4px 0 10px;
+  font-size: 14px;
+  color: var(--pt-muted);
+}
+[data-ui="partitura"] .pt-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+[data-ui="partitura"] .pt-panel__body {
+  min-width: 0;
+}
+
+[data-ui="partitura"] .pt-dialog__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(23, 35, 30, 0.55);
+}
+[data-ui="partitura"] .pt-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 1000;
+  width: min(calc(100vw - 24px), 560px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: translate(-50%, -50%);
+  padding: 20px;
+  border: 1px solid var(--pt-line);
+  border-radius: var(--pt-radius-s);
+  background: var(--pt-surface);
+  color: var(--pt-ink);
+  box-shadow: var(--pt-shadow-pop);
+}
+[data-ui="partitura"] .pt-dialog__title {
+  margin: 0 0 8px;
+  font-family: var(--pt-font-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--pt-ink);
+}
+[data-ui="partitura"] .pt-dialog__description {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--pt-muted);
+}
+[data-ui="partitura"] .pt-dialog__body {
+  min-width: 0;
+}
+[data-ui="partitura"] .pt-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+[data-ui="partitura"] .pt-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+[data-ui="partitura"] :focus-visible {
+  outline: 3px solid var(--pt-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ui="partitura"] .pt-btn {
+    transition: none;
+  }
+}
+
