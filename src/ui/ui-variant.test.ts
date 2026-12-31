@@ -17,8 +17,8 @@ test("absent, off, and invalid preferences stay on the classic shell", () => {
   }
 });
 
-test("the production allowlist stays empty until a slice passes its gate", () => {
-  assert.equal(PARTITURA_ROUTES.size, 0);
-  assert.equal(resolveUiVariant("1", "/"), "classic");
+test("the production allowlist exposes only the verified Home route", () => {
+  assert.deepEqual([...PARTITURA_ROUTES], ["/"]);
+  assert.equal(resolveUiVariant("1", "/"), "partitura");
   assert.equal(resolveUiVariant("1", "/table"), "classic");
 });

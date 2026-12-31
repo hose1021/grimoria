@@ -3938,7 +3938,103 @@ async function shabalothGrandmotherPrewake() {
   await overflow();
 }
 
+async function partituraHomeShell() {
+  const setFlag = async (on: boolean) => {
+    await page.evaluate((enabled) => {
+      if (enabled) localStorage.setItem("pg.ui.partitura", "1");
+      else localStorage.removeItem("pg.ui.partitura");
+    }, on);
+    await page.goto(url);
+  };
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await setFlag(true);
+  await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+  await page.waitForSelector('body[data-route="home"]');
+
+  assert.equal(
+    await page.locator("main").count(),
+    1,
+    "Partitura renders exactly one main landmark",
+  );
+  assert.equal(await page.locator("h1").count(), 1, "Partitura Home renders exactly one h1");
+  assert.equal(
+    await page
+      .locator('[data-ui="partitura"] [role="status"][aria-live="polite"][aria-atomic="true"]')
+      .count(),
+    1,
+    "a single live region announces the active section",
+  );
+  assert.equal(await page.locator("[data-partitura-nav]").count(), 3);
+  assert.equal(
+    await page.locator('[data-partitura-nav="home"]').getAttribute("aria-current"),
+    "page",
+  );
+  assert.match(
+    (await page.locator('[data-act="home-start"]').getAttribute("href")) ?? "",
+    /\/bag$/,
+  );
+  assert.ok(
+    (await page.locator("[data-script-card]").count()) >= 3,
+    "the official shelf is present",
+  );
+  assert.ok(
+    (await page.locator("[data-scenario-card]").count()) >= 1,
+    "bundled scenarios stay reachable",
+  );
+  assert.ok(
+    (await page.locator('section[aria-labelledby="home-night"] ol li').count()) > 0,
+    "the first-night order stays on Home",
+  );
+  assert.ok(
+    (await page.locator('a[href$="/changelog"]').count()) > 0,
+    "the version/changelog capability stays on Home",
+  );
+
+  await page.keyboard.press("Tab");
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.className),
+    "pt-skip-link",
+    "the skip link is the first tab stop",
+  );
+
+  for (const lang of ["en", "az", "ru"] as const) {
+    await page.locator(".pt-lang").selectOption(lang);
+    await page.waitForFunction((code) => document.documentElement.lang === code, lang);
+    setUiLang(lang);
+    const expectedNav = t("partitura.navHome");
+    const expectedTitle = t("homeTitle");
+    await page.waitForFunction(
+      (expected) => document.querySelector("h1")?.textContent?.includes(expected) ?? false,
+      expectedTitle,
+    );
+    assert.ok(
+      (await page.locator('[data-partitura-nav="home"]').innerText()).includes(expectedNav),
+      `${lang}: Home navigation is localized`,
+    );
+  }
+
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await overflow();
+  }
+
+  await setFlag(false);
+  await page.waitForSelector('body[data-route="home"] [data-act="home-start"]');
+  assert.equal(await page.locator('[data-ui="partitura"]').count(), 0, "flag off stays classic");
+  assert.equal(
+    await page.locator("main").count(),
+    1,
+    "classic Home has one main after the landmark fix",
+  );
+  assert.equal(await page.locator("h1").count(), 1, "classic Home has one h1");
+  await page.locator(".lang-switch").selectOption("ru");
+  await page.waitForFunction(() => document.documentElement.lang === "ru");
+  setUiLang("ru");
+}
+
 export const browserCases: BrowserCase[] = [
+  { name: "partitura-home", run: partituraHomeShell, focused: true },
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
   { name: "demo isolation", run: legacyDemoIsolation, focused: false },

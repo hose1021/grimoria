@@ -13252,6 +13252,11 @@
       "name": "Partitura tokens are scoped, prefixed and leave classic tokens untouched"
     },
     {
+      "key": "src/ui/partitura/shell/nav.test.ts::Partitura navigation has three sections and resolves production routes",
+      "file": "src/ui/partitura/shell/nav.test.ts",
+      "name": "Partitura navigation has three sections and resolves production routes"
+    },
+    {
       "key": "src/ui/reference-route.test.ts::malformed reference paths use the ordinary route fallback",
       "file": "src/ui/reference-route.test.ts",
       "name": "malformed reference paths use the ordinary route fallback"
@@ -14107,9 +14112,9 @@
       "name": "Partitura requires the explicit preference and an allowlisted route"
     },
     {
-      "key": "src/ui/ui-variant.test.ts::the production allowlist stays empty until a slice passes its gate",
+      "key": "src/ui/ui-variant.test.ts::the production allowlist exposes only the verified Home route",
       "file": "src/ui/ui-variant.test.ts",
-      "name": "the production allowlist stays empty until a slice passes its gate"
+      "name": "the production allowlist exposes only the verified Home route"
     },
     {
       "key": "src/verification/action-reachability.test.ts::a missing action is explicit, linked to an issue and never silent",
@@ -14587,6 +14592,11 @@
       "key": "scripts/browser-check.ts::pacifist-survival",
       "file": "scripts/browser-check.ts",
       "name": "pacifist-survival"
+    },
+    {
+      "key": "scripts/browser-check.ts::partitura-home",
+      "file": "scripts/browser-check.ts",
+      "name": "partitura-home"
     },
     {
       "key": "scripts/browser-check.ts::phone acceptance",

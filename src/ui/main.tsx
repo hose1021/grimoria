@@ -11,6 +11,7 @@ export function mountShell(
   ports: ShellPorts,
   route: RouteStore,
   playerHandoff: PlayerHandoffPort,
+  uiPreference: string | null,
 ): () => void {
   const root = createRoot(element);
   root.render(
@@ -22,7 +23,12 @@ export function mountShell(
           </p>
         }
       >
-        <Shell ports={ports} route={route} playerHandoff={playerHandoff} />
+        <Shell
+          ports={ports}
+          route={route}
+          playerHandoff={playerHandoff}
+          uiPreference={uiPreference}
+        />
       </Suspense>
     </ShellProvider>,
   );

@@ -1970,4 +1970,11 @@ export default {
   "ui.evilSide": "Evil side",
   "ui.sideChoiceHint":
     "The first two players may choose a side for their private card. The game opens an available number. Good may be an Outsider; Evil does not guarantee the Demon.",
+  "partitura.navLabel": "Sections",
+  "partitura.navHome": "Playbill",
+  "partitura.navStage": "Stage",
+  "partitura.navDictionary": "Dictionary",
+  "partitura.skipToMain": "Skip to content",
+  "partitura.liveReady": "Partitura is ready.",
+  "partitura.homeKicker": "Storyteller console",
 };

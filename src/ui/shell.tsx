@@ -1,15 +1,23 @@
 // The home screen is eager. Other routes load their code on navigation.
-import { type FunctionComponent, lazy, useEffect } from "react";
+import {
+  Component,
+  Suspense,
+  lazy,
+  useEffect,
+  type FunctionComponent,
+  type ReactNode,
+} from "react";
 import { LegacyBridge } from "./legacy-bridge.tsx";
 import { type ShellPorts, useShellPorts } from "./ports.ts";
 import type { PlayerHandoffPort } from "./player-handoff-port.ts";
 import { parseReferenceRoute } from "./reference-route.ts";
 import { parseSheetRoute } from "./sheet-route.ts";
 import { useRoute } from "./router.ts";
-import type { RouteStore } from "./router.ts";
+import type { RouteSnapshot, RouteStore } from "./router.ts";
 import type { SheetScreenProps } from "./screens/sheet.tsx";
 import type { ReferenceScreenProps } from "./screens/reference/index.tsx";
 import { HomeScreen } from "./screens/home.tsx";
+import { resolveUiVariant } from "./ui-variant.ts";
 
 function UnavailableScreen() {
   const ports = useShellPorts();
@@ -69,6 +77,25 @@ const TableScreen = lazyScreen(() =>
   import("./screens/table/index.tsx").then((module) => module.TableScreen),
 );
 
+const LazyPartituraApp = lazy(() =>
+  import("./partitura/App.tsx").then((module) => ({ default: module.PartituraApp })),
+);
+
+class PartituraBoundary extends Component<
+  { fallback: ReactNode; children: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
 function resolveKey(path: string, ports: ShellPorts): string {
   if (path === "/") return "/";
 
@@ -89,22 +116,16 @@ function resolveKey(path: string, ports: ShellPorts): string {
   return "/table";
 }
 
-export interface ShellProps {
+interface ClassicShellProps {
   ports: ShellPorts;
-  route: RouteStore;
   playerHandoff: PlayerHandoffPort;
+  snapshot: RouteSnapshot;
 }
 
-export function Shell({ ports, route, playerHandoff }: ShellProps) {
-  const snapshot = useRoute(route);
+function ClassicShell({ ports, playerHandoff, snapshot }: ClassicShellProps) {
   const sheet = parseSheetRoute(snapshot.path);
   const reference = parseReferenceRoute(snapshot.path);
   const key = sheet ? "/sheet" : reference ? "/reference" : resolveKey(snapshot.path, ports);
-
-  // The browser harness and the legacy screens read the route from here.
-  useEffect(() => {
-    document.body.dataset.route = key === "/" ? "home" : key.slice(1);
-  }, [key, snapshot.version]);
 
   if (sheet) {
     return (
@@ -134,4 +155,43 @@ export function Shell({ ports, route, playerHandoff }: ShellProps) {
   if (!screen) return null;
 
   return <LegacyBridge key={`${key}:${snapshot.version}`} screen={screen} />;
+}
+
+export interface ShellProps {
+  ports: ShellPorts;
+  route: RouteStore;
+  playerHandoff: PlayerHandoffPort;
+  uiPreference: string | null;
+}
+
+export function Shell({ ports, route, playerHandoff, uiPreference }: ShellProps) {
+  const snapshot = useRoute(route);
+  const sheet = parseSheetRoute(snapshot.path);
+  const reference = parseReferenceRoute(snapshot.path);
+  const key = sheet ? "/sheet" : reference ? "/reference" : resolveKey(snapshot.path, ports);
+
+  // The browser harness and the legacy screens read the route from here.
+  useEffect(() => {
+    document.body.dataset.route = key === "/" ? "home" : key.slice(1);
+  }, [key, snapshot.version]);
+
+  if (resolveUiVariant(uiPreference, snapshot.path) === "partitura") {
+    return (
+      <PartituraBoundary
+        fallback={<ClassicShell ports={ports} playerHandoff={playerHandoff} snapshot={snapshot} />}
+      >
+        <Suspense
+          fallback={
+            <p role="status" className="p-4">
+              {ports.strings.t("screenLoading")}
+            </p>
+          }
+        >
+          <LazyPartituraApp ports={ports} route={route} />
+        </Suspense>
+      </PartituraBoundary>
+    );
+  }
+
+  return <ClassicShell ports={ports} playerHandoff={playerHandoff} snapshot={snapshot} />;
 }

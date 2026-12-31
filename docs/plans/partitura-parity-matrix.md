@@ -9,9 +9,9 @@ changed. `Production` is the current Grimoria UI and engine; `Prototype` is
 
 | Capability / control | Production evidence | Prototype | Integration requirement / slice |
 |---|---|---|---|
-| Four primary sections, contextual tabs, real routes, back/deep links | `src/ui/navigation.ts:41-88`, `src/ui/shell.tsx:71-134`, `src/ui/components/arcane/app-bar.tsx:61-138` | ~ three persisted rooms, no routes (`app.js:1719-1762,3779-3788`) | Keep routes as source of truth; map Partitura rooms to routes; ADR for Partitura nav; PR-4 |
-| Home: continue game, phase/status, script shelf, first-night preview, version | `src/ui/screens/home.tsx:118-535` | M no home | Partitura Home in PR-4; preserve all existing home links/capabilities |
-| Language switch RU/AZ/EN and localized role catalog/UI | `src/ui/components/language-switch.tsx:19-44`, `src/ui/i18n/strings.ts:1-60`, `src/ui/i18n/translate.ts:290-435` | M Russian-only; hardcoded `app.js` and `catalog.js` | Every Partitura string/aria/title via catalogs; PR-4 + per-screen slices; final gate PR-14 |
+| Four primary sections, contextual tabs, real routes, back/deep links | `src/ui/navigation.ts:41-88`, `src/ui/shell.tsx:1-170`, `src/ui/components/arcane/app-bar.tsx:61-138`, `src/ui/partitura/shell` | ~ three persisted rooms, no routes (`app.js:1719-1762,3779-3788`) | Keep routes as source of truth; PR-4 adds Partitura shell with three sections and route-aware lazy seam; classic shell stays default |
+| Home: continue game, phase/status, script shelf, first-night preview, version | `src/ui/screens/home.tsx:118-535`, `src/ui/partitura/screens/home/HomeScreen.tsx` | M no home | Partitura Home in PR-4 over production read models/catalogs; preserves all existing home links/capabilities |
+| Language switch RU/AZ/EN and localized role catalog/UI | `src/ui/components/language-switch.tsx:19-44`, `src/ui/partitura/shell/PartituraShell.tsx`, `src/ui/i18n/strings.ts:1-60`, `src/ui/i18n/translate.ts:290-435` | M Russian-only; hardcoded `app.js` and `catalog.js` | Every Partitura string/aria/title via catalogs; PR-4 adds `partitura.*` keys and shell switch; per-screen slices; final gate PR-14 |
 | Changelog and version history | `src/ui/screens/changelog.tsx:1-123` | M | Preserve route; Partitura presentation in PR-14 (classic fallback until then) |
 | Teaching demo `/demo` | `src/entry/main.ts:41-44`, `src/entry/screens/demo.ts:323` | M | Preserve route/capability; Partitura frame in PR-14 |
 | Contextual preferences: last tabs, sheet filters, guided mode, step draft | `src/ui/navigation.ts:41-88`, `src/ui/screens/sheet.tsx:132-187`, `src/ui/screens/table/step-draft.ts:1-42` | M; prototype uses `game.room` and `partitura.*` | Use `PreferenceStore` (`pg.*`), no `partitura.*`; guided/timer in PR-13; nav in PR-4 |
@@ -235,3 +235,31 @@ storage/threat-model ADR precedes privacy-sensitive slices.
   `npm run build` PASS; `npm run smoke:production` PASS. No route is mounted
   and classic rules are untouched (CSS diff is only the appended scoped
   section).
+
+### PR-4 (#1060): Partitura shell, i18n foundation, Home and lazy flag seam
+
+- `src/ui/ui-variant.ts` allows only `/` in `PARTITURA_ROUTES`; the
+  composition root reads `pg.ui.partitura` once before mounting and passes it
+  to `Shell`.
+- `src/ui/shell.tsx` keeps the classic route dispatcher as the default, lazy
+  loads `PartituraApp` only for allowlisted routes, and catches lazy/render
+  failure in a fallback boundary that renders the classic route without
+  touching storage.
+- `src/ui/partitura/App.tsx` + `shell/PartituraShell.tsx` provide the scoped
+  `[data-ui="partitura"]` shell, skip link, topbar brand, three-section nav
+  (`/`, `/table`, `/reference`), RU/EN/AZ language select and one polite live
+  region. `index.html` changes `#screen` from `<main>` to `<div>` so each
+  rendered screen owns the single main landmark.
+- `src/ui/partitura/screens/home/HomeScreen.tsx` keeps Home capabilities over
+  production read models/catalogs: continue/status, script shelf and bundled
+  scenarios, first-night order, support/offline material, demo and version
+  links, and all existing localized labels.
+- RU/EN/AZ catalogs add the `partitura.*` foundation keys with parity tests;
+  `nav.test.ts` covers the three-section mapping.
+- Browser case `partitura-home` PASS: flag-on Home at 320/390/768/1280 across
+  RU/EN/AZ, one main/h1/live, skip link first, script/scenario/night/version
+  capabilities, and flag-off classic Home unchanged; classic focused cases
+  `storefront-welcome` and `navigation-architecture` PASS.
+- Gates: `npm run completion` PASS (2833 node tests / 135 browser cases
+  manifest); `npm run typecheck` PASS; direct `oxlint` and configured `oxfmt`
+  PASS; type policy PASS; `npm run build` PASS; production smoke PASS.

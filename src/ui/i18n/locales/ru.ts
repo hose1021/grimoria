@@ -1959,4 +1959,11 @@ export default {
   "ui.evilSide": "Злая сторона",
   "ui.sideChoiceHint":
     "Первые два игрока могут выбрать сторону своей карточки. Игра откроет свободный номер. Добро может быть Изгоем; Зло не гарантирует Демона.",
+  "partitura.navLabel": "Разделы",
+  "partitura.navHome": "Афиша",
+  "partitura.navStage": "Сцена",
+  "partitura.navDictionary": "Словарь",
+  "partitura.skipToMain": "Перейти к содержанию",
+  "partitura.liveReady": "Партитура готова.",
+  "partitura.homeKicker": "Пульт ведущего",
 };
