@@ -69,8 +69,13 @@ export function LegacyBridge({ screen }: LegacyBridgeProps) {
   return (
     <>
       <div ref={host} hidden={phase !== "ready"} />
+      {phase === "mounting" ? (
+        <main className="p-4">
+          <p role="status">{ports.strings.t("screenLoading")}</p>
+        </main>
+      ) : null}
       {phase === "error" ? (
-        <div className="mx-auto max-w-160 px-8 py-8">
+        <main className="mx-auto max-w-160 px-8 py-8">
           <p className="label">Grimoria</p>
           <h1 className="text-[22px]">{ports.strings.t("screenFailed")}</h1>
           <p className="text-muted">{failure}</p>
@@ -79,7 +84,7 @@ export function LegacyBridge({ screen }: LegacyBridgeProps) {
               {ports.strings.t("table")}
             </a>
           </p>
-        </div>
+        </main>
       ) : null}
     </>
   );
