@@ -75,11 +75,12 @@ test("throwing and mismatched stores report read-back failure without writing th
 });
 
 test("a variant that cannot resolve on the current preserved classic route is rejected", () => {
-  const store = memoryStore();
+  const store = memoryStore({ [PARTITURA_PREFERENCE]: "0" });
 
   assert.deepEqual(switchUiVariant(store, "partitura", "/demo"), {
     ok: false,
     variant: "partitura",
     reason: "route",
   });
+  assert.equal(store.values[PARTITURA_PREFERENCE], "0", "a rejected route writes nothing");
 });

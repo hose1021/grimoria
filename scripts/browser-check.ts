@@ -26201,6 +26201,20 @@ async function partituraTableHandoff() {
     await page.waitForSelector('[data-table-private="bluffs"]');
     assert.equal(await page.locator('[data-table-private-bluffs="dealt"]').count(), 1);
     assert.equal(await page.locator("[data-table-private-bluffs] .pt-private__token").count(), 3);
+    await page.waitForFunction(
+      () => document.querySelector<HTMLElement>(".pt-topbar")?.inert === true,
+    );
+    assert.equal(
+      await page.evaluate(() => document.querySelector<HTMLElement>(".pt-topbar")?.inert === true),
+      true,
+      "the host topbar is inert behind the private handoff",
+    );
+    await page.keyboard.press("Shift+Tab");
+    assert.equal(
+      await page.evaluate(() => !!document.activeElement?.closest("[data-table-private]")),
+      true,
+      "keyboard focus stays inside the private handoff",
+    );
     await page.locator('[data-act="hide-card"]').click();
     await page.waitForSelector("[data-table-covered]");
     assert.equal(await page.locator("[data-table-console]").isVisible(), false);

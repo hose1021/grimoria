@@ -2331,5 +2331,6 @@ export default {
   "partitura.reminderToken.unknown": "?",
   "partitura.reminderToken.claimed": "İddia etdi",
   "partitura.reminderToken.keeper": "Qoruyucu",
+  "debug-state-invalid": "Oyun yoxlaması bu sazlama vəziyyətini rədd etdi.",
   "partitura.reminderToken.meal": "Yemək",
 };

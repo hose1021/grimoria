@@ -2352,5 +2352,6 @@ export default {
   "partitura.reminderToken.unknown": "?",
   "partitura.reminderToken.claimed": "Claimed",
   "partitura.reminderToken.keeper": "Keeper",
+  "debug-state-invalid": "The game validation rejected this debug state.",
   "partitura.reminderToken.meal": "Meal",
 };

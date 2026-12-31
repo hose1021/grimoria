@@ -330,7 +330,7 @@ export function applyDebugNominationAdd(
   const ids = new Set(next.day.nominations.map((nomination) => nomination.id));
   const id = uniqueId("debug-nomination-", ids);
   const living = next.order.filter((playerId) => next.players[playerId]?.alive).length || 1;
-  const threshold = Math.min(Math.floor(living / 2) + 1, Math.ceil(next.order.length / 2));
+  const threshold = Math.ceil(living / 2);
 
   next.day.nominations.push({
     id,

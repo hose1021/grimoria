@@ -2342,5 +2342,6 @@ export default {
   "partitura.reminderToken.unknown": "?",
   "partitura.reminderToken.claimed": "Заявил",
   "partitura.reminderToken.keeper": "Хранитель",
+  "debug-state-invalid": "Состояние отладки отклонено проверкой игры.",
   "partitura.reminderToken.meal": "Обед",
 };

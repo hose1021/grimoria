@@ -8094,8 +8094,7 @@ html[data-pt-theme="dark"] [data-ui="partitura"] {
   background: var(--pt-out-bg);
   color: var(--pt-out);
 }
-[data-ui="partitura"] .pt-team-pill--minion,
-[data-ui="partitura"] .pt-team-pill--demon {
+[data-ui="partitura"] .pt-team-pill--minion {
   border-color: var(--pt-evil-line);
   background: var(--pt-evil-bg);
   color: var(--pt-evil);
@@ -8140,10 +8139,6 @@ html[data-pt-theme="dark"] [data-ui="partitura"] {
   font-weight: 600;
   line-height: 1.2;
   overflow-wrap: anywhere;
-}
-[data-ui="partitura"] .pt-outcome {
-  border-color: var(--pt-good-line);
-  background: var(--pt-good-bg);
 }
 [data-ui="partitura"] .pt-outcome-title {
   color: var(--pt-good);

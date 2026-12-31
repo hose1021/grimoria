@@ -109,6 +109,19 @@ test("debug edits build valid candidate snapshots for every game stage", () => {
   assert.equal(edited.day.nominations[0]?.threshold, 3);
   assert.equal(applyDebugNominationRemove(edited, nomination.id).day.nominations.length, 0);
   assert.equal(applyDebugVoteCount(day, "2", 3).day.voteCounts?.["2"], 3);
+
+  const even = applyDebugPhase(createGame(10), "day");
+
+  even.players["1"]!.alive = false;
+  even.players["2"]!.alive = false;
+
+  const evenNomination = applyDebugNominationAdd(
+    applyDebugDayStage(even, { open: true, ended: false }),
+    "3",
+    "4",
+  ).day.nominations[0];
+
+  assert.equal(evenNomination?.threshold, 4, "eight living players need four votes");
 });
 
 test("player edits cover seat, role, alignment, masks, ghost vote, reminders and effects", () => {

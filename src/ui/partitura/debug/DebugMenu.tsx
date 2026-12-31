@@ -342,7 +342,7 @@ export function DebugMenu({ ports, onDisable }: DebugMenuProps) {
   };
 
   const exportGame = () => {
-    setExportText(ports.game.exportGame());
+    setExportText(ports.game.exportGame(ports.notes.read()));
     setError("");
     setStatus(t("partitura.debugApplied"));
   };
@@ -392,7 +392,7 @@ export function DebugMenu({ ports, onDisable }: DebugMenuProps) {
   );
 
   const livingCount = players.filter((player) => player.alive).length;
-  const threshold = Math.floor(livingCount / 2) + 1;
+  const threshold = Math.ceil(livingCount / 2);
   const currentStep = state.night.queue[state.night.currentIndex];
 
   const toggleValue = (list: string[], id: string, checked: boolean): string[] =>

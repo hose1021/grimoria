@@ -25,6 +25,10 @@ export function switchUiVariant(
 
   const value = uiVariantValue(variant);
 
+  if (resolveUiVariant(value, route) !== variant) {
+    return { ok: false, variant, reason: "route" };
+  }
+
   try {
     preferences.set(PARTITURA_PREFERENCE, value);
   } catch {
@@ -40,10 +44,6 @@ export function switchUiVariant(
   }
 
   if (stored !== value) return { ok: false, variant, reason: "readback" };
-
-  if (resolveUiVariant(stored, route) !== variant) {
-    return { ok: false, variant, reason: "route" };
-  }
 
   return { ok: true, variant, value };
 }
