@@ -8,6 +8,7 @@ import {
   helpRoleList,
   helpRoleName,
 } from "../../../screens/help-content.ts";
+import { UiVariantSwitch } from "../../shell/UiVariantSwitch.tsx";
 import { DictionaryFooter, RoleToken, teamDotClass } from "./parts.tsx";
 
 export function HelpView({ ports }: { ports: ShellPorts }) {
@@ -115,6 +116,10 @@ export function HelpView({ ports }: { ports: ShellPorts }) {
           <span className="pt-panel-tag">{t("partitura.legendGhost")}</span>
           <span className="pt-panel-tag">{t("partitura.legendYes")}</span>
         </div>
+      </section>
+
+      <section className="pt-dict-card" aria-label={t("partitura.switchUiLabel")}>
+        <UiVariantSwitch ports={ports} />
       </section>
 
       <DictionaryFooter ports={ports} />

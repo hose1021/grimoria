@@ -13142,6 +13142,11 @@
       "name": "madness review guidance is translated in ru, en and az"
     },
     {
+      "key": "src/ui/i18n/strings.test.ts::Partitura readiness catalogs resolve RU/EN/AZ keys without raw keys or Cyrillic outside RU",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "Partitura readiness catalogs resolve RU/EN/AZ keys without raw keys or Cyrillic outside RU"
+    },
+    {
       "key": "src/ui/i18n/strings.test.ts::storyteller guidance rows stay semantically equal in ru, en and az",
       "file": "src/ui/i18n/strings.test.ts",
       "name": "storyteller guidance rows stay semantically equal in ru, en and az"
@@ -14752,6 +14757,26 @@
       "name": "two reads without a change return the same snapshot reference"
     },
     {
+      "key": "src/ui/ui-preference.test.ts::a swallowed storage write reports failure rather than false success",
+      "file": "src/ui/ui-preference.test.ts",
+      "name": "a swallowed storage write reports failure rather than false success"
+    },
+    {
+      "key": "src/ui/ui-preference.test.ts::a variant that cannot resolve on the current preserved classic route is rejected",
+      "file": "src/ui/ui-preference.test.ts",
+      "name": "a variant that cannot resolve on the current preserved classic route is rejected"
+    },
+    {
+      "key": "src/ui/ui-preference.test.ts::the UI preference switch writes the flag value and validates it by read-back",
+      "file": "src/ui/ui-preference.test.ts",
+      "name": "the UI preference switch writes the flag value and validates it by read-back"
+    },
+    {
+      "key": "src/ui/ui-preference.test.ts::throwing and mismatched stores report read-back failure without writing the game",
+      "file": "src/ui/ui-preference.test.ts",
+      "name": "throwing and mismatched stores report read-back failure without writing the game"
+    },
+    {
       "key": "src/ui/ui-variant.test.ts::absent, off, and invalid preferences stay on the classic shell",
       "file": "src/ui/ui-variant.test.ts",
       "name": "absent, off, and invalid preferences stay on the classic shell"
@@ -14762,9 +14787,14 @@
       "name": "Partitura requires the explicit preference and an allowlisted route"
     },
     {
-      "key": "src/ui/ui-variant.test.ts::the production allowlist exposes Home, notes, the Dictionary room, Setup, and public /player",
+      "key": "src/ui/ui-variant.test.ts::preserved classic routes stay classic while unknown paths fall back to /table in the active shell",
       "file": "src/ui/ui-variant.test.ts",
-      "name": "the production allowlist exposes Home, notes, the Dictionary room, Setup, and public /player"
+      "name": "preserved classic routes stay classic while unknown paths fall back to /table in the active shell"
+    },
+    {
+      "key": "src/ui/ui-variant.test.ts::the production allowlist exposes Home, notes, the Dictionary room, Setup, public /player and changelog",
+      "file": "src/ui/ui-variant.test.ts",
+      "name": "the production allowlist exposes Home, notes, the Dictionary room, Setup, public /player and changelog"
     },
     {
       "key": "src/verification/action-reachability.test.ts::a missing action is explicit, linked to an issue and never silent",
@@ -15282,6 +15312,11 @@
       "key": "scripts/browser-check.ts::partitura-public-privacy",
       "file": "scripts/browser-check.ts",
       "name": "partitura-public-privacy"
+    },
+    {
+      "key": "scripts/browser-check.ts::partitura-rollout-readiness",
+      "file": "scripts/browser-check.ts",
+      "name": "partitura-rollout-readiness"
     },
     {
       "key": "scripts/browser-check.ts::partitura-seat",

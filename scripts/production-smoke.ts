@@ -40,6 +40,66 @@ interface Cdp {
   close(): void;
 }
 
+interface PageState {
+  ready: boolean;
+  loading: boolean;
+  route: string | null;
+  lang: string;
+  textLength: number;
+  mains: number;
+  partitura: boolean;
+  shell: boolean;
+  handoff: boolean;
+  changelog: boolean;
+  demo: boolean;
+  intel: boolean;
+  classicConsole: boolean;
+  flag: string | null;
+  gameKey: string | null;
+  partituraKeys: string[];
+  rawKeys: string[];
+  cyrillic: string[];
+  testEntry: boolean;
+}
+
+function isDirectRouteFallback(url: string): boolean {
+  const path = new URL(url).pathname;
+
+  return path.startsWith(BASE_PATH) && !path.slice(BASE_PATH.length).includes(".");
+}
+
+function pageState(cdp: Cdp): Promise<PageState> {
+  return evaluate<PageState>(
+    cdp,
+    `(() => {
+      const text = document.body?.innerText ?? "";
+      const screen = document.querySelector("#screen");
+      const screenText = (screen?.innerText ?? "").trim();
+      return {
+        ready: document.readyState === "complete" && !!screen && screen.children.length > 0,
+        loading: ["Загрузка…", "Loading…", "Yüklənir…"].includes(screenText),
+        route: document.body.dataset.route ?? null,
+        lang: document.documentElement.lang,
+        textLength: (screen?.innerText ?? "").trim().length,
+        mains: document.querySelectorAll("main").length,
+        partitura: !!document.querySelector('[data-ui="partitura"]'),
+        shell: !!document.querySelector("[data-partitura-shell]"),
+        handoff: !!document.querySelector("[data-partitura-handoff]"),
+        changelog: !!document.querySelector("[data-partitura-changelog]"),
+        demo: !!document.querySelector("#screen .demo"),
+        intel: !!document.querySelector("#screen main"),
+        classicConsole: !!document.querySelector('[data-console="table"]'),
+        flag: localStorage.getItem("pg.ui.partitura"),
+        gameKey: localStorage.getItem("pg.game.v4"),
+        partituraKeys: Object.keys(localStorage).filter((key) => key.startsWith("partitura.")),
+        rawKeys: [...new Set(text.match(/partitura\\.[a-z][\\w.]*/gi) ?? [])].slice(0, 5),
+        cyrillic: [...new Set(text.match(/[\\u0400-\\u04FF]/g) ?? [])].slice(0, 5),
+        testEntry: typeof window.PG_MODULES !== "undefined",
+      };
+    })()`,
+  );
+}
+
 async function connectCdp(webSocketUrl: string): Promise<Cdp> {
   const ws = new WebSocket(webSocketUrl);
   const opened = Promise.withResolvers<void>();
@@ -270,12 +330,29 @@ async function main(): Promise<void> {
       const response = isExternalRecord(params.response) ? params.response : {};
       const status = isNumber(response.status) ? response.status : 0;
 
-      if (status >= 400) badResponses.push(`${String(response.url ?? "")} (${status})`);
+      if (status >= 400) {
+        const failedUrl = String(response.url ?? "");
+
+        // GitHub Pages serves 404.html for direct SPA route reloads; the
+        // fallback restores the route from its hash and is not a broken asset.
+        if (status === 404 && isDirectRouteFallback(failedUrl)) return;
+        badResponses.push(`${failedUrl} (${status})`);
+      }
     });
     client.on("Log.entryAdded", (params) => {
       const entry = isExternalRecord(params.entry) ? params.entry : {};
 
-      if (entry.level === "error") consoleErrors.push(String(entry.text ?? "page log error"));
+      if (entry.level === "error") {
+        const entryUrl = String(entry.url ?? "");
+
+        if (
+          entryUrl &&
+          isDirectRouteFallback(entryUrl) &&
+          /status of 404|404 \(Not Found\)/i.test(String(entry.text ?? ""))
+        )
+          return;
+        consoleErrors.push(String(entry.text ?? "page log error"));
+      }
     });
 
     await client.send("Runtime.enable");
@@ -328,6 +405,250 @@ async function main(): Promise<void> {
       throw new Error(`Flag or game save leaked into storage: ${JSON.stringify(smoke)}`);
     }
 
+    const baseUrl = `http://127.0.0.1:${port}${BASE_PATH}`;
+
+    const routeTo = async (path: string, expectedRoute: string): Promise<PageState> => {
+      await evaluate(
+        client,
+        `(() => {
+          history.pushState(null, "", ${JSON.stringify(BASE_PATH + path.replace(/^\//, ""))});
+          dispatchEvent(new PopStateEvent("popstate"));
+        })()`,
+      );
+
+      return waitFor(
+        () => pageState(client),
+        (state) =>
+          state.ready && !state.loading && state.route === expectedRoute && state.textLength > 0,
+      );
+    };
+
+    const reloadTop = async (): Promise<PageState> => {
+      await client.send("Page.navigate", { url: baseUrl });
+
+      return waitFor(
+        () => pageState(client),
+        (state) => state.ready && !state.loading && state.route === "home" && state.textLength > 0,
+      );
+    };
+
+    const waitForElement = async (selector: string): Promise<void> => {
+      await waitFor(
+        () => evaluate<boolean>(client, `!!document.querySelector(${JSON.stringify(selector)})`),
+        Boolean,
+      );
+    };
+
+    const assertState = (condition: boolean, message: string, state: PageState): void => {
+      if (!condition) throw new Error(`${message}: ${JSON.stringify(state)}`);
+    };
+
+    // Flag-off classic parity routes, preserved routes and unknown fallback.
+    const classicRoutes: Array<[string, string, "demo" | "intel" | "console" | "chapter"]> = [
+      ["/help", "help", "chapter"],
+      ["/demo", "demo", "demo"],
+      ["/changelog", "changelog", "chapter"],
+      ["/intel", "intel", "intel"],
+      ["/reference", "reference", "chapter"],
+      ["/sheet", "sheet", "chapter"],
+      ["/bag", "bag", "chapter"],
+      ["/seat", "seat", "chapter"],
+      ["/secrets", "secrets", "chapter"],
+      ["/notes", "notes", "chapter"],
+      ["/table", "table", "console"],
+      ["/player", "player", "chapter"],
+    ];
+
+    for (const [path, route, kind] of classicRoutes) {
+      const state = await routeTo(path, route);
+
+      assertState(!state.partitura && !state.shell, `${path}: flag-off classic shell`, state);
+
+      if (kind === "demo") assertState(state.demo, `${path}: demo renders`, state);
+
+      if (kind === "intel") assertState(state.intel, `${path}: intel renders`, state);
+
+      if (kind === "console") assertState(state.classicConsole, `${path}: classic table`, state);
+      assertState(state.mains >= 1, `${path}: has a main landmark`, state);
+    }
+
+    const classicFallback = await routeTo("/unknown-production-route", "table");
+
+    assertState(
+      !classicFallback.partitura && classicFallback.classicConsole,
+      "flag-off unknown fallback stays classic table",
+      classicFallback,
+    );
+
+    // Flag-on Partitura parity routes, preserved routes and unknown fallback.
+    await evaluate(client, `localStorage.setItem("pg.ui.partitura", "1")`);
+    const partituraHome = await reloadTop();
+
+    assertState(
+      partituraHome.partitura && partituraHome.shell && !partituraHome.testEntry,
+      "flag-on boot uses Partitura without test-entry",
+      partituraHome,
+    );
+
+    const partituraRoutes: Array<
+      [string, string, "shell" | "handoff" | "changelog" | "demo" | "intel"]
+    > = [
+      ["/", "home", "shell"],
+      ["/help", "help", "shell"],
+      ["/changelog", "changelog", "changelog"],
+      ["/reference", "reference", "shell"],
+      ["/sheet", "sheet", "shell"],
+      ["/bag", "bag", "shell"],
+      ["/seat", "seat", "shell"],
+      ["/secrets", "secrets", "shell"],
+      ["/notes", "notes", "shell"],
+      ["/table", "table", "shell"],
+      ["/player", "player", "handoff"],
+      ["/demo", "demo", "demo"],
+      ["/intel", "intel", "intel"],
+    ];
+
+    for (const [path, route, kind] of partituraRoutes) {
+      const state = await routeTo(path, route);
+
+      if (kind === "shell" || kind === "changelog") {
+        assertState(
+          state.partitura && state.shell && !state.classicConsole,
+          `${path}: Partitura shell`,
+          state,
+        );
+        assertState(state.mains === 1, `${path}: one main landmark`, state);
+
+        if (kind === "changelog") {
+          assertState(state.changelog, `${path}: Partitura changelog frame`, state);
+        }
+      } else if (kind === "handoff") {
+        assertState(
+          state.partitura && state.handoff && !state.shell && !state.classicConsole,
+          `${path}: public handoff outside the host shell`,
+          state,
+        );
+      } else if (kind === "demo") {
+        assertState(!state.partitura && state.demo, `${path}: preserved classic demo`, state);
+      } else {
+        assertState(!state.partitura && state.intel, `${path}: preserved classic intel`, state);
+      }
+    }
+
+    const partituraFallback = await routeTo("/unknown-production-route", "table");
+
+    assertState(
+      partituraFallback.partitura && partituraFallback.shell && !partituraFallback.classicConsole,
+      "flag-on unknown fallback stays Partitura table",
+      partituraFallback,
+    );
+    assertState(
+      partituraFallback.mains === 1,
+      "flag-on unknown fallback keeps one main landmark",
+      partituraFallback,
+    );
+
+    // EN and AZ catalogs never show raw keys or Russian literals.
+    const localizedRoutes: Array<[string, string]> = [
+      ["/", "home"],
+      ["/help", "help"],
+      ["/changelog", "changelog"],
+      ["/reference", "reference"],
+      ["/sheet", "sheet"],
+      ["/bag", "bag"],
+      ["/seat", "seat"],
+      ["/secrets", "secrets"],
+      ["/notes", "notes"],
+      ["/table", "table"],
+      ["/player", "player"],
+      ["/demo", "demo"],
+      ["/intel", "intel"],
+    ];
+
+    for (const lang of ["en", "az"]) {
+      await evaluate(
+        client,
+        `localStorage.setItem("pg.lang", ${JSON.stringify(lang)}); localStorage.setItem("pg.ui.partitura", "1");`,
+      );
+      await client.send("Page.navigate", { url: baseUrl });
+      await waitFor(
+        () => pageState(client),
+        (state) => state.ready && !state.loading && state.route === "home" && state.lang === lang,
+      );
+
+      for (const [path, route] of localizedRoutes) {
+        const state = await routeTo(path, route);
+
+        assertState(state.textLength > 0, `${lang}${path}: renders content`, state);
+        assertState(state.rawKeys.length === 0, `${lang}${path}: no raw catalog keys`, state);
+        assertState(state.cyrillic.length === 0, `${lang}${path}: no Cyrillic literals`, state);
+      }
+    }
+
+    // Localized interface switch in the production build: validated write,
+    // reload into the chosen shell, and rollback without game mutation.
+    await evaluate(
+      client,
+      `localStorage.setItem("pg.lang", "ru"); localStorage.removeItem("pg.ui.partitura");`,
+    );
+    await reloadTop();
+    const classicHelp = await routeTo("/help", "help");
+
+    assertState(
+      !classicHelp.partitura && classicHelp.textLength > 0,
+      "classic help renders",
+      classicHelp,
+    );
+    const gameBeforeSwitch = classicHelp.gameKey;
+    await waitForElement('[data-ui-variant="partitura"]');
+
+    const switchText = await evaluate<string>(
+      client,
+      `document.querySelector("[data-ui-variant-section]")?.textContent ?? ""`,
+    );
+
+    if (!switchText.includes("Интерфейс") || !switchText.includes("Партитура")) {
+      throw new Error(`Classic help switch is not localized: ${switchText.slice(0, 160)}`);
+    }
+
+    await evaluate(client, `document.querySelector('[data-ui-variant="partitura"]').click()`);
+
+    const switched = await waitFor(
+      () => pageState(client),
+      (state) =>
+        state.ready && !state.loading && state.route === "help" && state.shell && state.partitura,
+    );
+
+    assertState(switched.flag === "1", "switch to Partitura writes the flag", switched);
+    assertState(
+      switched.gameKey === gameBeforeSwitch,
+      "switch leaves pg.game.v4 untouched",
+      switched,
+    );
+    assertState(switched.partituraKeys.length === 0, "switch writes no partitura.* keys", switched);
+    await waitForElement('[data-partitura-help] [data-ui-variant="classic"]');
+    await evaluate(
+      client,
+      `document.querySelector('[data-partitura-help] [data-ui-variant="classic"]').click()`,
+    );
+
+    const rolledBack = await waitFor(
+      () => pageState(client),
+      (state) =>
+        state.ready &&
+        !state.loading &&
+        state.route === "help" &&
+        !state.partitura &&
+        state.textLength > 0,
+    );
+
+    assertState(rolledBack.flag === "0", "rollback writes the classic flag", rolledBack);
+    assertState(
+      rolledBack.gameKey === gameBeforeSwitch,
+      "rollback leaves pg.game.v4 untouched",
+      rolledBack,
+    );
+
     if (errors.length || consoleErrors.length || failedRequests.length || badResponses.length) {
       throw new Error(
         `Production page errors: ${JSON.stringify({ errors, consoleErrors, failedRequests, badResponses })}`,
@@ -335,7 +656,7 @@ async function main(): Promise<void> {
     }
 
     console.log(
-      "PASS production smoke: normal build without test-entry boots /pocket/ classic shell; no page/console/network errors; no partitura storage",
+      "PASS production smoke: normal build without test-entry boots /pocket/ classic and flag-on Partitura parity routes, preserved /demo /changelog /intel, unknown fallback, EN/AZ catalogs without raw keys/Cyrillic, switch read-back and rollback; no page/console/network errors; no partitura storage",
     );
   } finally {
     cdp?.close();

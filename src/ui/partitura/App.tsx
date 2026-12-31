@@ -5,6 +5,7 @@ import { parseReferenceRoute } from "../reference-route.ts";
 import { parseSheetRoute } from "../sheet-route.ts";
 import { PartituraShell } from "./shell/PartituraShell.tsx";
 import { PartituraHomeScreen } from "./screens/home/HomeScreen.tsx";
+import { PartituraChangelogScreen } from "./screens/changelog/ChangelogScreen.tsx";
 import { PartituraSetupScreen } from "./screens/setup/PartituraSetupScreen.tsx";
 import { PartituraSecretsScreen } from "./screens/setup/PartituraSecretsScreen.tsx";
 import { PartituraSeatScreen } from "./screens/setup/PartituraSeatScreen.tsx";
@@ -74,6 +75,14 @@ export function PartituraApp({ ports, route }: PartituraAppProps) {
     );
   }
 
+  if (path === "/changelog") {
+    return (
+      <PartituraShell ports={ports} path={snapshot.path}>
+        <PartituraChangelogScreen ports={ports} />
+      </PartituraShell>
+    );
+  }
+
   if (parseReferenceRoute(path) || parseSheetRoute(path) || path === "/help") {
     return (
       <PartituraShell ports={ports} path={shellPath}>
@@ -82,5 +91,11 @@ export function PartituraApp({ ports, route }: PartituraAppProps) {
     );
   }
 
-  return null;
+  // Unknown and malformed paths keep the production /table fallback in the
+  // active Partitura shell instead of blanking or dropping to classic.
+  return (
+    <PartituraShell ports={ports} path="/table">
+      <PartituraTableScreen ports={ports} />
+    </PartituraShell>
+  );
 }

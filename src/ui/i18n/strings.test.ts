@@ -842,3 +842,23 @@ test("user-facing surfaces route copy and accessibility labels through the catal
     assert.match(fallback, new RegExp("^\\s+" + code + ":", "m"), `fallback copy for ${code}`);
   assert.match(fallback, /document\.documentElement\.lang = lang/, "fallback sets its language");
 });
+
+test("Partitura readiness catalogs resolve RU/EN/AZ keys without raw keys or Cyrillic outside RU", () => {
+  const keys = Object.keys(CATALOGS.en).filter((key) => key.startsWith("partitura."));
+
+  assert.ok(keys.length >= 120, "the Partitura catalog is populated");
+
+  for (const key of keys) {
+    for (const [code, dict] of Object.entries(CATALOGS)) {
+      const value = dict[key];
+
+      assert.ok(value && value.trim().length > 0, `${code}:${key} resolves`);
+      assert.notEqual(value, key, `${code}:${key} is not a raw key`);
+      assert.doesNotMatch(value, /\bpartitura\.[a-z]/i, `${code}:${key} has no raw key`);
+
+      if (code !== "ru") {
+        assert.doesNotMatch(value, /[А-Яа-яЁё]/, `${code}:${key} has no Cyrillic`);
+      }
+    }
+  }
+});

@@ -8,7 +8,8 @@ import { isBmrScript } from "../../core/model/rules.ts";
 import { scriptNightOrder } from "../../ui/script-night.ts";
 import { t, teamText } from "../../ui/i18n/strings.ts";
 import { createLocalPreferences } from "../../infrastructure/preferences/local-preferences.ts";
-import { path } from "../../infrastructure/routing/history-router.ts";
+import { current, path } from "../../infrastructure/routing/history-router.ts";
+import { switchUiVariant } from "../../ui/ui-preference.ts";
 import { state } from "../store.ts";
 import {
   HELP_STAGES,
@@ -74,10 +75,45 @@ export function mount(root: HTMLElement): () => void {
           )
           .join("")}
       </div></section>
+      <section class="help-section min-w-0 rounded-md border border-edge bg-crypt-2 p-4" data-ui-variant-section>
+        <h2 class="m-0 mb-2.5 font-role text-[17px] font-normal text-brass">${esc(t("partitura.switchUiLabel"))}</h2>
+        <p class="m-0 mb-3 text-[12px] leading-[1.55] text-muted max-[640px]:text-[13px]">${esc(t("partitura.switchUiHint"))}</p>
+        <div class="flex flex-wrap gap-2" role="group" aria-label="${esc(t("partitura.switchUiLabel"))}">
+          <button class="btn" type="button" data-ui-variant="classic" aria-pressed="true" disabled>${esc(t("partitura.switchClassic"))}</button>
+          <button class="btn btn--accent" type="button" data-ui-variant="partitura" aria-pressed="false">${esc(t("partitura.switchPartitura"))}</button>
+        </div>
+        <p class="m-0 mt-2 text-[13px] text-danger" role="alert" data-ui-variant-error hidden></p>
+      </section>
     </main>
     <p class="m-0 mt-4 text-center text-[10px] font-[650] uppercase tracking-[0.18em] text-muted">Grimoria v${esc(__APP_VERSION__)} · <a class="underline underline-offset-2 hover:text-text" href="${esc(path("changelog"))}">${esc(t("changelog"))}</a></p>
   </div>`;
   initAppBarMenu(root, abort.signal);
+  root.addEventListener(
+    "click",
+    (event) => {
+      const target = event.target;
+
+      if (!(target instanceof Element)) return;
+      const button = target.closest<HTMLButtonElement>("[data-ui-variant]");
+
+      if (!button || button.disabled) return;
+      const variant = button.dataset.uiVariant === "partitura" ? "partitura" : "classic";
+      const outcome = switchUiVariant(preferences, variant, current());
+      const error = root.querySelector<HTMLElement>("[data-ui-variant-error]");
+
+      if (!outcome.ok) {
+        if (error) {
+          error.textContent = t("partitura.switchFailed");
+          error.hidden = false;
+        }
+
+        return;
+      }
+
+      window.location.reload();
+    },
+    { signal: abort.signal },
+  );
 
   return unmount;
 }
