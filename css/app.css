@@ -38,19 +38,17 @@
   src: url("/assets/fonts/golos/golos-latin-ext.woff2") format("woff2");
   font-weight: 400 700;
   font-display: swap;
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
-    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
-    U+A720-A7FF;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
   font-family: "Golos Text";
   src: url("/assets/fonts/golos/golos-latin.woff2") format("woff2");
   font-weight: 400 700;
   font-display: swap;
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* The system-tag voice. PT Mono carries Cyrillic, Latin and Azerbaijani. */
@@ -73,19 +71,17 @@
   src: url("/assets/fonts/pt-mono/pt-mono-latin-ext.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
-    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
-    U+A720-A7FF;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
   font-family: "PT Mono";
   src: url("/assets/fonts/pt-mono/pt-mono-latin.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
@@ -100,19 +96,17 @@
   src: url("/assets/fonts/oswald/oswald-latin-ext.woff2") format("woff2");
   font-weight: 400 700;
   font-display: swap;
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
-    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
-    U+A720-A7FF;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
   font-family: "Oswald";
   src: url("/assets/fonts/oswald/oswald-latin.woff2") format("woff2");
   font-weight: 400 700;
   font-display: swap;
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* The pixel display voice of the welcome page. */
@@ -128,19 +122,17 @@
   src: url("/assets/fonts/handjet/handjet-latin-ext.woff2") format("woff2");
   font-weight: 400 900;
   font-display: swap;
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
-    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
-    U+A720-A7FF;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
   font-family: "Handjet";
   src: url("/assets/fonts/handjet/handjet-latin.woff2") format("woff2");
   font-weight: 400 900;
   font-display: swap;
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* Native selects, checkboxes and scrollbars follow the one dark surface. */
@@ -558,7 +550,11 @@ input[type="checkbox"] {
 }
 
 .hazard {
-  background: repeating-linear-gradient(-45deg, var(--color-tape-yellow) 0 10px, #101010 10px 20px);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-tape-yellow) 0 10px,
+    #101010 10px 20px
+  );
 }
 
 .barcode {
@@ -581,7 +577,8 @@ input[type="checkbox"] {
 
 .screen {
   background:
-    radial-gradient(120% 90% at 50% 0%, rgba(62, 111, 182, 0.1), transparent 60%), #0f1012;
+    radial-gradient(120% 90% at 50% 0%, rgba(62, 111, 182, 0.1), transparent 60%),
+    #0f1012;
   border: 1px solid var(--color-amber-dim);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.05),
@@ -674,6 +671,13 @@ input[type="checkbox"] {
     opacity: 1;
     transform: none;
   }
+}
+
+/* Public handoff hides host chrome wherever the route is open. */
+body.is-public #storage-status,
+body.is-public #language-status,
+body.is-public #update-banner {
+  display: none !important;
 }
 
 /* Partitura primitives. All tokens and rules stay under [data-ui="partitura"];
@@ -1572,6 +1576,131 @@ input[type="checkbox"] {
   [data-ui="partitura"] .pt-night-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+/* The public handoff is a standalone light surface: it shares the markup
+   with the classic player screen and re-styles it under the scoped tokens. */
+[data-ui="partitura"].pt-public {
+  min-height: 100dvh;
+  background: var(--pt-bg);
+  color: var(--pt-ink);
+}
+[data-ui="partitura"].pt-public .player-bar {
+  color: var(--pt-ink-2);
+}
+[data-ui="partitura"].pt-public .player-tag {
+  color: var(--pt-accent-deep);
+  font-family: var(--pt-font-display);
+  letter-spacing: 0.14em;
+}
+[data-ui="partitura"].pt-public .player-link {
+  color: var(--pt-ink-2);
+  text-decoration-color: var(--pt-line);
+}
+[data-ui="partitura"].pt-public .player-link:hover {
+  color: var(--pt-accent-deep);
+}
+[data-ui="partitura"].pt-public .player-panel {
+  border-color: var(--pt-line);
+  border-radius: var(--pt-radius-s);
+  background: var(--pt-surface);
+  box-shadow: var(--pt-shadow);
+}
+[data-ui="partitura"].pt-public .player-cover {
+  border-color: var(--pt-line);
+  border-top-color: var(--pt-accent);
+  border-radius: var(--pt-radius);
+  background: var(--pt-surface);
+  box-shadow: var(--pt-shadow);
+}
+[data-ui="partitura"].pt-public .player-kicker,
+[data-ui="partitura"].pt-public .player-card-seat {
+  color: var(--pt-accent-deep);
+  font-family: var(--pt-font-display);
+  letter-spacing: 0.14em;
+}
+[data-ui="partitura"].pt-public .player-title {
+  color: var(--pt-ink);
+  font-family: var(--pt-font-display);
+}
+[data-ui="partitura"].pt-public .player-sub,
+[data-ui="partitura"].pt-public .player-hint,
+[data-ui="partitura"].pt-public .player-note {
+  color: var(--pt-muted);
+}
+[data-ui="partitura"].pt-public .player-num {
+  border-color: var(--pt-line);
+  border-radius: var(--pt-radius-xs);
+  background: var(--pt-surface-2);
+  color: var(--pt-ink);
+  font-family: var(--pt-font-display);
+}
+[data-ui="partitura"].pt-public .player-num:hover:not(:disabled) {
+  border-color: var(--pt-accent);
+  background: var(--pt-accent-soft);
+}
+[data-ui="partitura"].pt-public .player-num:disabled {
+  border-color: var(--pt-line-2);
+  background: var(--pt-surface-3);
+  color: var(--pt-muted);
+}
+[data-ui="partitura"].pt-public .player-num small {
+  color: var(--pt-muted);
+}
+[data-ui="partitura"].pt-public [data-side-choice="good"] {
+  border-color: var(--pt-good-line);
+  background: var(--pt-good-bg);
+  color: var(--pt-good);
+}
+[data-ui="partitura"].pt-public [data-side-choice="evil"] {
+  border-color: var(--pt-evil-line);
+  background: var(--pt-evil-bg);
+  color: var(--pt-evil);
+}
+[data-ui="partitura"].pt-public [data-side-choice]:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+[data-ui="partitura"].pt-public .player-setup-link,
+[data-ui="partitura"].pt-public .player-save,
+[data-ui="partitura"].pt-public [data-act="to-seat"] {
+  border-color: var(--pt-accent);
+  border-radius: var(--pt-radius-xs);
+  background: var(--pt-accent);
+  color: var(--pt-accent-ink);
+  font-weight: 700;
+}
+[data-ui="partitura"].pt-public .player-nameform label {
+  color: var(--pt-accent-deep);
+}
+[data-ui="partitura"].pt-public #player-name {
+  border-color: var(--pt-line);
+  border-radius: var(--pt-radius-xs);
+  background: var(--pt-surface-2);
+  color: var(--pt-ink);
+}
+[data-ui="partitura"].pt-public #player-name::placeholder {
+  color: var(--pt-muted);
+}
+[data-ui="partitura"].pt-public .player-card [data-role-card] {
+  border-color: var(--pt-line);
+  border-radius: var(--pt-radius-s);
+  background: var(--pt-surface);
+  color: var(--pt-ink);
+  box-shadow: var(--pt-shadow);
+}
+[data-ui="partitura"].pt-public .player-card [data-role-card] > div:first-child {
+  border-color: var(--pt-line-2);
+  background: var(--pt-surface-3);
+}
+[data-ui="partitura"].pt-public .player-card [data-role-card] span {
+  color: var(--pt-accent-deep);
+}
+[data-ui="partitura"].pt-public .player-card [data-role-card] h3 {
+  color: var(--pt-ink);
+}
+[data-ui="partitura"].pt-public .player-card [data-role-card] p {
+  color: var(--pt-ink-2);
 }
 
 /* Partitura setup room. Every rule stays under the scoped root. */

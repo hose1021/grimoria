@@ -4255,6 +4255,403 @@ async function partituraSetup() {
   assert.equal(await page.locator("main").count(), 1, "classic bag keeps one main landmark");
 }
 
+// The Partitura public handoff is a standalone minimal surface outside the
+// host shell: setup Names/claim during deal/seat, side choice, role card,
+// no card persistence and the same masks over the shared handoff projection.
+async function partituraPublicHandoff() {
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  const setFlag = async (on: boolean) => {
+    await page.evaluate((enabled) => {
+      if (enabled) localStorage.setItem("pg.ui.partitura", "1");
+      else localStorage.removeItem("pg.ui.partitura");
+    }, on);
+    await page.goto(url);
+  };
+
+  const returnToHost = async () => {
+    await page.locator('[data-act="back"]').click();
+    await page.locator('[data-act="back-confirm"]').click();
+    await page.waitForFunction(() => document.body.dataset.route === "table");
+    await settled();
+  };
+
+  await seed(7, "deal");
+  await setFlag(true);
+  await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+  await route("/player");
+  await page.waitForSelector('[data-ui="partitura"][data-partitura-handoff]');
+
+  assert.equal(await page.locator("[data-partitura-shell]").count(), 0, "no host Partitura shell");
+  assert.equal(await page.locator("[data-primary-nav]").count(), 0, "no host navigation");
+  assert.equal(await page.locator("[data-console]").count(), 0, "no Storyteller console");
+  assert.equal(await page.locator('[data-act="menu"]').count(), 0, "no host table menu");
+  assert.equal(await page.locator("main").count(), 1, "the public route renders one main");
+  assert.equal(await page.locator("h1").count(), 1, "the public route renders one h1");
+  assert.equal(await page.locator("[data-seat]").count(), 7, "setup Names offers every seat");
+  assert.equal(await page.evaluate(() => document.body.classList.contains("is-public")), true);
+
+  await page.keyboard.press("Tab");
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.getAttribute("data-act")),
+    "back",
+    "the return control is the first tab stop on the public surface",
+  );
+
+  const roleNames = await page.evaluate(() => {
+    const names: Record<string, string> = {};
+
+    for (const role of window.PG?.roles ?? []) names[role.id] = role.name;
+
+    return names;
+  });
+
+  await page.locator('[data-seat="0"]').click();
+  await page.waitForSelector(".player-card");
+  assert.equal(
+    (await page.locator(".player-role-name").innerText()).trim(),
+    roleNames.chef,
+    "the selected role card shows the dealt role in the active language",
+  );
+  await page.locator("#player-name").fill("Partitura Player");
+  await page.locator(".player-save").click();
+  await page.waitForSelector(".player-card", { state: "detached" });
+
+  const claimed = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+
+    const session = Object.fromEntries(
+      Object.entries(sessionStorage).filter(([key]) => key !== "pg-test-loads"),
+    );
+
+    return {
+      name: store.state.players["1"].name,
+      claimed: store.state.players["1"].claimed,
+      session,
+    };
+  });
+
+  assert.equal(claimed.name, "Partitura Player", "claim forwards the typed name");
+  assert.equal(claimed.claimed, true, "claim persists through the production command");
+  assert.deepEqual(
+    claimed.session,
+    { "pg.handoff.active": "1" },
+    "only the handoff boolean is stored in the tab, never a card",
+  );
+  assert.equal(await page.locator('[data-seat="0"]').count(), 0, "a claimed seat stays hidden");
+
+  // Escape and hidden/pagehide dismiss the private card; reload keeps only the picker.
+  await page.locator('[data-seat="1"]').click();
+  await page.waitForSelector(".player-card");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector(".player-card", { state: "detached" });
+  await page.locator('[data-seat="1"]').click();
+  await page.waitForSelector(".player-card");
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await page.waitForSelector(".player-card", { state: "detached" });
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => false });
+  });
+  await page.locator('[data-seat="1"]').click();
+  await page.waitForSelector(".player-card");
+  await page.evaluate(() => {
+    window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }));
+  });
+  await page.waitForSelector(".player-card", { state: "detached" });
+  await page.evaluate(() => {
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+  });
+  await settled();
+  assert.equal(await page.locator(".player-card").count(), 0, "restored page has no stale card.");
+  await page.reload();
+  await page.waitForSelector("[data-partitura-handoff]");
+  assert.equal(await page.locator(".player-card").count(), 0, "reload restores only the picker");
+  assert.equal(
+    await page.locator('[data-seat="0"]').count(),
+    0,
+    "the claimed seat stays hidden after reload",
+  );
+
+  // Side choice is offered during deal for large games and keeps the Drunk mask.
+  await seed(12, "deal");
+  await route("/player");
+  await page.waitForSelector('[data-side-choice="good"]');
+  assert.equal(await page.locator('[data-side-choice="evil"]').isEnabled(), true);
+  await page.locator('[data-side-choice="good"]').click();
+  await page.waitForSelector(".player-card");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector(".player-card", { state: "detached" });
+  await page.locator('[data-side-choice="evil"]').click();
+  await page.waitForSelector(".player-card");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector(".player-card", { state: "detached" });
+
+  await page.locator('[data-seat="7"]').click();
+  await page.waitForSelector(".player-card");
+  const masked = await page.locator(".player-card").innerText();
+  assert.ok(masked.includes(roleNames.washerwoman), "the Drunk sees the shown Washerwoman card");
+  assert.equal(masked.includes(roleNames.drunk), false, "the Drunk mask hides the real role");
+
+  await returnToHost();
+  assert.equal(await page.evaluate(() => document.body.classList.contains("is-public")), false);
+
+  for (const lang of ["ru", "en", "az"] as const) {
+    await page.evaluate((code) => localStorage.setItem("pg.lang", code), lang);
+    await page.goto(url);
+    await page.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+    await route("/player");
+    await page.waitForSelector("[data-partitura-handoff]");
+    setUiLang(lang);
+    const text = await page.locator("body").innerText();
+    assert.equal(await page.evaluate(() => document.documentElement.lang), lang);
+    assert.ok(text.includes(t("playerPick")), `${lang}: the picker title is localized`);
+    assert.ok(text.includes(t("playerBack")), `${lang}: the return control is localized`);
+    assert.equal(/partitura\.|playerPick|playerBack|hostHandoff/.test(text), false);
+    assert.equal(await page.locator("main").count(), 1);
+    assert.equal(await page.locator("h1").count(), 1);
+    await returnToHost();
+  }
+
+  await page.evaluate(() => localStorage.setItem("pg.lang", "ru"));
+  await setFlag(false);
+  await page.waitForSelector('body[data-route="home"]');
+  assert.equal(await page.locator("[data-partitura-shell]").count(), 0, "flag off is classic");
+}
+
+// A public handoff never exposes host DOM or body-level banners, its /player
+// guard survives Back/reload, and a failed guard write keeps the handoff shut.
+async function partituraPublicPrivacy() {
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  const setFlag = async (on: boolean) => {
+    await page.evaluate((enabled) => {
+      if (enabled) localStorage.setItem("pg.ui.partitura", "1");
+      else localStorage.removeItem("pg.ui.partitura");
+    }, on);
+    await page.goto(url);
+  };
+
+  const bannerState = () =>
+    page.evaluate(() => {
+      const read = (id: string) => {
+        const node = document.getElementById(id);
+
+        if (!node) return null;
+
+        const style = getComputedStyle(node);
+
+        return {
+          hidden: node.hidden,
+          display: style.display,
+          visibility: style.visibility,
+          text: node.textContent ?? "",
+        };
+      };
+
+      return {
+        publicMode: document.body.classList.contains("is-public"),
+        storage: read("storage-status"),
+        language: read("language-status"),
+        update: read("update-banner"),
+      };
+    });
+
+  await seed(7, "deal");
+  await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const next = structuredClone(store.state);
+    next.notes = "HOST-ONLY-SECRET-NOTE";
+
+    if (!store.replaceState(next).ok) throw new Error("notes were rejected");
+  });
+  await setFlag(true);
+  await route("/player");
+  await page.waitForSelector("[data-partitura-handoff]");
+
+  assert.equal(await page.locator("[data-console]").count(), 0, "no host console DOM");
+  assert.equal(await page.locator("[data-partitura-shell]").count(), 0, "no host shell DOM");
+  assert.equal(
+    (await page.locator("body").innerText()).includes("HOST-ONLY-SECRET-NOTE"),
+    false,
+    "the host notes never reach the public surface",
+  );
+  let banners = await bannerState();
+  assert.equal(banners.publicMode, true);
+  assert.equal(banners.storage?.hidden, true, "storage status is suppressed on /player");
+  assert.equal(banners.storage?.text, "", "storage status copy is cleared on /player");
+  assert.equal(banners.language?.hidden, true, "language status is suppressed on /player");
+  assert.equal(banners.update?.hidden, true, "update banner is suppressed on /player");
+  assert.equal(await page.locator("#storage-status").isVisible(), false);
+  assert.equal(await page.locator("#language-status").isVisible(), false);
+  assert.equal(await page.locator("#update-banner").isVisible(), false);
+
+  // A quota failure while the public surface is open still writes no banner.
+  const quota = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const original = Storage.prototype.setItem;
+
+    Storage.prototype.setItem = function setItem(key: string, value: string) {
+      if (key === "pg.game.v4") throw new Error("Quota exceeded");
+
+      return original.call(this, key, value);
+    };
+
+    try {
+      const result = store.dispatch({ type: "setNotes", payload: { notes: "quota" } });
+
+      return { status: result.status, storageError: store.state.storageError };
+    } finally {
+      Storage.prototype.setItem = original;
+    }
+  });
+
+  assert.equal(quota.status, "rejected", "the failed write is rejected");
+  assert.ok(quota.storageError, "the store records the persistence error");
+  banners = await bannerState();
+  assert.equal(banners.storage?.hidden, true, "quota failure stays suppressed on /player");
+  assert.equal(await page.locator("#storage-status").isVisible(), false);
+
+  // The same failure is shown again on a host route, then clears on a good save.
+  await route("/seat");
+  await page.waitForSelector("[data-seat-role]");
+  await page.waitForFunction(() => {
+    const node = document.getElementById("storage-status");
+
+    return Boolean(node && !node.hidden && (node.textContent ?? "").trim());
+  });
+  assert.equal(
+    await page.evaluate(() => document.body.classList.contains("is-public")),
+    false,
+    "leaving the public route restores host chrome",
+  );
+
+  const recovered = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+
+    return store.dispatch({ type: "setNotes", payload: { notes: "recovered" } }).status;
+  });
+
+  assert.equal(recovered, "allowed");
+  await page.waitForFunction(() => document.getElementById("storage-status")?.hidden === true);
+
+  await route("/player");
+  await page.waitForSelector("[data-partitura-handoff]");
+
+  // A banner presented while the route is public remains hidden by the route rule.
+  const suppressed = await page.evaluate(() => {
+    const update = document.getElementById("update-banner")!;
+    const language = document.getElementById("language-status")!;
+    update.dataset.state = "available";
+    update.hidden = false;
+    language.hidden = false;
+
+    return {
+      updateDisplay: getComputedStyle(update).display,
+      languageDisplay: getComputedStyle(language).display,
+    };
+  });
+
+  assert.equal(suppressed.updateDisplay, "none", "update banner is hidden on the public route");
+  assert.equal(suppressed.languageDisplay, "none", "language banner is hidden on the public route");
+  await page.evaluate(() => {
+    const update = document.getElementById("update-banner")!;
+    const language = document.getElementById("language-status")!;
+    update.dataset.state = "idle";
+    update.hidden = true;
+    language.hidden = true;
+  });
+
+  // The /player guard marks the tab and buffers Back; reload and a host URL
+  // under the active guard both return to the public surface.
+  const marker = await page.evaluate(() => sessionStorage.getItem("pg.handoff.active"));
+  assert.equal(marker, "1", "the handoff writes only its tab guard");
+  await page.goBack();
+  await page.waitForTimeout(250);
+  await settled();
+  assert.equal(
+    await page.locator("[data-partitura-handoff]").count(),
+    1,
+    "Back stays on the public handoff",
+  );
+  assert.equal(await page.locator("[data-console]").count(), 0);
+  assert.equal(
+    await page.evaluate(() => location.pathname.endsWith("/player")),
+    true,
+    "Back keeps the handoff URL",
+  );
+
+  await page.reload();
+  await page.waitForSelector("[data-partitura-handoff]");
+  assert.equal(await page.locator("[data-console]").count(), 0, "reload stays public");
+  assert.equal(
+    await page.evaluate(() => sessionStorage.getItem("pg.handoff.active")),
+    "1",
+    "reload restores the guard before rendering",
+  );
+
+  await page.goto(url);
+  await page.waitForSelector("[data-partitura-handoff]");
+  assert.equal(
+    await page.evaluate(() => location.pathname.endsWith("/player")),
+    true,
+    "a host URL while guarded restores the public handoff",
+  );
+  assert.equal(await page.locator("[data-console]").count(), 0);
+
+  await page.locator('[data-act="back"]').click();
+  await page.locator('[data-act="back-confirm"]').click();
+  await page.waitForFunction(() => document.body.dataset.route === "table");
+  await settled();
+  assert.equal(
+    await page.evaluate(() => sessionStorage.getItem("pg.handoff.active")),
+    null,
+    "the confirmed return clears the guard",
+  );
+
+  await setFlag(false);
+  await page.waitForSelector('body[data-route="home"]');
+
+  // A corrupt save boots with a visible storage warning on the host, and the
+  // public route suppresses that warning in a fresh document.
+  const corruptContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+
+  try {
+    await corruptContext.addInitScript(installTestEntry);
+    await corruptContext.addInitScript(() => {
+      localStorage.setItem("pg.ui.partitura", "1");
+      localStorage.setItem("pg.game.v4", '{"v":4,"revision":9,"players":null}');
+    });
+    const tab = await corruptContext.newPage();
+    await tab.goto(url);
+    await tab.waitForSelector('[data-ui="partitura"][data-partitura-shell]');
+    assert.equal(
+      await tab.locator("#storage-status").isVisible(),
+      true,
+      "the corrupt-save warning is visible on the host",
+    );
+
+    await tab.evaluate(() => {
+      history.pushState(null, "", "/pocket/player");
+      dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await tab.waitForSelector("[data-partitura-handoff]");
+    assert.equal(await tab.locator("#storage-status").isVisible(), false);
+    assert.equal(await tab.evaluate(() => document.getElementById("storage-status")?.hidden), true);
+    assert.equal(
+      await tab.evaluate(() => document.getElementById("storage-status")?.textContent),
+      "",
+    );
+    assert.equal(await tab.locator("[data-console]").count(), 0);
+    assert.equal(await tab.locator("main").count(), 1);
+    assert.equal(await tab.locator("h1").count(), 1);
+  } finally {
+    await corruptContext.close();
+  }
+}
+
 async function assertPartituraDictionaryChrome(label: string) {
   assert.equal(await page.locator("main").count(), 1, `${label}: one main landmark`);
   assert.equal(await page.locator("h1").count(), 1, `${label}: one h1`);
@@ -4739,6 +5136,8 @@ export const browserCases: BrowserCase[] = [
   { name: "partitura-setup", run: partituraSetup, focused: true },
   { name: "partitura-dictionary", run: partituraDictionary, focused: true },
   { name: "partitura-notes-room", run: partituraNotesRoom, focused: true },
+  { name: "partitura-player-handoff", run: partituraPublicHandoff, focused: true },
+  { name: "partitura-public-privacy", run: partituraPublicPrivacy, focused: true },
   { name: "sheet-tips-target", run: sheetTipsTarget, focused: true },
   { name: "reference-reading", run: referenceReading, focused: true },
   { name: "private-draft-hygiene", run: privateDraftAndRouteHygiene, focused: true },

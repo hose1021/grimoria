@@ -12997,6 +12997,11 @@
       "name": "release shortcuts use native fragment navigation and Pages restores the fragment on direct visits"
     },
     {
+      "key": "src/infrastructure/routing/history-router.test.ts::the /player guard fails closed when its tab marker cannot be written",
+      "file": "src/infrastructure/routing/history-router.test.ts",
+      "name": "the /player guard fails closed when its tab marker cannot be written"
+    },
+    {
       "key": "src/infrastructure/storage/intel-notebook.test.ts::a first-night Ravenkeeper reading is rejected on write and a stored copy requires backed-up recovery",
       "file": "src/infrastructure/storage/intel-notebook.test.ts",
       "name": "a first-night Ravenkeeper reading is rejected on write and a stored copy requires backed-up recovery"
@@ -13312,9 +13317,69 @@
       "name": "the recommended list reads production presets and custom suggestions"
     },
     {
+      "key": "src/ui/partitura/screens/table/controller.test.ts::a follow-up surfaces the heir options and never selects one",
+      "file": "src/ui/partitura/screens/table/controller.test.ts",
+      "name": "a follow-up surfaces the heir options and never selects one"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/controller.test.ts::a previewed command applies with the preview's pinned identity",
+      "file": "src/ui/partitura/screens/table/controller.test.ts",
+      "name": "a previewed command applies with the preview's pinned identity"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/controller.test.ts::a rejected command returns the engine reason and never clears the draft",
+      "file": "src/ui/partitura/screens/table/controller.test.ts",
+      "name": "a rejected command returns the engine reason and never clears the draft"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/controller.test.ts::a Storyteller choice exposes engine options and field with no prefill",
+      "file": "src/ui/partitura/screens/table/controller.test.ts",
+      "name": "a Storyteller choice exposes engine options and field with no prefill"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/controller.test.ts::an allowed completion, skip or replacement clears the stored step draft",
+      "file": "src/ui/partitura/screens/table/controller.test.ts",
+      "name": "an allowed completion, skip or replacement clears the stored step draft"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/controller.test.ts::every table command intent maps to its product command",
+      "file": "src/ui/partitura/screens/table/controller.test.ts",
+      "name": "every table command intent maps to its product command"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/controller.test.ts::Partitura table sources define no local rule helpers",
+      "file": "src/ui/partitura/screens/table/controller.test.ts",
+      "name": "Partitura table sources define no local rule helpers"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/controller.test.ts::store methods stay on undo, redo and export with the notes draft",
+      "file": "src/ui/partitura/screens/table/controller.test.ts",
+      "name": "store methods stay on undo, redo and export with the notes draft"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/controller.test.ts::the adapter exposes no vote-ledger product commands",
+      "file": "src/ui/partitura/screens/table/controller.test.ts",
+      "name": "the adapter exposes no vote-ledger product commands"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/controller.test.ts::the controller restores, saves and clears the production step draft",
+      "file": "src/ui/partitura/screens/table/controller.test.ts",
+      "name": "the controller restores, saves and clears the production step draft"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/controller.test.ts::the documented Shabaloth and Sweetheart intents reuse the production helpers",
+      "file": "src/ui/partitura/screens/table/controller.test.ts",
+      "name": "the documented Shabaloth and Sweetheart intents reuse the production helpers"
+    },
+    {
       "key": "src/ui/partitura/shell/nav.test.ts::Partitura navigation has three sections and resolves production routes",
       "file": "src/ui/partitura/shell/nav.test.ts",
       "name": "Partitura navigation has three sections and resolves production routes"
+    },
+    {
+      "key": "src/ui/public-route.test.ts::public handoff paths cover query, hash and trailing slash without matching hosts",
+      "file": "src/ui/public-route.test.ts",
+      "name": "public handoff paths cover query, hash and trailing slash without matching hosts"
     },
     {
       "key": "src/ui/reference-route.test.ts::malformed reference paths use the ordinary route fallback",
@@ -14207,9 +14272,9 @@
       "name": "Partitura requires the explicit preference and an allowlisted route"
     },
     {
-      "key": "src/ui/ui-variant.test.ts::the production allowlist exposes Home, notes, the Dictionary room, and Setup",
+      "key": "src/ui/ui-variant.test.ts::the production allowlist exposes Home, notes, the Dictionary room, Setup, and public /player",
       "file": "src/ui/ui-variant.test.ts",
-      "name": "the production allowlist exposes Home, notes, the Dictionary room, and Setup"
+      "name": "the production allowlist exposes Home, notes, the Dictionary room, Setup, and public /player"
     },
     {
       "key": "src/verification/action-reachability.test.ts::a missing action is explicit, linked to an issue and never silent",
@@ -14225,6 +14290,16 @@
       "key": "src/verification/action-reachability.test.ts::every UI-classified command has a dispatch site",
       "file": "src/verification/action-reachability.test.ts",
       "name": "every UI-classified command has a dispatch site"
+    },
+    {
+      "key": "src/verification/action-reachability.test.ts::Partitura dispatches no internal or vote-ledger command directly",
+      "file": "src/verification/action-reachability.test.ts",
+      "name": "Partitura dispatches no internal or vote-ledger command directly"
+    },
+    {
+      "key": "src/verification/action-reachability.test.ts::the Partitura table adapter has a dispatch site for every UI command",
+      "file": "src/verification/action-reachability.test.ts",
+      "name": "the Partitura table adapter has a dispatch site for every UI command"
     },
     {
       "key": "src/verification/architecture.test.ts::the layered source graph has no forbidden import edge",
@@ -14702,6 +14777,16 @@
       "key": "scripts/browser-check.ts::partitura-notes-room",
       "file": "scripts/browser-check.ts",
       "name": "partitura-notes-room"
+    },
+    {
+      "key": "scripts/browser-check.ts::partitura-player-handoff",
+      "file": "scripts/browser-check.ts",
+      "name": "partitura-player-handoff"
+    },
+    {
+      "key": "scripts/browser-check.ts::partitura-public-privacy",
+      "file": "scripts/browser-check.ts",
+      "name": "partitura-public-privacy"
     },
     {
       "key": "scripts/browser-check.ts::partitura-setup",

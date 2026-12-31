@@ -25,23 +25,38 @@ test("the layered source graph has no forbidden import edge", async () => {
 });
 
 test("the player screen receives only the handoff port, never host ports or raw state", () => {
-  const file = readFileSync(join(ROOT, "src", "ui", "screens", "player.tsx"), "utf8");
-  const specifiers = extractSpecifiers(file).map((entry) => entry.specifier ?? "");
+  const files = [
+    ["screens", "player.tsx"],
+    ["partitura", "handoff", "HandoffSurface.tsx"],
+    ["partitura", "handoff", "PartituraHandoff.tsx"],
+  ];
 
-  assert.equal(
-    specifiers.some((specifier) => specifier.includes("ports.ts")),
-    false,
-  );
-  assert.equal(
-    specifiers.some((specifier) => specifier.includes("use-game")),
-    false,
-  );
-  assert.equal(
-    specifiers.some((specifier) => specifier.includes("/core/")),
-    false,
-  );
-  assert.doesNotMatch(file, /\b(useShellPorts|useGame|GameSnapshot|GameState|ShellPorts)\b/);
-  assert.match(file, /PlayerHandoffPort/);
+  for (const parts of files) {
+    const file = readFileSync(join(ROOT, "src", "ui", ...parts), "utf8");
+    const specifiers = extractSpecifiers(file).map((entry) => entry.specifier ?? "");
+
+    assert.equal(
+      specifiers.some((specifier) => specifier.includes("ports.ts")),
+      false,
+      `${parts.join("/")} imports host ports`,
+    );
+    assert.equal(
+      specifiers.some((specifier) => specifier.includes("use-game")),
+      false,
+      `${parts.join("/")} imports the game hook`,
+    );
+    assert.equal(
+      specifiers.some((specifier) => specifier.includes("/core/")),
+      false,
+      `${parts.join("/")} imports engine code`,
+    );
+    assert.doesNotMatch(
+      file,
+      /\b(useShellPorts|useGame|GameSnapshot|GameState|ShellPorts)\b/,
+      parts.join("/"),
+    );
+    assert.match(file, /PlayerHandoffPort/, parts.join("/"));
+  }
 });
 
 test("the UI reads engine facts through ports and read models, not engine code", () => {

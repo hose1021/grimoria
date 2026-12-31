@@ -13,6 +13,7 @@ export const PARTITURA_ROUTES: ReadonlySet<string> = new Set<string>([
   "/reference",
   "/sheet",
   "/help",
+  "/player",
 ]);
 
 export type UiVariant = "classic" | "partitura";

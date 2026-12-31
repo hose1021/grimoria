@@ -206,6 +206,68 @@ test("holding a route keeps one buffer entry on that route", (t) => {
   assert.equal(rendered.at(-1), "/table");
 });
 
+test("the /player guard fails closed when its tab marker cannot be written", (t) => {
+  const location = new URL("https://example.test/grimoria/table");
+  const pushed: string[] = [];
+  const rendered: string[] = [];
+  const values = new Map<string, string>();
+  let writesFail = true;
+
+  const sessionStorage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      if (writesFail) throw new Error("storage unavailable");
+      values.set(key, value);
+    },
+    removeItem: (key: string) => values.delete(key),
+  };
+
+  const history = {
+    pushState(_data: ExternalValue, _title: string, value: string) {
+      pushed.push(value);
+      location.pathname = value;
+    },
+    replaceState(_data: ExternalValue, _title: string, value: string) {
+      location.pathname = value;
+    },
+  };
+
+  const window = Object.assign(new EventTarget(), { location, history, sessionStorage });
+
+  for (const [key, value] of Object.entries({ window, document: new EventTarget() })) {
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { configurable: true, value });
+    t.after(() =>
+      descriptor
+        ? Object.defineProperty(globalThis, key, descriptor)
+        : Reflect.deleteProperty(globalThis, key),
+    );
+  }
+
+  start({ root: "/grimoria/", guard: "/player", handler: (route) => rendered.push(route) });
+  assert.deepEqual(rendered, ["/table"]);
+  go("/player");
+  assert.deepEqual(rendered, ["/table"], "the unguarded handoff does not open");
+  assert.equal(location.pathname, "/grimoria/table");
+  assert.deepEqual(pushed, []);
+
+  // A direct load at /player without a writable guard falls back to the host.
+  location.pathname = "/grimoria/player";
+  rendered.length = 0;
+  start({ root: "/grimoria/", guard: "/player", handler: (route) => rendered.push(route) });
+  assert.deepEqual(rendered, ["/"]);
+  assert.equal(location.pathname, "/grimoria/");
+
+  writesFail = false;
+  location.pathname = "/grimoria/player";
+  rendered.length = 0;
+  start({ root: "/grimoria/", guard: "/player", handler: (route) => rendered.push(route) });
+  assert.deepEqual(rendered, ["/player"]);
+  assert.deepEqual([...values], [["pg.handoff.active", "1"]]);
+  go("/table");
+  assert.deepEqual([...values], [], "leaving the handoff clears the tab marker");
+});
+
 test("private table handoff survives router restart and history; only explicit Return clears it", (t) => {
   const location = new URL("https://example.test/grimoria/table");
   const values = new Map<string, string>();
