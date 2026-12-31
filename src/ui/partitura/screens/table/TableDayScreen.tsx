@@ -323,15 +323,7 @@ export function PartituraTableDayScreen({ ports }: { ports: ShellPorts }) {
           </div>
         ) : null}
 
-        {isOver ? (
-          <TableDayOver
-            state={state}
-            ports={ports}
-            controller={controller}
-            onResult={record}
-            onOpenCorrection={() => openCorrection()}
-          />
-        ) : overlay === "correction" && drafts.correction ? (
+        {overlay === "correction" && drafts.correction ? (
           <TableCorrectionForm
             state={state}
             ports={ports}
@@ -339,6 +331,14 @@ export function PartituraTableDayScreen({ ports }: { ports: ShellPorts }) {
             initial={drafts.correction}
             onClose={closeOverlay}
             onResult={record}
+          />
+        ) : isOver ? (
+          <TableDayOver
+            state={state}
+            ports={ports}
+            controller={controller}
+            onResult={record}
+            onOpenCorrection={() => openCorrection()}
           />
         ) : overlay === "revealPick" ? (
           <TableRevealPicker

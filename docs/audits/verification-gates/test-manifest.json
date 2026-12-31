@@ -13462,6 +13462,11 @@
       "name": "the host actions are gated by the production host-action list"
     },
     {
+      "key": "src/ui/partitura/screens/table/table-day-room.test.ts::the over panel opens the correction form and close returns to the over panel",
+      "file": "src/ui/partitura/screens/table/table-day-room.test.ts",
+      "name": "the over panel opens the correction form and close returns to the over panel"
+    },
+    {
       "key": "src/ui/partitura/screens/table/table-day-room.test.ts::the over panel uses the engine winner and review state",
       "file": "src/ui/partitura/screens/table/table-day-room.test.ts",
       "name": "the over panel uses the engine winner and review state"

@@ -587,15 +587,17 @@ storage/threat-model ADR precedes privacy-sensitive slices.
   (`setVoteCount`, `setDeadVoteUsed`, `endDay`, day-help commands and the
   Sweetheart `completeStep` helper), the absence of product ledger commands,
   correction changes, Evil Twin candidates and the manual reveal builder;
-  `table-day-room.test.ts` (12) covers the single main/h1/live/skip-link room,
+  `table-day-room.test.ts` (13) covers the single main/h1/live/skip-link room,
   production day path controls, Pacifist survival preview, every day-help form
   and host action, the Amnesiac no-dispatch hint, Cerenovus verdict options,
   engine winner/review reasons, no local winner math, corrections, the generic
-  reveal picker, seat panel wiring and covered reload privacy.
+  reveal picker, seat panel wiring, covered reload privacy and the over-panel
+  Correction control opening and closing the correction form over the engine
+  winner.
 - Gates after merge: `npm run typecheck` PASS; targeted Partitura table, night,
   handoff, controller, setup, helper, locale, variant and architecture tests
-  PASS (170); `node scripts/check-types-policy.ts` PASS; `npm run
-  completion` PASS (2922 node tests / 142 browser cases manifest, 207 rules,
+  PASS (171); `node scripts/check-types-policy.ts` PASS; `npm run
+  completion` PASS (2923 node tests / 142 browser cases manifest, 207 rules,
   92 matrix roles, 88 cited test files, 752 cited tests); `npm run build`
   PASS; direct `oxlint` and configured `npm run format:check` PASS. No browser
   cases changed; `/table` remains classic until PR-13.

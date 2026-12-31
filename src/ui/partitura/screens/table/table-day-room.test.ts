@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createElement, type ComponentType, type ReactNode } from "react";
+import { act, createElement, type ComponentType, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import type { CommandInput } from "../../../../core/commands/contracts.ts";
@@ -260,6 +260,377 @@ function allowed(command: CommandInput): DispatchResult {
   };
 }
 
+type ShimListener = (event: ShimDispatchEvent) => void;
+
+interface ShimNativeEvent {
+  type: string;
+  target: ShimNode;
+  srcElement: ShimNode;
+  bubbles: boolean;
+  cancelable: boolean;
+  defaultPrevented: boolean;
+  eventPhase: number;
+  timeStamp: number;
+  isTrusted: boolean;
+  button: number;
+  buttons: number;
+  detail: number;
+  clientX: number;
+  clientY: number;
+  preventDefault(): void;
+  stopPropagation(): void;
+  persist(): void;
+}
+
+interface ShimDispatchEvent extends ShimNativeEvent {
+  currentTarget: ShimNode;
+  nativeEvent: ShimNativeEvent;
+}
+
+class ShimNode {
+  nodeType: number;
+  nodeName: string;
+  nodeValue = "";
+  childNodes: ShimNode[] = [];
+  parentNode: ShimNode | null = null;
+  ownerDocument: ShimDocument | null = null;
+  tagName = "";
+  className = "";
+  value = "";
+  selected = false;
+  defaultSelected = false;
+  disabled = false;
+  readonly style = {
+    setProperty(_name: string, _value: string): void {},
+    removeProperty(_name: string): void {},
+  };
+  readonly dataset: Record<string, string> = {};
+  private readonly attributes = new Map<string, string>();
+  private readonly listeners = new Map<string, Set<ShimListener>>();
+
+  constructor(nodeType: number, nodeName: string) {
+    this.nodeType = nodeType;
+    this.nodeName = nodeName;
+  }
+
+  get firstChild(): ShimNode | null {
+    return this.childNodes[0] ?? null;
+  }
+
+  get lastChild(): ShimNode | null {
+    return this.childNodes[this.childNodes.length - 1] ?? null;
+  }
+
+  get nextSibling(): ShimNode | null {
+    if (!this.parentNode) return null;
+    const index = this.parentNode.childNodes.indexOf(this);
+
+    return this.parentNode.childNodes[index + 1] ?? null;
+  }
+
+  get previousSibling(): ShimNode | null {
+    if (!this.parentNode) return null;
+    const index = this.parentNode.childNodes.indexOf(this);
+
+    return this.parentNode.childNodes[index - 1] ?? null;
+  }
+
+  get textContent(): string {
+    if (this.nodeType === 3) return this.nodeValue;
+    let text = "";
+
+    for (const child of this.childNodes) text += child.textContent;
+
+    return text;
+  }
+
+  set textContent(value: string) {
+    if (this.nodeType === 3) {
+      this.nodeValue = String(value);
+
+      return;
+    }
+
+    for (const child of this.childNodes) child.parentNode = null;
+    this.childNodes = [];
+
+    if (String(value) !== "") this.appendChild(this.makeText(String(value)));
+  }
+
+  get children(): ShimNode[] {
+    return this.childNodes.filter((child) => child.nodeType === 1);
+  }
+
+  get options(): ShimNode[] {
+    return this.childNodes.filter((child) => child.nodeType === 1 && child.nodeName === "OPTION");
+  }
+
+  appendChild(child: ShimNode): ShimNode {
+    if (child.parentNode) child.parentNode.removeChild(child);
+    child.parentNode = this;
+
+    if (child.ownerDocument === null) child.ownerDocument = this.ownerDocument;
+    this.childNodes.push(child);
+
+    return child;
+  }
+
+  insertBefore(child: ShimNode, reference: ShimNode | null): ShimNode {
+    if (child.parentNode) child.parentNode.removeChild(child);
+    const index = reference ? this.childNodes.indexOf(reference) : -1;
+
+    if (index === -1) this.childNodes.push(child);
+    else this.childNodes.splice(index, 0, child);
+    child.parentNode = this;
+
+    if (child.ownerDocument === null) child.ownerDocument = this.ownerDocument;
+
+    return child;
+  }
+
+  removeChild(child: ShimNode): ShimNode {
+    const index = this.childNodes.indexOf(child);
+
+    if (index >= 0) {
+      this.childNodes.splice(index, 1);
+      child.parentNode = null;
+    }
+
+    return child;
+  }
+
+  setAttribute(name: string, value: string): void {
+    this.attributes.set(name, String(value));
+  }
+
+  getAttribute(name: string): string | null {
+    return this.attributes.get(name) ?? null;
+  }
+
+  removeAttribute(name: string): void {
+    this.attributes.delete(name);
+  }
+
+  addEventListener(type: string, listener: ShimListener): void {
+    const set = this.listeners.get(type) ?? new Set<ShimListener>();
+
+    set.add(listener);
+    this.listeners.set(type, set);
+  }
+
+  removeEventListener(type: string, listener: ShimListener): void {
+    this.listeners.get(type)?.delete(listener);
+  }
+
+  dispatchEvent(event: ShimDispatchEvent): boolean {
+    const listeners = this.listeners.get(event.type);
+
+    if (listeners) {
+      for (const listener of listeners) listener(event);
+    }
+
+    return true;
+  }
+
+  getBoundingClientRect() {
+    return { width: 390, height: 494, top: 0, left: 0 };
+  }
+
+  focus(): void {}
+
+  contains(node: ShimNode): boolean {
+    let current: ShimNode | null = node;
+
+    while (current) {
+      if (current === this) return true;
+      current = current.parentNode;
+    }
+
+    return false;
+  }
+
+  protected makeText(value: string): ShimNode {
+    const node = new ShimNode(3, "#text");
+
+    node.ownerDocument = this.ownerDocument;
+    node.nodeValue = value;
+
+    return node;
+  }
+}
+
+class ShimDocument extends ShimNode {
+  activeElement: ShimNode | null = null;
+  hidden = false;
+  visibilityState = "visible";
+  defaultView: ShimWindow | null = null;
+
+  constructor() {
+    super(9, "#document");
+    this.ownerDocument = this;
+  }
+
+  createElement(tag: string): ShimNode {
+    const node = new ShimNode(1, tag.toUpperCase());
+
+    node.ownerDocument = this;
+    node.tagName = node.nodeName;
+
+    return node;
+  }
+
+  createElementNS(_namespace: string, tag: string): ShimNode {
+    return this.createElement(tag);
+  }
+
+  createTextNode(text: string): ShimNode {
+    return this.makeText(text);
+  }
+
+  createComment(text: string): ShimNode {
+    const node = new ShimNode(8, "#comment");
+
+    node.ownerDocument = this;
+    node.nodeValue = text;
+
+    return node;
+  }
+
+  querySelector(_selector: string): ShimNode | null {
+    return null;
+  }
+
+  querySelectorAll(_selector: string): ShimNode[] {
+    return [];
+  }
+}
+
+class ShimWindow {
+  readonly document: ShimDocument;
+  readonly HTMLIFrameElement = class {};
+
+  constructor(document: ShimDocument) {
+    this.document = document;
+  }
+
+  addEventListener(_type: string, _listener: () => void): void {}
+
+  removeEventListener(_type: string, _listener: () => void): void {}
+}
+
+interface TestRoot {
+  render(node: ReactNode): void;
+  unmount(): void;
+}
+
+interface ReactDomClient {
+  createRoot(container: ShimNode): TestRoot;
+}
+
+function createTestRoot(container: ShimNode): TestRoot {
+  const client: ReactDomClient = requireFromTest("react-dom/client");
+
+  return client.createRoot(container);
+}
+
+type TestAnimationFrame = (callback: (time: number) => void) => number;
+
+type TestGlobalValue = ShimDocument | ShimWindow | TestAnimationFrame | (() => void) | boolean;
+
+function defineGlobalValue(name: string, value: TestGlobalValue): void {
+  Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+}
+
+function installTestDom() {
+  const document = new ShimDocument();
+  const windowObj = new ShimWindow(document);
+
+  document.defaultView = windowObj;
+
+  const saved: Array<[string, PropertyDescriptor | undefined]> = [
+    ["document", Object.getOwnPropertyDescriptor(globalThis, "document")],
+    ["window", Object.getOwnPropertyDescriptor(globalThis, "window")],
+    ["requestAnimationFrame", Object.getOwnPropertyDescriptor(globalThis, "requestAnimationFrame")],
+    ["cancelAnimationFrame", Object.getOwnPropertyDescriptor(globalThis, "cancelAnimationFrame")],
+    [
+      "IS_REACT_ACT_ENVIRONMENT",
+      Object.getOwnPropertyDescriptor(globalThis, "IS_REACT_ACT_ENVIRONMENT"),
+    ],
+  ];
+
+  defineGlobalValue("document", document);
+  defineGlobalValue("window", windowObj);
+  defineGlobalValue("requestAnimationFrame", (callback: (time: number) => void) => {
+    callback(0);
+
+    return 0;
+  });
+  defineGlobalValue("cancelAnimationFrame", () => {});
+  defineGlobalValue("IS_REACT_ACT_ENVIRONMENT", true);
+
+  const container = document.createElement("div");
+
+  document.appendChild(container);
+
+  return {
+    container,
+    restore() {
+      for (const [name, descriptor] of saved) {
+        if (descriptor) Object.defineProperty(globalThis, name, descriptor);
+        else Reflect.deleteProperty(globalThis, name);
+      }
+    },
+  };
+}
+
+function findByAttribute(node: ShimNode, name: string, value?: string): ShimNode | null {
+  if (
+    node.getAttribute(name) !== null &&
+    (value === undefined || node.getAttribute(name) === value)
+  )
+    return node;
+
+  for (const child of node.childNodes) {
+    const found = findByAttribute(child, name, value);
+
+    if (found) return found;
+  }
+
+  return null;
+}
+
+async function clickElement(container: ShimNode, target: ShimNode): Promise<void> {
+  const nativeEvent: ShimNativeEvent = {
+    type: "click",
+    target,
+    srcElement: target,
+    bubbles: true,
+    cancelable: true,
+    defaultPrevented: false,
+    eventPhase: 3,
+    timeStamp: Date.now(),
+    isTrusted: true,
+    button: 0,
+    buttons: 0,
+    detail: 1,
+    clientX: 0,
+    clientY: 0,
+    preventDefault() {
+      this.defaultPrevented = true;
+    },
+    stopPropagation() {},
+    persist() {},
+  };
+
+  await act(async () => {
+    container.dispatchEvent({
+      ...nativeEvent,
+      nativeEvent,
+      currentTarget: container,
+    });
+  });
+}
+
 interface FakePortsOptions {
   state: GameState;
   prefs?: Map<string, string>;
@@ -276,6 +647,13 @@ function fakePorts(options: FakePortsOptions) {
   const dispatched: CommandInput[] = [];
   let previewCounter = 0;
   const allRoles = options.roles ?? [];
+
+  const snapshot = {
+    state: options.state,
+    gameRevision: 0,
+    viewVersion: 1,
+    save: { status: "saved" },
+  };
 
   const ports = {
     notes: { read: () => "" },
@@ -294,12 +672,7 @@ function fakePorts(options: FakePortsOptions) {
     },
     game: {
       subscribe: () => () => {},
-      getSnapshot: () => ({
-        state: options.state,
-        gameRevision: 0,
-        viewVersion: 1,
-        save: { status: "saved" },
-      }),
+      getSnapshot: () => snapshot,
       exportGame: () => "",
     },
     roles: {
@@ -663,6 +1036,53 @@ test("the over panel uses the engine winner and review state", () => {
 
   assert.match(declared, new RegExp(t("winnerEvil")));
   assert.match(declared, /data-win-reason="manual"/);
+});
+
+test("the over panel opens the correction form and close returns to the over panel", async () => {
+  const state = baseDay(5, ["mayor", "chef", "soldier", "poisoner", "imp"]);
+
+  state.phase = "over";
+  state.winner = { team: "good", reason: "mayor" };
+  const fake = fakePorts({ state });
+  const shim = installTestDom();
+  const root = createTestRoot(shim.container);
+
+  try {
+    await act(async () => {
+      root.render(
+        createElement(
+          PartituraShell,
+          { ports: fake.ports, path: "/table" },
+          createElement(PartituraTableDayScreen, { ports: fake.ports }),
+        ),
+      );
+    });
+
+    assert.ok(findByAttribute(shim.container, "data-partitura-table-over"));
+    assert.equal(findByAttribute(shim.container, "data-table-correction"), null);
+
+    const correctionButton = findByAttribute(shim.container, "data-act", "open-correction");
+
+    assert.ok(correctionButton);
+    await clickElement(shim.container, correctionButton);
+
+    assert.ok(findByAttribute(shim.container, "data-table-correction"));
+    assert.equal(findByAttribute(shim.container, "data-partitura-table-over"), null);
+    assert.equal(shim.container.textContent.includes(t("correction")), true);
+
+    const closeButton = findByAttribute(shim.container, "data-act", "close-correction");
+
+    assert.ok(closeButton);
+    await clickElement(shim.container, closeButton);
+
+    assert.ok(findByAttribute(shim.container, "data-partitura-table-over"));
+    assert.equal(findByAttribute(shim.container, "data-table-correction"), null);
+  } finally {
+    await act(async () => {
+      root.unmount();
+    });
+    shim.restore();
+  }
 });
 
 test("the day room never computes a winner locally", () => {
