@@ -671,7 +671,7 @@ export function TableNightPodium({
         <p className="pt-help">{role.ability}</p>
       ) : null}
       {info.textKey === "note.bmr.lunaticReportSuppressed" ? (
-        <p className="pt-alert" data-lunatic-report-suppressed="" role="status">
+        <p className="pt-alert" data-lunatic-report-suppressed="">
           {t("note.bmr.lunaticReportSuppressed")}
         </p>
       ) : null}
