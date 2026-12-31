@@ -157,7 +157,7 @@ export function setDebugEffect(
     permanent: true,
   };
 
-  state.effects.push(effect);
+  state.effects = [...state.effects, effect];
 }
 
 export function playerHasDebugEffect(
@@ -215,24 +215,29 @@ export function applyDebugPlayer(
     });
   }
 
-  player.name = draft.name;
-  player.roleId = draft.roleId;
-  player.shownRoleId = draft.shownRoleId;
-  player.team = draft.team;
-  player.alive = draft.alive;
-  player.claimed = draft.claimed;
-  player.registeredDead = draft.registeredDead;
-  player.voteToken = draft.voteToken;
-  player.reminders = draft.reminders
-    .split(",")
-    .map((entry) => entry.trim())
-    .filter(Boolean);
+  const updated: Player = {
+    ...player,
+    name: draft.name,
+    roleId: draft.roleId,
+    shownRoleId: draft.shownRoleId,
+    team: draft.team,
+    alive: draft.alive,
+    claimed: draft.claimed,
+    registeredDead: draft.registeredDead,
+    voteToken: draft.voteToken,
+    reminders: draft.reminders
+      .split(",")
+      .map((entry) => entry.trim())
+      .filter(Boolean),
+  };
 
   if (draft.alive) {
-    player.deadAt = null;
-  } else if (!player.deadAt) {
-    player.deadAt = { ...currentCycle(next), cause: "debug" };
+    updated.deadAt = null;
+  } else if (!updated.deadAt) {
+    updated.deadAt = { ...currentCycle(next), cause: "debug" };
   }
+
+  next.players[playerId] = updated;
 
   setDebugEffect(next, playerId, "poison", draft.poisoned);
   setDebugEffect(next, playerId, "drunk", draft.drunk);
@@ -373,8 +378,10 @@ export function applyDebugNominationRemove(state: GameState, nominationId: strin
 export function applyDebugVoteCount(state: GameState, playerId: string, count: number): GameState {
   const next = debugSnapshot(state);
 
-  next.day.voteCounts = { ...next.day.voteCounts };
-  next.day.voteCounts[playerId] = Math.max(0, Math.trunc(count) || 0);
+  next.day.voteCounts = {
+    ...next.day.voteCounts,
+    [playerId]: Math.max(0, Math.trunc(count) || 0),
+  };
 
   return next;
 }
@@ -446,7 +453,7 @@ export function applyDebugInfo(
     if (roleId === next.setup.drunkShownId) record.forDrunk = true;
   }
 
-  next.setup.info[roleId] = record;
+  next.setup.info = { ...next.setup.info, [roleId]: record };
 
   return next;
 }
