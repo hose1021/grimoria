@@ -3,7 +3,10 @@ import type { ReactNode } from "react";
 
 const MARKUP = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
 
-export function inline(text: string): ReactNode[] {
+export function inline(
+  text: string,
+  codeClassName = "rounded-[4px] bg-ref-well px-1 py-0.5 text-[0.92em]",
+): ReactNode[] {
   return text.split(MARKUP).map((part, index) => {
     if (part.startsWith("**") && part.endsWith("**"))
       return <strong key={index}>{part.slice(2, -2)}</strong>;
@@ -12,7 +15,7 @@ export function inline(text: string): ReactNode[] {
 
     if (part.startsWith("`") && part.endsWith("`"))
       return (
-        <code key={index} className="rounded-[4px] bg-ref-well px-1 py-0.5 text-[0.92em]">
+        <code key={index} className={codeClassName}>
           {part.slice(1, -1)}
         </code>
       );
