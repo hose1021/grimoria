@@ -6566,7 +6566,14 @@ async function partituraSeat() {
   await page.locator("[data-partitura-secrets-link]").click();
   await page.waitForFunction(() => document.body.dataset.route === "secrets");
   await page.waitForSelector('[data-obligation="herring"]');
-  await page.locator("[data-herring]").selectOption("1");
+
+  const herringSeat = await page
+    .locator('[data-herring] option:not([value=""])')
+    .first()
+    .getAttribute("value");
+
+  assert.ok(herringSeat, "the red herring select lists at least one good seat");
+  await page.locator("[data-herring]").selectOption(herringSeat);
   await settled();
   await route("/seat");
   await page.waitForSelector('[data-seat-flow-status="names-done"]');
@@ -26779,6 +26786,7 @@ async function partituraRolloutReadiness() {
 
         const digits =
           match[1]!.length === 3 ? [...match[1]!].map((char) => char + char).join("") : match[1]!;
+
         const channels = [0, 2, 4].map((index) => {
           const channel = Number.parseInt(digits.slice(index, index + 2), 16) / 255;
 
