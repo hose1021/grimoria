@@ -67,6 +67,8 @@ import {
   pitHagDemonAlignment,
   redirectChoiceValue,
   roleNameOf,
+  runDaySweetheartChoice,
+  runShabalothGrandmotherReturn,
   stepTitle,
   targetNames,
   winReasonKey,
@@ -1240,13 +1242,7 @@ function BmrOutcome({
           className="btn"
           data-act="shabaloth-return-grandmother"
           onClick={() => {
-            const result = actions.run({
-              type: "recordBmrOutcome",
-              payload: {
-                stepKey: key,
-                options: { resurrectId: chosenDeath },
-              },
-            });
+            const result = runShabalothGrandmotherReturn(actions, key, chosenDeath);
 
             if (result.status === "allowed") {
               drafts.clearStep(draftKey);
@@ -2541,10 +2537,7 @@ function DaySweetheartChoice({ view }: { view: TableView }) {
         data-act="day-sweetheart-choice"
         disabled={!target}
         onClick={() => {
-          const result = actions.run({
-            type: "completeStep",
-            payload: { key: choice.key, options: { targetIds: [target] } },
-          });
+          const result = runDaySweetheartChoice(actions, choice.key, target);
 
           if (result.status === "allowed") setTarget("");
         }}
