@@ -344,6 +344,50 @@ storage/threat-model ADR precedes privacy-sensitive slices.
   node tests / 136 browser cases manifest, 207 rules, 92 matrix roles, 88
   cited test files, 752 cited tests); `npm run build` PASS; focused browser
   cases `partitura-notes-room` and `partitura-home` PASS.
+### PR-6 (#1062): Partitura setup core at `/bag`
+
+- `src/ui/bag-model.ts` holds the shared headless setup logic now imported by
+  both the classic bag screen and Partitura: script factories, restore/undo
+  patches, preset and script-reset payloads, role/pool toggles, count resize,
+  swap/repair patches, and saved bag/pool entry and load payloads. Every
+  mutation is a `BagPatch` for the production `bagUpdate` command; roster order
+  uses `setOrder`; saved bags and pools use `ports.library`.
+- `src/ui/partitura/screens/setup/` implements the setup room:
+  `PartituraSetupScreen.tsx` (count 5–15, composition target, modifiers,
+  presets/suggestions, manual role search/toggle/pool, clear/undo/repair,
+  random bag and per-role swap/reroll, revolutionary pair, engine problem
+  list), `ScriptDialog.tsx` + `ScriptSupport.tsx` (bundled scenario selection,
+  file/URL/clipboard/text import through `parseScript`, support, mixed-mode and
+  official jinx status), `PreviewDialog.tsx`, `LibraryDialog.tsx` (save/load/
+  delete bags and pools, export/import, library errors) and
+  `SeatOrderPanel.tsx` (roster/seat swap, shuffle, undo, load saved order and
+  `setOrder`). No component mutates `state.players`; pre-deal names stay empty
+  and roles/names remain owned by `bagUpdate`/`setOrder`/`claimSeat`.
+- No local setup validation: validity and error text come from
+  `setupProjection`/`setupProblemText`; script status comes from
+  `scriptSupport`/`scriptCompatibility`; bag presets, resize, repair, swap and
+  random generation come from the production model/ports.
+- `src/ui/partitura/App.tsx` renders the setup room for `/bag` and
+  `PARTITURA_ROUTES` allowlists `/`, `/bag`; `ui-variant.test.ts` covers the
+  allowlist and trailing/query normalization.
+- RU/EN/AZ add seven `partitura.setup*` keys; the rest reuses existing setup
+  catalog keys. `setup.test.ts` checks catalog parity and no Russian literals
+  in EN/AZ.
+- Tests: `src/ui/partitura/screens/setup/setup.test.ts` (10 tests) covers
+  production `bagUpdate` preset/script/swap/repair/library payloads, 5- and
+  7-player legal presets, custom script jinx/support status, search and
+  duplicate guard, `setOrder` acceptance/rejection, localized engine problems
+  and catalog copy. Targeted run with `ui-variant.test.ts`, `nav.test.ts`,
+  `strings.test.ts` and `setup-messages.test.ts`: 48 tests pass.
+- Browser case `partitura-setup` PASS at 320/390/768/1280 and RU/EN/AZ: one
+  main/h1/live region, scenario and preset `bagUpdate`, manual search and
+  duplicate guard, clear/undo, random swap, custom script import with jinx and
+  support status, saved bag through `ports.library`, seat swap through
+  `setOrder`, no horizontal overflow, and flag-off classic `/bag` unchanged.
+- Gates: `npm run typecheck` PASS; `node scripts/check-types-policy.ts` PASS;
+  `npm run completion` PASS (2843 node tests / 136 browser cases manifest, 207
+  rules, 92 matrix roles, 88 test files, 752 cited tests); direct `oxlint` and
+  configured `oxfmt --check` PASS; `npm run build` PASS.
 ### PR-9 (#1065): Partitura public handoff and setup Names `/player`
 
 - Extracted the classic player screen into shared

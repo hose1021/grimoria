@@ -1978,6 +1978,13 @@ export default {
   "partitura.skipToMain": "Skip to content",
   "partitura.liveReady": "Partitura is ready.",
   "partitura.homeKicker": "Storyteller console",
+  "partitura.setupSeatOrder": "Seat order",
+  "partitura.setupShuffle": "Shuffle",
+  "partitura.setupUseOrder": "Use this order",
+  "partitura.setupOrderSaved": "Seat order saved.",
+  "partitura.setupModifiers": "Setup modifiers",
+  "partitura.setupRosterNote": "Seat order is set here. Names are entered after the deal.",
+  "partitura.setupSearchEmpty": "No matching roles.",
   "partitura.notesTitle": "Prompt book",
   "partitura.notesKicker": "Storyteller room",
   "partitura.notesLead":

@@ -2,13 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { PARTITURA_ROUTES, resolveUiVariant } from "./ui-variant.ts";
 
-const allowed = new Set(["/", "/table", "/player"]);
+const allowed = new Set(["/", "/bag", "/table", "/player"]);
 
 test("Partitura requires the explicit preference and an allowlisted route", () => {
   assert.equal(resolveUiVariant("1", "/", allowed), "partitura");
+  assert.equal(resolveUiVariant("1", "/bag/", allowed), "partitura");
   assert.equal(resolveUiVariant("1", "/table/", allowed), "partitura");
   assert.equal(resolveUiVariant("1", "/player?seat=2#card", allowed), "partitura");
-  assert.equal(resolveUiVariant("1", "/bag", allowed), "classic");
+  assert.equal(resolveUiVariant("1", "/secrets", allowed), "classic");
 });
 
 test("absent, off, and invalid preferences stay on the classic shell", () => {
@@ -17,14 +18,15 @@ test("absent, off, and invalid preferences stay on the classic shell", () => {
   }
 });
 
-test("the production allowlist exposes Home, notes, the Dictionary room, and public /player", () => {
+test("the production allowlist exposes Home, notes, the Dictionary room, Setup, and public /player", () => {
   assert.deepEqual(
     [...PARTITURA_ROUTES],
-    ["/", "/notes", "/reference", "/sheet", "/help", "/player"],
+    ["/", "/bag", "/notes", "/reference", "/sheet", "/help", "/player"],
   );
 
   for (const route of [
     "/",
+    "/bag",
     "/notes",
     "/notes?from=home#top",
     "/reference",
@@ -38,7 +40,6 @@ test("the production allowlist exposes Home, notes, the Dictionary room, and pub
   }
 
   assert.equal(resolveUiVariant("1", "/table"), "classic");
-  assert.equal(resolveUiVariant("1", "/bag"), "classic");
   assert.equal(resolveUiVariant("1", "/reference/chef/extra"), "classic");
   assert.equal(resolveUiVariant("1", "/sheet/en/unknown"), "classic");
 });
