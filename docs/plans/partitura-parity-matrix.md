@@ -483,3 +483,64 @@ storage/threat-model ADR precedes privacy-sensitive slices.
   `npm run completion` PASS (2876 node tests / 142 browser cases manifest, 207
   rules, 92 matrix roles, 88 test files, 752 cited tests); `npm run build`
   PASS.
+
+### PR-11 (#1067): Table night room, private cards and table handoff
+
+- Goal: build the Partitura table night room over the PR-10 controller and
+  production read models: circle, night cue, podium, legal targets, private
+  cards and in-place table handoff, without allowlisting `/table`.
+- `src/ui/partitura/screens/table/`: `TableNightScreen.tsx` (shell-compatible
+  night room, rejection banner, queue, private handoff lifecycle and stored
+  step draft), `TableNightCircle.tsx` (stadium seat circle over production
+  `tableLayout`, `seatProjection`, `seatBadges`, `targetSeatDisabled`),
+  `TableNightPodium.tsx` (queue/step controls, target/pair bounds, redirect,
+  registration, false-information answers, Storyteller choice prompt, heir
+  and follow-up options, outcome preview, reverts/complete/skip/Po no-one/
+  end-night), `TablePrivateCards.tsx` (player, info, grimoire, bluffs and
+  reveal cards plus the covered return card), and `table-night.ts` (pure
+  draft/choice adapters, handoff watchers and focus selectors).
+- Shared production helpers extracted without behavior change:
+  `targetSeatDisabled` in `src/application/read-models/table.ts` now feeds
+  both classic `ring.tsx` and the Partitura circle; `applySeatTarget` in
+  `src/ui/screens/table/step-context.ts` now feeds both classic `index.tsx`
+  and the Partitura seat tap.
+- The PR-10 controller is used for every command action: `completeNightStep`,
+  `skipStep`, `endNight`, `chooseDemonHeir`, `completeNightStep` with empty
+  targets for Po's no-one, and the documented Shabaloth grandmother-return
+  helper (`recordBmrOutcome`) unchanged. Private cards arm the production
+  `beginTableHandoff` guard before mounting, fail closed when storage cannot
+  be written/read back, cover on visibility/pagehide/interrupt/Escape, and
+  clear only on the explicit return action; only `/table` can open a table
+  handoff.
+- No `/table` allowlist change: `PARTITURA_ROUTES` stays unchanged and
+  `PartituraApp` is untouched; the room is exercised through component/
+  controller tests and the test-only SSR loader seam. Public locale keys
+  `partitura.tableKicker`, `tableLead`, `tableCircle`, `tableCue`, and
+  `tablePodium` exist in RU/EN/AZ; all styling is scoped under
+  `[data-ui="partitura"]`.
+- Tests: `table-night.test.ts` (7) covers target bounds/draft clearing,
+  shared seat legality, preview-identity pinning, rejected draft retention,
+  skip/Po/end-night/heir/Shabaloth routing, Storyteller option application and
+  stored-draft snapshots; `table-handoff.test.ts` (4) covers the `/table`
+  guard latch, fail-closed sessionStorage, visibility/pagehide/interrupt
+  covering and private/covered/restore focus targets separately from the
+  `/player` hold guard; `table-night-room.test.ts` (16) covers the single
+  main/h1/live/skip-link shell, queue and circle, skip visibility, target
+  bounds and disabled seats, outcome consequences, Mayor redirect semantics,
+  registration options, false-information options, engine-only choice prompts,
+  pending heir options, shown-role masks (player/info), host-only suppression,
+  7-player `minioninfo` bluff privacy versus `demoninfo` bluffs, reveal cards
+  and covered reload privacy. The Lunatic report-suppressed note has no second
+  live region; the Partitura shell owns the single polite status.
+- Integrated the latest `origin/v2` merge (PR-7 setup secrets/deal-seat and
+  preceding setup slices) with both locale key sets, the additive CSS blocks
+  and parity evidence preserved. Existing routes `/bag`, `/seat`, `/secrets`,
+  `/notes`, `/reference`, `/sheet`, `/help` and `/player` remain allowlisted;
+  `/table` remains classic until PR-13.
+- Gates after merge: `npm run typecheck` PASS; targeted table/handoff/setup/
+  locale/primitive/architecture/action tests PASS (124); `node
+  scripts/check-types-policy.ts` PASS; `npm run completion` PASS (2903 node
+  tests / 142 browser cases manifest, 207 rules, 92 matrix roles, 88 cited
+  test files, 752 cited tests); `npm run build` PASS; direct `oxlint` and
+  configured `npm run format:check` PASS. No browser cases changed; `/table`
+  remains classic until PR-13.

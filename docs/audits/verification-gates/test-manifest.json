@@ -13417,6 +13417,141 @@
       "name": "the documented Shabaloth and Sweetheart intents reuse the production helpers"
     },
     {
+      "key": "src/ui/partitura/screens/table/table-handoff.test.ts::table handoff covers the card on visibility, pagehide and router interrupt",
+      "file": "src/ui/partitura/screens/table/table-handoff.test.ts",
+      "name": "table handoff covers the card on visibility, pagehide and router interrupt"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-handoff.test.ts::table handoff focuses the private card control and restores the trigger",
+      "file": "src/ui/partitura/screens/table/table-handoff.test.ts",
+      "name": "table handoff focuses the private card control and restores the trigger"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-handoff.test.ts::the /table handoff guard latches a boolean and keeps the table until explicit return",
+      "file": "src/ui/partitura/screens/table/table-handoff.test.ts",
+      "name": "the /table handoff guard latches a boolean and keeps the table until explicit return"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-handoff.test.ts::the /table handoff guard opens only at /table and fails closed without durable storage",
+      "file": "src/ui/partitura/screens/table/table-handoff.test.ts",
+      "name": "the /table handoff guard opens only at /table and fails closed without durable storage"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night-room.test.ts::a dead actor makes the step skippable in the podium",
+      "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
+      "name": "a dead actor makes the step skippable in the podium"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night-room.test.ts::a private reveal card renders its placard, alignment and role parts",
+      "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
+      "name": "a private reveal card renders its placard, alignment and role parts"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night-room.test.ts::a reload with an active table handoff opens covered and hides the host console",
+      "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
+      "name": "a reload with an active table handoff opens covered and hides the host console"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night-room.test.ts::false information presents the engine options and keeps show-card blocked without an answer",
+      "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
+      "name": "false information presents the engine options and keeps show-card blocked without an answer"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night-room.test.ts::minion info never exposes Demon bluffs while demon info still does",
+      "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
+      "name": "minion info never exposes Demon bluffs while demon info still does"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night-room.test.ts::private player cards reveal the shown-role mask, never the real role",
+      "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
+      "name": "private player cards reveal the shown-role mask, never the real role"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night-room.test.ts::registration checkboxes come from the engine registration projection",
+      "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
+      "name": "registration checkboxes come from the engine registration projection"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night-room.test.ts::target bounds, legal seats and selected targets drive the circle",
+      "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
+      "name": "target bounds, legal seats and selected targets drive the circle"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night-room.test.ts::the Mayor redirect select includes the explicit none choice and no prefill",
+      "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
+      "name": "the Mayor redirect select includes the explicit none choice and no prefill"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night-room.test.ts::the night room keeps one main/h1/live region and renders the production queue and circle",
+      "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
+      "name": "the night room keeps one main/h1/live region and renders the production queue and circle"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night-room.test.ts::the outcome card previews consequences through completeNightStep",
+      "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
+      "name": "the outcome card previews consequences through completeNightStep"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night-room.test.ts::the pending Demon heir lists engine options with no selected default",
+      "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
+      "name": "the pending Demon heir lists engine options with no selected default"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night-room.test.ts::the private information card masks the shown role and suppresses host-only information",
+      "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
+      "name": "the private information card masks the shown role and suppresses host-only information"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night-room.test.ts::the redirect choice prompt offers the engine options plus the documented none answer",
+      "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
+      "name": "the redirect choice prompt offers the engine options plus the documented none answer"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night-room.test.ts::the room renders the focus selectors its handoff controls use",
+      "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
+      "name": "the room renders the focus selectors its handoff controls use"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night-room.test.ts::the Storyteller choice prompt lists engine options and never prefills a selection",
+      "file": "src/ui/partitura/screens/table/table-night-room.test.ts",
+      "name": "the Storyteller choice prompt lists engine options and never prefills a selection"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night.test.ts::a rejected step keeps the draft and returns the engine reason",
+      "file": "src/ui/partitura/screens/table/table-night.test.ts",
+      "name": "a rejected step keeps the draft and returns the engine reason"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night.test.ts::a Storyteller choice writes the picked engine option and never a default",
+      "file": "src/ui/partitura/screens/table/table-night.test.ts",
+      "name": "a Storyteller choice writes the picked engine option and never a default"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night.test.ts::skip, Po no-one, end-night, heir and Shabaloth actions route to product commands",
+      "file": "src/ui/partitura/screens/table/table-night.test.ts",
+      "name": "skip, Po no-one, end-night, heir and Shabaloth actions route to product commands"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night.test.ts::the complete-step action pins the preview identity and clears only on allowed",
+      "file": "src/ui/partitura/screens/table/table-night.test.ts",
+      "name": "the complete-step action pins the preview identity and clears only on allowed"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night.test.ts::the multi-target selection toggles, caps at its bound and clears old answers",
+      "file": "src/ui/partitura/screens/table/table-night.test.ts",
+      "name": "the multi-target selection toggles, caps at its bound and clears old answers"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night.test.ts::the shared seat legality enforces self and previous-target bounds",
+      "file": "src/ui/partitura/screens/table/table-night.test.ts",
+      "name": "the shared seat legality enforces self and previous-target bounds"
+    },
+    {
+      "key": "src/ui/partitura/screens/table/table-night.test.ts::the stored step draft snapshots the context and heir options parse engine records",
+      "file": "src/ui/partitura/screens/table/table-night.test.ts",
+      "name": "the stored step draft snapshots the context and heir options parse engine records"
+    },
+    {
       "key": "src/ui/partitura/shell/nav.test.ts::Partitura navigation has three sections and resolves production routes",
       "file": "src/ui/partitura/shell/nav.test.ts",
       "name": "Partitura navigation has three sections and resolves production routes"

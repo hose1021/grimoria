@@ -4,11 +4,7 @@
 // table: the app bar, a scrollable stage and a fixed action dock.
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DispatchResult } from "../../../core/commands/result.ts";
-import {
-  barberPromptProjection,
-  tableProjection,
-  targetBounds,
-} from "../../../application/read-models/table.ts";
+import { barberPromptProjection, tableProjection } from "../../../application/read-models/table.ts";
 import { playerById } from "../../../core/model/state.ts";
 import { scriptCharacterRole, scriptHasCharacters } from "../../../core/model/scripts.ts";
 import { useShellPorts } from "../../ports.ts";
@@ -24,7 +20,6 @@ import { ArcaneAppBar } from "../../components/arcane/index.ts";
 import { TableRing } from "./ring.tsx";
 import {
   executionDraftKey,
-  nextSelection,
   overlayOutlivesWin,
   rejectionOf,
   rejectionOfHistory,
@@ -32,6 +27,7 @@ import {
 } from "./helpers.ts";
 import type { Rejection } from "./helpers.ts";
 import { readStepDraft, stepDraftKeyFor, writeStepDraft } from "./step-draft.ts";
+import { applySeatTarget } from "./step-context.ts";
 import type { TableActions, TableView } from "./view.ts";
 import { ALERT, ALERT_BAD, HOST } from "./styles.ts";
 
@@ -403,23 +399,7 @@ export function TableScreen() {
         return;
       }
 
-      const key = `${state.createdAt}:${state.night.number}:${step.key}`;
-      const list = drafts.targets.get(key) || [];
-      const before = list[0];
-      const next = nextSelection(list, playerId, targetBounds(step).max);
-      drafts.putTargets(key, next);
-      // A new set of targets answers a new question: every answer tuned to the
-      // old choice, including its wording, goes with it.
-      drafts.dropGiven(key);
-      drafts.dropRegistrations(key);
-
-      // A new victim drops the stored redirect. The Mayor's fate is the
-      // Storyteller's choice, so a seat tap never answers it (Mayor r3261).
-      if (before !== next[0]) {
-        drafts.dropTargetDeath(key);
-        drafts.dropRedirect(key);
-        drafts.putBmrPoison(key, null);
-      }
+      applySeatTarget(drafts, state, step, playerId);
     },
     openGrimoire: () => {
       openHandoff("grimoire", tableProjection(state).step?.key ?? null);

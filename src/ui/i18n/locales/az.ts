@@ -1999,4 +1999,10 @@ export default {
   "partitura.dealConfirm": "Rolları yenidən paylamaq? Cari paylama və sirlər sıfırlanır.",
   "partitura.fabledSupported": "Dəstəklənir",
   "partitura.fabledManual": "Əl ilə işarə",
+  "partitura.tableKicker": "Aparıcı masası",
+  "partitura.tableLead":
+    "Gecə növbəsini izləyin, dairədə qanuni yerləri seçin və masadan çıxmadan şəxsi kartları ötürün.",
+  "partitura.tableCircle": "Yer dairəsi",
+  "partitura.tableCue": "Gecə növbəsi",
+  "partitura.tablePodium": "Gecə addımı",
 };

@@ -2017,4 +2017,10 @@ export default {
   "partitura.dealConfirm": "Deal the roles again? The current deal and secrets reset.",
   "partitura.fabledSupported": "Supported setup",
   "partitura.fabledManual": "Manual marker",
+  "partitura.tableKicker": "Storyteller table",
+  "partitura.tableLead":
+    "Follow the night cue, pick legal seats on the circle and hand private cards without leaving the table.",
+  "partitura.tableCircle": "Seat circle",
+  "partitura.tableCue": "Night cue",
+  "partitura.tablePodium": "Night step",
 };

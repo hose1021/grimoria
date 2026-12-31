@@ -2007,4 +2007,10 @@ export default {
   "partitura.dealConfirm": "Раздать роли заново? Текущая раздача и секреты сбросятся.",
   "partitura.fabledSupported": "Поддерживается",
   "partitura.fabledManual": "Ручной маркер",
+  "partitura.tableKicker": "Стол ведущего",
+  "partitura.tableLead":
+    "Следуйте ночной очереди, выбирайте законные места на круге и передавайте закрытые карточки, не покидая стол.",
+  "partitura.tableCircle": "Круг мест",
+  "partitura.tableCue": "Ночная очередь",
+  "partitura.tablePodium": "Ночной шаг",
 };
