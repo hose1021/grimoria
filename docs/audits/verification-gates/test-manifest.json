@@ -13252,6 +13252,16 @@
       "name": "Partitura tokens are scoped, prefixed and leave classic tokens untouched"
     },
     {
+      "key": "src/ui/partitura/screens/notes/notes-room.test.ts::a new game clears production notes and the room writes no partitura or intel storage",
+      "file": "src/ui/partitura/screens/notes/notes-room.test.ts",
+      "name": "a new game clears production notes and the room writes no partitura or intel storage"
+    },
+    {
+      "key": "src/ui/partitura/screens/notes/notes-room.test.ts::a pending story note flushes through setNotes and rides the backup export",
+      "file": "src/ui/partitura/screens/notes/notes-room.test.ts",
+      "name": "a pending story note flushes through setNotes and rides the backup export"
+    },
+    {
       "key": "src/ui/partitura/shell/nav.test.ts::Partitura navigation has three sections and resolves production routes",
       "file": "src/ui/partitura/shell/nav.test.ts",
       "name": "Partitura navigation has three sections and resolves production routes"
@@ -14112,9 +14122,9 @@
       "name": "Partitura requires the explicit preference and an allowlisted route"
     },
     {
-      "key": "src/ui/ui-variant.test.ts::the production allowlist exposes only the verified Home route",
+      "key": "src/ui/ui-variant.test.ts::the production allowlist exposes only the verified Home and notes routes",
       "file": "src/ui/ui-variant.test.ts",
-      "name": "the production allowlist exposes only the verified Home route"
+      "name": "the production allowlist exposes only the verified Home and notes routes"
     },
     {
       "key": "src/verification/action-reachability.test.ts::a missing action is explicit, linked to an issue and never silent",
@@ -14597,6 +14607,11 @@
       "key": "scripts/browser-check.ts::partitura-home",
       "file": "scripts/browser-check.ts",
       "name": "partitura-home"
+    },
+    {
+      "key": "scripts/browser-check.ts::partitura-notes-room",
+      "file": "scripts/browser-check.ts",
+      "name": "partitura-notes-room"
     },
     {
       "key": "scripts/browser-check.ts::phone acceptance",

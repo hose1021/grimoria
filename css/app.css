@@ -1070,7 +1070,8 @@ input[type="checkbox"] {
 [data-ui="partitura"] .pt-main:focus {
   outline: none;
 }
-[data-ui="partitura"] .pt-home {
+[data-ui="partitura"] .pt-home,
+[data-ui="partitura"] .pt-notes {
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -1489,6 +1490,35 @@ input[type="checkbox"] {
   font-variant-numeric: tabular-nums;
   text-underline-offset: 3px;
 }
+[data-ui="partitura"] .pt-notes__input {
+  min-height: 260px;
+  resize: vertical;
+}
+[data-ui="partitura"] .pt-notes__count {
+  margin: 6px 0 0;
+  color: var(--pt-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+[data-ui="partitura"] .pt-notes__backup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  min-width: 0;
+}
+[data-ui="partitura"] .pt-notes__backup-text {
+  min-height: 160px;
+  font-family: "PT Mono", ui-monospace, monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+[data-ui="partitura"] .pt-notes__status {
+  margin: 0;
+  color: var(--pt-muted);
+  font-size: 13px;
+}
 
 @media (min-width: 640px) {
   [data-ui="partitura"] .pt-script-grid {
@@ -1518,7 +1548,8 @@ input[type="checkbox"] {
     margin-left: 8px;
     overflow: visible;
   }
-  [data-ui="partitura"] .pt-home {
+  [data-ui="partitura"] .pt-home,
+  [data-ui="partitura"] .pt-notes {
     gap: 32px;
     padding: 24px 32px 64px;
   }
