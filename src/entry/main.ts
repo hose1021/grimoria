@@ -38,6 +38,7 @@ import { createRouteStore } from "../ui/router.ts";
 import { recordNavVisit, screenFromPath } from "../ui/navigation.ts";
 import { roleFacts } from "../application/reference/role-facts.ts";
 import { createPlayerHandoffPort } from "./player-handoff-port.ts";
+import { PARTITURA_PREFERENCE } from "../ui/ui-variant.ts";
 
 const screens: ShellPorts["legacy"]["screens"] = {
   "/help": () => import("./screens/help.ts"),
@@ -249,10 +250,11 @@ async function boot(): Promise<void> {
     router: ports.router,
   });
 
+  const uiPreference = readPreference(PARTITURA_PREFERENCE);
   const screen = document.getElementById("screen");
 
   if (!screen) throw new Error("The application root is missing.");
-  mountShell(screen, ports, route, playerHandoff);
+  mountShell(screen, ports, route, playerHandoff, uiPreference);
 
   window.addEventListener("pageshow", (event) => {
     if (event.persisted && tableHandoffActive()) go("/table");

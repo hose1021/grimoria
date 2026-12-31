@@ -139,7 +139,7 @@ export function ReferenceScreen({ roleId }: ReferenceScreenProps) {
   return (
     <>
       <ArcaneAppBar current="reference" />
-      {content}
+      <main className="min-h-[calc(100dvh-3.5rem)]">{content}</main>
     </>
   );
 }

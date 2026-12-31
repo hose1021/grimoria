@@ -451,7 +451,7 @@ export function SecretsScreen() {
   if (!players.length) {
     return (
       <SetupShell step="secrets">
-        <div className="secrets secrets-empty mx-auto grid w-full max-w-[460px] place-items-center gap-2 px-5 py-24 text-center">
+        <main className="secrets secrets-empty mx-auto grid w-full max-w-[460px] place-items-center gap-2 px-5 py-24 text-center">
           <div className="secrets-head grid place-items-center gap-2">
             <h1 className="m-0 font-role text-[26px] leading-tight text-parchment">
               {t("noRoles")}
@@ -460,7 +460,7 @@ export function SecretsScreen() {
           <a className="btn btn--accent mt-2" href={ports.router.path("bag")}>
             {t("setup")}
           </a>
-        </div>
+        </main>
       </SetupShell>
     );
   }

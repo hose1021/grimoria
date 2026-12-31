@@ -1950,4 +1950,11 @@ export default {
   "ui.evilSide": "Pis tərəf",
   "ui.sideChoiceHint":
     "İlk iki oyunçu öz kartının tərəfini seçə bilər. Oyun boş nömrəni açır. Yaxşı Kənardakı ola bilər; Pis Şeytanı zəmanət etmir.",
+  "partitura.navLabel": "Bölmələr",
+  "partitura.navHome": "Afişa",
+  "partitura.navStage": "Səhnə",
+  "partitura.navDictionary": "Lüğət",
+  "partitura.skipToMain": "Məzmuna keç",
+  "partitura.liveReady": "Partitura hazırdır.",
+  "partitura.homeKicker": "Hekayəçi pultu",
 };
